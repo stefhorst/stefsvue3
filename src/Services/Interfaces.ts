@@ -1,0 +1,438 @@
+import { InfoType, KursType, SearchType } from './enums';
+
+export interface IStefsLinkModel
+    {
+        Email :string;
+        Token : string;
+        ServerUrl :string;
+    }
+
+export enum EntwicklungsType {
+  Kurs = 0,
+  Ki = 1
+}
+
+export interface IEntwicklung {
+  EntwicklungsTyp: EntwicklungsType;
+  Kurs: number;
+  GradientColor: string;
+}
+
+export interface IKurs {
+  KursPrediction?: number;
+  Wert: string;
+  Differenz: number; // eientlich string
+  Wert_zu_Einstieg: number;
+  Entwicklung: IEntwicklung[];
+  Symbol: string;
+  Name: string;
+  base_id: number;
+  Einstieg: string;
+  Anzahl: string;
+  Aktualisiert: any;
+  HtmlText: string;
+  KursType: KursType;
+  Liste: number[];
+  KBV: number[];
+  KCV: number[];
+
+}
+
+export interface IFullTextBase {
+  keyword: string;
+  // Suchtext
+  search: string;
+  typnames: string[];
+  base_id: number;
+}
+
+export interface IFullText extends IFullTextBase {
+  searchtype: SearchType;
+  description: string;
+  gif: string;
+}
+
+
+export interface IUrlLink {
+  href: string;
+  typ: string;
+  self: true;
+  name: string;
+}
+
+
+export interface ICryptData {
+  id: number;
+  encryptedtext: string;
+}
+
+
+export interface ISelectItem {
+  id: any;
+  name: string;
+}
+
+export interface IMediaConvert {
+  media: IMedia;
+  typ: string;
+
+  base_id: number;
+
+}
+
+export interface IMediaDynamic extends IMedia {
+  query: string;
+}
+export interface IMedia {
+  id: string;
+  link: string;
+  name: string;
+  typ: string;
+}
+
+
+export interface IAppControl {
+
+  searchmenuenabled: boolean
+
+}
+
+export interface Ibirthday {
+  gif: string;
+  titel: string;
+  base_id: number;
+}
+
+export interface Iappointment {
+  expires: Date;
+  crud: string;
+  strdate: string;
+  date: any;
+  titel: string;
+  base_id: number,
+  gif: string;
+  picture: string,
+  zeit: string;
+  bis?: Date;
+  ort: string;
+  to: string[];
+  ergebnis: string;
+}
+
+export interface IDay {
+
+  id: any; // pseudo
+
+  date: Date;
+
+  shortdate: string;
+
+  initialdate: boolean;
+
+  istoday: boolean;
+
+  strdate: string;
+
+  birthday: string;
+
+  birthdays: Ibirthday[];
+
+  appointments: Iappointment[];
+
+  whatsups: IWhatsup[];
+
+  weekend: boolean;
+
+  holiday: string;
+
+  week: string;
+
+  gif: string;
+
+  base_identifier: string;
+
+  von: string;
+  bis: string;
+  ort: string;
+  zeit: string;
+
+  base_id: number;
+
+
+}
+
+export interface IFeed {
+
+  subject: string;
+  summary: string;
+  publishDate: Date;
+  categories: string[];
+  links: string[];
+  title: string;
+  image: string;
+}
+
+export interface IGrid {
+  fields: any;
+  items: any;
+  msg: string;
+}
+
+export interface IPicture {
+  base_id: any;
+  ort: string;
+  datum: any;
+  bilder: string[];
+  beschreibung: string;
+  titel: string;
+}
+
+
+export interface IStrDetailValue extends IStrValue {
+  component: string;
+  // /filter too search
+  filter: string;
+  // Änderung
+  crud: string;
+  verdate: string;
+  kategorie: string;
+  page: number;
+  pagesection: number;
+  gif: string;
+  relations: IRelationBaseValue[];
+
+}
+
+export interface IRelation {
+
+  baseid: number;
+  iscomplete: boolean;
+  name: string;
+  typname: string;
+  email: string,
+}
+
+export interface IRelationBaseValue {
+  base_id: number;
+
+  value_id: number;
+
+  child_base_id: number;
+
+  count: number;
+
+  child_base_identifier: string;
+
+  gif: string;
+
+}
+
+
+export interface IUrllink {
+
+  href: string;
+
+  typ: string;
+
+  self: string;
+
+  name: string;
+
+  showconveniencebuttons: boolean;
+
+
+}
+
+
+export interface IParentValue {
+  base_id: number;
+
+  value_id: number;
+
+  base_identifier: string;
+
+}
+
+export interface IStrValue {
+
+  token: string;
+
+  base_id: number;
+
+  typname: string;
+
+  parent: IParentValue;
+
+  child_base_id: number;
+
+  fieldname: string;
+  // / <summary>
+  // / id der tbl_values
+  // / </summary>
+
+  id: number;
+
+  inputtype: string;
+
+  valuetyp: string;
+
+  strvalue: string;
+
+  memovalue: string;
+
+  base_identifier: string;
+
+  error: string;
+
+  warning: string;
+
+  listvalues: string;
+
+  tooltip: string;
+
+  visibility: string;
+
+  html: string;
+}
+
+
+export interface INav {
+  base_id: number;
+  title: string;
+  modus: string;
+  typ: string;
+}
+
+export interface IToken {
+  token: string;
+}
+
+
+export interface IReportOutput extends IOutput {
+  array: any[];
+  columns: string[];
+}
+
+export interface IOutput {
+  label: string;
+  link: string;
+  error: string;
+}
+
+export interface IEmail {
+  name: string;
+  email: string;
+  gif: string;
+  emailname: string;
+  base_id: number;
+}
+
+
+export interface ISrchValue {
+  strvalue: string;
+  typenames: string[];
+  top: number;
+  smallerthanbaseid: number;
+
+  searchtype: SearchType;
+
+}
+
+
+export interface IBaseObjectResult extends IBaseResult {
+  result: string;
+}
+
+
+export interface IBaseResult {
+  error: string;
+  message: string;
+}
+
+
+export interface IResult {
+  base_id: number;
+}
+
+export interface IEncrypt {
+  base_id: number;
+  key: string;
+
+}
+
+export interface IUser {
+  token: string;
+  base_id: number;
+  email: string;
+  name: string;
+  allowdeleting: boolean;
+  datascheme: string,
+  base_id_einstellungen: number;
+
+}
+
+export class ErrorReponse {
+  public ErrorReponse() {
+
+  }
+  public status: any;
+  public statusText: any
+}
+
+export interface IUpdateValueModel {
+  value_id: number;
+  txtvalue: string;
+}
+export interface IInfo {
+  id: number;
+  msg: string;
+  error: any;
+  type: InfoType;
+  loading: boolean;
+  link: string;
+}
+
+
+export interface ISendWhatsup {
+  oldWhatsup: IWhatsup;
+  newWhatsup: IWhatsup;
+}
+
+export interface IKursPrediction {
+  Kurs: number;
+  ISIN: string;
+}
+
+export interface ITopNew extends IWhatsup {
+}
+
+export interface IWhatsup {
+  Date: any;
+  Id: number;
+  To: string;
+  From: string;
+  FromName: string;
+  Titel: string;
+  Text: string;
+  Bild: string;
+  Url: string;
+  Verdate: Date;
+  crud: string;
+  Gif: string;
+  // typename oder mail etc
+  Typ: string;
+}
+
+export interface ILoginparam {
+  email: any;
+  info: any;
+  psw: any;
+}
+
+export interface IStoreState {
+  version: string;
+  user: IUser;
+  info: IInfo;
+  whatsups: IWhatsup[];
+  // errorResponse (context: any, params: any): void;
+}

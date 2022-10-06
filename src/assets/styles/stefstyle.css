@@ -1,0 +1,39 @@
+body {
+    font-family:  "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+
+.fade-enter-active, .fade-leave-active {
+    transition: opacity .5s;
+}
+.fade-enter, .fade-leave-to {
+    opacity: 0;
+}
+
+
+.borderdiv {
+    border: 1px solid;
+    border-color: azure;
+    background-color: white;
+}
+
+
+
+.Weekend {
+    background: white;
+}
+
+.Today {
+    background: lightgreen;
+}
+
+.fieldlabel {
+    color: darkblue;
+    /*background-color: ghostwhite;*/
+}
+
+
+.actionbutton 
+{
+    color: rgb(204, 32, 46);
+}
