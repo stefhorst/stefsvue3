@@ -1,121 +1,112 @@
 <template>
-
-  <div class="q-pa-md q-gutter-md">
+  <div class="q-pa-md q-gutter-md fixed-center" style="width: 60%">
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
-    <q-card :title="viewmodel.title">
+    <q-card :title="viewmodel.title" class="q-pa-sm">
       <div class="row">
-        <div class="col">
-          <label>Email zum Anmelden</label>
-        </div>
-        <div class="col">
-          <input v-model="viewmodel.email" class="form-control" id="Email" type="email" />
-        </div>
+        <q-input
+          label="Email"
+          v-model="viewmodel.email"
+          style="width: 40%"
+          class="form-control"
+          id="Email"
+          type="email"
+        />
       </div>
 
-      <q-row>
-        <div class="col">
-          <label>Passwort</label>
-        </div>
-
-        <div class="col">
-          <form>
-            <q-input v-model="viewmodel.psw" v-on:keyup.enter="viewmodel.onLogin($event, to)" class="form-control"
-              id="PasswordBox" type="password" />
-          </form>
-        </div>
-      </q-row>
+      <div class="row">
+        <form>
+          <q-input
+            label="Passwort"
+            v-model="viewmodel.psw"
+            v-on:keyup.enter="viewmodel.onLogin($event, to)"
+            class="form-control"
+            id="PasswordBox"
+            type="password"
+          />
+        </form>
+      </div>
       <br />
-      <q-row>
-        <div sm="3"></div>
-        <div sm="9">
-          <button class="form-control" type="button" v-on:click="viewmodel.onLogin($event, to)">
-            Anmelden
-          </button>
-        </div>
-      </q-row>
-      <q-row>
-        <div sm="3"></div>
-        <div sm="9">
-          <button class="form-control" v-on:click="viewmodel.onClose()">
-            Abmelden
-          </button>
-        </div>
-      </q-row>
+      <q-btn
+        class="form-control"
+        type="button"
+        v-on:click="viewmodel.onLogin($event, to)"
+      >
+        Anmelden
+      </q-btn>
+      <q-btn class="form-control" v-on:click="viewmodel.onClose()">
+        Abmelden
+      </q-btn>
 
-      <hr />
+      <div v-if="viewmodel.AllowSaveEnccryptCode()">
+        <hr />
+        <q-input
+          label="Verschlüsselungscode"
+          v-model="viewmodel.encryptcode"
+          class="form-control"
+          id="PasswordencyprtBox"
+          type="text"
+        />
+        <q-btn
+          :disabled="!viewmodel.CanSaveEnccryptCode()"
+          class="form-control"
+          v-on:click="viewmodel.onSaveEnccryptCode()"
+        >
+          Festlegen
+        </q-btn>
+      </div>
 
-      <q-row v-if="viewmodel.AllowSaveEnccryptCode()">
-        <div sm="3">
-          <label>Verschlüsselungscode</label>
-        </div>
+      <div class="row" v-if="viewmodel.canDataSave()">
+        <hr />
+        <q-btn class="form-control" v-on:click="viewmodel.onDataSave()">
+          Daten sichern
+        </q-btn>
+      </div>
 
-        <div sm="6">
-          <input v-model="viewmodel.encryptcode" class="form-control" id="PasswordencyprtBox" type="text" />
-        </div>
-        <div sm="3">
-          <button :disabled="!viewmodel.CanSaveEnccryptCode()" class="form-control"
-            v-on:click="viewmodel.onSaveEnccryptCode()">
-            Festlegen
-          </button>
-        </div>
-      </q-row>
-
-      <hr />
-
-      <q-row v-if="viewmodel.canDataSave()">
-        <div sm="3">Daten sichern</div>
-        <div sm="9">
-          <button class="form-control" v-on:click="viewmodel.onDataSave()">
-            Daten sichern
-          </button>
-        </div>
-      </q-row>
-
-      <q-row v-if="viewmodel.canNeuStart()">
-        <div sm="3">Neustart</div>
-        <div sm="9">
-          <button class="form-control" v-on:click="viewmodel.onNeuStart()">
-            Server neu starten
-          </button>
-        </div>
-      </q-row>
+      <div class="row" v-if="viewmodel.canNeuStart()">
+        <hr />
+        <div class="row">Neustart</div>
+        <q-btn class="form-control" v-on:click="viewmodel.onNeuStart()">
+          Server neu starten
+        </q-btn>
+      </div>
     </q-card>
-
   </div>
 </template>
 
 <script lang="ts">
-
-
-import { loginViewModel } from "../Services/LoginViewModel";
-import { dataService } from "@/Services/DataServices";
-import { globalInfoService } from "@/Services/GlobalService";
-import { IInfo } from "@/Services/Interfaces";
-import { InfoType } from "../Services/enums";
-import router from "@/router";
-
+import { dataService } from 'src/Services/DataServices';
+import { InfoType } from 'src/Services/enums';
+import { globalInfoService } from 'src/Services/GlobalService';
+import { IInfo } from 'src/Services/Interfaces';
+import { defineComponent, ref } from 'vue';
+import { loginViewModel } from '../Services/LoginViewModel';
 
 export default defineComponent({
-
-
-  to: any;
-  loading: boolean;
-  token: any;
-
-  constructor() {
-    super();
-    this.name = "Login";
-    this.loading = false;
-  }
-
-  viewmodel: any;
-
+  name: 'Login',
+  setup() {
+    const to = ref('');
+    const token = ref('');
+    return {
+      to,
+      token,
+    };
+  },
+  data() {
+    return {
+      viewmodel: loginViewModel,
+      loading: false,
+    };
+  },
   mounted(): void {
     this.loading = true;
-    this.to = this.$route.query.to;
-    this.token = this.$route.query.token;
+    if (this.$route.query && this.$route.query.to) {
+      this.to = this.$route.query.to.toString();
+    }
+    if (this.$route.query && this.$route.query.token) {
+      this.token = this.$route.query.token.toString();
+    }
 
     if (!this.viewmodel.user) return;
     dataService
@@ -127,21 +118,11 @@ export default defineComponent({
       .catch((e) => {
         this.loading = false;
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Cryptinfo holen ging nicht",
+          msg: 'Cryptinfo holen ging nicht',
           type: InfoType.debug,
           error: e,
         });
       });
-  }
-
-  data() {
-    return {
-      viewmodel: loginViewModel,
-      to: "",
-      token: ""
-    };
-  }
-
-  name: {};
-})
+  },
+});
 </script>

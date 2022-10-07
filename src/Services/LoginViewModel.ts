@@ -87,6 +87,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   logOut(): void {
+    alert('logo ut ');
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Try logging out',
       type: InfoType.info,
@@ -159,9 +160,8 @@ export default class LoginViewModel extends BaseService {
     this.user = <IUser>{};
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
-
+    /*
     Router.beforeEach((to, from, next) => {
-      debugger;
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
           .then((us) => {
@@ -218,7 +218,7 @@ export default class LoginViewModel extends BaseService {
           searchmenuenabled: true,
         });
       }
-    });
+    }); */
   }
 
   loggedin(): boolean {
@@ -556,6 +556,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onLogin(event: any, to: string): void {
+    alert(to);
     try {
       console.info(`onlogin to  ${to}`);
       const dbservice = indedbService;
