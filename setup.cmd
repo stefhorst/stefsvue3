@@ -1,7 +1,7 @@
-echo call npm installvue 
+echo call npm installquasar
 call npm install
-Call npm run build
-xcopy /E /Y \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\vue\* \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\savevue\*
-del  /Q /F /S   \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\vue\*
-Xcopy /s /Y C:\stefans\vscode\vue\stefvue\deploy\*  \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\vue
+Call quasar build
+xcopy /E /Y \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\quasar\* \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\savequasar\*
+del  /Q /F /S   \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\quasar\*
+Xcopy /s /Y C:\stefans\vscode\\quasar\stefsquasar\dist\*  \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\quasar
 pause

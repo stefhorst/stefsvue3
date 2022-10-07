@@ -161,6 +161,7 @@ export default class LoginViewModel extends BaseService {
     this.emails = new Array<IEmail>();
 
     Router.beforeEach((to, from, next) => {
+      debugger;
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
           .then((us) => {
@@ -205,7 +206,7 @@ export default class LoginViewModel extends BaseService {
             });
           });
       } else {
-        next();
+        next({ path: to });
       }
     });
 

@@ -9,12 +9,12 @@
         <q-toolbar-title>
           Stefs App
         </q-toolbar-title>
-        <q-select class="bg-white" filled v-model="model" use-input fill-input input-debounce="0" :options="options"
-          @filter="filterFn" style="width: 15%; ">
+        <q-select class="bg-white" filled v-model="model" hide-selected use-input fill-input input-debounce="0"
+          :options="options" @filter="filterFn" style="width: 15%; ">
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-grey">
-                No results
+                Nix gefunden...
               </q-item-section>
             </q-item>
           </template>
