@@ -1,14 +1,13 @@
+/* eslint-disable no-var */
 
-
-
-import CryptoJS from 'crypto-js';
 import { indedbService } from '../api/indexdbService';
 import {
-  IUser, IInfo, IStrDetailValue, IWhatsup, IEncrypt, IMedia,
+  IUser, IInfo, IEncrypt,
 } from './Interfaces';
 import BaseService from './BaseService';
 import { globalInfoService } from './GlobalService';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { inject } from 'vue';
 
 
 export interface IDataServices {
@@ -75,7 +74,8 @@ export default class DataServices extends BaseService implements IDataServices {
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
   Encrypt(decpryptkey: string, strvalue: string): string {
     try {
-      const cipherText = CryptoJS.AES.encrypt(
+      const cryoptojs = inject('cryptojs') as any;
+      const cipherText = cryoptojs.AES.encrypt(
         strvalue,
         decpryptkey,
       ).toString();
@@ -99,7 +99,7 @@ export default class DataServices extends BaseService implements IDataServices {
           if (key == undefined) {
             return reject(new Error(' Key nicht gefunden. Check Login ?! '));
           }
-          
+
           return resolve(key);
         }).catch(e => reject(e));
       }, e => reject(e));
@@ -117,7 +117,7 @@ export default class DataServices extends BaseService implements IDataServices {
         d.deleteObjectStore('Login');
         return Promise.reject('error login db');
       });
-     
+
     }).catch(e => Promise.reject('error login db'));
 
     return Promise.reject();
@@ -165,7 +165,7 @@ export default class DataServices extends BaseService implements IDataServices {
 
 
   public sendformData<R>(url: string, obj: any,  _headers: Headers): Promise<R> {
-    
+
 
     return fetch(this.baseurl + url,
       {

@@ -30,12 +30,7 @@
           <b-dropdown-item class="m-2" menu-class="w-100">
             <div v-if="viewmodel && viewmodel.hasPermission('service')">
               <b-button
-                dense
-                block
-                @click="link('/service')"
-                pill
-                class="sm"
-                variant="outline-primary"
+             
                 >Service</b-button
               >
             </div>

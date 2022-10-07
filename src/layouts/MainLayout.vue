@@ -1,45 +1,46 @@
 <template>
+
+
   <q-layout view="lHh Lpr lFf">
+
     <q-header elevated>
       <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        />
-
+        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title>
           Stefs App
         </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
-
-
+        <q-select class="bg-white" filled v-model="model" use-input fill-input input-debounce="0" :options="options"
+          @filter="filterFn" style="width: 15%; ">
+          <template v-slot:no-option>
+            <q-item>
+              <q-item-section class="text-grey">
+                No results
+              </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
 
       </q-toolbar>
-      <Intro></Intro>
+      <!-- <Intro></Intro> -->
     </q-header>
 
-    <q-drawer
-      v-model="leftDrawerOpen"
-      show-if-above
-      bordered
-    >
+    <q-drawer v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label
-          header
-        >
-          Essential Links
+        <q-item-label class="text-center" header>
+          Weiteres 1
         </q-item-label>
+        <q-item>
+          <q-btn dense class="full-width" to="'/service'" rounded>Service </q-btn>
+        </q-item>
 
-        <EssentialLink
-          v-for="link in essentialLinks"
-          :key="link.title"
-          v-bind="link"
-        />
+        <q-item>
+          <q-btn dense class="full-width" color="secondary" to="'/login'" rounded>Login </q-btn>
+        </q-item>
+
+        <q-item>
+          <q-btn dense class="full-width" v-on:click="logout" rounded>LogOut </q-btn>
+        </q-item>
+
       </q-list>
     </q-drawer>
 
@@ -49,60 +50,56 @@
   </q-layout>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue';
-import EssentialLink, { EssentialLinkProps } from 'components/EssentialLink.vue';
-import Intro from 'src/components/Intro.vue';
+<script lang="ts">
 
+import { loginViewModel } from 'src/Services/LoginViewModel'
+import { defineComponent, ref } from 'vue'
 
-const essentialLinks: EssentialLinkProps[] = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev'
+const stringOptions = [
+  'Google', 'Facebook', 'Twitter', 'Apple', 'Oracle', 'fafororm'
+]
+
+export default defineComponent({
+  name: 'MainLayout',
+  data() {
+    return {
+      loginViewModel: loginViewModel,
+      leftDrawerOpen: false,
+    };
   },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework'
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev'
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev'
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev'
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev'
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev'
+  setup() {
+
+    const options = ref(stringOptions)
+
+    return {
+      model: ref(null),
+      options,
+      filterFn(val, update, abort) {
+        if (val.length < 2) {
+          abort();
+          return
+        }
+        update(() => {
+          const needle = val.toLowerCase()
+          options.value = stringOptions.filter(v => v.toLowerCase().indexOf(needle) > -1)
+        })
+      }
+    }
+  }, methods: {
+
+    mounted() {
+      this.leftDrawerOpen = false;
+    },
+    logout(event: any) {
+      loginViewModel.logOut();
+    },
+    toggleLeftDrawer() {
+      this.leftDrawerOpen = !this.leftDrawerOpen;
+    },
+    link(link: string): void {
+      // router.(link);
+    }
   }
-];
+})
 
-const leftDrawerOpen = ref(false)
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
 </script>
