@@ -82,6 +82,24 @@ module.exports = configure(function (/* ctx */) {
     devServer: {
       // https: true
       open: true, // opens browser window automatically
+      port: 9004,
+      proxy: {
+        '/api': {
+          target: 'https://v.stefhorst.de/core',
+          changeOrigin: false,
+          pathRewrite: {
+            '^/api': '',
+          },
+        },
+        '/websocket': {
+          target: 'https://v.stefhorst.de/core',
+          changeOrigin: true,
+          secure: true,
+          pathRewrite: {
+            '^/': '',
+          },
+        },
+      },
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#framework

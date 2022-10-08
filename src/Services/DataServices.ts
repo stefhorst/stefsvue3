@@ -1,21 +1,22 @@
 /* eslint-disable no-var */
 
 import { indedbService } from '../api/indexdbService';
-import {
-  IUser, IInfo, IEncrypt,
-} from './Interfaces';
+import { IUser, IInfo, IEncrypt } from './Interfaces';
 import BaseService from './BaseService';
 import { globalInfoService } from './GlobalService';
-import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import {
+  HubConnection,
+  HubConnectionBuilder,
+  LogLevel,
+} from '@microsoft/signalr';
 import { inject } from 'vue';
-
 
 export interface IDataServices {
   InitUser(): Promise<any>;
-  Init(email: string, psw: string): void
-  InitbyToken(token: string): void
-  get(url: string): Promise<any>
-  post<T>(url: string, obj: T): Promise<any>
+  Init(email: string, psw: string): void;
+  InitbyToken(token: string): void;
+  get(url: string): Promise<any>;
+  post<T>(url: string, obj: T): Promise<any>;
 }
 
 export default class DataServices extends BaseService implements IDataServices {
@@ -30,12 +31,12 @@ export default class DataServices extends BaseService implements IDataServices {
     if (this.gettoken() == undefined) {
       console.debug('Token unbekannt hub starten geht nicht ');
     }
-    const url = (process.env.NODE_ENV === 'production'
-      ? '/core/stefshub'
-      : '/stefshub'
-    );
+    const url =
+      process.env.NODE_ENV === 'production' ? '/core/stefshub' : '/stefshub';
     return new HubConnectionBuilder()
-      .withUrl(`${url}?Token=${token}`, { accessTokenFactory: () => this.gettoken() })
+      .withUrl(`${url}?Token=${token}`, {
+        accessTokenFactory: () => this.gettoken(),
+      })
       .configureLogging(LogLevel.Debug)
       .withAutomaticReconnect()
       .build();
@@ -47,29 +48,32 @@ export default class DataServices extends BaseService implements IDataServices {
 
   psw = '';
 
-
   InitbyToken(token: string): void {
     this.headers = new Headers();
     this.headers = new Headers();
     this.headers.append('Access-Control-Allow-Origin', '*');
-    this.headers.append('Content-Type', 'application/json, application/x-www-form-urlencoded');
+    this.headers.append(
+      'Content-Type',
+      'application/json, application/x-www-form-urlencoded'
+    );
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'token');
     this.headers.append('Access-Control-Request-Headers', 'access_token');
-    this.headers.append('Access-Control-Allow-Headers', 'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With'),
+    this.headers.append(
+      'Access-Control-Allow-Headers',
+      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With'
+    ),
       this.headers.append('token', token);
   }
-
 
   headers = new Headers();
 
   constructor() {
     super();
-    this.baseurl = process.env.VUE_APP_BASE_URL;
-    console.debug("Vue Baseurl " + process.env.BASE_URL);
-    console.debug("Baseurl " + this.baseurl);
+    this.baseurl = process.env.DEV ? '' : process.env.VUE_APP_BASE_URL;
+    console.debug('Vue Baseurl ' + process.env.BASE_URL);
+    console.debug('Baseurl ' + this.baseurl);
   }
-
 
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
   Encrypt(decpryptkey: string, strvalue: string): string {
@@ -77,7 +81,7 @@ export default class DataServices extends BaseService implements IDataServices {
       const cryoptojs = inject('cryptojs') as any;
       const cipherText = cryoptojs.AES.encrypt(
         strvalue,
-        decpryptkey,
+        decpryptkey
       ).toString();
 
       return cipherText;
@@ -90,35 +94,45 @@ export default class DataServices extends BaseService implements IDataServices {
     }
   }
 
-
   /** Holt den Serverschlüssel */
   public GetEncryptCode(baseid: number): Promise<IEncrypt> {
     return new Promise<IEncrypt>((resolve, reject) => {
-      indedbService.db().then((d) => {
-        d.get('Kennung', baseid).then((key) => {
-          if (key == undefined) {
-            return reject(new Error(' Key nicht gefunden. Check Login ?! '));
-          }
+      indedbService.db().then(
+        (d) => {
+          d.get('Kennung', baseid)
+            .then((key) => {
+              if (key == undefined) {
+                return reject(
+                  new Error(' Key nicht gefunden. Check Login ?! ')
+                );
+              }
 
-          return resolve(key);
-        }).catch(e => reject(e));
-      }, e => reject(e));
+              return resolve(key);
+            })
+            .catch((e) => reject(e));
+        },
+        (e) => reject(e)
+      );
     });
   }
 
-
   public InitUser(): Promise<IUser> {
-    const index = indedbService.db().then((d) => {
-      d.getAll('Login').then((users) => {
-        users.forEach(user => user);
-      }).then((data) => {
-        console.info("user found");
-      }).catch((e) => {
-        d.deleteObjectStore('Login');
-        return Promise.reject('error login db');
-      });
-
-    }).catch(e => Promise.reject('error login db'));
+    const index = indedbService
+      .db()
+      .then((d) => {
+        d.getAll('Login')
+          .then((users) => {
+            users.forEach((user) => user);
+          })
+          .then((data) => {
+            console.info('user found');
+          })
+          .catch((e) => {
+            d.deleteObjectStore('Login');
+            return Promise.reject('error login db');
+          });
+      })
+      .catch((e) => Promise.reject('error login db'));
 
     return Promise.reject();
   }
@@ -128,9 +142,11 @@ export default class DataServices extends BaseService implements IDataServices {
     this.psw = psw;
     this.headers = new Headers();
 
-
     this.headers.append('Access-Control-Allow-Origin', '*');
-    this.headers.append('Content-Type', 'application/json, application/x-www-form-urlencoded');
+    this.headers.append(
+      'Content-Type',
+      'application/json, application/x-www-form-urlencoded'
+    );
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'email, psw');
     // this.headers.append("Access-Control-Allow-Headers", "Access-Control-Request-Headers, email, psw, Content-Type, Access-Control-Allow-Headers, Authorization"),
@@ -144,18 +160,19 @@ export default class DataServices extends BaseService implements IDataServices {
     const header = this.headers;
 
     //  url = "http://stefhorst.de/wcf/WcfRestService.svc/Link/vue";
-    return fetch(this.baseurl + url,
-      {
-        method: 'POST',
-        body: JSON.stringify(obj),
-        mode: 'cors',
-        headers: header,
-      }).then((response) => {
+    return fetch(this.baseurl + url, {
+      method: 'POST',
+      body: JSON.stringify(obj),
+      mode: 'cors',
+      headers: header,
+    })
+      .then((response) => {
         if (!response.ok) {
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
         return response.json();
-      }).then((e) => {
+      })
+      .then((e) => {
         if (e.Exception) {
           return Promise.reject(e);
         }
@@ -163,22 +180,20 @@ export default class DataServices extends BaseService implements IDataServices {
       });
   }
 
-
-  public sendformData<R>(url: string, obj: any,  _headers: Headers): Promise<R> {
-
-
-    return fetch(this.baseurl + url,
-      {
-        method: 'POST',
-        body: obj,
-        mode: 'cors',
-        headers: _headers,
-      }).then((response) => {
+  public sendformData<R>(url: string, obj: any, _headers: Headers): Promise<R> {
+    return fetch(this.baseurl + url, {
+      method: 'POST',
+      body: obj,
+      mode: 'cors',
+      headers: _headers,
+    })
+      .then((response) => {
         if (!response.ok) {
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
         return response.json();
-      }).then((e) => {
+      })
+      .then((e) => {
         if (e.Exception) {
           return Promise.reject(e);
         }
@@ -191,19 +206,20 @@ export default class DataServices extends BaseService implements IDataServices {
     const header = this.headers;
     var url = this.baseurl + url;
 
-    return fetch(url,
-      {
-        method: 'GET',
-        mode: 'cors',
-        // redirect: 'follow',
-        // referrer: 'no-referrer', // no-referrer, *client
-        headers: header,
-      }).then((response) => {
+    return fetch(url, {
+      method: 'GET',
+      mode: 'cors',
+      // redirect: 'follow',
+      // referrer: 'no-referrer', // no-referrer, *client
+      headers: header,
+    })
+      .then((response) => {
         if (!response.ok) {
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
         return response.json();
-      }).then((e) => {
+      })
+      .then((e) => {
         if (e.Exception) {
           return Promise.reject(e);
         }
@@ -211,6 +227,5 @@ export default class DataServices extends BaseService implements IDataServices {
       });
   }
 }
-
 
 export const dataService = new DataServices();

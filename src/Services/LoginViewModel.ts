@@ -133,7 +133,7 @@ export default class LoginViewModel extends BaseService {
 
   psw: string;
 
-  title: string;
+  title: string ='';
 
   encryptcode: string;
 
@@ -160,7 +160,7 @@ export default class LoginViewModel extends BaseService {
     this.user = <IUser>{};
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
-    /*
+
     Router.beforeEach((to, from, next) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
@@ -168,7 +168,7 @@ export default class LoginViewModel extends BaseService {
             this.user = us;
             this.user.token = to.query.token.toString();
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Hallo ' + us.name,
+              msg: 'Hi ' + us.name,
               error: '',
               type: InfoType.success,
             });
@@ -206,7 +206,7 @@ export default class LoginViewModel extends BaseService {
             });
           });
       } else {
-        next({ path: to });
+        next();
       }
     });
 
@@ -218,7 +218,7 @@ export default class LoginViewModel extends BaseService {
           searchmenuenabled: true,
         });
       }
-    }); */
+    });
   }
 
   loggedin(): boolean {
@@ -556,7 +556,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onLogin(event: any, to: string): void {
-    alert(to);
+
     try {
       console.info(`onlogin to  ${to}`);
       const dbservice = indedbService;
