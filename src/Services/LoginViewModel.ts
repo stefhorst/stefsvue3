@@ -41,6 +41,7 @@ import { InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import Router from 'src/router';
+import { T } from 'app/dist/spa/assets/index.eedaffeb';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
@@ -87,7 +88,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   logOut(): void {
-    alert('logo ut ');
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Try logging out',
       type: InfoType.info,
@@ -99,7 +99,7 @@ export default class LoginViewModel extends BaseService {
         this.data.get<any>('Service/logout').then(
           (token) => {
             indedbService.db().then((d) => {
-              d.close();
+
               const request = indedbService.deleteDB();
               request.onsuccess = this.logoutsucessevent;
               request.onerror = this.logouterrorevent;
@@ -133,7 +133,7 @@ export default class LoginViewModel extends BaseService {
 
   psw: string;
 
-  title: string ='';
+  title: string = '';
 
   encryptcode: string;
 
@@ -556,7 +556,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   onLogin(event: any, to: string): void {
-
     try {
       console.info(`onlogin to  ${to}`);
       const dbservice = indedbService;
@@ -587,7 +586,7 @@ export default class LoginViewModel extends BaseService {
                       .then((q) => {
                         db.close();
 
-                        if (to !== undefined) {
+                        if (to !== undefined && to.length > 0) {
                           console.info(` goto > ${to}`);
                           Router.push(to);
                         } else {
