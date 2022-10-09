@@ -87,10 +87,14 @@ import Intro from './Intro.vue';
 
 export default defineComponent({
   name: 'Login',
+  props:{
+
+  },
   setup() {
-    const viewmodel = ref(new LoginViewModel());
+     const viewmodel = ref(new LoginViewModel())  ;
+
     return {
-      viewmodel,
+      viewmodel
     };
   },
   data() {
@@ -99,7 +103,6 @@ export default defineComponent({
       loading: false,
       to: '',
       token: '',
-      //   viewmodel: new LoginViewModel(),
     };
   },
   mounted(): void {

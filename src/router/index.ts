@@ -10,7 +10,7 @@ const createHistory =
     ? createWebHistory
     : createWebHashHistory;
 
-const Router = createRouter({
+const router = createRouter({
   scrollBehavior: () => ({
     left: 0,
     top: 0,
@@ -20,4 +20,4 @@ const Router = createRouter({
   history: createHistory(process.env.VUE_ROUTER_BASE),
 });
 
-export default Router;
+export default router;

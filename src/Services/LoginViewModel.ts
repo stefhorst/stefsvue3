@@ -40,7 +40,7 @@ import {
 import { InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
-import Router from 'src/router';
+import router from 'src/router';
 import { T } from 'app/dist/spa/assets/index.eedaffeb';
 
 // https://johnpapa.net/vue-typescript/
@@ -161,7 +161,7 @@ export default class LoginViewModel extends BaseService {
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
-    Router.beforeEach((to, from, next) => {
+    router.beforeEach((to, from, next) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
           .then((us) => {
@@ -210,7 +210,7 @@ export default class LoginViewModel extends BaseService {
       }
     });
 
-    Router.afterEach((g) => {
+    router.afterEach((g) => {
       globalInfoService.sendMessage(<IInfo>{});
 
       if (g.fullPath.indexOf('srch/') < 0) {
@@ -588,9 +588,9 @@ export default class LoginViewModel extends BaseService {
 
                         if (to !== undefined && to.length > 0) {
                           console.info(` goto > ${to}`);
-                          Router.push(to);
+                          router.push(to);
                         } else {
-                          Router.push('/');
+                          router.push('/');
                         }
                         globalUserService.sendMessage(this.user);
                       })
@@ -632,7 +632,7 @@ export default class LoginViewModel extends BaseService {
 
   ongetLog(): void {
     if (this.user) {
-      Router.push('/grid/log');
+      router.push('/grid/log');
     }
   }
 
@@ -677,7 +677,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onEinstellungen(): void {
-    Router.push(`/dyn/${this.user.base_id_einstellungen}/update/Einstellungen`);
+    router.push(`/dyn/${this.user.base_id_einstellungen}/update/Einstellungen`);
   }
 
   onDataSave() {
