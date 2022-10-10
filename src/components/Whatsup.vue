@@ -35,6 +35,7 @@ import { defineComponent, inject, reactive, ref } from 'vue';
 import { InfoType, KursType, KursTypObject } from '../Services/enums';
 import { loginViewModel } from '../Services/LoginViewModel';
 import store from 'src/store/store';
+import router from 'src/router';
 
 
 export default defineComponent({
