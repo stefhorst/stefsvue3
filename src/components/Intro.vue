@@ -77,17 +77,7 @@ import { defineComponent, ref } from 'vue';
 import type { IInfo } from '../Services/Interfaces';
 export default defineComponent({
   name: 'Intro',
-  setup() {
-    const loading = ref(false);
-    const viewmodel = ref({} as IInfo);
-    const warnclass = ref('text-white bg-red');
-    return {
-      loading,
-      viewmodel,
-      warnclass,
-    };
-  },
-  created() {
+  mounted() {
     globalInfoService.getMessage().subscribe((i) => {
       if (i.type === InfoType.debug) {
         console.debug(JSON.stringify(i));
@@ -105,6 +95,16 @@ export default defineComponent({
         this.warnclass = 'text-black bg-success';
       }
     });
+  },
+  setup() {
+    const loading = ref(false);
+    const viewmodel = ref({} as IInfo);
+    const warnclass = ref('text-white bg-red');
+    return {
+      loading,
+      viewmodel,
+      warnclass,
+    };
   },
 });
 </script>
