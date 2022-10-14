@@ -27,7 +27,7 @@ module.exports = configure(function (/* ctx */) {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: [],
+    boot: ['start.ts'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
     css: ['app.scss'],
@@ -91,13 +91,9 @@ module.exports = configure(function (/* ctx */) {
             '^/api': '',
           },
         },
-        '/websocket': {
-          target: 'https://v.stefhorst.de/core',
-          changeOrigin: true,
-          secure: true,
-          pathRewrite: {
-            '^/': '',
-          },
+        '/stefshub': {
+          target: 'https://v.stefhorst.de/core/',
+          changeOrigin: false,
         },
       },
     },

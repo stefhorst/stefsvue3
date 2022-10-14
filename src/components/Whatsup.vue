@@ -1,57 +1,60 @@
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-sm row">
-    <div class="col-6">
-      <q-list bordered separator>
-        <q-slide-item
-          v-for="item in viewmodel"
-          :key="item.Id"
-          v-model="actionWhatsup"
-          @action="transitionEnd"
-        >
-          <template v-slot:left>
-            <q-icon name="done" />
-          </template>
+  <div class="q-pa-sm">
 
-          <q-item v-bind:class="whatsupClass(item)">
-            <q-item-section avatar>
-              <q-avatar>
-                <img :src="item.Gif" draggable="false" />
-              </q-avatar>
-            </q-item-section>
-            <q-item-section>
-              <q-item-label>{{ item.Titel }}</q-item-label>
-              <q-item-label caption>{{ item.FromName }}</q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-slide-item>
-      </q-list>
-    </div>
-    <div class="col-6">
-      <q-list bordered separator>
-        <q-slide-item
-          @action="transitionEnd"
-          v-for="item in topnews"
-          :key="item.Id"
-          v-model="actionTopnews"
-        >
-          <template v-slot:right>
-            <q-icon name="alarm" />
-          </template>
+    <q-list bordered separator>
+      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event,item)">
+        <template v-slot:left>
+          <q-icon name="done" />
+        </template>
+        <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
+          <q-item-section avatar>
+            <q-avatar>
+              <img :src="item.gif" draggable="false" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>{{ item.titel }}</q-item-label>
 
-          <q-item>
-            <q-item-section avatar>
-              <q-avatar>
-                <img :src="item.Bild" draggable="false" />
-              </q-avatar>
-            </q-item-section>
-            <q-item-section>
-              <q-item-label>{{ item.Titel }}</q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-slide-item>
-      </q-list>
-    </div>
+            <q-item-label caption> {{item.ort}}&ensp;{{ item.strdate}}&ensp;{{ item.zeit }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-slide-item>
+
+      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event,item)">
+        <template v-slot:left>
+          <q-icon name="done" />
+        </template>
+        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
+          <q-item-section avatar>
+            <q-avatar>
+              <img :src="getImage(item)" draggable="false" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>{{ item.Titel }}</q-item-label>
+            <q-item-label caption>{{ item.FromName }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-slide-item>
+
+      <q-slide-item @action="transitionEnd($event,item)" v-for="item in topnews" :key="item.Id" v-model="actionTopnews">
+        <template v-slot:right>
+          <q-icon name="alarm" />
+        </template>
+
+        <q-item clickable @click="goto(item)">
+          <q-item-section avatar>
+            <q-avatar>
+              <img :src="getImage(item)" draggable="false" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>{{ item.Titel }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-slide-item>
+    </q-list>
   </div>
 </template>
 
@@ -83,10 +86,12 @@ import {
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import { InfoType, KursType, KursTypObject } from '../Services/enums';
-import { loginViewModel } from '../Services/LoginViewModel';
+
 import store from 'src/store/store';
 import router from 'src/router';
-import { useQuasar } from 'quasar';
+import { date, useQuasar } from 'quasar';
+import LoginViewModel from 'src/Services/LoginViewModel';
+import { HubConnection } from '@microsoft/signalr';
 
 export default defineComponent({
   created() {
@@ -232,7 +237,7 @@ export default defineComponent({
         if (ws == undefined) return;
         let viewmodel = store.getters.whatsups;
         ws.forEach((w) => {
-          var index = viewmodel.findIndex((g: { Id: number }) => g.Id == w.Id);
+          var index = viewmodel.findIndex(g => g.Id == w.Id);
 
           if (index > -1) {
             if (w.crud === 'delete') {
@@ -258,91 +263,28 @@ export default defineComponent({
       }
     });
 
-    loginViewModel.GetUser().then((user) => {
-      if (loginViewModel.hasSignalConnection == true) {
-        console.log('refresh');
-        loginViewModel.refreshonServer(user).then((g) => {
-          if (g.error && g.error.length > 0) {
-            var v = this.reload(user);
-          }
-        });
-      } else {
-        this.reload(user);
-      }
-    });
+
   },
 
   setup() {
     const $q = useQuasar();
 
+
     const today = new Date();
     const blankWhatsup = ref({});
-    const actionWhatsup = ref({});
+    const connection = ref(<HubConnection>{});
     const actionTopnews = ref({});
-    const msg = '';
+
     const iconWidth = 25;
     const imageWidth = 50;
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    if (loginViewModel == undefined) throw new Error('inject Error loginViewModel');
 
-    return {
-      today,
-      iconWidth,
-      imageWidth,
-      blankWhatsup,
-      actionWhatsup,
-      actionTopnews,
-    };
-  },
-  data() {
-    return {
-      msg: 'Whatsup',
-      canNew: false,
-      kursprediction: store.getters.kursprediction,
-      kurstypen: store.getters.kurstypen,
-      toggledwhatsup: new Array<IWhatsup>(),
-      kursetoggled: new Array<KursTypObject>(),
-      user: store.getters.user,
-    };
-  },
-  computed: {
-    topnews: {
-      get() {
-        return store.getters.topnews;
-      },
 
-      set(arr: Array<IWhatsup>) {
-        store.commit('topnews', arr);
-      },
-    },
-    termine: {
-      get() {
-        return store.getters.termine;
-      },
+    const user = reactive(store.getters.user);
 
-      set(arr: Array<Iappointment>) {
-        store.commit('termine', arr);
-      },
-    },
-    viewmodel: {
-      get() {
-        return store.getters.whatsups;
-      },
+    function reload(user: IUser) {
 
-      set(arr: Array<IWhatsup>) {
-        store.commit('whatsups', arr);
-      },
-    },
-  },
-
-  methods: {
-    onLeft({ details }) {
-      var t = details;
-      var ts = t();
-    },
-
-    onRight({ details }) {
-      this.transitionEnd(details, 1);
-    },
-    reload: (user: IUser) => {
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -384,7 +326,109 @@ export default defineComponent({
             error: e,
           });
         });
+    }
+
+    loginViewModel.GetUser().then((user) => {
+
+
+      if (loginViewModel.hasSignalConnection == true) {
+
+        console.log('refresh');
+        loginViewModel.refreshonServer(user).then((g) => {
+          if (g.error && g.error.length > 0) {
+            var v = reload(user);
+          }
+        }).catch(e => {
+          // try again
+          loginViewModel.initSignal(user.token).then(c => {
+            connection.value = c;
+            loginViewModel.hasSignalConnection = true;
+          }
+          );
+        })
+      } else {
+        loginViewModel.initSignal(user.token).then(c => {
+          connection.value = c;
+          loginViewModel.hasSignalConnection = true;
+        }
+        );
+        console.debug(loginViewModel.connection.state);
+        reload(user);
+      }
+    }).catch(e => {
+      router.push('/login').then(l => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Login ist jetzt nötig',
+          error: new Error('Fehler beim Starten'),
+          type: InfoType.warning
+        });
+      })
+    })
+    return {
+      today,
+      iconWidth,
+      imageWidth,
+      blankWhatsup,
+      actionTopnews,
+      user, loginViewModel,
+      connection
+    };
+  },
+  data() {
+    return {
+      msg: 'Whatsup',
+      canNew: false,
+      kursprediction: store.getters.kursprediction,
+      kurstypen: store.getters.kurstypen,
+      toggledwhatsup: new Array<IWhatsup>(),
+      kursetoggled: new Array<KursTypObject>(),
+
+
+    };
+  },
+  computed: {
+    topnews: {
+      get() {
+        return store.getters.topnews;
+      },
+
+      set(arr: Array<IWhatsup>) {
+        store.commit('topnews', arr);
+      },
     },
+    termine: {
+      get() {
+        return store.getters.termine;
+      },
+
+      set(arr: Array<Iappointment>) {
+        store.commit('termine', arr);
+      },
+    },
+    viewmodel: {
+      get() {
+        return store.getters.whatsups;
+      },
+
+      set(arr: Array<IWhatsup>) {
+        store.commit('whatsups', arr);
+      },
+    },
+  },
+
+  methods: {
+    getImage(item: IWhatsup): string {
+      return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
+    },
+    onLeft({ details }) {
+      var t = details;
+      var ts = t();
+    },
+
+    onRight({ details }) {
+      this.transitionEnd(details, 1);
+    },
+
 
     formatDateToTime(date: Date): string {
       try {
@@ -433,9 +477,9 @@ export default defineComponent({
           dataService
             .get<IBaseResult>(
               'Service/UpdateFieldValuebyBaseId/' +
-                item.base_id +
-                '/Datum/' +
-                nextday.toLocaleDateString('de-DE')
+              item.base_id +
+              '/Datum/' +
+              nextday.toLocaleDateString('de-DE')
             )
             .then((d) => {
               if (d.error) {
@@ -457,9 +501,9 @@ export default defineComponent({
                 dataService
                   .get<IBaseResult>(
                     'Service/UpdateFieldValuebyBaseId/' +
-                      item.base_id +
-                      '/BisDatum/' +
-                      nextbis.toLocaleDateString('de-DE')
+                    item.base_id +
+                    '/BisDatum/' +
+                    nextbis.toLocaleDateString('de-DE')
                   )
                   .then((er) => {
                     //ok bis auch geändert
@@ -477,18 +521,16 @@ export default defineComponent({
       }
     },
 
-    transitionEnd(event): void {
-      var item = this.actionWhatsup as IWhatsup;
-      var side = event.slide == 'right' ? 0 : 2;
+    transitionEnd(event, item): void {
+
+      var side = event.side == 'right' ? 2 : 0;
       try {
-        this.user = this.user || store.getters.user;
-        if (
-          (item &&
-            item.Typ != undefined &&
-            item.Typ.toLowerCase() == 'whatsup') ||
+        if ((item && item.Typ != undefined &&
+          item.Typ.toLowerCase() == 'whatsup') ||
           item.Typ.toLowerCase() == 'mail'
         ) {
           if (side == 0) {
+
             // wurde ganz nach rechts
             dataService.InitbyToken(this.user.token);
             dataService
@@ -600,8 +642,11 @@ export default defineComponent({
       }
     },
 
-    goto(url: string): void {
-      window.open(url, '_blank', 'noreferrer');
+    goto(item: any): void {
+      var url = item.Url;
+      if (url) {
+        window.open(url, '_v', 'noreferrer');
+      }
     },
 
     toggledKurs(item: KursTypObject): boolean {
@@ -656,7 +701,11 @@ export default defineComponent({
     },
 
     edit(baseid: number): void {
-      router.push('/dyn/' + baseid + '/update/record');
+      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
+
+      window.open(url, '_v', 'noreferrer');
+
+      // goto(dataService.baseurl + '/dyn/' + baseid + '/update/record');
     },
 
     getTimeClass(item: Iappointment): string {
@@ -683,7 +732,7 @@ export default defineComponent({
             datatime.getTime() > todaytimevor15min.getTime() &&
             todaytimenach15min.getTime() > datatime.getTime()
           ) {
-            return 'alert alert-success ';
+            return 'bg-success ';
           }
         }
       } catch (e) {
@@ -698,18 +747,19 @@ export default defineComponent({
 
     termineClass(item: Iappointment): string {
       if (!item) return '';
-      if (item.crud == 'update') return 'alert alert-info';
-      if (item.crud == 'create') return 'alert alert-success';
-      if (item.crud == 'delete') return 'alert alert-warning';
-      if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
-      if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
+      if (item.crud == 'update') return 'bg-info';
+      if (item.crud == 'create') return 'bg-success';
+      if (item.crud == 'delete') return 'bg-warning';
+      if (item.ergebnis == 'abgesagt') return 'bg-warning';
+      if (item.ergebnis == 'verschoben') return 'bg-amber';
+      if (item.ergebnis == 'wunderbar') return 'bg-secondary';
       return this.getTimeClass(item);
     },
 
     classTopnews(item: IWhatsup): string {
       if (!item) return '';
-      if (item.crud == 'update') return 'alert alert-info';
-      if (item.crud == 'create') return 'alert alert-primary';
+      if (item.crud == 'update') return 'bg-info';
+      if (item.crud == 'create') return 'bg-grey-1';
       return '';
     },
 

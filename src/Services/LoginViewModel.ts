@@ -41,10 +41,11 @@ import { InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
-import { T } from 'app/dist/spa/assets/index.eedaffeb';
+import { E } from 'app/dist/spa/assets/index.8382b3c1';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
+  timestamp: number;
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
       return Promise.resolve(store.state.picture);
@@ -63,7 +64,7 @@ export default class LoginViewModel extends BaseService {
     return promise;
   }
 
-  baseurl: string;
+  
 
   emails: IEmail[];
 
@@ -99,7 +100,6 @@ export default class LoginViewModel extends BaseService {
         this.data.get<any>('Service/logout').then(
           (token) => {
             indedbService.db().then((d) => {
-
               const request = indedbService.deleteDB();
               request.onsuccess = this.logoutsucessevent;
               request.onerror = this.logouterrorevent;
@@ -149,11 +149,12 @@ export default class LoginViewModel extends BaseService {
 
   constructor() {
     super();
+    this.timestamp = new Date().getUTCMilliseconds();
     this.email = '';
     this.psw = '';
     this.encryptcode = '';
     this.title = 'Login';
-    this.baseurl = '';
+
     this.naventries = Array<INav>();
     this.connection = <HubConnection>{};
 
@@ -161,12 +162,39 @@ export default class LoginViewModel extends BaseService {
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
+    router
+      .isReady()
+      .then((r) => {
+        this.GetUser().then((user) => {
+          this.TryLoginwithToken(user.token)
+            .then((user) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: '',
+                type: InfoType.finished,
+              });
+            })
+            .catch((e) => {
+              router.push('/login');
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Noch nicht angemeldet....',
+                error: e,
+                type: InfoType.Login,
+              });
+            });
+        });
+      })
+      .catch((e) => {
+        router.push('/login');
+      });
+
     router.beforeEach((to, from, next) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
           .then((us) => {
             this.user = us;
-            this.user.token = to.query.token.toString();
+            if (to.query && to.query.token) {
+              this.user.token = to.query.token.toString();
+            }
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Hi ' + us.name,
               error: '',
@@ -402,12 +430,9 @@ export default class LoginViewModel extends BaseService {
               .then((db) => {
                 db.put('Login', u)
                   .then((q) => {
-                    this.hasSignalConnection = false;
-                    this.initSignal(token);
                     this.createNaventries(u);
                     this.getTypen(token);
                     db.close();
-
                     resolve(u);
                   })
                   .catch((r) => {
@@ -466,8 +491,6 @@ export default class LoginViewModel extends BaseService {
             });
         })
         .catch((e) => {
-          // router.push('/login');
-          // router.push({ path: '/login', query: { to: tourl }});
           reject(e);
         });
     });
@@ -484,7 +507,6 @@ export default class LoginViewModel extends BaseService {
         },
         (e) => {
           console.debug(`could not start refresh ${e}`);
-          this.initSignal(user.token);
           return <IBaseResult>{
             error: e.Exception,
             message: 'Fehler Aktualisieren der Meldungen',
@@ -493,10 +515,7 @@ export default class LoginViewModel extends BaseService {
       );
   }
 
-  initSignal(token: string): void {
-    this.connection = <HubConnection>{};
-    this.connection = dataService.CreateConnection(token);
-
+  hookEvents(): void {
     this.connection.on('updateKursinfos', (details: ITopNew[]) => {
       details.forEach((w) => {
         w.Typ = 'kursinfo';
@@ -514,7 +533,7 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.connection.on('updateTopNews', (details: ITopNew[]) => {
-      // console.debug("event topnews " + JSON.stringify(details))
+      console.debug('event topnews ' + JSON.stringify(details));
       details.forEach((w) => {
         globalTopNewsReceiveService.sendMessage(<ITopNew>w);
       });
@@ -525,6 +544,7 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
+      console.debug('event whatsups ' + JSON.stringify(details));
       globalWhatsUpService.sendMessage(details);
     });
 
@@ -537,13 +557,19 @@ export default class LoginViewModel extends BaseService {
     this.connection.on('updateTermine', (details: Iappointment[]) => {
       globalAppointmentService.sendMessage(<Iappointment[]>details);
     });
+  }
 
-    this.connection
+  initSignal(token: string): Promise<HubConnection> {
+    this.connection = <HubConnection>{};
+    this.connection = dataService.CreateConnection(token);
+    this.hookEvents();
+    return this.connection
       .start()
       .then((g: any) => {
         // globalInfoService.sendMessage(        <IInfo> { msg:  "hub connected " + this.connection.state.toString(),        type : InfoType.info });
         console.debug(`hub started ${this.connection.state.toString()}`);
         this.hasSignalConnection = true;
+        return this.connection;
       })
       .catch((g) => {
         this.hasSignalConnection = false;
@@ -552,6 +578,7 @@ export default class LoginViewModel extends BaseService {
           error: `hub fails ${g.toString()}`,
           type: InfoType.debug,
         });
+        return this.connection;
       });
   }
 
@@ -576,7 +603,9 @@ export default class LoginViewModel extends BaseService {
               store.dispatch('user', this.user);
               this.createNaventries(this.user);
               this.getTypen(this.user.token);
-              this.initSignal(this.user.token);
+              this.initSignal(this.user.token).then((c) => {
+                this.connection = c;
+              });
 
               if (result) {
                 const value = dbservice
@@ -696,5 +725,3 @@ export default class LoginViewModel extends BaseService {
       });
   }
 }
-
-export const loginViewModel = new LoginViewModel();
