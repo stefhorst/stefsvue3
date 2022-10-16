@@ -1,6 +1,6 @@
 <template>
   <Intro></Intro>
-  <div class="q-pa-md q-gutter-md fixed-center" style="width: 90%">
+  <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
@@ -11,15 +11,13 @@
         </div>
 
         <div class="row">
-          <q-input label="Passwort" v-model="viewmodel.psw"  style="width: 100%" v-on:keyup.enter="viewmodel.onLogin($event, to)" class=""
-            id="PasswordBox" type="password" />
+          <q-input label="Passwort" v-model="viewmodel.psw" style="width: 100%"
+            v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
         </div>
         <br />
-        <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">
-          Anmelden
-        </q-btn>
-        <q-btn class="" v-on:click="viewmodel.onClose()"> Abmelden </q-btn>
-        <q-btn class="" v-on:click="viewmodel.goback()"> zurück </q-btn>
+        <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
+        <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
+        <q-btn class="" v-on:click="viewmodel.goback()">Zurück</q-btn>
       </q-card-section>
       <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
         <q-card-section class="row">
