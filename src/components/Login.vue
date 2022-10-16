@@ -7,11 +7,11 @@
     <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
       <q-card-section>
         <div class="row">
-          <q-input label="Email" v-model="viewmodel.email" style="width: 40%" class="" id="Email" type="email" />
+          <q-input label="Email" v-model="viewmodel.email" style="width: 100%" class="" id="Email" type="email" />
         </div>
 
         <div class="row">
-          <q-input label="Passwort" v-model="viewmodel.psw" v-on:keyup.enter="viewmodel.onLogin($event, to)" class=""
+          <q-input label="Passwort" v-model="viewmodel.psw"  style="width: 100%" v-on:keyup.enter="viewmodel.onLogin($event, to)" class=""
             id="PasswordBox" type="password" />
         </div>
         <br />
@@ -19,6 +19,7 @@
           Anmelden
         </q-btn>
         <q-btn class="" v-on:click="viewmodel.onClose()"> Abmelden </q-btn>
+        <q-btn class="" v-on:click="viewmodel.goback()"> zurück </q-btn>
       </q-card-section>
       <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
         <q-card-section class="row">

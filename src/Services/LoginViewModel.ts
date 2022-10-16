@@ -64,7 +64,7 @@ export default class LoginViewModel extends BaseService {
     return promise;
   }
 
-  
+
 
   emails: IEmail[];
 
@@ -679,6 +679,10 @@ export default class LoginViewModel extends BaseService {
 
   AllowSaveEnccryptCode() {
     return this.hasPermission('AllowSaveEnccryptCode');
+  }
+
+  goback() {
+    window.history.back();
   }
 
   onClose() {

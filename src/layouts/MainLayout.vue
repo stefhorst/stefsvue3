@@ -14,19 +14,17 @@
             </q-item>
           </template>
         </q-select>
-        <q-checkbox v-model="loggedin" @mouseover="toggleMenu">
-          <q-tooltip left> Klick Services</q-tooltip>
-          <q-menu v-if="loggedin && toggleMenu">
+        <q-checkbox v-model="loggedin">
+          <q-menu rounded class="bg-grey-2">
             <q-list>
-              <q-item>
-                <q-btn dense class="full-width" @click="link('/service')" rounded>Service
-                </q-btn>
-              </q-item>
               <q-item>
                 <q-btn dense class="full-width" color="secondary" @click="link('/login')" rounded>Login
                 </q-btn>
               </q-item>
-
+              <q-item>
+                <q-btn dense class="full-width" @click="link('/service')" rounded>Service
+                </q-btn>
+              </q-item>
               <q-item>
                 <q-btn dense class="full-width" @click="logout" rounded>LogOut
                 </q-btn>
@@ -88,7 +86,7 @@ export default defineComponent({
   },
   setup() {
     const options = ref(stringOptions);
-    const toggleMenu = ref(false);
+    const toggleMenu = ref(true);
 
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined) throw new Error('inject Error loginViewModel');
