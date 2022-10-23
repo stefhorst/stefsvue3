@@ -3,9 +3,9 @@
     <q-header elevated>
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
-        <q-toolbar-title> Stefs App </q-toolbar-title>
+        <q-toolbar-title> Stefs </q-toolbar-title>
         <q-select class="bg-white" filled v-model="model" hide-selected use-input fill-input input-debounce="0"
-          :options="options" @filter="filterFn" style="width: 30%">
+          :options="options" @filter="filterFn" style="min-width: 50%">
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-grey">
@@ -14,7 +14,7 @@
             </q-item>
           </template>
         </q-select>
-        <q-checkbox v-model="loggedin">
+        <q-checkbox :modelValue="loggedin">
           <q-menu rounded class="bg-grey-2">
             <q-list>
               <q-item>
@@ -33,7 +33,7 @@
           </q-menu>
         </q-checkbox>
       </q-toolbar>
-      <!-- <Intro></Intro> -->
+      <Intro></Intro>
     </q-header>
 
     <q-drawer v-model="leftDrawerOpen" bordered>
@@ -62,10 +62,12 @@
 </template>
 
 <script lang="ts">
-import Router from 'src/router';
+
+import router from 'src/router';
 import { dataService } from 'src/Services/DataServices';
 import LoginViewModel from 'src/Services/LoginViewModel';
-import { defineComponent, inject, provide, ref } from 'vue';
+import Intro from 'src/components/Intro.vue';
+import { defineComponent, inject, ref } from 'vue';
 
 const stringOptions = [
   'Google',
@@ -77,6 +79,7 @@ const stringOptions = [
 ];
 
 export default defineComponent({
+  components: { Intro },
   name: 'MainLayout',
   data() {
     return {
@@ -118,9 +121,7 @@ export default defineComponent({
       this.leftDrawerOpen = false;
     },
     logout(event: any) {
-
       this.loginViewModel.logOut();
-      this.toggleLeftDrawer();
     },
     toggleLeftDrawer() {
       this.leftDrawerOpen = !this.leftDrawerOpen;
@@ -128,12 +129,11 @@ export default defineComponent({
     goto(urlrel: string): void {
       var url = dataService.v_baseurl + urlrel;
       window.open(url, '_v', 'noreferrer');
-
       // goto(dataService.baseurl + '/dyn/' + baseid + '/update/record');
     },
     link(link: string): void {
-      Router.push(link);
-      this.toggleLeftDrawer();
+      router.push(link);
+      this.leftDrawerOpen = false;
     },
   },
 });

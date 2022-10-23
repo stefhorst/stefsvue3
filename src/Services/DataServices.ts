@@ -37,7 +37,7 @@ export default class DataServices extends BaseService implements IDataServices {
       process.env.NODE_ENV === 'production'
         ? 'https://m.stefhorst.de/core/stefshub'
         : '/stefshub';
-        
+
     return new HubConnectionBuilder()
       .withUrl(`${url}?Token=${token}`, {
         accessTokenFactory: () => this.gettoken(),

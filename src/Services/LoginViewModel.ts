@@ -64,8 +64,6 @@ export default class LoginViewModel extends BaseService {
     return promise;
   }
 
-
-
   emails: IEmail[];
 
   logoutsucessevent(logoutevent: Event): void {
@@ -113,6 +111,7 @@ export default class LoginViewModel extends BaseService {
           (e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Error Logging out',
+              type: InfoType.error,
               error: e,
             });
           }
@@ -121,6 +120,7 @@ export default class LoginViewModel extends BaseService {
       (e) => {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Error while Logging out',
+          type: InfoType.error,
           error: e,
         });
       }
@@ -586,6 +586,7 @@ export default class LoginViewModel extends BaseService {
     try {
       console.info(`onlogin to  ${to}`);
       const dbservice = indedbService;
+
       this.title = 'Log in';
       this.data.Init(this.email, this.psw);
 
