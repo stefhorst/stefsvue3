@@ -372,8 +372,7 @@ export interface IUser {
 }
 
 export class ErrorReponse {
-  public ErrorReponse() {
-
+  constructor () {
   }
   public status: any;
   public statusText: any
