@@ -4,7 +4,7 @@
   <div class="q-pa-sm">
 
     <q-list bordered separator>
-      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event,   item)">
+      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event, item)">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
@@ -17,12 +17,12 @@
           <q-item-section>
             <q-item-label>{{ item.titel }}</q-item-label>
 
-            <q-item-label caption> {{   item.ort   }}&ensp;{{ item.strdate   }}&ensp;{{ item.zeit }}</q-item-label>
+            <q-item-label caption> {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{ item.zeit }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
 
-      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event,   item)">
+      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
@@ -39,7 +39,8 @@
         </q-item>
       </q-slide-item>
 
-      <q-slide-item @action="transitionEnd($event,   item)" v-for="item in topnews" :key="item.Id" v-model="actionTopnews">
+      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id"
+        v-model="actionTopnews">
         <template v-slot:right>
           <q-icon name="alarm" />
         </template>
@@ -699,11 +700,14 @@ export default defineComponent({
     },
 
     edit(baseid: number): void {
-      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
 
-      window.open(url, '_v', 'noreferrer');
+      router.push('/dyn/' + baseid + '/update/record');
 
-      // goto(dataService.baseurl + '/dyn/' + baseid + '/update/record');
+      // var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
+
+      // window.open(url, '_v', 'noreferrer');
+
+      // router.push('/dyn/' + baseid + '/update/record');
     },
 
     getTimeClass(item: Iappointment): string {
