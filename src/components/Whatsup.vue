@@ -42,7 +42,6 @@
         <template v-slot:right>
           <q-icon name="alarm" />
         </template>
-
         <q-item clickable @click="goto(item)">
           <q-item-section avatar>
             <q-avatar>

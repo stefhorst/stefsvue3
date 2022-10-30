@@ -1,10 +1,21 @@
-import { RouteRecordRaw } from 'vue-router';
+import {
+  RouteLocationPathRaw,
+  RouteRecordRaw,
+  RouteRecordRedirectOption,
+} from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
+    redirect: undefined,
     component: () => import('layouts/MainLayout.vue'),
-    children: [{ path: '', component: () => import('components/Whatsup.vue') }],
+    children: [
+      {
+        
+        path: '',
+        component: () => import('components/Whatsup.vue'),
+      },
+    ],
   },
   {
     path: '/login',

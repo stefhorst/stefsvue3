@@ -41,7 +41,7 @@ export interface IKurs {
 export interface IFullTextBase {
   keyword: string;
   // Suchtext
-  search: string;
+  search: any;
   typnames: string[];
   base_id: number;
 }
@@ -49,7 +49,7 @@ export interface IFullTextBase {
 export interface IFullText extends IFullTextBase {
   searchtype: SearchType;
   description: string;
-  gif: string;
+  gif: any;
 }
 
 
