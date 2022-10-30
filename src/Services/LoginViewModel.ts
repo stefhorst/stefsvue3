@@ -64,8 +64,6 @@ export default class LoginViewModel extends BaseService {
     return promise;
   }
 
-
-
   emails: IEmail[];
 
   logoutsucessevent(logoutevent: Event): void {
@@ -100,6 +98,7 @@ export default class LoginViewModel extends BaseService {
         this.data.get<any>('Service/logout').then(
           (token) => {
             indedbService.db().then((d) => {
+              d.close();
               const request = indedbService.deleteDB();
               request.onsuccess = this.logoutsucessevent;
               request.onerror = this.logouterrorevent;
@@ -113,6 +112,7 @@ export default class LoginViewModel extends BaseService {
           (e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Error Logging out',
+              type: InfoType.error,
               error: e,
             });
           }
@@ -121,6 +121,7 @@ export default class LoginViewModel extends BaseService {
       (e) => {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Error while Logging out',
+          type: InfoType.error,
           error: e,
         });
       }
@@ -392,23 +393,28 @@ export default class LoginViewModel extends BaseService {
   /** Return des angemeldete Useers */
   public GetUser(): Promise<IUser> {
     return new Promise<IUser>((resolve, reject) => {
-      indedbService.db().then(
-        (d) => {
-          d.getAll('Login').then((users) => {
-            if (users.length > 0 && users[0].token) {
-              d.close();
-              resolve(users[0]);
-            } else {
-              reject(
-                new Error('User wurde nicht gefunden / nicht angemeldet. ?')
-              );
-            }
-          });
-        },
-        (e) => {
-          reject(e);
-        }
-      );
+      indedbService
+        .db()
+        .then(
+          (d) => {
+            d.getAll('Login')
+              .then((users) => {
+                if (users.length > 0 && users[0].token) {
+                  d.close();
+                  resolve(users[0]);
+                } else {
+                  reject(
+                    new Error('User wurde nicht gefunden / nicht angemeldet. ?')
+                  );
+                }
+              })
+              .catch((e) => reject(e));
+          },
+          (e) => {
+            reject(e);
+          }
+        )
+        .catch((e) => reject(e));
     });
   }
 
@@ -586,6 +592,7 @@ export default class LoginViewModel extends BaseService {
     try {
       console.info(`onlogin to  ${to}`);
       const dbservice = indedbService;
+
       this.title = 'Log in';
       this.data.Init(this.email, this.psw);
 
@@ -635,6 +642,7 @@ export default class LoginViewModel extends BaseService {
                       msg: 'Init db fails',
                       error: e,
                     });
+                    const request = indedbService.deleteDB();
                   });
               }
             })

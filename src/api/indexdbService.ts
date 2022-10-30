@@ -1,46 +1,55 @@
-
-import {
-  openDB, deleteDB, wrap, unwrap,
-} from 'idb';
+import { openDB, deleteDB, wrap, unwrap } from 'idb';
 
 class indexdbService {
-    version = 1;
+  version = 1;
 
-    name = 'stefsdb';
+  name = 'stefsdb';
 
-   
-    public deleteDB() {
-      return indexedDB.deleteDatabase(this.name);
-    }
-
-    public db() {
-      if (!('indexedDB' in window)) {
-        throw new Error('Browser does not support IndexedDB');
-      }
-
-      const db0 = openDB(this.name, this.version, {
-        upgrade(o, n, t) {
-          const store0 = o.createObjectStore('Login', {
-            keyPath: 'base_id',
-            autoIncrement: false,
-          });
-
-          const store2 = o.createObjectStore('Cache', {
-            keyPath: 'base_id',
-            autoIncrement: false,
-          });
-
-          const store3 = o.createObjectStore('Kennung', {
-            keyPath: 'base_id',
-            autoIncrement: false,
-          });
-        },
+  public clear() {
+    const db1 = openDB(this.name, this.version);
+    db1
+      .then((d) => {
+        d.clear('Login');
+        d.clear('Cache');
+        d.clear('Kennung');
+        d.close();
+      })
+      .catch((e) => {
+        console.debug(e);
       });
+  }
 
-      return db0;
+  public deleteDB() {
+    return indexedDB.deleteDatabase(this.name);
+  }
+
+  public db() {
+    if (!('indexedDB' in window)) {
+      throw new Error('Browser does not support IndexedDB');
     }
-}
 
+    const db0 = openDB(this.name, this.version, {
+      upgrade(o, n, t) {
+        const store0 = o.createObjectStore('Login', {
+          keyPath: 'base_id',
+          autoIncrement: false,
+        });
+
+        const store2 = o.createObjectStore('Cache', {
+          keyPath: 'base_id',
+          autoIncrement: false,
+        });
+
+        const store3 = o.createObjectStore('Kennung', {
+          keyPath: 'base_id',
+          autoIncrement: false,
+        });
+      },
+    });
+
+    return db0;
+  }
+}
 
 export const indedbService = new indexdbService();
 

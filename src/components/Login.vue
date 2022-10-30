@@ -6,14 +6,16 @@
     </div>
     <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
       <q-card-section>
-        <div class="row">
-          <q-input label="Email" v-model="viewmodel.email" style="width: 100%" class="" id="Email" type="email" />
-        </div>
+        <form>
+          <div class="row">
+            <q-input label="Email" v-model="viewmodel.email" style="width: 100%" class="" id="Email" type="email" />
+          </div>
 
-        <div class="row">
-          <q-input label="Passwort" v-model="viewmodel.psw" style="width: 100%"
-            v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
-        </div>
+          <div class="row">
+            <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%"
+                       v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
+          </div>
+        </form>
         <br />
         <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
         <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
@@ -82,7 +84,7 @@ export default defineComponent({
     if (this.$route.query && this.$route.query.token) {
       this.token = this.$route.query.token.toString();
     }
-    if (!this.viewmodel.user) return;
+    if (!this.viewmodel.user || !this.viewmodel.user.base_id) return;
     dataService
       .GetEncryptCode(this.viewmodel.user.base_id)
       .then((g) => {

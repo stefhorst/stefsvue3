@@ -10,7 +10,8 @@
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "test": "echo \"No test specified\" && exit 0",
     "installquasar": "start setup",
-    "devandroid": "quasar dev -m capacitor -T android"
+    "devandroid": "quasar dev -m capacitor -T android",
+    "buildandroid": "quasar build -m capacitor -T android"
   },
   "dependencies": {
     "@microsoft/signalr": "^6.0.9",
@@ -20,6 +21,7 @@
     "quasar": "^2.6.0",
     "vue": "^3.0.0",
     "vue-router": "^4.0.0",
+    "vue-webrtc": "^3.0.1",
     "vuex": "^4.0.2"
   },
   "devDependencies": {
@@ -32,7 +34,14 @@
     "eslint-config-prettier": "^8.1.0",
     "eslint-plugin-vue": "^9.0.0",
     "prettier": "^2.5.1",
-    "typescript": "^4.5.4"
+    "typescript": "^4.5.4",
+    "workbox-build": "^6.5.4",
+    "workbox-cacheable-response": "^6.5.4",
+    "workbox-core": "^6.5.4",
+    "workbox-expiration": "^6.5.4",
+    "workbox-precaching": "^6.5.4",
+    "workbox-routing": "^6.5.4",
+    "workbox-strategies": "^6.5.4"
   },
   "engines": {
     "node": "^18 || ^16 || ^14.19",
