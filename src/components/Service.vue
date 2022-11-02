@@ -1,54 +1,56 @@
 <template>
-  <div>
 
-      <b-card title="Service">
+  <q-card class="bg-green-2 text-dark  q-ma-xl " transition-show="fade" transition-hide="jump-up">
+    <q-btn class="q-px-xs q-py-xs bg-blue q-mr-xs" icon="arrow_left" /> Service
+    <q-card-section>
 
-        <b-row >
-          <b-col sm="3">Einstellungen</b-col>
-          <b-col sm="9">
-            <button :disabled="!viewmodel.canEinstellungen()" class="form-control" v-on:click="viewmodel.onEinstellungen()">Bearbeiten</button>
-          </b-col>
-        </b-row>
+      <div class="row">
+        <div class="col-3">Einstellungen</div>
+        <div class="col-3">
+          <q-btn :disabled="!viewmodel.canEinstellungen()" class="form-control bg-grey-2"
+            v-on:click="viewmodel.onEinstellungen()">Bearbeiten</q-btn>
+        </div>
+      </div>
 
-        <b-row v-if="viewmodel.canDataSave()">
-          <b-col sm="3">Daten sichern</b-col>
-          <b-col sm="9">
-            <button class="form-control" v-on:click="viewmodel.onDataSave()">Daten sichern</button>
-          </b-col>
-        </b-row>
+      <div class="row" v-if="viewmodel.canDataSave()">
+        <div class="col-3">Daten sichern</div>
+        <div class="col-9">
+          <q-btn class="form-control bg-grey-2" v-on:click="viewmodel.onDataSave()">Daten sichern</q-btn>
+        </div>
+      </div>
 
-        <b-row v-if="viewmodel.canNeuStart()">
-          <b-col sm="3">Neustart</b-col>
-          <b-col sm="9">
-            <button class="form-control" v-on:click="viewmodel.onNeuStart()">Server neu starten</button>
-          </b-col>
-        </b-row>
+      <div class="row" v-if="viewmodel.canNeuStart()">
+        <div class="col-3">Neustart</div>
+        <div class="col-9">
+          <q-btn class="form-control bg-grey-2" v-on:click="viewmodel.onNeuStart()">Server neu starten</q-btn>
+        </div>
+      </div>
 
-        <b-row v-if="viewmodel.canShowLog()">
-          <b-col sm="3">Log</b-col>
-          <b-col sm="9">
-            <button class="form-control" v-on:click="viewmodel.ongetLog()">Log</button>
-          </b-col>
-        </b-row>
+      <div class="row" v-if="viewmodel.canShowLog()">
+        <div class="col-3" sm="3">Log</div>
+        <div class="col-9" sm="9">
+          <q-btn class="form-control bg-grey-2" v-on:click="viewmodel.ongetLog()">Log</q-btn>
+        </div>
+      </div>
+    </q-card-section>
+  </q-card>
 
-      </b-card>
-
-  </div>
 </template>
 
-<script lang="ts" >
-import Vue from 'vue';
-// @ts-ignore
-import { loginViewModel } from '../Services/LoginViewModel.ts';
+<script lang="ts" >import { QCard } from 'quasar';
+import LoginViewModel from 'src/Services/LoginViewModel';
+import { defineComponent, inject } from 'vue';
 
-export default {
 
-  data() {
+export default defineComponent({
+
+  components: {},
+  name: 'Service',
+  setup() {
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
       viewmodel: loginViewModel,
     };
   },
-  name: 'service',
-  components: {},
-};
+});
 </script>

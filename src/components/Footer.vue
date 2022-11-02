@@ -9,7 +9,7 @@
 
 <script lang="ts"  >
 import { loginViewModel } from "../Services/LoginViewModel";
-// @ts-ignore
+
 import IInfo from "Service/Interfaces";
 import store from "../store";
 import { dataService } from "../Services/DataServices";

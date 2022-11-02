@@ -1,51 +1,33 @@
-// @ts-ignore
+
 <template>
   <div class="src">
-    <b-table
-      hover
-      :items="viewmodel"
-      striped
-      sortable
-      caption-top
-      selectable
-      select-mode="single"
-      responsive="sm"
-      :fields="fields"
-      @row-selected="onRowSelected"
-    >
-       <template v-slot:cell(Bild)="data">
-        <v-img width="100"  aspect-ratio="1.7"  left  v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
+    <b-table hover :items="viewmodel" striped sortable caption-top selectable select-mode="single" responsive="sm"
+      :fields="fields" @row-selected="onRowSelected">
+      <template v-slot:cell(Bild)="data">
+        <v-img width="100" aspect-ratio="1.7" left v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
       </template>
 
-       <template v-slot:cell(Text)="data">
-        <span v-html="data.item.Text">   </span>
+      <template v-slot:cell(Text)="data">
+        <span v-html="data.item.Text"> </span>
       </template>
 
-       <template   v-slot:cell(show_details)="row">
-        <b-button v-if="row.item.child"  variant="success" size="sm" @click="row.toggleDetails" class="mr-2">
-          {{ row.detailsShowing ? 'Hide' : 'Show'}} more
+      <template v-slot:cell(show_details)="row">
+        <b-button v-if="row.item.child" variant="success" size="sm" @click="row.toggleDetails" class="mr-2">
+          {{ row.detailsShowing ? 'Hide' : 'Show' }} more
         </b-button>
       </template>
 
       <template v-slot:row-details="row">
-        <b-table
-          v-if="row.item.child"
-          hover
-          :items="row.item.child.array"
-          :fields="row.item.child.columns"
-          caption-top
-          selectable
-          select-mode="single"
-          responsive="sm"
-          @row-selected="onRowSelected"
-        >
-        <template v-slot:cell(Bild)="data">
-        <v-img max-width="70" aspect-ratio="1.7" contain left v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
-      </template>
-       <template v-slot:cell(Text)="data">
-        <span v-html="data.item.Text">
-        </span>
-      </template>
+        <b-table v-if="row.item.child" hover :items="row.item.child.array" :fields="row.item.child.columns" caption-top
+          selectable select-mode="single" responsive="sm" @row-selected="onRowSelected">
+          <template v-slot:cell(Bild)="data">
+            <v-img max-width="70" aspect-ratio="1.7" contain left v-if="data.item.Bild" :lazy-src="data.item.Bild">
+            </v-img>
+          </template>
+          <template v-slot:cell(Text)="data">
+            <span v-html="data.item.Text">
+            </span>
+          </template>
 
         </b-table>
       </template>
@@ -92,7 +74,7 @@ export default class GridComponent extends Vue {
     //  router.push("/dyn/" + baseid + "/update");
   }
 
-  created(): void {}
+  created(): void { }
 
   mounted() {
     const typ = this.$route.params.typ.toString();
@@ -112,11 +94,11 @@ export default class GridComponent extends Vue {
         this.viewmodel = array;
         this.fields = cols;
         this.fields.push('show_details');
-      } else 
-         globalInfoService.sendMessage(<IInfo>{
+      } else
+        globalInfoService.sendMessage(<IInfo>{
           msg: `Typ nicht gefunden: ${typ}`,
           error: null, type: InfoType.info,
-        });{        
+        }); {
       }
     }
   }
