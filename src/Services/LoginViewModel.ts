@@ -42,10 +42,8 @@ import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
 
-
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
-
   timestamp: number;
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {

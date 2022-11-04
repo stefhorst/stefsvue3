@@ -69,7 +69,7 @@
 </template>
 
 <script>
-import { Swiper } from "swiper/swiper.cjs";
+import { Swiper } from 'swiper/swiper.cjs';
 
 export default {
   props: {
@@ -84,7 +84,7 @@ export default {
   methods: {
     terminzurückschieben() {
       this.$emit(
-        "transitionOK",
+        'transitionOK',
         this.thisitem,
         this.swiper.activeIndex,
         Number(this.terminzurück) * -1
@@ -92,7 +92,7 @@ export default {
     },
     terminvorschieben() {
       this.$emit(
-        "transitionOK",
+        'transitionOK',
         this.thisitem,
         this.swiper.activeIndex,
         this.terminvor
@@ -101,25 +101,25 @@ export default {
     isTermin() {
       if (!this.thisitem) return false;
       return (
-        this.thisitem.hasOwnProperty("zeit") &&
-        this.thisitem.hasOwnProperty("date")
+        this.thisitem.hasOwnProperty('zeit') &&
+        this.thisitem.hasOwnProperty('date')
       );
     },
     getOkText() {
       try {
-        if (!this.thisitem) return "";
+        if (!this.thisitem) return '';
         var item = this.thisitem;
-        if (item && item.hasOwnProperty("Typ")) {
-          if (item.Typ.toLowerCase() == "adresse") return "da geht nix...";
-          if (item.Typ.toLowerCase() == "topnews") return "...zur Seite";
+        if (item && item.hasOwnProperty('Typ')) {
+          if (item.Typ.toLowerCase() == 'adresse') return 'da geht nix...';
+          if (item.Typ.toLowerCase() == 'topnews') return '...zur Seite';
           // if (item.Typ.toLowerCase() == "whatsup") return "alles gut";
-        } else if (item.hasOwnProperty("zeit") && item.hasOwnProperty("date")) {
-          return new Date(item["date"]).toLocaleDateString();
+        } else if (item.hasOwnProperty('zeit') && item.hasOwnProperty('date')) {
+          return new Date(item['date']).toLocaleDateString();
         }
-        return "alles gut...";
+        return 'alles gut...';
       } catch (e) {
         console.debug(e);
-        return "... unbekannt";
+        return '... unbekannt';
       }
     },
     getDate(val) {
@@ -129,29 +129,29 @@ export default {
     },
     getAwayText() {
       try {
-        if (!this.thisitem) return "";
+        if (!this.thisitem) return '';
         var item = this.thisitem;
-        if (item && item.hasOwnProperty("Typ")) {
-          if (item.Typ.toLowerCase() == "adresse")
-            return "da geht nicht viel...";
-          if (item.Typ.toLowerCase() == "whatsup")
-            return "Als gelesen markieren";
-          if (item.Typ.toLowerCase() == "topnews") return "...zur Seite";
-        } else if (item.hasOwnProperty("zeit") && item.hasOwnProperty("date")) {
-          return new Date(item["date"]).toLocaleDateString();
+        if (item && item.hasOwnProperty('Typ')) {
+          if (item.Typ.toLowerCase() == 'adresse')
+            return 'da geht nicht viel...';
+          if (item.Typ.toLowerCase() == 'whatsup')
+            return 'Als gelesen markieren';
+          if (item.Typ.toLowerCase() == 'topnews') return '...zur Seite';
+        } else if (item.hasOwnProperty('zeit') && item.hasOwnProperty('date')) {
+          return new Date(item['date']).toLocaleDateString();
         }
-        return "... weg";
+        return '... weg';
       } catch (e) {
         console.debug(e);
-        return "... unbekannt";
+        return '... unbekannt';
       }
     },
   },
   data() {
     return {
-      tabclass: "swiper-slide tapenter",
-      tileheight: "100%",
-      tileheightLeft: "100%",
+      tabclass: 'swiper-slide tapenter',
+      tileheight: '100%',
+      tileheightLeft: '100%',
       side: 1,
       thisitem: this.item,
       terminzurück: 1,
@@ -167,22 +167,22 @@ export default {
       initialSlide: this.side,
       freeModeMomentumBounceRatio: 3,
       resistanceRatio: 0,
-      effect: "flip",
+      effect: 'flip',
       shortSwipes: false,
     });
     (this.swiper = swiper),
-      swiper.on("touchStart", function () {
-        this.tabclass = " swiper-slide tapenter";
+      swiper.on('touchStart', function () {
+        this.tabclass = ' swiper-slide tapenter';
       });
 
-    swiper.on("touchEnd", function () {
-      this.tabclass = "swiper-slide  ";
+    swiper.on('touchEnd', function () {
+      this.tabclass = 'swiper-slide  ';
     });
 
     // Event will be fired after transition
-    swiper.on("slideChangeTransitionEnd", function () {
+    swiper.on('slideChangeTransitionEnd', function () {
       if (swiper.realIndex != 1) {
-        self.$emit("transitionEnd", self.item, swiper.realIndex);
+        self.$emit('transitionEnd', self.item, swiper.realIndex);
         this.side = 1; // back
         swiper.activeIndex = 1;
         // this.destroy();

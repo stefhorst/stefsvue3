@@ -1,28 +1,30 @@
-
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable vue/no-unused-components -->
 <template>
   <div id="Footer">
-          <b-img-lazy center   v-if="picture" height="35"  @click="gotoIch()"  :src="picture"></b-img-lazy>
-          <div v-else>...</div>
+    <b-img-lazy center v-if="picture" height="35" @click="gotoIch()" :src="picture"></b-img-lazy>
+    <div v-else>...</div>
   </div>
 </template>
 
 
 <script lang="ts"  >
-import { loginViewModel } from "../Services/LoginViewModel";
+import  loginViewModel  from '../Services/LoginViewModel';
 
-import IInfo from "Service/Interfaces";
-import store from "../store";
-import { dataService } from "../Services/DataServices";
+import IInfo from 'Service/Interfaces';
+import store from '../store';
+import { dataService } from '../Services/DataServices';
 
 import {
   globalUserService, globalInfoService,
 
-} from "../Services/GlobalService";
+} from '../Services/GlobalService';
 
-import { Component, Vue } from "vue-property-decorator";
+import { Component, Vue } from 'vue-property-decorator';
 
 
-import { InfoType } from "@/Services/enums";
+import { InfoType } from '@/Services/enums';
 import router from '@/router';
 import { IBaseObjectResult, IUser } from '@/Services/Interfaces';
 
@@ -33,22 +35,22 @@ export default class Footer extends Vue {
 
   constructor() {
     super();
-    this._logo = "../assets/favicon.png";
-    this._pic = "";
+    this._logo = '../assets/favicon.png';
+    this._pic = '';
 
-    this.picture = "";
+    this.picture = '';
 
   }
 
   gotoIch(): void {
-    router.push("/dyn/" + this.user.base_id + "/update/Adresse");
+    router.push('/dyn/' + this.user.base_id + '/update/Adresse');
   }
   created(): void {
 
     globalUserService.getMessage().subscribe(user => {
       this.user = user;
 
-      var url = "Service/GetPicture";
+      var url = 'Service/GetPicture';
       dataService.InitbyToken(user.token);
       var promise = dataService
         .get<IBaseObjectResult>(url)
@@ -59,16 +61,14 @@ export default class Footer extends Vue {
         })
         .catch(r => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: "Bild gesucht und nicht gefunden... ",
+            msg: 'Bild gesucht und nicht gefunden... ',
             error: r
           });
         });
     });
-  }
 
 
-
-  GetPicture(): any {
+        GetPicture(): any {
     return require(this._logo);
   }
 

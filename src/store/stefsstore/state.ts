@@ -1,5 +1,5 @@
-import { KursTypObject } from "src/Services/enums";
-import { IEmail, IUser, IBaseObjectResult, IWhatsup, ITopNew, Iappointment, IDay, IKurs, IKursPrediction, IFullText } from "src/Services/Interfaces";
+import { KursTypObject } from 'src/Services/enums';
+import { IEmail, IUser, IBaseObjectResult, IWhatsup, ITopNew, Iappointment, IDay, IKurs, IKursPrediction, IFullText } from 'src/Services/Interfaces';
 
 export interface StateInterface {
   version: string;

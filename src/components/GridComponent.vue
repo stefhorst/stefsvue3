@@ -1,11 +1,13 @@
-
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div class="q-ma-md" >
-  <Titel title="Datenblatt"></Titel>
-  <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
-    wrap-cells @row-click="onRowSelected">
+  <div class="q-ma-md">
+    <Titel title="Datenblatt"></Titel>
+    <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
+      wrap-cells @row-click="onRowSelected">
 
-    <!--   <template v-slot:cell(Bild)="data">
+      <!--   <template v-slot:cell(Bild)="data">
         <v-img width="100" aspect-ratio="1.7" left v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
       </template>
 
@@ -34,8 +36,8 @@
         </b-table>
       </template> -->
 
-  </q-table>
-</div>
+    </q-table>
+  </div>
 </template>
 
 
@@ -63,7 +65,7 @@ export default defineComponent({
       msg,
       fields,
       pagination: ref({
-        rowsPerPage: 50
+        rowsPerPage: 15
       })
     }
   },

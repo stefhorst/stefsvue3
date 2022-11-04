@@ -27,14 +27,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IMedia, IMediaDynamic } from "@/Services/Interfaces";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue, IMedia, IMediaDynamic } from '@/Services/Interfaces';
 import {
   globalUpdateMediaService,
   globalUpdateDetailService
-} from "@/Services/GlobalService";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
+} from '@/Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
 import router from 'src/router';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
@@ -43,7 +43,7 @@ export default class PictureComponent extends BaseSubComponent {
 
   constructor() {
     super();
-    this.name = "PictureComponent";
+    this.name = 'PictureComponent';
     this.thismodel = <IStrDetailValue>{};
 
   }
@@ -68,7 +68,7 @@ export default class PictureComponent extends BaseSubComponent {
     getPicture(item: IMedia): string {
     try
     {
-      return item.link + (this.linkadd != undefined && this.linkadd.id == item.id && this.linkadd.query != undefined ? this.linkadd.query : "");
+      return item.link + (this.linkadd != undefined && this.linkadd.id == item.id && this.linkadd.query != undefined ? this.linkadd.query : '');
     } catch (e)
     {
       return item.link;
@@ -99,12 +99,12 @@ export default class PictureComponent extends BaseSubComponent {
 
   thismedias(): IMedia[] {
     if (!this.medias) return [];
-    return this.medias.filter(t => t.typ && t.typ.toLowerCase() == "picture");
+    return this.medias.filter(t => t.typ && t.typ.toLowerCase() == 'picture');
   }
   created() {
     globalUpdateMediaService.getMessage().subscribe(t => {
         var add = t.media as  IMediaDynamic ;
-        add.query = "?" + new Date().getMilliseconds().toString();
+        add.query = '?' + new Date().getMilliseconds().toString();
         this.linkadd = add;
 
     });

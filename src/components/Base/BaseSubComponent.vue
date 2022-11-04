@@ -1,11 +1,11 @@
 <template ></template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+import { Component, Prop, Vue } from 'vue-property-decorator';
 
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import { CrudType } from "@/Services/enums";
-import { IStrDetailValue, IStrValue } from "@/Services/Interfaces";
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import { CrudType } from '@/Services/enums';
+import { IStrDetailValue, IStrValue } from '@/Services/Interfaces';
 
 export interface IBaseSubComponent {
   showAction(field: IStrDetailValue): boolean;
@@ -22,7 +22,7 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
 
   constructor() {
     super();
-    this.name = "Component";
+    this.name = 'Component';
     this.canAction = false;
   }
 
@@ -38,15 +38,15 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
 
   public loadActionImage(): any {
     try {
-      return require("../../assets/gifs/advance.png");
+      return require('../../assets/gifs/advance.png');
     } catch (e) {
-      return "";
+      return '';
     }
   }
 
   getLabelText(model: IStrDetailValue): string {
 
-    return model ?  model.fieldname : "";
+    return model ?  model.fieldname : '';
 
   }
 
@@ -55,7 +55,7 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 
-    if ( field.visibility.toLowerCase().indexOf("hiddenlabel") > -1 &&   field.crud.toLowerCase() === "noedit"    )      return false;
+    if ( field.visibility.toLowerCase().indexOf('hiddenlabel') > -1 &&   field.crud.toLowerCase() === 'noedit'    )      return false;
     
 
     return true;
@@ -66,10 +66,10 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 
-    if (field.visibility.toLowerCase() === "hidden") return false;
+    if (field.visibility.toLowerCase() === 'hidden') return false;
 
     if (
-      field.visibility.toLowerCase().indexOf("hidden") > -1 &&
+      field.visibility.toLowerCase().indexOf('hidden') > -1 &&
       field.visibility.toLowerCase().indexOf(field.crud.toLowerCase()) > -1
     )
       return false;
@@ -98,7 +98,7 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
 
   showAction(field: IStrDetailValue): boolean {
     if (field == undefined || field.crud == undefined) return false;
-    if (field.valuetyp.toLowerCase() == "relation") return false;
+    if (field.valuetyp.toLowerCase() == 'relation') return false;
     if (field.crud == CrudType.create) return false;
     return this.canEdit(field);
   }
@@ -136,7 +136,7 @@ export default class BaseSubComponent extends Vue implements IBaseSubComponent {
 
   mounted()
   {
-      this.$emit("childRefs", this.$refs);
+      this.$emit('childRefs', this.$refs);
   }
 }
 </script>

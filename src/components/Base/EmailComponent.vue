@@ -27,13 +27,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IEmail } from "@/Services/Interfaces";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import { loginViewModel } from "@/Services/LoginViewModel";
-import { CrudType } from "@/Services/enums";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue, IEmail } from '@/Services/Interfaces';
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import { loginViewModel } from '@/Services/LoginViewModel';
+import { CrudType } from '@/Services/enums';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
 import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
@@ -42,7 +42,7 @@ export default class EmailComponent extends BaseSubComponent {
   Id: number;
   constructor() {
     super();
-    this.name = "EmailComponent";
+    this.name = 'EmailComponent';
 
     this.thismodel = <IStrDetailValue>{};
     this.selectedemail = {};
@@ -55,12 +55,12 @@ CanEmailEdit(model: IStrDetailValue) : boolean
 {
   return true;
   if (model == undefined) return false;
-  if (model.typname.toLowerCase() == "whatsup")
+  if (model.typname.toLowerCase() == 'whatsup')
   {
-      if (model.crud == "create") return true;
+      if (model.crud == 'create') return true;
       return this.emails.filter(t=> t.email == model.strvalue).length > 0;
   }
-  var result =  model.crud != "noedit"  ;
+  var result =  model.crud != 'noedit'  ;
   if (!result)
   {
       return this.emails.filter(t=> t.email == model.strvalue).length > 0;
@@ -71,7 +71,7 @@ CanEmailEdit(model: IStrDetailValue) : boolean
 
 
   getHint(e: IEmail): string {
-    if (!this.emails)  return "";
+    if (!this.emails)  return '';
     var email = e.email == undefined ? <any>e : e.email;
     var filtertxte = this.emails.filter(t => t.email == email);
     if (filtertxte.length > 0) return filtertxte[0].name;

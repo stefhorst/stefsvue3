@@ -13,7 +13,7 @@
         <v-combobox v-model="autovalue" :ref="'ref' + thismodel.id.toString()"
           :id="'actionimage' + thismodel.id.toString()" :items="entries" :loading="isLoading" item-text="search"
           item-value="search" :readonly="!canEdit(thismodel)" attach allow-overflow @change="onUpdate(autovalue)"
-          @input="inputValue()" :search-input.sync="strsearch" color="white" :return-object="true"></v-combobox>
+          @input="inputValue()" v-model:search-input="strsearch" color="white" :return-object="true"></v-combobox>
       </b-input-group>
     </b-form-group>
     <ActionComponent :showAction="canAction" :model="thismodel" />
@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
+import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
 import {
   IStrDetailValue,
   IStrValue,
@@ -30,15 +30,15 @@ import {
   IFullTextBase,
   IInfo,
   IUser
-} from "@/Services/Interfaces";
+} from '@/Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService
-} from "@/Services/GlobalService";
-import { InfoType, CrudType } from "@/Services/enums";
-import ActionComponent from "./ActionComponent.vue";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import { dataService } from "@/Services/DataServices";
+} from '@/Services/GlobalService';
+import { InfoType, CrudType } from '@/Services/enums';
+import ActionComponent from './ActionComponent.vue';
+import BaseSubComponent from './BaseSubComponent.vue';
+import { dataService } from '@/Services/DataServices';
 import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
@@ -48,15 +48,15 @@ export default class AutoCompleteComponent extends BaseSubComponent {
   entries: IFullText[];
   isLoading: any;
   descriptionLimit: any;
-  private strsearch: string = "";
+  private strsearch = '';
   thismodels: any;
   thismodel: IStrDetailValue;
   user = <IUser>{};
-  isactivated : boolean = false;;
+  isactivated  = false;;
 
   constructor() {
     super();
-    this.name = "AutoCompleteComponent";
+    this.name = 'AutoCompleteComponent';
     this.canAction = false;
 
     this.thismodel = <IStrDetailValue>{};
@@ -67,12 +67,12 @@ export default class AutoCompleteComponent extends BaseSubComponent {
 
   onUpdate(model: any) {
     if (this.canUpdate(this.thismodel)) {
-      if (this.thismodel.valuetyp.toLowerCase() == "innerlink") {
+      if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
         if (model.base_id == undefined) {
           globalInfoService.sendMessage(<IInfo>{
-            msg: "Bitte auch eine Verknüpfung auswählen.. nicht wahr.",
+            msg: 'Bitte auch eine Verknüpfung auswählen.. nicht wahr.',
             type: InfoType.warning,
-            error: "Link unbekannt"
+            error: 'Link unbekannt'
           });
         } else {
           this.thismodel.crud = CrudType.updatechildbaseid;
@@ -96,14 +96,14 @@ inputValue()
   {
       switch(this.thismodel.fieldname.toLowerCase())
       {
-          case "ort":
-             this.onPropertyChanged("");
+          case 'ort':
+             this.onPropertyChanged('');
       }
   }
 }
 
 
-  @Watch("strsearch")
+  @Watch('strsearch')
   onPropertyChanged(value: any) {
 
 
@@ -116,11 +116,11 @@ inputValue()
     if (this.isLoading) return;
 
     this.isLoading = true;
-    var url = "Service/GetAutoCompleteValues";
+    var url = 'Service/GetAutoCompleteValues';
 
     dataService.InitbyToken(this.user.token);
 
-    this.thismodel.filter = !value ? "" : value;
+    this.thismodel.filter = !value ? '' : value;
     dataService
       .post<IStrDetailValue, IFullText[]>(url, this.thismodel)
       .then(res => {
@@ -129,7 +129,7 @@ inputValue()
       })
       .catch(err => {
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Werte zum vervollständigen konnten nicht geholt werden.",
+          msg: 'Werte zum vervollständigen konnten nicht geholt werden.',
           type: InfoType.warning,
           error: err
         });

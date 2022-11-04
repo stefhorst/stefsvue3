@@ -1,6 +1,6 @@
 <template>
   <div class="bg-grey-1" >
-  <q-btn @click="viewmodel.goback()" class="q-px-xs q-py-xs bg-blue q-mr-xs" icon="arrow_left"> </q-btn>
+  <q-btn @click="viewmodel.goback()" class="q-px-xs q-py-xs bg-blue-3 q-mr-xs" icon="arrow_left"> </q-btn>
   <span style="color:blue, text-weight: bold; font-size: bigger;">{{ title }} </span>
 </div>
 </template>

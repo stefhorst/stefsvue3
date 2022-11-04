@@ -105,12 +105,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue } from "@/Services/Interfaces";
-import { InfoType, CrudType } from "@/Services/enums";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue } from '@/Services/Interfaces';
+import { InfoType, CrudType } from '@/Services/enums';
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
 export default class AskaQuestionComponent extends BaseSubComponent {
@@ -121,7 +121,7 @@ export default class AskaQuestionComponent extends BaseSubComponent {
 
   constructor() {
     super();
-    this.name = "AskaQuestionComponent";
+    this.name = 'AskaQuestionComponent';
     this.labelcols = 2;
     this.textarearows = 2;
     this.thisshowLabel = true;

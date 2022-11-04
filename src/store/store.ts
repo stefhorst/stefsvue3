@@ -103,7 +103,7 @@ export default new Vuex.Store({
     },
     days(context, ds: Array<IDay>) {
       context.commit('days', ds);
-      console.debug("commit days");
+      console.debug('commit days');
     }
     ,
     day(context, w: Iappointment) {
@@ -117,20 +117,20 @@ export default new Vuex.Store({
 
             if (index > -1) {
               // days[indexday].appointments, 0, w);
-              if (w.crud == "delete") {
+              if (w.crud == 'delete') {
                 days[indexday].appointments.splice(index, 1);
                 return;
 
               } else {
                 days[indexday].appointments[index] = w;
                 // days[indexday].appointments[index] = w;
-                 console.debug("update Termin im Kalender" + JSON.stringify(w) );
+                 console.debug('update Termin im Kalender' + JSON.stringify(w) );
                  return;
               }
 
             } else {
               if ( new Date(day.date) == new Date(w.date)) {
-              if ( !w.crud ||  w.crud == "create" ) {
+              if ( !w.crud ||  w.crud == 'create' ) {
                 days[indexday].appointments.unshift(w);
                 return;
               }

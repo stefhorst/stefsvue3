@@ -65,18 +65,18 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue } from "@/Services/Interfaces";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import { CrudType } from "@/Services/enums";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue } from '@/Services/Interfaces';
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import { CrudType } from '@/Services/enums';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
 export default class UriComponent extends BaseSubComponent {
   constructor() {
     super();
-    this.name = "UrlComponent";
+    this.name = 'UrlComponent';
 
 
     this.thismodel = <IStrDetailValue>{};
@@ -88,7 +88,7 @@ export default class UriComponent extends BaseSubComponent {
 
 hasUrlTitel (model: IStrDetailValue)
 {
-  return model.strvalue &&  model.strvalue.length > 0 && (model.strvalue.indexOf("//") == -1);
+  return model.strvalue &&  model.strvalue.length > 0 && (model.strvalue.indexOf('//') == -1);
 }
 
   onUpdate(model: any) {

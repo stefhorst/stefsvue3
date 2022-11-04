@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-sm">
+  <div class="q-pa-xs">
 
     <q-list bordered separator>
       <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event, item)">
@@ -61,7 +61,6 @@
 </template>
 
 <script lang="ts">
-import Vue, { onMounted } from 'vue';
 
 import {
   IUser,
@@ -70,9 +69,6 @@ import {
   IKurs,
   IBaseResult,
   Iappointment,
-  ITopNew,
-  IKursPrediction,
-  IEntwicklung,
 } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -91,7 +87,7 @@ import { InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
-import { date, useQuasar } from 'quasar';
+import { useQuasar } from 'quasar';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
 
@@ -424,7 +420,7 @@ export default defineComponent({
       var ts = t();
     },
 
-    onRight({ details }) {
+    onRight({ details: any }) {
       this.transitionEnd(details, 1);
     },
 
@@ -701,11 +697,11 @@ export default defineComponent({
 
     edit(baseid: number): void {
 
-      router.push('/dyn/' + baseid + '/update/record');
+      // router.push('/dyn/' + baseid + '/update/record');
 
-      // var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
+      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
 
-      // window.open(url, '_v', 'noreferrer');
+      window.open(url, '_v', 'noreferrer');
 
       // router.push('/dyn/' + baseid + '/update/record');
     },

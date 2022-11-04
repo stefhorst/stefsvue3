@@ -16,16 +16,16 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-import { IStrDetailValue } from "@/Services/Interfaces";
+import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { IStrDetailValue } from '@/Services/Interfaces';
 
-import { globalUpdateDetailService } from "@/Services/GlobalService";
+import { globalUpdateDetailService } from '@/Services/GlobalService';
 
 @Component
 export default class ConfirmActionButton extends Vue {
   public jetzdoAction = false;
   thismodel: IStrDetailValue = <IStrDetailValue>{};
-  funct: string = "";
+  funct = '';
   thiscanaction = true;
   constructor() {
     super();
