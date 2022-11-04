@@ -18,17 +18,17 @@ const routes: RouteRecordRaw[] = [
   { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' },
   {
     path: '/dyn/:base_id/:modus/:typ',
-    component: () => import('components/DynComponent.vue'),
+    component: () => import('src/components/DynComponent.ts'),
     props: true,
   },
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
-    component: () => import('components/DynComponent.vue'),
+    component: () => import('src/components/DynComponent.ts'),
     props: true,
   },
 
   { path: '/service', component: () => import('components/Service.vue') },
-  { path: '/feeds/:base_id', component: () => import('components/Feeds.vue') },
+  { path: '/feeds/:base_id', component: () => import('src/components/Feeds.vueX') },
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
   {
     path: '/gallery/:base_id',

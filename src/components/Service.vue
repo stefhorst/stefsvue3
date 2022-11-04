@@ -1,7 +1,7 @@
 <template>
-
-  <q-card class="bg-green-2 text-dark  q-ma-xl " transition-show="fade" transition-hide="jump-up">
-    <q-btn class="q-px-xs q-py-xs bg-blue q-mr-xs" icon="arrow_left" /> Service
+  <Intro></Intro>
+  <q-card class="bg-green-2 text-dark q-ma-xl " transition-show="fade" transition-hide="jump-up">
+    <Titel title="Service"></Titel>
     <q-card-section>
 
       <div class="row">
@@ -37,14 +37,16 @@
 
 </template>
 
-<script lang="ts" >import { QCard } from 'quasar';
+<script lang="ts" >
+
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { defineComponent, inject } from 'vue';
-
+import Intro from 'src/components/Intro.vue';
+import Titel from 'src/components/Titel.vue';
 
 export default defineComponent({
 
-  components: {},
+  components: { Intro, Titel },
   name: 'Service',
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;

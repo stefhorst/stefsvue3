@@ -1,9 +1,10 @@
 
 <template>
-  <div class="src">
-    <b-table hover :items="viewmodel" striped sortable caption-top selectable select-mode="single" responsive="sm"
-      :fields="fields" @row-selected="onRowSelected">
-      <template v-slot:cell(Bild)="data">
+  <Titel title="Datenblatt"></Titel>
+  <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
+    wrap-cells @row-click="onRowSelected">
+
+    <!--   <template v-slot:cell(Bild)="data">
         <v-img width="100" aspect-ratio="1.7" left v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
       </template>
 
@@ -30,51 +31,54 @@
           </template>
 
         </b-table>
-      </template>
+      </template> -->
 
-    </b-table>
-  </div>
+  </q-table>
+
 </template>
 
 
 <script lang="ts" >
-import Vue from 'vue';
+import { defineComponent, ref } from 'vue';
 
-
-import { Component, Prop } from 'vue-property-decorator';
-
-import router from '@/router';
 import { globalInfoService } from '../Services/GlobalService';
 import { IInfo, IStrDetailValue } from '../Services/Interfaces';
 import { InfoType } from '../Services/enums';
 import { dataService } from '../Services/DataServices';
-import store from '../store';
+import store from 'src/store/store';
+import router from 'src/router';
+import Titel from 'src/components/Titel.vue';
 
-@Component
-export default class GridComponent extends Vue {
-  constructor() {
-    super();
-    this.viewmodel = [];
-    this.msg = '';
-  }
+export default defineComponent({
+  field: 'GridComponent',
+  components: { Titel },
+  setup() {
+    var viewmodel = ref(new Array<IStrDetailValue>());;
+    var msg = '';
+    const fields = ref(new Array<any>());
 
-  onRowSelected(records: any[]) {
-    if (records.length > 0) {
-      router.push(`/dyn/${records[0].base_id}/update/typ`);
+    return {
+      viewmodel,
+      msg,
+      fields,
+      pagination: ref({
+        rowsPerPage: 50
+      })
     }
-  }
+  },
 
-  viewmodel: IStrDetailValue[] = [];
+  methods: {
 
-  msg: string;
+    onRowSelected(evt: any, row: any, index: number) {
+      if (row.base_id == undefined || row.base_id < 0) return;
+      router.push(`/dyn/${row.base_id}/update/typ`);
+    },
 
-  fields: string[] = [];
+    edit(baseid: number): void {
+      router.push('/dyn/' + baseid + '/update');
+    }
+  },
 
-  edit(baseid: number): void {
-    //  router.push("/dyn/" + baseid + "/update");
-  }
-
-  created(): void { }
 
   mounted() {
     const typ = this.$route.params.typ.toString();
@@ -85,7 +89,7 @@ export default class GridComponent extends Vue {
         .get<IStrDetailValue[]>(`Service/GetLog/${100}`)
         .then((result) => {
           this.viewmodel = result;
-          this.fields = ['base_identifier', 'strvalue', 'verdate'];
+          this.fields = [{ field: 'base_identifier', align: 'left', label: 'Identifier' }, { align: 'left', field: 'strvalue', label: 'Text', style: 'word-braak: break-all;  width: 50%', }, { align: 'right', field: 'verdate', label: 'verändert' }];
         });
     } else if (typ.toLowerCase() == 'report') {
       const { array } = store.state;
@@ -93,7 +97,7 @@ export default class GridComponent extends Vue {
       if (array) {
         this.viewmodel = array;
         this.fields = cols;
-        this.fields.push('show_details');
+        this.fields.push({ field: 'show_details', align: 'left' });
       } else
         globalInfoService.sendMessage(<IInfo>{
           msg: `Typ nicht gefunden: ${typ}`,
@@ -101,7 +105,8 @@ export default class GridComponent extends Vue {
         }); {
       }
     }
+
   }
-}
+})
 </script>
-os
+

@@ -41,10 +41,11 @@ import { InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
-import { E } from 'app/dist/spa/assets/index.8382b3c1';
+
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
+
   timestamp: number;
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
