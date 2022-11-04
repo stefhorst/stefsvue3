@@ -4,7 +4,7 @@
       <div class="text-h2" style="opacity:.4">
         Huch ! Nichts gefunden hier .....
       </div>
-      <q-btn transition="fade" class="q-mt-xl" color="white" text-color="blue" unelevated to="/" label="Zurück"
+      <q-btn transition="fade" icon="arrow_left" class="q-mt-xl" color="grey-1" text-color="blue-6" unelevated to="/" label="Zurück"
         no-caps />
     </div>
   </div>

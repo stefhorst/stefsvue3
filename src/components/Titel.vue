@@ -1,8 +1,9 @@
 <template>
-  <div class="bg-grey-1" >
-  <q-btn @click="viewmodel.goback()" class="q-px-xs q-py-xs bg-blue-3 q-mr-xs" icon="arrow_left"> </q-btn>
-  <span style="color:blue, text-weight: bold; font-size: bigger;">{{ title }} </span>
-</div>
+  <q-bar dense class="bg-grey-1">
+    <q-btn @click="viewmodel.goback()" class=" cursor-pointer q-px-xs q-py-xs bg-blue-3 q-mr-xs" icon="arrow_left">
+    </q-btn>
+    <span class="text-weight-bold">{{ title }} </span>
+  </q-bar>
 </template>
 
 <script lang="ts" >

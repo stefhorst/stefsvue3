@@ -22,11 +22,12 @@
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn dense class="full-width" @click="link('/service')" rounded>Service
+                <q-btn dense class="full-width" color="secondary" @click="link('/service')" rounded>Service
                 </q-btn>
               </q-item>
+              <q-separator />
               <q-item>
-                <q-btn dense class="full-width" @click="logout" rounded>LogOut
+                <q-btn dense class="full-width bg-amber-3" @click="logout" rounded>LogOut
                 </q-btn>
               </q-item>
             </q-list>
