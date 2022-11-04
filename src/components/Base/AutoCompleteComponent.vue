@@ -1,15 +1,8 @@
 <template >
   <div v-if="canShow(thismodel)">
-    <b-form-group
-      :id="'action' + thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      :label="getLabelText(thismodel)"
-      style="color:  darkblue; "
-      :label-for="'actionimage' + thismodel.id"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'action' + thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
+      :label="getLabelText(thismodel)" style="color:  darkblue; " :label-for="'actionimage' + thismodel.id"
+      v-b-tooltip.hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
           <b-button size="sm" @click="canAction = !canAction" variant="transparent">
@@ -17,24 +10,10 @@
           </b-button>
         </b-input-group-prepend>
 
-        <v-combobox
-          v-model="autovalue"
-          :ref="'ref' + thismodel.id.toString()"
-          :id="'actionimage' + thismodel.id.toString()"
-          :items="entries"
-          :loading="isLoading"
-
-          item-text="search"
-          item-value="search"
-          :readonly="!canEdit(thismodel)"
-          attach
-          allow-overflow
-          @change="onUpdate(autovalue)"
-          @input="inputValue()"
-          :search-input.sync="strsearch"
-          color="white"
-          :return-object="true"
-        ></v-combobox>
+        <v-combobox v-model="autovalue" :ref="'ref' + thismodel.id.toString()"
+          :id="'actionimage' + thismodel.id.toString()" :items="entries" :loading="isLoading" item-text="search"
+          item-value="search" :readonly="!canEdit(thismodel)" attach allow-overflow @change="onUpdate(autovalue)"
+          @input="inputValue()" :search-input.sync="strsearch" color="white" :return-object="true"></v-combobox>
       </b-input-group>
     </b-form-group>
     <ActionComponent :showAction="canAction" :model="thismodel" />
@@ -60,7 +39,7 @@ import { InfoType, CrudType } from "@/Services/enums";
 import ActionComponent from "./ActionComponent.vue";
 import BaseSubComponent from "./BaseSubComponent.vue";
 import { dataService } from "@/Services/DataServices";
-import store from "@/store";
+import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
 export default class AutoCompleteComponent extends BaseSubComponent {
@@ -127,7 +106,7 @@ inputValue()
   @Watch("strsearch")
   onPropertyChanged(value: any) {
 
-    
+
     if (this.isactivated == false) return;
 
     // Items have already been loaded

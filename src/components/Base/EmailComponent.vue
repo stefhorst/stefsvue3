@@ -1,16 +1,8 @@
 <template>
   <div v-if="canShow(thismodel)">
-    <b-form-group
-      :id="'lablemail' + thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      class="label"
-      :label="thismodel.fieldname"
-      style="color:  darkblue; "
-      :label-for="'emailinput' + thismodel.id.toString()  "
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'lablemail' + thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2" class="label"
+      :label="thismodel.fieldname" style="color:  darkblue; " :label-for="'emailinput' + thismodel.id.toString()  "
+      v-b-tooltip.hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
           <b-button size="sm" @click="canAction = !canAction" variant="transparent">
@@ -18,40 +10,16 @@
           </b-button>
         </b-input-group-prepend>
 
-        <v-combobox
-          v-if="CanEmailEdit(thismodel)  "
-          :ref="'ref' + thismodel.id.toString()"
-          :items="emails"
-          :id="'emailinput' + thismodel.id.toString()"
-          attach
-          :readonly="!canEdit(thismodel)"
-          allow-overflow
-          v-model="selectedemail"
-          :search-input="search"
-          item-text="name"
-          item-value="email"
-          :hint="getHint(selectedemail)"
-          @change="changed(selectedemail)"
-          :return-object="false"
-          single-line
-        ></v-combobox>
+        <v-combobox v-if="CanEmailEdit(thismodel)  " :ref="'ref' + thismodel.id.toString()" :items="emails"
+          :id="'emailinput' + thismodel.id.toString()" attach :readonly="!canEdit(thismodel)" allow-overflow
+          v-model="selectedemail" :search-input="search" item-text="name" item-value="email"
+          :hint="getHint(selectedemail)" @change="changed(selectedemail)" :return-object="false" single-line>
+        </v-combobox>
 
-        <v-select
-        append-to-body
-          v-if="!CanEmailEdit(thismodel)"
-          :ref="'ref' + thismodel.id.toString()"
-          allow-overflow
-          :items="emails"
-          :id="'emailinputreadonly' + thismodel.id.toString()"
-          :readonly="!canEdit(thismodel)"
-          attach
-          v-model="selectedemail"
-          item-text="name"
-          item-value="email"
-          item-color="success"
-          @change="changed(selectedemail)"
-          return-object
-        ></v-select>
+        <v-select append-to-body v-if="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel.id.toString()" allow-overflow
+          :items="emails" :id="'emailinputreadonly' + thismodel.id.toString()" :readonly="!canEdit(thismodel)" attach
+          v-model="selectedemail" item-text="name" item-value="email" item-color="success"
+          @change="changed(selectedemail)" return-object></v-select>
       </b-input-group>
     </b-form-group>
     <ActionComponent :showAction="canAction" :model="thismodel" />
@@ -66,7 +34,7 @@ import { loginViewModel } from "@/Services/LoginViewModel";
 import { CrudType } from "@/Services/enums";
 import BaseSubComponent from "./BaseSubComponent.vue";
 import ActionComponent from "./ActionComponent.vue";
-import store from "@/store";
+import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
 export default class EmailComponent extends BaseSubComponent {
@@ -125,15 +93,15 @@ CanEmailEdit(model: IStrDetailValue) : boolean
   name: string;
   selectedemail: any;
 
-  
+
 
   data() {
     return {
       thismodel: this.model,
       emails: store.getters.emails,
       selectedemail: (this.model ?  this.model.strvalue : ''),
-      search: null,
-      canAction: false
+          arch: null,
+          nAction: false
     };
   }
 

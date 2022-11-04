@@ -1,54 +1,31 @@
 
 <template>
   <div>
-    <b-form-group
-      :id="'labelAudio'+ thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      style="color:  darkblue; "
-      :label="''"
-      :label-for="'Audio'+ thismodel.id.toString()"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'labelAudio'+ thismo  del.id.toString()" label-cols-sm="2" label-cols-lg="2"
+      style="color:  darkblue; " :label="''" :label-for="'Audio'+ this  model.id.toString()" v-b-tooltip.hover
+      :title="this  model.tooltip">
       <b-input-group>
-        <b-input-group-prepend v-if="showAction(thismodel)">
-          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
-            <b-img-lazy :src="loadActionImage()"></b-img-lazy>
+        <b-input-group-prepend v-if="showAction(thismode  l)">
+          <b-button size="sm" @click="canAction = !ca  nAction" variant="transparent">
+            <b-img-lazy :src="loadActionImag  e()"></b-img-lazy>
           </b-button>
         </b-input-group-prepend>
         <b-form-group>
-          <v-carousel
-            :cycle="IsMultiAudios()"
-            :ref="'ref' + thismodel.id.toString()"
-            :prev-icon="false"
-            :next-icon="false"
-            height="200"
-            hide-delimiters
-            light
-          >
-            <v-carousel-item
-              v-on:click="doDiashow()"
-              v-for="item in thismedias()"
-              :key="item.link"
-              reverse-transition="fade"
-              transition="fade"
-            >
-<audio controls autoplay>
-  <source :src="getAudio(item)" type="audio/mpeg">  
-Your browser does not support the audio element.
-</audio>
+          <v-carousel :cycle="IsMultiAudios()" :ref="'ref' + thismodel.id.  toString()" :prev-icon="false"
+            :next-icon="false" height="200" hide-delimiters light>
+            <v-carousel-item v-on:click="doDiashow()" v-for="it  em in thismedias()" :key="item.link  "
+              reverse-transition="fade" transition="fade">
+              <audio controls autoplay>
+                <source :src="getAudio(item)  " type="audio/mpeg">
+                Your browser does not support the audio element.
+              </audio>
             </v-carousel-item>
           </v-carousel>
         </b-form-group>
       </b-input-group>
     </b-form-group>
-    <ActionComponent
-      :medias="thismedias()"
-      v-bind:key="'action' + thismodel.id.toString()"
-      :showAction="canAction"
-      :model="thismodel"
-    />
+    <ActionComponent :medias="thismedias()" v-bind:key="'  action' + thismo  del.id.toString()" :showAction="can  Action"
+      :model="thismod  el" />
   </div>
 </template>
 
@@ -61,7 +38,7 @@ import {
 } from "@/Services/GlobalService";
 import BaseSubComponent from "./BaseSubComponent.vue";
 import ActionComponent from "./ActionComponent.vue";
-import router from "@/router";
+import router from 'src/router';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
 export default class AudioComponent extends BaseSubComponent {
@@ -105,7 +82,7 @@ export default class AudioComponent extends BaseSubComponent {
     router.push('/gallery/'+ this.thismodel.base_id );
     // var url =      "//stefhorst.de/Diashow.html?imageurl=../images/jpg/" +     this.thismodel.base_id;
     // window.open(url, "diashow");
-    
+
   }
 
   onUpdate(model: any) {

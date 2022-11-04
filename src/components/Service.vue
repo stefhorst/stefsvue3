@@ -42,7 +42,7 @@
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { defineComponent, inject } from 'vue';
 import Intro from 'src/components/Intro.vue';
-import Titel from 'src/components/Titel.vue';
+import  Titel  from 'src/components/Titel.vue';
 
 export default defineComponent({
 

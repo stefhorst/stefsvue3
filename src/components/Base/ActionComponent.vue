@@ -1,141 +1,63 @@
 <template >
   <div>
-    <div
-      class="alert alert-warning"
-      v-if="model.error != undefined && model.error.length > 0"
-    >
+    <div class="alert alert-warning" v-if="model.error != undefined && model.error.length > 0">
       {{ model.error }}
     </div>
-    <transition
-      name="fade"
-      enter-active-class="animated bounceInLeft"
-      leave-active-class="animated bounceOutRight"
-    >
+    <transition name="fade" enter-active-class="animated bounceInLeft" leave-active-class="animated bounceOutRight">
       <div @keydown.esc="showthisAction = false" v-if="showthisAction">
-        <b-form-group
-          class="border border-secondary"
-          variant="outline"
-          id="securecontrl"
-        >
+        <b-form-group class="border border-secondary" variant="outline" id="securecontrl">
           <b-input-group class="sm">
             <b-input-group-prepend>
-              <b-button
-                style="margin-right: 14px"
-                class="sm"
-                @click="showthisAction = false"
-                variant="light"
-                >X</b-button
-              >
+              <b-button style="margin-right: 14px" class="sm" @click="showthisAction = false" variant="light">X
+              </b-button>
             </b-input-group-prepend>
 
-            <b-form-group
-              v-if="IsSecureText() && encryptcode.key != undefined"
-              :id="'labelsecure' + this.thismodel.id.toString()"
-              label-cols-sm="4"
-              label-cols-lg="4"
-              label="Kennung eingeben"
-              style="color: darkblue"
-              :label-for="'secure' + this.thismodel.id.toString()"
-              v-b-tooltip.hover
-              title="Kennung"
-            >
+            <b-form-group v-if="IsSecureText() && encryptcode.key != undefined"
+              :id="'labelsecure' + this.thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4"
+              label="Kennung eingeben" style="color: darkblue" :label-for="'secure' + this.thismodel.id.toString()"
+              v-b-tooltip.hover title="Kennung">
               <b-input-group>
-                <b-form-input
-                  v-model="valuedecryptcode"
-                  :id="'secure' + this.thismodel.id.toString()"
-                  type="password"
-                ></b-form-input>
+                <b-form-input v-model="valuedecryptcode" :id="'secure' + this.thismodel.id.toString()" type="password">
+                </b-form-input>
 
                 <b-input-group-append>
-                  <b-button class="sm" @click="decrypt()" variant="warning"
-                    >Entschlüsseln</b-button
-                  >
+                  <b-button class="sm" @click="decrypt()" variant="warning">Entschlüsseln</b-button>
                 </b-input-group-append>
               </b-input-group>
             </b-form-group>
 
-            <b-button
-              class="sm"
-              pill
-              v-if="isLocation()"
-              @click="getLocation(thismodel)"
-              variant="outline-info"
-              >Hier sind wir ...</b-button
-            >
+            <b-button class="sm" pill v-if="isLocation()" @click="getLocation(thismodel)" variant="outline-info">Hier
+              sind wir ...</b-button>
 
-            <b-button
-              class="sm"
-              pill
-              v-if="isInnerLink()"
-              @click="gotoInnerLink()"
-              variant="outline-success"
-              >Gehe zu ...</b-button
-            >
+            <b-button class="sm" pill v-if="isInnerLink()" @click="gotoInnerLink()" variant="outline-success">Gehe zu
+              ...</b-button>
 
-            <b-button
-              class="sm"
-              pill
-              v-if="isValidEmail()"
-              @click="gotoEmailLink()"
-              variant="outline-success"
-              >Gehe zu Adresse ...</b-button
-            >
+            <b-button class="sm" pill v-if="isValidEmail()" @click="gotoEmailLink()" variant="outline-success">Gehe zu
+              Adresse ...</b-button>
 
-            <b-button
-              class="sm"
-              pill
-              v-if="urllink && urllink.name"
-              @click="gotoUrllink()"
-              variant="outline-info"
-              >{{ urllink.name }}</b-button
-            >
+            <b-button class="sm" pill v-if="urllink && urllink.name" @click="gotoUrllink()" variant="outline-info">{{
+            urllink.name }}</b-button>
 
-            <b-button
-              class="sm"
-              pill
-              v-if="canGroesser()"
-              @click="groesser()"
-              variant="outline-info"
-              >Größer</b-button
-            >
+            <b-button class="sm" pill v-if="canGroesser()" @click="groesser()" variant="outline-info">Größer</b-button>
 
-            <file-upload
-              v-if="isFile()"
-              left
-              class="form-control btn btn-primary sm"
-              :post-action="uploadaction()"
-              :extensions="extensions()"
-              :accept="acceptable()"
-              :multiple="true"
-              :size="0"
-              v-model="files"
-              :headers="{ base_id: model.base_id, id: model.id, token: token }"
-              @input-filter="inputFilter"
-              @input-file="inputFile"
-              ref="upload"
-            >
+            <file-upload v-if="isFile()" left class="form-control btn btn-primary sm" :post-action="uploadaction()"
+              :extensions="extensions()" :accept="acceptable()" :multiple="true" :size="0" v-model="files"
+              :headers="{ base_id: model.base_id, id: model.id, token: token }" @input-filter="inputFilter"
+              @input-file="inputFile" ref="upload">
               <i class="fa fa-plus"></i>
               Dateien auswählen
             </file-upload>
-            <button
-              :disabled="files == undefined || files.length === 0"
-              type="button"
-              class="btn btn-success"
-              v-if="
-                isFile() && $refs && (!$refs.upload || !$refs.upload.active)
-              "
-              @click.prevent="$refs.upload.active = true"
-            >
+            <button :disabled="files == undefined || files.length === 0" type="button" class="btn btn-success" v-if="
+              isFile() && $refs && (!$refs.upload || !$refs.upload.active)
+            " @click.prevent="$refs.upload.active = true">
               <i class="fa fa-arrow-up" aria-hidden="true"></i>
               Start {{ files == undefined ? "0" : files.length }}
             </button>
-            <div
-              v-if="
-                isFile() &&
-                files != undefined &&
-                files.filter((t) => t.error).length > 0
-              "
-            >
+            <div v-if="
+              isFile() &&
+              files != undefined &&
+              files.filter((t) => t.error).length > 0
+            ">
               <ul v-bind:key="file.name" v-for="file in files">
                 <li>
                   <b>{{ file.name }} </b>
@@ -145,31 +67,17 @@
                 </li>
               </ul>
             </div>
-            <b-button
-              v-if="medias && medias.length > 0 && model"
-              class="float-right sm"
-              variant="outline-info"
-              v-b-toggle="'collapsepic-' + model.id.toString()"
-              >&vArr;</b-button
-            >
-            <DeleteButton
-              v-if="canDelete()"
-              functionName="deletevalue"
-              :model="model"
-            ></DeleteButton>
+            <b-button v-if="medias && medias.length > 0 && model" class="float-right sm" variant="outline-info"
+              v-b-toggle="'collapsepic-' + model.id.toString()">&vArr;</b-button>
+            <DeleteButton v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
 
-            <ConfirmActionButton
-            v-if="isValidEmail() == true && canSendLink() == true"
-            @doAction="doLinkAction"
-            :actionLabel="'Link auf StefApp schicken '"
-            :functionName="'sendLink'"
-            :model="thismodel"
-          >
-          </ConfirmActionButton>
+            <ConfirmActionButton v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
+              :actionLabel="'Link auf StefApp schicken '" :functionName="'sendLink'" :model="thismodel">
+            </ConfirmActionButton>
 
           </b-input-group>
 
-          
+
           <div v-if="info && info.msg" class="alert alert-default">
             <div v-if="info.error != undefined">
               <b-row>
@@ -183,69 +91,36 @@
               </b-row>
             </div>
           </div>
-          <b-collapse
-            v-if="medias && model"
-            :id="'collapsepic-' + model.id.toString()"
-          >
+          <b-collapse v-if="medias && model" :id="'collapsepic-' + model.id.toString()">
             <b-container>
-              <b-row
-                v-bind:key="file.link"
-                v-for="file in medias.filter(
-                  (t) => t.typ && t.typ.toLowerCase() == 'picture'
-                )"
-              >
+              <b-row v-bind:key="file.link" v-for="file in medias.filter(
+                (t) => t.typ && t.typ.toLowerCase() == 'picture'
+              )">
                 <b-col cols="4">
-                  <v-img
-                    aspect-ratio="1.7"
-                    max-width="100"
-                    contain
-                    :src="getPicture(file)"
-                  ></v-img>
+                  <v-img aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></v-img>
                 </b-col>
                 <b-col cols="2">
-                  <b-button
-                    pill
-                    variant="success"
-                    @click="convert(file, 'drehen')"
-                    >&curarr;</b-button
-                  >
+                  <b-button pill variant="success" @click="convert(file, 'drehen')">&curarr;</b-button>
                 </b-col>
                 <b-col cols="4">
-                  <b-button
-                    class="flow-right sm"
-                    pill
-                    variant="outline-warning"
-                    @click="loeschen = file"
-                    >Löschen</b-button
-                  >
+                  <b-button class="flow-right sm" pill variant="outline-warning" @click="loeschen = file">Löschen
+                  </b-button>
                   <b-row v-if="loeschen === file">
                     <b-col>
                       <div>
                         <transition name="fade">
-                          <b-button
-                            class="float-left sm"
-                            pill
-                            @click="loeschen = ''"
-                            variant="secondary"
-                            >Abbrechen</b-button
-                          >
+                          <b-button class="float-left sm" pill @click="loeschen = ''" variant="secondary">Abbrechen
+                          </b-button>
                         </transition>
                       </div>
                     </b-col>
                     <b-col>
-                      <b-button
-                        style="margin-left: 6px"
-                        class="float-left sm"
-                        pill
-                        @click="
-                          convert(file, 'löschen');
-                          loeschen = '';
-                        "
-                        variant="outline-warning"
-                        >{{
-                          loeschen ? "Jetzt aber...löschen" : "Löschen"
-                        }}</b-button
-                      >
+                      <b-button style="margin-left: 6px" class="float-left sm" pill @click="
+                        convert(file, 'löschen');
+                        loeschen = '';
+                      " variant="outline-warning">{{
+                        loeschen ? "Jetzt aber...löschen" : "Löschen"
+                        }}</b-button>
                     </b-col>
                   </b-row>
                 </b-col>
@@ -286,7 +161,7 @@ import {
   globalUpdateMediaService,
 } from "@/Services/GlobalService";
 import router from "../../router";
-import store from "@/store";
+import store from 'src/store/store';
 import DeleteButton from "../Controls/DeleteButton.vue";
 import { dataService } from "@/Services/DataServices";
 import ConfirmActionButton from "../Controls/ConfirmActionButton.vue";
@@ -316,7 +191,7 @@ export default class ActionComponent extends Vue {
 
   constructor() {
     super();
-    this.name = "ActionComponent";    
+    this.name = "ActionComponent";
     this.info = <IInfo>{};
     this.encryptcode = <IEncrypt>{};
     this.thismodel = <IStrDetailValue>{};
@@ -368,12 +243,12 @@ export default class ActionComponent extends Vue {
   }
 
   doLinkAction(): void {
-  
+
     dataService.InitbyToken(store.getters.user.token);
     var url = "Service/getSteflink/" + this.thismodel.base_id;
     dataService.get<IStefsLinkModel>(url).then(
       (g) => {
-  
+
         var wh = <IWhatsup>{};
         wh.Id = -1;
         wh.To = g.Email;
@@ -505,7 +380,7 @@ export default class ActionComponent extends Vue {
     if (this.thismodel.typname == undefined) return false;
     if (this.thismodel.typname.toLowerCase() != "adresse") return false;
     var result =
-      store.getters.user.email.toLowerCase() == "stefhorst@hotmail.com";    
+      store.getters.user.email.toLowerCase() == "stefhorst@hotmail.com";
     return result;
   }
 
@@ -578,10 +453,10 @@ export default class ActionComponent extends Vue {
 
   public gotoUrllink() {
     if (this.urllink) {
-      if (this.urllink.typ == 'diashow') 
+      if (this.urllink.typ == 'diashow')
       {
         router.push('/gallery/'+ this.thismodel.base_id );
-      } else 
+      } else
       {
         window.open(this.urllink.href, this.urllink.self ? "_self" : "_blank", 'noreferrer');
       }

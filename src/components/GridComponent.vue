@@ -1,5 +1,6 @@
 
 <template>
+  <div class="q-ma-md" >
   <Titel title="Datenblatt"></Titel>
   <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
     wrap-cells @row-click="onRowSelected">
@@ -34,7 +35,7 @@
       </template> -->
 
   </q-table>
-
+</div>
 </template>
 
 

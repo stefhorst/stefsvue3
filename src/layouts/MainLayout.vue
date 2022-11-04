@@ -49,14 +49,14 @@
         <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
           <q-btn no-caps dense class="full-width" color="green-5"
             @click="goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)" rounded>
-            {{item.title}}
+            {{ item.title }}
           </q-btn>
         </q-item>
       </q-list>
     </q-drawer>
 
     <q-page-container>
-      <router-view />
+      <router-view class="q-ma-ys" />
     </q-page-container>
   </q-layout>
 </template>

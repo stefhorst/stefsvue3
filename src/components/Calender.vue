@@ -119,7 +119,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+
 import {
   IInfo,
   IDay,
@@ -150,13 +150,13 @@ export default class Calender extends Vue {
   ansichttoggle: any;
   direction: number;
   private _model: IStrDetailValue;
-  
+
 
   constructor() {
     super();
     this.name = "days";
     this.model = <IStrDetailValue>{};
-    
+
     this.Days = new Array<IDay>();
 
     this.title = "";
@@ -340,7 +340,7 @@ export default class Calender extends Vue {
 
   data() {
     return {
-      day: this.dayinit,      
+      day: this.dayinit,
       direction: 0,
       daycomponent: Day,
     };

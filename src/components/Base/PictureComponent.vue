@@ -1,51 +1,28 @@
 
 <template>
   <div>
-    <b-form-group
-      :id="'labelpicture'+ thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      style="color:  darkblue; "
-      :label="''"
-      :label-for="'picture'+ thismodel.id.toString()"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'labelpicture'+ this  model.id.toString()" label-cols-sm="2" label-cols-lg="2"
+      style="color:  darkblue; " :label="''" :label-for="'picture'+ th  ismodel.id.toString()" v-b-tooltip.hover
+      :title="this  model.tooltip">
       <b-input-group>
-        <b-input-group-prepend v-if="showAction(thismodel)">
-          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
-            <b-img-lazy :src="loadActionImage()"></b-img-lazy>
+        <b-input-group-prepend v-if="showAction(thismode  l)">
+          <b-button size="sm" @click="canAction = !ca  nAction" variant="transparent">
+            <b-img-lazy :src="loadActionImag  e()"></b-img-lazy>
           </b-button>
         </b-input-group-prepend>
         <b-form-group>
-          <v-carousel
-            :cycle="IsMultiPictures()"
-            :ref="'ref' + thismodel.id.toString()"
-            :prev-icon="false"
-            :next-icon="false"
-            height="200"
-            hide-delimiters
-            light
-          >
-            <v-carousel-item
-              v-on:click="doDiashow()"
-              v-for="item in thismedias()"
-              :key="item.link"
-              reverse-transition="fade"
-              transition="fade"
-            >
+          <v-carousel :cycle="IsMultiPictures()" :ref="'ref' + thismodel.id.  toString()" :prev-icon="false"
+            :next-icon="false" height="200" hide-delimiters light>
+            <v-carousel-item v-on:click="doDiashow()" v-for="it  em in thismedias()" :key="item.link  "
+              reverse-transition="fade" transition="fade">
               <v-img :alt="item.name" :src="getPicture(item)" contain center height="200"></v-img>
             </v-carousel-item>
           </v-carousel>
         </b-form-group>
       </b-input-group>
     </b-form-group>
-    <ActionComponent
-      :medias="thismedias()"
-      v-bind:key="'action' + thismodel.id.toString()"
-      :showAction="canAction"
-      :model="thismodel"
-    />
+    <ActionComponent :medias="t  hismedias()" v-bind:key="'ac  tion' + thismodel.id.toString()" :showAction="canActi  on"
+      :model="thismodel" />
   </div>
 </template>
 
@@ -58,7 +35,7 @@ import {
 } from "@/Services/GlobalService";
 import BaseSubComponent from "./BaseSubComponent.vue";
 import ActionComponent from "./ActionComponent.vue";
-import router from "@/router";
+import router from 'src/router';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
 export default class PictureComponent extends BaseSubComponent {

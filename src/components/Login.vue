@@ -1,10 +1,13 @@
 <template>
   <Intro></Intro>
+
   <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
+
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
     <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
+      <Titel title="Login"></Titel>
       <q-card-section>
         <form>
           <div class="row">
@@ -13,13 +16,13 @@
 
           <div class="row">
             <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%"
-                       v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
+              v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
           </div>
         </form>
         <br />
         <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
         <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-        <q-btn class="" v-on:click="viewmodel.goback()">Zurück</q-btn>
+        <q-btn icon="arrow_left" class="" v-on:click="viewmodel.goback()">Zurück</q-btn>
       </q-card-section>
       <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
         <q-card-section class="row">
@@ -54,8 +57,9 @@ import { IInfo } from 'src/Services/Interfaces';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import LoginViewModel from '../Services/LoginViewModel';
 import Intro from './Intro.vue';
-
+import Titel from 'src/components/Titel.vue';
 export default defineComponent({
+
   name: 'Login',
   props: {
 
@@ -76,7 +80,7 @@ export default defineComponent({
     };
   },
   mounted(): void {
-    this.loading = true;
+
     this.viewmodel.title = 'Login';
     if (this.$route.query && this.$route.query.to) {
       this.to = this.$route.query.to.toString();
@@ -85,6 +89,7 @@ export default defineComponent({
       this.token = this.$route.query.token.toString();
     }
     if (!this.viewmodel.user || !this.viewmodel.user.base_id) return;
+    this.loading = true;
     dataService
       .GetEncryptCode(this.viewmodel.user.base_id)
       .then((g) => {
@@ -100,6 +105,6 @@ export default defineComponent({
         });
       });
   },
-  components: { Intro },
+  components: { Intro, Titel },
 });
 </script>
