@@ -26,20 +26,27 @@ const routes: RouteRecordRaw[] = [
     name: 'whatsup',
     component: () => import('components/Whatsup.vue'),
   },
-  { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' },
+  { path: '/service', component: () => import('components/Service.vue') },
+  { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' }  ,
+  {
+    path: '/grid/:typ',
+    name: 'grid',
+    component: () => import('components/GridComponent.vue'),
+  },
+  /*
   {
     path: '/dyn/:base_id/:modus/:typ',
-    component: () => import('components/DynComponent.vue'),
+    component: () => import('src/components/DynComponent.ts'),
     props: true,
   },
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
-    component: () => import('components/DynComponent.vue'),
+    component: () => import('src/components/DynComponent.ts'),
     props: true,
   },
 
-  { path: '/service', component: () => import('components/Service.vue') },
-  { path: '/feeds/:base_id', component: () => import('components/Feeds.vue') },
+
+   { path: '/feeds/:base_id', component: () => import('src/components/Feeds.vueX') },
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
   {
     path: '/gallery/:base_id',
@@ -49,12 +56,7 @@ const routes: RouteRecordRaw[] = [
     path: '/days/:day/:ansicht/:direction',
     name: 'days',
     component: () => import('components/Calender.vue'),
-  },
-  {
-    path: '/grid/:typ',
-    name: 'grid',
-    component: () => import('components/GridComponent.vue'),
-  },
+  }
 
   {
     path: '/srch/:srchtext/:typ/:searchtype',
@@ -68,7 +70,7 @@ const routes: RouteRecordRaw[] = [
       new Date().getMonth() + 1
     }-${new Date().getDate()}/1/0`,
   },
-
+ */
   // Always leave this as last one,
   // but you can also remove it
   {

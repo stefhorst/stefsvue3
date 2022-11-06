@@ -28,17 +28,12 @@
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn
-                  dense
-                  class="full-width"
-                  @click="link('/service')"
-                  rounded
-                  >Service
+                <q-btn dense class="full-width" color="secondary" @click="link('/service')" rounded>Service
                 </q-btn>
               </q-item>
+              <q-separator />
               <q-item>
-                <q-btn dense class="full-width" @click="logout" rounded
-                  >LogOut
+                <q-btn dense class="full-width bg-amber-3" @click="logout" rounded>LogOut
                 </q-btn>
               </q-item>
             </q-list>
@@ -62,21 +57,9 @@
           </q-item-section>
         </q-item-label>
 
-        <q-item
-          dense
-          v-for="item in loginViewModel.naventries"
-          :key="item.base_id"
-        >
-          <q-btn
-            no-caps
-            dense
-            class="full-width"
-            color="green-5"
-            @click="
-              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
-            "
-            rounded
-          >
+        <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
+          <q-btn no-caps dense class="full-width" color="green-5"
+            @click="goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -84,7 +67,7 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view />
+      <router-view class="q-ma-ys" />
     </q-page-container>
   </q-layout>
 </template>

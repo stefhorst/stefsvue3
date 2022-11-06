@@ -42,19 +42,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue } from "@/Services/Interfaces";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue } from '@/Services/Interfaces';
 
-import { InfoType, CrudType } from "@/Services/enums";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import ActionComponent from "./ActionComponent.vue";
-import BaseSubComponent from "./BaseSubComponent.vue";
+import { InfoType, CrudType } from '@/Services/enums';
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import ActionComponent from './ActionComponent.vue';
+import BaseSubComponent from './BaseSubComponent.vue';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
 export default class CheckBoxComponent extends BaseSubComponent {
   constructor() {
     super();
-    this.name = "CheckBoxComponent";
+    this.name = 'CheckBoxComponent';
     this.thismodel = <IStrDetailValue>{};
     this.checked = false;
 
@@ -63,11 +63,11 @@ export default class CheckBoxComponent extends BaseSubComponent {
   checked : boolean;
 
   getList(field: IStrDetailValue): string[] {
-    if (field.valuetyp.toLowerCase() == "checkbox") {
+    if (field.valuetyp.toLowerCase() == 'checkbox') {
 
     }
 
-    return field.listvalues.split(";");
+    return field.listvalues.split(';');
   }
 
 
@@ -78,7 +78,7 @@ export default class CheckBoxComponent extends BaseSubComponent {
 
  onCheckboxChange(newValue : any, oldValue: any)
  {
-    this.onUpdate(this.thismodel, (newValue ? "-1" : "0") );
+    this.onUpdate(this.thismodel, (newValue ? '-1' : '0') );
  }
 
 
@@ -94,7 +94,7 @@ export default class CheckBoxComponent extends BaseSubComponent {
     return {
       thismodel: this.model,
       canAction: false,
-      checked :  ( this.model != undefined && this.model.strvalue === "-1" ? true : false) ,
+      checked :  ( this.model != undefined && this.model.strvalue === '-1' ? true : false) ,
     };
   }
 

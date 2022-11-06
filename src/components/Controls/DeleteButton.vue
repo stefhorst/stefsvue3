@@ -17,16 +17,16 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-import { IStrDetailValue } from "@/Services/Interfaces";
+import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { IStrDetailValue } from '@/Services/Interfaces';
 
-import { globalUpdateDetailService } from "@/Services/GlobalService";
+import { globalUpdateDetailService } from '@/Services/GlobalService';
 
 @Component
 export default class DeleteButton extends Vue {
   public jetzloeschen = false;
   thismodel: IStrDetailValue = <IStrDetailValue>{};
-  funct: string = "";
+  funct = '';
   thiscanDelete = true;
   constructor() {
     super();

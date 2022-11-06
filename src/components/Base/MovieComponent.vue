@@ -37,17 +37,17 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IMedia } from "@/Services/Interfaces";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue, IMedia } from '@/Services/Interfaces';
+import { globalUpdateDetailService } from '@/Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
 export default class MovieComponent extends BaseSubComponent {
   constructor() {
     super();
-    this.name = "MovieComponent";
+    this.name = 'MovieComponent';
     this.thismodel = <IStrDetailValue>{};
   }
 
@@ -75,7 +75,7 @@ export default class MovieComponent extends BaseSubComponent {
 
   getMedias(): IMedia[] {
     if (!this.medias) return [];
-    return this.medias.filter((t) => t.typ && t.typ.toLowerCase() == "movie");
+    return this.medias.filter((t) => t.typ && t.typ.toLowerCase() == 'movie');
   }
 
   IsMultiMovie(): boolean {
@@ -84,9 +84,9 @@ export default class MovieComponent extends BaseSubComponent {
 
   doMovis(): void {
     var url =
-      "//stefhorst.de/Diashow.html?imageurl=" +
+      '//stefhorst.de/Diashow.html?imageurl=' +
       this.thismodel.memovalue;
-    window.open(url, "diashow", 'noreferrer');
+    window.open(url, 'diashow', 'noreferrer');
   }
 
   onUpdate(model: any) {

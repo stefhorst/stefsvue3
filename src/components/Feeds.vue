@@ -1,4 +1,6 @@
-
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable vue/no-unused-components -->
 <template>
   <div>
     <v-container>
@@ -38,12 +40,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IFeed, IInfo } from "@/Services/Interfaces";
-import store from "../store";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue, IFeed, IInfo } from '@/Services/Interfaces';
+import store from '../store';
 
-import { globalInfoService } from "../Services/GlobalService";
-import { dataService } from "../Services/DataServices";
+import { globalInfoService } from '../Services/GlobalService';
+import { dataService } from '../Services/DataServices';
 
 @Component
 export default class Feeds extends Vue {
@@ -52,10 +54,10 @@ export default class Feeds extends Vue {
   _model: IStrDetailValue;
   constructor() {
     super();
-    this.name = "Feeds";
+    this.name = 'Feeds';
 
     this.Feeds = new Array<IFeed>();
-    this.title = "";
+    this.title = '';
     this._model = <IStrDetailValue>{};
   }
 
@@ -75,24 +77,24 @@ export default class Feeds extends Vue {
       dataService.InitbyToken(store.getters.user.token);
 
       var url =
-        "Service/GetDetailValues/" + baseid + "/" + store.getters.user.token;
+        'Service/GetDetailValues/' + baseid + '/' + store.getters.user.token;
       dataService.InitbyToken(store.getters.user.token);
       dataService.get<IStrDetailValue[]>(url).then(
         (g) => {
           if (g.length > 0) {
             this.title = g[0].strvalue;
           }
-          var res = g.filter((t) => t.valuetyp.toLowerCase() === "feed");
+          var res = g.filter((t) => t.valuetyp.toLowerCase() === 'feed');
           if (res.length > 0) {
             this.model = res[0];
             this.init();
           } else {
-            throw "Feed not found";
+            throw 'Feed not found';
           }
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: "Getting details for feeds",
+            msg: 'Getting details for feeds',
             error: e,
           });
         }
@@ -103,7 +105,7 @@ export default class Feeds extends Vue {
   }
 
   init(): void {
-    var url = "Service/getfeeds";
+    var url = 'Service/getfeeds';
 
     dataService.InitbyToken(store.getters.user.token);
     var postparam = this.model as IStrDetailValue;
@@ -113,7 +115,7 @@ export default class Feeds extends Vue {
       },
       (e) => {
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Getting feeds",
+          msg: 'Getting feeds',
           error: e,
         });
       }

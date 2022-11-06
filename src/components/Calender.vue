@@ -1,3 +1,4 @@
+<!-- eslint-disable quotes -->
 
 <template>
   <div class="days">
@@ -119,28 +120,28 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+
 import {
   IInfo,
   IDay,
   IWhatsup,
   Iappointment,
   IStrDetailValue,
-} from "@/Services/Interfaces";
-import store from "../store";
+} from '@/Services/Interfaces';
+import store from '../store';
 import {
   globalInfoService,
   globalReceiveDetailsService,
   globalWhatsUpService,
   globalAppointmentService,
-} from "../Services/GlobalService";
-import { dataService } from "../Services/DataServices";
-import router from "../router";
-import { InfoType } from "../Services/enums";
-import * as VirtualList from "vue-virtual-scroll-list";
-import Day from "./Day.vue";
+} from '../Services/GlobalService';
+import { dataService } from '../Services/DataServices';
+import router from '../router';
+import { InfoType } from '../Services/enums';
 
-@Component({ components: { "virtual-list": VirtualList, Day } })
+import Day from './Day.vue';
+
+@Component({ components: { 'virtual-list': VirtualList, Day } })
 export default class Calender extends Vue {
   title: string;
   day: string;
@@ -150,18 +151,18 @@ export default class Calender extends Vue {
   ansichttoggle: any;
   direction: number;
   private _model: IStrDetailValue;
-  
+
 
   constructor() {
     super();
-    this.name = "days";
+    this.name = 'days';
     this.model = <IStrDetailValue>{};
-    
+
     this.Days = new Array<IDay>();
 
-    this.title = "";
-    this.dayinit = "";
-    this.ansicht = "0";
+    this.title = '';
+    this.dayinit = '';
+    this.ansicht = '0';
     this.vorzurück = 2;
     this.ansichttoggle = 1;
     this.direction = 0;
@@ -183,30 +184,30 @@ export default class Calender extends Vue {
   }
 
   set Days(days: IDay[]) {
-    store.commit("days", days);
+    store.commit('days', days);
   }
 
   getgifappswidth(wh: Iappointment): number {
     if (!wh.gif) return 0;
-    return wh.gif.toLowerCase().endsWith("png") ||
-      wh.gif.toLowerCase().endsWith("gif")
+    return wh.gif.toLowerCase().endsWith('png') ||
+      wh.gif.toLowerCase().endsWith('gif')
       ? 15
       : 75;
   }
 
   getgifwidth(wh: IWhatsup): number {
     if (!wh.Gif) return 0;
-    return wh.Gif.toLowerCase().endsWith("png") ||
-      wh.Gif.toLowerCase().endsWith("gif")
+    return wh.Gif.toLowerCase().endsWith('png') ||
+      wh.Gif.toLowerCase().endsWith('gif')
       ? 15
       : 75;
   }
   newTermin(): void {
-    router.push("/dyn/0/create/Termine");
+    router.push('/dyn/0/create/Termine');
   }
 
   goto(day: string, ansicht: string, direction: number): void {
-    router.push("/days/" + this.dayinit + "/" + ansicht + "/" + direction);
+    router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
   }
   go(step: number): void {
     this.direction = this.direction + step;
@@ -214,28 +215,28 @@ export default class Calender extends Vue {
   }
 
   edit(e: number): void {
-    router.push("/dyn/" + e + "/update/termine");
+    router.push('/dyn/' + e + '/update/termine');
   }
 
   getWhatsupClass(item: IWhatsup) {
-    var thisclass = "   ";
-    if (item.crud == "update") return "alert alert-info";
+    var thisclass = '   ';
+    if (item.crud == 'update') return 'alert alert-info';
     return thisclass;
   }
 
   getAppointmentClass(item: Iappointment) {
-    var thisclass = "   ";
-    if (item.ergebnis == "abgesagt") return "alert alert-warning";
-    if (item.ergebnis == "wunderbar") return "alert alert-primary";
-    if (item.crud == "update") return "alert alert-info";
+    var thisclass = '   ';
+    if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
+    if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
+    if (item.crud == 'update') return 'alert alert-info';
     return thisclass;
   }
 
   getClass(item: IDay): string {
-    var thisclass = " rounded small  ";
-    if (item.istoday) return thisclass + " alert alert-success";
-    if (item.holiday) return thisclass + " holiday ";
-    if (item.weekend) return thisclass + " weekend ";
+    var thisclass = ' rounded small  ';
+    if (item.istoday) return thisclass + ' alert alert-success';
+    if (item.holiday) return thisclass + ' holiday ';
+    if (item.weekend) return thisclass + ' weekend ';
 
     return thisclass;
   }
@@ -268,7 +269,7 @@ export default class Calender extends Vue {
                 : day.whatsups.findIndex((g) => g.Id === w.Id);
 
             if (index > -1) {
-              w.crud = "update";
+              w.crud = 'update';
               day.whatsups[index] = w;
 
               // console.debug("update " + JSON.stringify(w) );
@@ -279,7 +280,7 @@ export default class Calender extends Vue {
               verdate.setHours(0, 0, 0, 0);
 
               if (verdate == daydate) {
-                w.crud = "create";
+                w.crud = 'create';
                 if (day.whatsups == undefined) {
                   day.whatsups = new Array<IWhatsup>();
                 }
@@ -290,7 +291,7 @@ export default class Calender extends Vue {
         });
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Aktualisierung geht nicht -> Whatsup..",
+          msg: 'Aktualisierung geht nicht -> Whatsup..',
           error: e,
         });
       }
@@ -307,7 +308,7 @@ export default class Calender extends Vue {
           );
 
           if (index > -1) {
-            if (w.crud == "delete") {
+            if (w.crud == 'delete') {
               //day.appointments.splice(index, 1);
               Vue.delete(day.appointments, index);
             } else {
@@ -316,14 +317,14 @@ export default class Calender extends Vue {
             }
             // console.debug("update " + JSON.stringify(w) );
           } else {
-            if (!w.crud || w.crud == "create") {
+            if (!w.crud || w.crud == 'create') {
               day.appointments.unshift(w);
             }
           }
         });
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Termin updaten ging nicht",
+          msg: 'Termin updaten ging nicht',
           error: e,
         });
       }
@@ -340,7 +341,7 @@ export default class Calender extends Vue {
 
   data() {
     return {
-      day: this.dayinit,      
+      day: this.dayinit,
       direction: 0,
       daycomponent: Day,
     };
@@ -354,7 +355,7 @@ export default class Calender extends Vue {
     }
 
     dataService.InitbyToken(store.getters.user.token);
-    var url = "Service/GetKalender/" + day + "/" + ansicht + "/" + direction;
+    var url = 'Service/GetKalender/' + day + '/' + ansicht + '/' + direction;
     dataService.InitbyToken(store.getters.user.token);
     dataService.get<IDay[]>(url).then(
       (g) => {
@@ -370,7 +371,7 @@ export default class Calender extends Vue {
       },
       (e) => {
         globalInfoService.sendMessage(<IInfo>{
-          msg: "Getting details for days",
+          msg: 'Getting details for days',
           error: e,
         });
       }

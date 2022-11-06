@@ -27,7 +27,7 @@ export default class IFrameComponent extends BaseSubComponent {
     constructor()
     {
         super();
-        this.name = "IFrameComponent";
+        this.name = 'IFrameComponent';
 
         this.model = <IStrDetailValue>{};
     }

@@ -402,8 +402,7 @@ export interface IKursPrediction {
   ISIN: string;
 }
 
-export interface ITopNew extends IWhatsup {
-}
+export type ITopNew = IWhatsup
 
 export interface IWhatsup {
   Date: any;

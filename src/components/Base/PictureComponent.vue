@@ -1,64 +1,41 @@
 
 <template>
   <div>
-    <b-form-group
-      :id="'labelpicture'+ thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      style="color:  darkblue; "
-      :label="''"
-      :label-for="'picture'+ thismodel.id.toString()"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'labelpicture'+ this  model.id.toString()" label-cols-sm="2" label-cols-lg="2"
+      style="color:  darkblue; " :label="''" :label-for="'picture'+ th  ismodel.id.toString()" v-b-tooltip.hover
+      :title="this  model.tooltip">
       <b-input-group>
-        <b-input-group-prepend v-if="showAction(thismodel)">
-          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
-            <b-img-lazy :src="loadActionImage()"></b-img-lazy>
+        <b-input-group-prepend v-if="showAction(thismode  l)">
+          <b-button size="sm" @click="canAction = !ca  nAction" variant="transparent">
+            <b-img-lazy :src="loadActionImag  e()"></b-img-lazy>
           </b-button>
         </b-input-group-prepend>
         <b-form-group>
-          <v-carousel
-            :cycle="IsMultiPictures()"
-            :ref="'ref' + thismodel.id.toString()"
-            :prev-icon="false"
-            :next-icon="false"
-            height="200"
-            hide-delimiters
-            light
-          >
-            <v-carousel-item
-              v-on:click="doDiashow()"
-              v-for="item in thismedias()"
-              :key="item.link"
-              reverse-transition="fade"
-              transition="fade"
-            >
+          <v-carousel :cycle="IsMultiPictures()" :ref="'ref' + thismodel.id.  toString()" :prev-icon="false"
+            :next-icon="false" height="200" hide-delimiters light>
+            <v-carousel-item v-on:click="doDiashow()" v-for="it  em in thismedias()" :key="item.link  "
+              reverse-transition="fade" transition="fade">
               <v-img :alt="item.name" :src="getPicture(item)" contain center height="200"></v-img>
             </v-carousel-item>
           </v-carousel>
         </b-form-group>
       </b-input-group>
     </b-form-group>
-    <ActionComponent
-      :medias="thismedias()"
-      v-bind:key="'action' + thismodel.id.toString()"
-      :showAction="canAction"
-      :model="thismodel"
-    />
+    <ActionComponent :medias="t  hismedias()" v-bind:key="'ac  tion' + thismodel.id.toString()" :showAction="canActi  on"
+      :model="thismodel" />
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IMedia, IMediaDynamic } from "@/Services/Interfaces";
+import { Component, Prop, Vue } from 'vue-property-decorator';
+import { IStrDetailValue, IMedia, IMediaDynamic } from '@/Services/Interfaces';
 import {
   globalUpdateMediaService,
   globalUpdateDetailService
-} from "@/Services/GlobalService";
-import BaseSubComponent from "./BaseSubComponent.vue";
-import ActionComponent from "./ActionComponent.vue";
-import router from "@/router";
+} from '@/Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.vue';
+import ActionComponent from './ActionComponent.vue';
+import router from 'src/router';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })
 export default class PictureComponent extends BaseSubComponent {
@@ -66,7 +43,7 @@ export default class PictureComponent extends BaseSubComponent {
 
   constructor() {
     super();
-    this.name = "PictureComponent";
+    this.name = 'PictureComponent';
     this.thismodel = <IStrDetailValue>{};
 
   }
@@ -91,7 +68,7 @@ export default class PictureComponent extends BaseSubComponent {
     getPicture(item: IMedia): string {
     try
     {
-      return item.link + (this.linkadd != undefined && this.linkadd.id == item.id && this.linkadd.query != undefined ? this.linkadd.query : "");
+      return item.link + (this.linkadd != undefined && this.linkadd.id == item.id && this.linkadd.query != undefined ? this.linkadd.query : '');
     } catch (e)
     {
       return item.link;
@@ -122,12 +99,12 @@ export default class PictureComponent extends BaseSubComponent {
 
   thismedias(): IMedia[] {
     if (!this.medias) return [];
-    return this.medias.filter(t => t.typ && t.typ.toLowerCase() == "picture");
+    return this.medias.filter(t => t.typ && t.typ.toLowerCase() == 'picture');
   }
   created() {
     globalUpdateMediaService.getMessage().subscribe(t => {
         var add = t.media as  IMediaDynamic ;
-        add.query = "?" + new Date().getMilliseconds().toString();
+        add.query = '?' + new Date().getMilliseconds().toString();
         this.linkadd = add;
 
     });
