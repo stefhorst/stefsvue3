@@ -11,7 +11,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
-        
         path: '',
         component: () => import('components/Whatsup.vue'),
       },
@@ -27,11 +26,15 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Whatsup.vue'),
   },
   { path: '/service', component: () => import('components/Service.vue') },
-  { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' }  ,
+  { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' },
   {
     path: '/grid/:typ',
     name: 'grid',
     component: () => import('components/GridComponent.vue'),
+  },
+  {
+    path: '/feeds/:base_id',
+    component: () => import('src/components/Feeds.vue'),
   },
   /*
   {
@@ -46,7 +49,7 @@ const routes: RouteRecordRaw[] = [
   },
 
 
-   { path: '/feeds/:base_id', component: () => import('src/components/Feeds.vueX') },
+
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
   {
     path: '/gallery/:base_id',

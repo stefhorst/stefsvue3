@@ -1,75 +1,66 @@
-<!-- eslint-disable @typescript-eslint/no-explicit-any -->
-<!-- eslint-disable @typescript-eslint/no-unused-vars -->
-<!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div>
-    <v-container>
-      <div v-for="item in Feeds" v-bind:key="item.title">
-        <b-card bg-variant="light" no-body class="overflow-hidden">
-          <b-row no-gutters>
-            <b-col v-if="item.image" md="2">
+  <div class="q-pa-xs">
+    <Titel :title="title"></Titel>
+    <div v-for="item in Feeds" v-bind:key="item.title">
+      <q-card bg-variant="light" no-body class="overflow-hidden">
+        <q-item>
+          <q-item-section avatar>
+            <q-avatar>
               <a :href="item.links ? item.links[0] : ''">
-                <b-card-img-lazy
-                  class="rounded-1"
-                  :src="item.image"
-                  :alt="item.title"
-                >
-                </b-card-img-lazy>
+                <img class="rounded-2" :src="item.image" :alt="item.title" />
               </a>
-            </b-col>
-            <b-col :md="item.image ? 10 : 12">
-              <b-card-body :title="item.title">
-                <b-card-text v-html="item.summary"> </b-card-text>
-                <div
-                  v-for="link in item.links.filter(
-                    (t) => t.toLowerCase().indexOf('image') == -1
-                  )"
-                  v-bind:key="link"
-                >
-                  <b-link v-bind:href="link" class="card-link"
-                    >Gehe zu ..</b-link
-                  >
-                </div>
-              </b-card-body>
-            </b-col>
-          </b-row>
-        </b-card>
-      </div>
-    </v-container>
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>
+              <div class="text-h5">{{ item.title }}</div>
+            </q-item-label>
+            <q-item-label>
+              <div v-html="item.summary"></div>
+            </q-item-label>
+            <!--   <div
+              v-for="link in item.links.filter(
+                (t: any) => t.toLowerCase().indexOf('image') == -1
+              )"
+              v-bind:key="link"
+            >
+              <q-item v-bind:to="link" class="card-link">Gehe zu ..</q-item>
+            </div> -->
+          </q-item-section>
+        </q-item>
+      </q-card>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
-import { IStrDetailValue, IFeed, IInfo } from '@/Services/Interfaces';
-import store from '../store';
-
 import { globalInfoService } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
+import { defineComponent, ref } from 'vue';
+import store from 'src/store/store';
+import { IFeed, IInfo, IStrDetailValue } from 'src/Services/Interfaces';
 
-@Component
-export default class Feeds extends Vue {
-  Feeds: IFeed[];
-  title: string;
-  _model: IStrDetailValue;
-  constructor() {
-    super();
-    this.name = 'Feeds';
+export default defineComponent({
+  name: 'Feeds',
+  methods: {
+    init() {
+      var url = 'Service/getfeeds';
 
-    this.Feeds = new Array<IFeed>();
-    this.title = '';
-    this._model = <IStrDetailValue>{};
-  }
-
-  name: string;
-
-  get model() {
-    return this._model;
-  }
-
-  set model(value: IStrDetailValue) {
-    this._model = value;
-  }
+      dataService.InitbyToken(store.getters.user.token);
+      var postparam = this.model as IStrDetailValue;
+      dataService.post<IStrDetailValue, IFeed[]>(url, postparam).then(
+        (g) => {
+          this.Feeds = g;
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Getting feeds',
+            error: e,
+          });
+        }
+      );
+    },
+  },
 
   mounted() {
     if (this.$route.params && this.$route.params.base_id) {
@@ -102,25 +93,16 @@ export default class Feeds extends Vue {
     } else {
       this.init();
     }
-  }
-
-  init(): void {
-    var url = 'Service/getfeeds';
-
-    dataService.InitbyToken(store.getters.user.token);
-    var postparam = this.model as IStrDetailValue;
-    dataService.post<IStrDetailValue, IFeed[]>(url, postparam).then(
-      (g) => {
-        this.Feeds = g;
-      },
-      (e) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Getting feeds',
-          error: e,
-        });
-      }
-    );
-  }
-}
+  },
+  setup(props) {
+    const model = ref(<IStrDetailValue>{});
+    const Feeds = ref(new Array<IFeed>());
+    const title = ref('');
+    return {
+      model,
+      Feeds,
+      title,
+    };
+  },
+});
 </script>
-

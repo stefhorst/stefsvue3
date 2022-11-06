@@ -2,10 +2,27 @@
   <q-layout view="lHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-btn
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="toggleLeftDrawer"
+        />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select class="bg-white" filled v-model="model" hide-selected use-input fill-input input-debounce="0"
-          :options="options" @filter="filterFn" style="min-width: 50%">
+        <q-select
+          class="bg-white"
+          filled
+          v-model="model"
+          hide-selected
+          use-input
+          fill-input
+          input-debounce="0"
+          :options="options"
+          @filter="filterFn"
+          style="min-width: 50%"
+        >
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-grey">
@@ -28,12 +45,23 @@
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn dense class="full-width" color="secondary" @click="link('/service')" rounded>Service
+                <q-btn
+                  dense
+                  class="full-width"
+                  color="secondary"
+                  @click="link('/service')"
+                  rounded
+                  >Service
                 </q-btn>
               </q-item>
               <q-separator />
               <q-item>
-                <q-btn dense class="full-width bg-amber-3" @click="logout" rounded>LogOut
+                <q-btn
+                  dense
+                  class="full-width bg-amber-3"
+                  @click="logout"
+                  rounded
+                  >LogOut
                 </q-btn>
               </q-item>
             </q-list>
@@ -57,9 +85,21 @@
           </q-item-section>
         </q-item-label>
 
-        <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
-          <q-btn no-caps dense class="full-width" color="green-5"
-            @click="goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)" rounded>
+        <q-item
+          dense
+          v-for="item in loginViewModel.naventries"
+          :key="item.base_id"
+        >
+          <q-btn
+            no-caps
+            dense
+            class="full-width"
+            color="green-5"
+            @click="
+              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
+            "
+            rounded
+          >
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -73,7 +113,6 @@
 </template>
 
 <script lang="ts">
-
 import router from 'src/router';
 import { dataService } from 'src/Services/DataServices';
 import { SearchType } from 'src/Services/enums';
@@ -371,17 +410,17 @@ export default defineComponent({
     },
 
     getHistoryIcon(): any {
-      return require('../assets/history.png');
+      return '../assets/history.png';
     },
 
     getRouterIcon(): any {
-      return require('../assets/router.png');
+      return '../assets/router.png';
     },
     getPantherIcon(): any {
-      return require('../assets/panther.png');
+      return '../assets/panther.png';
     },
     getSearchIcon(): any {
-      return require('../assets/search.png');
+      return '../assets/search.png';
     },
 
     getRouterLinks(): Array<IFullText> {

@@ -2,13 +2,20 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-xs">
-
     <q-list bordered separator>
-      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event, item)">
+      <q-slide-item
+        v-for="item in termine"
+        :key="item.Id"
+        @action="transitionEnd($event, item)"
+      >
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
+        <q-item
+          @click="edit(item.base_id)"
+          clickable
+          v-bind:class="termineClass(item)"
+        >
           <q-item-section avatar>
             <q-avatar>
               <img :src="item.gif" draggable="false" />
@@ -17,16 +24,28 @@
           <q-item-section>
             <q-item-label>{{ item.titel }}</q-item-label>
 
-            <q-item-label caption> {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{ item.zeit }}</q-item-label>
+            <q-item-label caption>
+              {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
+                item.zeit
+              }}</q-item-label
+            >
           </q-item-section>
         </q-item>
       </q-slide-item>
 
-      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
+      <q-slide-item
+        v-for="item in viewmodel"
+        :key="item.Id"
+        @action="transitionEnd($event, item)"
+      >
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
+        <q-item
+          clickable
+          v-bind:class="whatsupClass(item)"
+          @click="edit(item.Id)"
+        >
           <q-item-section avatar>
             <q-avatar>
               <img :src="getImage(item)" draggable="false" />
@@ -39,8 +58,12 @@
         </q-item>
       </q-slide-item>
 
-      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id"
-        v-model="actionTopnews">
+      <q-slide-item
+        @action="transitionEnd($event, item)"
+        v-for="item in topnews"
+        :key="item.Id"
+        v-model="actionTopnews"
+      >
         <template v-slot:right>
           <q-icon name="alarm" />
         </template>
@@ -60,7 +83,6 @@
 </template>
 
 <script lang="ts">
-
 import {
   IUser,
   IWhatsup,
@@ -234,7 +256,7 @@ export default defineComponent({
         if (ws == undefined) return;
         let viewmodel = store.getters.whatsups;
         ws.forEach((w) => {
-          var index = viewmodel.findIndex(g => g.Id == w.Id);
+          var index = viewmodel.findIndex((g) => g.Id == w.Id);
 
           if (index > -1) {
             if (w.crud === 'delete') {
@@ -259,13 +281,10 @@ export default defineComponent({
         });
       }
     });
-
-
   },
 
   setup() {
     const $q = useQuasar();
-
 
     const today = new Date();
     const blankWhatsup = ref({});
@@ -275,13 +294,12 @@ export default defineComponent({
     const iconWidth = 25;
     const imageWidth = 50;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    if (loginViewModel == undefined) throw new Error('inject Error loginViewModel');
-
+    if (loginViewModel == undefined)
+      throw new Error('inject Error loginViewModel');
 
     const user = reactive(store.getters.user);
 
     function reload(user: IUser) {
-
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -290,7 +308,7 @@ export default defineComponent({
       });
 
       dataService
-        .get<IWhatsup[]>('Service/')
+        .get<IWhatsup[]>('Service/GetWhatsupsObjects')
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
             msg: '',
@@ -325,47 +343,52 @@ export default defineComponent({
         });
     }
 
-    loginViewModel.GetUser().then((user) => {
-      if (loginViewModel.hasSignalConnection == true) {
-        console.log('refresh');
-        loginViewModel.refreshonServer(user).then((g) => {
-          if (g.error && g.error.length > 0) {
-            var v = reload(user);
-          }
-        }).catch(e => {
-          // try again
-          loginViewModel.initSignal(user.token).then(c => {
+    loginViewModel
+      .GetUser()
+      .then((user) => {
+        if (loginViewModel.hasSignalConnection == true) {
+          console.log('refresh');
+          loginViewModel
+            .refreshonServer(user)
+            .then((g) => {
+              if (g.error && g.error.length > 0) {
+                var v = reload(user);
+              }
+            })
+            .catch((e) => {
+              // try again
+              loginViewModel.initSignal(user.token).then((c) => {
+                connection.value = c;
+                loginViewModel.hasSignalConnection = true;
+              });
+            });
+        } else {
+          loginViewModel.initSignal(user.token).then((c) => {
             connection.value = c;
             loginViewModel.hasSignalConnection = true;
-          }
-          );
-        })
-      } else {
-        loginViewModel.initSignal(user.token).then(c => {
-          connection.value = c;
-          loginViewModel.hasSignalConnection = true;
+          });
+          console.debug(loginViewModel.connection.state);
+          reload(user);
         }
-        );
-        console.debug(loginViewModel.connection.state);
-        reload(user);
-      }
-    }).catch(e => {
-      router.push('/login').then(l => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Login ist jetzt nötig',
-          error: new Error('Fehler beim Starten'),
-          type: InfoType.warning
-        });
       })
-    })
+      .catch((e) => {
+        router.push('/login').then((l) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Login ist jetzt nötig',
+            error: new Error('Fehler beim Starten'),
+            type: InfoType.warning,
+          });
+        });
+      });
     return {
       today,
       iconWidth,
       imageWidth,
       blankWhatsup,
       actionTopnews,
-      user, loginViewModel,
-      connection
+      user,
+      loginViewModel,
+      connection,
     };
   },
   data() {
@@ -376,8 +399,6 @@ export default defineComponent({
       kurstypen: store.getters.kurstypen,
       toggledwhatsup: new Array<IWhatsup>(),
       kursetoggled: new Array<KursTypObject>(),
-
-
     };
   },
   computed: {
@@ -422,7 +443,6 @@ export default defineComponent({
     onRight({ details: any }) {
       this.transitionEnd(details, 1);
     },
-
 
     formatDateToTime(date: Date): string {
       try {
@@ -471,9 +491,9 @@ export default defineComponent({
           dataService
             .get<IBaseResult>(
               'Service/UpdateFieldValuebyBaseId/' +
-              item.base_id +
-              '/Datum/' +
-              nextday.toLocaleDateString('de-DE')
+                item.base_id +
+                '/Datum/' +
+                nextday.toLocaleDateString('de-DE')
             )
             .then((d) => {
               if (d.error) {
@@ -495,9 +515,9 @@ export default defineComponent({
                 dataService
                   .get<IBaseResult>(
                     'Service/UpdateFieldValuebyBaseId/' +
-                    item.base_id +
-                    '/BisDatum/' +
-                    nextbis.toLocaleDateString('de-DE')
+                      item.base_id +
+                      '/BisDatum/' +
+                      nextbis.toLocaleDateString('de-DE')
                   )
                   .then((er) => {
                     //ok bis auch geändert
@@ -516,15 +536,15 @@ export default defineComponent({
     },
 
     transitionEnd(event, item): void {
-
       var side = event.side == 'right' ? 2 : 0;
       try {
-        if ((item && item.Typ != undefined &&
-          item.Typ.toLowerCase() == 'whatsup') ||
+        if (
+          (item &&
+            item.Typ != undefined &&
+            item.Typ.toLowerCase() == 'whatsup') ||
           item.Typ.toLowerCase() == 'mail'
         ) {
           if (side == 0) {
-
             // wurde ganz nach rechts
             dataService.InitbyToken(this.user.token);
             dataService
@@ -695,10 +715,9 @@ export default defineComponent({
     },
 
     edit(baseid: number): void {
-
       // router.push('/dyn/' + baseid + '/update/record');
 
-      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record'
+      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
 
       window.open(url, '_v', 'noreferrer');
 
