@@ -10,7 +10,7 @@
         <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
           <q-item-section avatar>
             <q-avatar>
-              <img :src="item.gif" draggable="false" />
+              <img :src="item.gif" async draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -31,7 +31,7 @@
         <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
           <q-item-section avatar>
             <q-avatar>
-              <img :src="getImage(item)" draggable="false" />
+              <img async :src="getImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -49,7 +49,7 @@
         <q-item clickable @click="goto(item)">
           <q-item-section avatar>
             <q-avatar>
-              <img :src="getImage(item)" draggable="false" />
+              <img async :src="getImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>

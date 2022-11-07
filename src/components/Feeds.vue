@@ -7,7 +7,7 @@
           <q-item-section avatar>
             <q-avatar>
               <a :href="item.links ? item.links[0] : ''">
-                <img class="rounded-2" :src="item.image" :alt="item.title" />
+                <img async :src="item.image" :alt="item.title" />
               </a>
             </q-avatar>
           </q-item-section>
