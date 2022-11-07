@@ -76,10 +76,10 @@ export default defineComponent({
   name: 'DynComponent',
   components: {
     Titel,
-     TextComponent: () => import('./Base/TextComponent.vue')
+  //  TextComponent: () => import('./Base/TextComponent.vue'),
     /* RelationComponent: () => import("./Base/RelationComponent.vue"),
 
-    ActionComponent: () => import("./Base/ActionComponent.vue"),
+    mponent: () => import("./Base/ActionComponent.vue"),
     IFrameComponent: () => import("./Base/IFrameComponent.vue"),
     CheckBoxComponent: () => import("./Base/CheckBoxComponent.vue"),
     MemoComponent: () => import("./Base/MemoComponent.vue"),

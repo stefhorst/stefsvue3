@@ -1,19 +1,19 @@
 
 <template>
   <div>
-    <b-form-group :id="'labelAudio'+ thismo  del.id.toString()" label-cols-sm="2" label-cols-lg="2"
-      style="color:  darkblue; " :label="''" :label-for="'Audio'+ this  model.id.toString()" v-b-tooltip.hover
-      :title="this  model.tooltip">
+    <b-form-group :id="'labelAudio'+ thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
+      style="color:  darkblue; " :label="''" :label-for="'Audio'+ thismodel.id.toString()" v-b-tooltip.hover
+      :title="thismodel.tooltip">
       <b-input-group>
-        <b-input-group-prepend v-if="showAction(thismode  l)">
-          <b-button size="sm" @click="canAction = !ca  nAction" variant="transparent">
-            <b-img-lazy :src="loadActionImag  e()"></b-img-lazy>
+        <b-input-group-prepend v-if="showAction(thismodel)">
+          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
+            <b-img-lazy :src="loadActionImage()"></b-img-lazy>
           </b-button>
         </b-input-group-prepend>
         <b-form-group>
           <v-carousel :cycle="IsMultiAudios()" :ref="'ref' + thismodel.id.  toString()" :prev-icon="false"
             :next-icon="false" height="200" hide-delimiters light>
-            <v-carousel-item v-on:click="doDiashow()" v-for="it  em in thismedias()" :key="item.link  "
+            <v-carousel-item v-on:click="doDiashow()" v-for="item in thismedias()" :key="item.link  "
               reverse-transition="fade" transition="fade">
               <audio controls autoplay>
                 <source :src="getAudio(item)  " type="audio/mpeg">
@@ -24,8 +24,8 @@
         </b-form-group>
       </b-input-group>
     </b-form-group>
-    <ActionComponent :medias="thismedias()" v-bind:key="'  action' + thismo  del.id.toString()" :showAction="can  Action"
-      :model="thismod  el" />
+    <ActionComponent :medias="thismedias()" v-bind:key="'  action' + thismodel.id.toString()" :showAction="canAction"
+      :model="thismodel" />
   </div>
 </template>
 
