@@ -2,10 +2,28 @@
   <q-layout view="lHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-btn
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          to="/"
+          @click="toggleLeftDrawer"
+        />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select class="bg-white" filled v-model="model" hide-selected use-input fill-input input-debounce="0"
-          :options="options" @filter="filterFn" style="min-width: 50%">
+        <q-select
+          class="bg-white"
+          filled
+          v-model="model"
+          hide-selected
+          use-input
+          fill-input
+          input-debounce="0"
+          :options="options"
+          @filter="filterFn"
+          style="min-width: 50%"
+        >
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-grey">
@@ -18,16 +36,33 @@
           <q-menu rounded class="bg-grey-2">
             <q-list>
               <q-item>
-                <q-btn dense class="full-width" color="secondary" @click="link('/login')" rounded>Login
+                <q-btn
+                  dense
+                  class="full-width"
+                  color="secondary"
+                  @click="link('/login')"
+                  rounded
+                  >Login
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn dense class="full-width" color="secondary" @click="link('/service')" rounded>Service
+                <q-btn
+                  dense
+                  class="full-width"
+                  color="secondary"
+                  @click="link('/service')"
+                  rounded
+                  >Service
                 </q-btn>
               </q-item>
               <q-separator />
               <q-item>
-                <q-btn dense class="full-width bg-amber-3" @click="logout" rounded>LogOut
+                <q-btn
+                  dense
+                  class="full-width bg-amber-3"
+                  @click="logout"
+                  rounded
+                  >LogOut
                 </q-btn>
               </q-item>
             </q-list>
@@ -39,14 +74,30 @@
 
     <q-drawer v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
+        <q-item-label
+          class="text-center text-black"
+          header
+          @click="toggleLeftDrawer"
+        >
           <q-item-section style="align-content: center">
             <Titel :zurueckicon="stefsIcon"></Titel>
           </q-item-section>
         </q-item-label>
-        <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
-          <q-btn no-caps dense class="full-width" color="green-5" @click="
-            goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)" rounded>
+        <q-item
+          dense
+          v-for="item in loginViewModel.naventries"
+          :key="item.base_id"
+        >
+          <q-btn
+            no-caps
+            dense
+            class="full-width"
+            color="green-5"
+            @click="
+              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
+            "
+            rounded
+          >
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -115,7 +166,7 @@ export default defineComponent({
     const srchlist = ref(new Array<IFullText>());
     const toggleMenu = ref(true);
     const showSearchMenue = ref(false);
-    const stefsIcon =  new URL('../assets/logo.png', import.meta.url).href;
+    const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -265,8 +316,8 @@ export default defineComponent({
       this.leftDrawerOpen = !this.leftDrawerOpen;
     },
     goto(urlrel: string): void {
-
       router.push(urlrel);
+      this.leftDrawerOpen = !this.leftDrawerOpen;
       //var url = dataService.v_baseurl + urlrel;
       //window.open(url, '_v', 'noreferrer');
       // goto(dataService.baseurl + '/dyn/' + baseid + '/update/record');

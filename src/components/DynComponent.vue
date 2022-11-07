@@ -1,20 +1,31 @@
-
-
 <template>
   <div id="app">
     <Titel :title="title"></Titel>
     <div class="row">
       <q-bar>
-        <q-btn v-if="modus.toLowerCase() === 'create'" class="float-left sm" :disabled="!canSave()" color="success"
-          rounded v-on:click="save()">Speichern</q-btn>
+        <q-btn
+          v-if="modus.toLowerCase() === 'create'"
+          class="float-left sm"
+          :disabled="!canSave()"
+          color="success"
+          rounded
+          v-on:click="save()"
+          >Speichern</q-btn
+        >
       </q-bar>
     </div>
-    hallo
-    <div class="app">
 
-      <!--     <component :medias="medias" v-for="field in fields" :key="field.id" :is="field.component" :model="field"
-        :modus="modus" @childRefs="addRefs"></component>
- -->
+    <div class="app">
+      <component
+        :medias="medias"
+        v-for="field in fields"
+        :key="field.id"
+        :is="field.component"
+        :model="field"
+        :modus="modus"
+        @childRefs="addRefs"
+      ></component>
+
       <!--    <q-form v-if="canField()" id="felder" label-cols-sm="2" label-cols-lg="2" label="Hinzufügen..">
         <q-form class="d-flex">
           <q-select append-to-body id="selelt" v-model="fieldname" attach :items="felder" filled @change="newField"
@@ -30,12 +41,8 @@
       </q-form> -->
     </div>
     <q-btn-group class="float-right">
-
       <!--   <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton> -->
-
     </q-btn-group>
-
-
   </div>
 </template>
 
@@ -59,20 +66,17 @@ import {
   globalUpdateMediaService,
 } from '../Services/GlobalService';
 
-
-
 import { CrudType, InfoType } from '../Services/enums';
 import store from 'src/store/store';
 import { defineComponent, inject, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
-
+import Feeds from 'src/components/Feeds.vue';
 
 export default defineComponent({
   name: 'DynComponent',
   components: {
-    Feeds: () => import("./Feeds.vue"),
     Titel,
-    //  TextComponent: () => import('./Base/TextComponent.vue')
+     TextComponent: () => import('./Base/TextComponent.vue')
     /* RelationComponent: () => import("./Base/RelationComponent.vue"),
 
     ActionComponent: () => import("./Base/ActionComponent.vue"),
@@ -93,8 +97,9 @@ export default defineComponent({
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    if (loginViewModel == undefined) throw new Error('inject Error loginViewModel');
-    const title = ref('Daten anzeigen');
+    if (loginViewModel == undefined)
+      throw new Error('inject Error loginViewModel');
+    const title = ref('....');
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
     const medias = ref(new Array<IMedia>());
@@ -112,13 +117,24 @@ export default defineComponent({
     return {
       loginViewModel,
       title,
-      baseid, fields, medias, fieldnames, felder, kategorien, fieldname, kategorie, typ, modus, cansave,
-      childRefs, basemodel, value_id
-    }
+      baseid,
+      fields,
+      medias,
+      fieldnames,
+      felder,
+      kategorien,
+      fieldname,
+      kategorie,
+      typ,
+      modus,
+      cansave,
+      childRefs,
+      basemodel,
+      value_id,
+    };
   },
 
   methods: {
-
     /**Impport dynamisches Laden */
     importBaseComponent(name: string) {
       try {
@@ -133,15 +149,16 @@ export default defineComponent({
 
     loadbyKategorie(kat: string): void {
       {
-        var url = 'Service/GetDetailValuesbyKategorie/' + this.baseid + '/' + kat;
+        var url =
+          'Service/GetDetailValuesbyKategorie/' + this.baseid + '/' + kat;
         dataService.get<IStrDetailValue[]>(url).then(
           (g) => {
             if (g.length > 0) {
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -153,9 +170,11 @@ export default defineComponent({
             this.fields.forEach((f) => {
               f.crud = this.modus;
               f.component = this.getComponentType(f);
-              if (f.component != undefined &&
-                f.component.startsWith('Picture') ||
-                f.component.startsWith('Movie') || f.component.startsWith('Audio')
+              if (
+                (f.component != undefined &&
+                  f.component.startsWith('Picture')) ||
+                f.component.startsWith('Movie') ||
+                f.component.startsWith('Audio')
               ) {
                 hasmedias = true;
               }
@@ -213,8 +232,8 @@ export default defineComponent({
               this.title =
                 this.typ +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
               this.fields = g;
@@ -251,8 +270,8 @@ export default defineComponent({
                 this.title =
                   g[0].typname +
                   (g[0].parent != undefined &&
-                    g[0].parent.base_identifier != undefined &&
-                    g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
@@ -265,8 +284,9 @@ export default defineComponent({
               this.fields.forEach((f) => {
                 f.crud = this.modus;
                 f.component = this.getComponentType(f);
-                if (f.component != undefined &&
-                  f.component.startsWith('Picture') ||
+                if (
+                  (f.component != undefined &&
+                    f.component.startsWith('Picture')) ||
                   f.component.startsWith('Movie') ||
                   f.component.startsWith('Audio')
                 ) {
@@ -311,9 +331,11 @@ export default defineComponent({
                     .filter((t) => t.fieldname === fld)
                     .sort((t) => t.id);
                   var focusfld =
-                    fld && all.length > 0 ? all[all.length - 1] : this.fields[0];
+                    fld && all.length > 0
+                      ? all[all.length - 1]
+                      : this.fields[0];
                   this.setfocus(focusfld);
-                } catch (e) { }
+                } catch (e) {}
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -325,7 +347,6 @@ export default defineComponent({
           });
       }
     },
-
 
     loadMedias(): void {
       dataService.InitbyToken(store.getters.user.token);
@@ -504,9 +525,7 @@ export default defineComponent({
       return 'TextComponent';
     },
 
-
     mounted() {
-
       this.baseid = Number(this.$route.params.base_id);
       this.modus = this.$route.params.modus.toString();
       this.typ = this.$route.params.typ.toString();
@@ -550,11 +569,11 @@ export default defineComponent({
           dataService
             .get<IBaseResult>(
               'Service/UpdateChildRelation/' +
-              update.id +
-              '/' +
-              +update.child_base_id +
-              '/' +
-              update.strvalue
+                update.id +
+                '/' +
+                +update.child_base_id +
+                '/' +
+                update.strvalue
             )
             .then((r) => {
               // ok
@@ -613,10 +632,10 @@ export default defineComponent({
           dataService
             .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
               IUpdateValueModel
-              >{
-                value_id: update.id,
-                txtvalue: update.memovalue,
-              })
+            >{
+              value_id: update.id,
+              txtvalue: update.memovalue,
+            })
             .catch((e) => {
               globalInfoService.sendMessage(<IInfo>{
                 msg: 'Could not update memo,... ',
@@ -642,7 +661,8 @@ export default defineComponent({
                 .post<ICryptData, any>('Service/UpdateSecureValue', ec)
                 .then((g) => {
                   //
-                }).catch((e) => {
+                })
+                .catch((e) => {
                   globalInfoService.sendMessage(<IInfo>{
                     msg: 'Update des Wertes geht leider nicht ...',
                     error: e,
@@ -661,9 +681,9 @@ export default defineComponent({
           dataService
             .get<any>(
               'Service/UpdateStrValue?valueid=' +
-              update.id +
-              '&strvalue=' +
-              update.strvalue
+                update.id +
+                '&strvalue=' +
+                update.strvalue
             )
             .then((t) => {
               let idx = this.fields.findIndex((g) => g.id == update.id);
@@ -684,10 +704,7 @@ export default defineComponent({
           });
         }
       });
-    }
-  }
-})
-
+    },
+  },
+});
 </script>
-
-
