@@ -3,19 +3,11 @@
 <template>
   <div class="q-pa-xs">
     <q-list bordered separator>
-      <q-slide-item
-        v-for="item in termine"
-        :key="item.Id"
-        @action="transitionEnd($event, item)"
-      >
+      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event, item)">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item
-          @click="edit(item.base_id)"
-          clickable
-          v-bind:class="termineClass(item)"
-        >
+        <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
           <q-item-section avatar>
             <q-avatar>
               <img :src="item.gif" draggable="false" />
@@ -26,26 +18,17 @@
 
             <q-item-label caption>
               {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
-                item.zeit
-              }}</q-item-label
-            >
+                  item.zeit
+              }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
 
-      <q-slide-item
-        v-for="item in viewmodel"
-        :key="item.Id"
-        @action="transitionEnd($event, item)"
-      >
+      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item
-          clickable
-          v-bind:class="whatsupClass(item)"
-          @click="edit(item.Id)"
-        >
+        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
           <q-item-section avatar>
             <q-avatar>
               <img :src="getImage(item)" draggable="false" />
@@ -58,12 +41,8 @@
         </q-item>
       </q-slide-item>
 
-      <q-slide-item
-        @action="transitionEnd($event, item)"
-        v-for="item in topnews"
-        :key="item.Id"
-        v-model="actionTopnews"
-      >
+      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id"
+        v-model="actionTopnews">
         <template v-slot:right>
           <q-icon name="alarm" />
         </template>
@@ -300,6 +279,7 @@ export default defineComponent({
     const user = reactive(store.getters.user);
 
     function reload(user: IUser) {
+      if (user == undefined || user.token == undefined) return;
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -491,9 +471,9 @@ export default defineComponent({
           dataService
             .get<IBaseResult>(
               'Service/UpdateFieldValuebyBaseId/' +
-                item.base_id +
-                '/Datum/' +
-                nextday.toLocaleDateString('de-DE')
+              item.base_id +
+              '/Datum/' +
+              nextday.toLocaleDateString('de-DE')
             )
             .then((d) => {
               if (d.error) {
@@ -515,9 +495,9 @@ export default defineComponent({
                 dataService
                   .get<IBaseResult>(
                     'Service/UpdateFieldValuebyBaseId/' +
-                      item.base_id +
-                      '/BisDatum/' +
-                      nextbis.toLocaleDateString('de-DE')
+                    item.base_id +
+                    '/BisDatum/' +
+                    nextbis.toLocaleDateString('de-DE')
                   )
                   .then((er) => {
                     //ok bis auch geändert
@@ -715,11 +695,11 @@ export default defineComponent({
     },
 
     edit(baseid: number): void {
-      // router.push('/dyn/' + baseid + '/update/record');
+      router.push('/dyn/' + baseid + '/update/record');
 
-      var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
+      //var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
 
-      window.open(url, '_v', 'noreferrer');
+      //window.open(url, '_v', 'noreferrer');
 
       // router.push('/dyn/' + baseid + '/update/record');
     },

@@ -14,6 +14,15 @@ const routes: RouteRecordRaw[] = [
         path: '',
         component: () => import('components/Whatsup.vue'),
       },
+      {
+        path: '/dyn/:base_id/:modus/:typ',
+        component: () => import('components/DynComponent.vue'),
+      },
+      { path: '/service', component: () => import('components/Service.vue') },
+      {
+        path: '/feeds/:base_id',
+        component: () => import('components/Feeds.vue'),
+      },
     ],
   },
   {
@@ -25,23 +34,15 @@ const routes: RouteRecordRaw[] = [
     name: 'whatsup',
     component: () => import('components/Whatsup.vue'),
   },
-  { path: '/service', component: () => import('components/Service.vue') },
+
   { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' },
   {
     path: '/grid/:typ',
     name: 'grid',
     component: () => import('components/GridComponent.vue'),
   },
-  {
-    path: '/feeds/:base_id',
-    component: () => import('src/components/Feeds.vue'),
-  },
+
   /*
-  {
-    path: '/dyn/:base_id/:modus/:typ',
-    component: () => import('src/components/DynComponent.ts'),
-    props: true,
-  },
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
     component: () => import('src/components/DynComponent.ts'),

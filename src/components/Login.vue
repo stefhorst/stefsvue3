@@ -22,7 +22,7 @@
         <br />
         <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
         <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-        <q-btn icon="arrow_left" class="" v-on:click="viewmodel.goback()">Zurück</q-btn>
+        <q-btn icon="arrow_left" class="rounded" v-on:click="viewmodel.goback()">Zurück</q-btn>
       </q-card-section>
       <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
         <q-card-section class="row">

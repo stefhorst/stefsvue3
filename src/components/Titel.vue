@@ -1,8 +1,12 @@
 <template>
-  <q-bar dense class="bg-grey-1">
-    <q-btn @click="viewmodel.goback()" class=" cursor-pointer q-px-xs q-py-xs bg-blue-3 q-mr-xs" icon="arrow_left">
+  <q-bar class="bg-grey-1">
+
+    <q-btn @click="viewmodel.goback()" class=" cursor-pointer q-px-xs q-py-xs bg-green-1 ">
+      <q-avatar size="20px">
+        <img :src="zurueckicon">
+      </q-avatar>
     </q-btn>
-    <span class="text-weight-bold">{{ title }} </span>
+    <span v-if="title" class="text-weight-bold q-ml-lg">{{ title }} </span>
   </q-bar>
 </template>
 
@@ -12,9 +16,15 @@ import { defineComponent, inject } from 'vue';
 
 export default defineComponent({
   name: 'Titel',
+  methods: {
+    getIcon(str: string): any {
+      return new URL(str, import.meta.url).href;
+    }
+  },
   props:
   {
-    title: String
+    title: { type: String },
+    zurueckicon: { default: new URL('../assets/zurueck.png', import.meta.url).href }
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;

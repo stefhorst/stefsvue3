@@ -7,15 +7,9 @@
 
       <v-row no-gutters>
         <v-col>
-          <v-btn-toggle
-            class="float-left"
-            v-model="vorzurück"
-            color="deep-purple accent-3"
-            group
-            dense
-          >
+          <v-btn-toggle class="float-left" v-model="vorzurück" color="deep-purple accent-3" group dense>
             <v-btn @click="go(-1)">
-              <img height="40px" async src="../assets/zurück.png" />
+              <img height="40px" async src="../assets/zurueck.png" />
             </v-btn>
             <v-btn @click="go(1)" class="lg">
               <img height="40px" async src="../assets/vor.png" />
@@ -24,24 +18,12 @@
         </v-col>
 
         <v-col>
-          <b-button
-            class="float-right sm"
-            variant="outline-success"
-            pill
-            @click="newTermin()"
-            >Neu</b-button
-          >
+          <b-button class="float-right sm" variant="outline-success" pill @click="newTermin()">Neu</b-button>
         </v-col>
       </v-row>
       <v-row>
         <v-col>
-          <v-btn-toggle
-            v-model="ansichttoggle"
-            class="float-left"
-            color="deep-green accent-3"
-            group
-            dense
-          >
+          <v-btn-toggle v-model="ansichttoggle" class="float-left" color="deep-green accent-3" group dense>
             <v-btn value="0" @click="goto(day, 0, 0)">Tag</v-btn>
             <v-btn value="1" @click="goto(day, 1, 0)">Woche</v-btn>
             <v-btn value="2" @click="goto(day, 2, 0)">Monat</v-btn>
@@ -50,13 +32,8 @@
         </v-col>
       </v-row>
 
-      <virtual-list
-        style="height: 1060px; overflow-y: auto"
-        :data-key="'id'"
-        :keeps="GetCountItem()"
-        :data-sources="Days"
-        :data-component="daycomponent"
-      >
+      <virtual-list style="height: 1060px; overflow-y: auto" :data-key="'id'" :keeps="GetCountItem()"
+        :data-sources="Days" :data-component="daycomponent">
         <!-- <b-card  v-bind:key="item.date"  v-for="item in Days "   >
         <b-card-header
           v-bind:class="getClass(item)"
@@ -393,9 +370,11 @@ export default class Calender extends Vue {
   margin: 5px;
   border-radius: 4px;
 }
+
 .tile:hover {
   background: rgb(233, 248, 242);
 }
+
 .tile:active {
   background: rgb(90, 90, 88);
 }

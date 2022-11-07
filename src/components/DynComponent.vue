@@ -1,28 +1,21 @@
-<!-- eslint-disable @typescript-eslint/no-explicit-any -->
-<!-- eslint-disable @typescript-eslint/no-unused-vars -->
-<!-- eslint-disable vue/no-unused-components -->
 
 
 <template>
   <div id="app">
+    <Titel :title="title"></Titel>
     <div class="row">
-      <div class="col">
-        <q-form>
-          <q-btn class="float-left sm" variant="outline-primary" pill v-on:click="$router.go(-1)">Zurück</q-btn>
-          <q-btn v-if="modus.toLowerCase() === 'create'" class="float-left sm" :disabled="!canSave()"
-            variant="outline-success" pill v-on:click="save()">Speichern</q-btn>
-        </q-form>
-      </div>
-      <div class="col">
-        <h3>{{ title }}</h3>
-      </div>
+      <q-bar>
+        <q-btn v-if="modus.toLowerCase() === 'create'" class="float-left sm" :disabled="!canSave()" color="success"
+          rounded v-on:click="save()">Speichern</q-btn>
+      </q-bar>
     </div>
-    <div fluid class="app">
+    hallo
+    <div class="app">
 
-      <component :medias="medias" v-for="field in fields" :key="field.id" :is="field.component" :model="field"
+      <!--     <component :medias="medias" v-for="field in fields" :key="field.id" :is="field.component" :model="field"
         :modus="modus" @childRefs="addRefs"></component>
-
-      <q-form v-if="canField()" id="felder" label-cols-sm="2" label-cols-lg="2" label="Hinzufügen..">
+ -->
+      <!--    <q-form v-if="canField()" id="felder" label-cols-sm="2" label-cols-lg="2" label="Hinzufügen..">
         <q-form class="d-flex">
           <q-select append-to-body id="selelt" v-model="fieldname" attach :items="felder" filled @change="newField"
             single-line return-object></q-select>
@@ -31,10 +24,10 @@
 
       <q-form :id="'selectkat'" label-cols-sm="2" label-cols-lg="2" style="color: darkblue" label="Kategorie"
         v-if="canKategorien()">
-        <q-btn-toggle :options="kategorie" flat background-color="transparent">
+        <q-btn-toggle :options="[{ label: kategorie }]" flat background-color="transparent">
           <q-btn @click="loadbyKategorie(item)" v-for="item in kategorien" :key="item">{{ item }}</q-btn>
         </q-btn-toggle>
-      </q-form>
+      </q-form> -->
     </div>
     <q-btn-group class="float-right">
 
@@ -48,6 +41,7 @@
 
 <script lang="ts">
 import { dataService } from '../Services/DataServices';
+import Titel from 'src/components/Titel.vue';
 
 import {
   IStrDetailValue,
@@ -66,16 +60,18 @@ import {
 } from '../Services/GlobalService';
 
 
-import DeleteButton from './Controls/DeleteButton.vue';
+
 import { CrudType, InfoType } from '../Services/enums';
 import store from 'src/store/store';
-import { defineComponent, inject } from 'vue';
+import { defineComponent, inject, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 
 export default defineComponent({
   name: 'DynComponent',
   components: {
+    Feeds: () => import("./Feeds.vue"),
+    Titel,
     //  TextComponent: () => import('./Base/TextComponent.vue')
     /* RelationComponent: () => import("./Base/RelationComponent.vue"),
 
@@ -98,21 +94,21 @@ export default defineComponent({
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined) throw new Error('inject Error loginViewModel');
-    const title = '';
-    const baseid = -1;
-    const fields = new Array<IStrDetailValue>();
-    const medias = new Array<IMedia>();
-    const fieldnames = new Array<any>();
-    const felder = new Array<string>();
-    const kategorien = new Array<string>();
-    const fieldname = '';
-    const kategorie = '';
-    const typ = '';
-    const modus = 'noedit';
-    const cansave = true;
-    const childRefs = new Array<any>();
-    const basemodel = <IStrDetailValue>{};
-    const value_id = 0;
+    const title = ref('Daten anzeigen');
+    const baseid = ref(-1);
+    const fields = ref(new Array<IStrDetailValue>());
+    const medias = ref(new Array<IMedia>());
+    const fieldnames = ref(new Array<any>());
+    const felder = ref(new Array<string>());
+    const kategorien = ref(new Array<string>());
+    const fieldname = ref('');
+    const kategorie = ref('');
+    const typ = ref('');
+    const modus = ref('noedit');
+    const cansave = ref(true);
+    const childRefs = ref(new Array<any>());
+    const basemodel = ref(<IStrDetailValue>{});
+    const value_id = ref(0);
     return {
       loginViewModel,
       title,
@@ -510,6 +506,7 @@ export default defineComponent({
 
 
     mounted() {
+
       this.baseid = Number(this.$route.params.base_id);
       this.modus = this.$route.params.modus.toString();
       this.typ = this.$route.params.typ.toString();
@@ -693,4 +690,4 @@ export default defineComponent({
 
 </script>
 
- -->
+
