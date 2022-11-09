@@ -172,7 +172,7 @@ import router from "../router";
 import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
 
-import { InfoType, SearchType } from "@/Services/enums";
+import { InfoType, SearchType } from "../../Services/enums";
 
 @Component
 export default class Menue extends Vue {

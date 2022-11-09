@@ -2,32 +2,16 @@
 
 <template>
   <div>
-    <b-form-group
-      :id="'labelmoviee' + thismodel.id"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      style="color: darkblue"
-      :label="thismodel.fieldname"
-      :label-for="'movie' + thismodel.id"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'labelmoviee' + thismodel.id" label-cols-sm="2" label-cols-lg="2" style="color: darkblue"
+      :label="thismodel.fieldname" :label-for="'movie  ' + thismodel.id" v-b-tooltip.hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
-          <b-button
-            size="sm"
-            @click="canAction = !canAction"
-            variant="transparent"
-          >
+          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
             <b-img-lazy :src="loadActionImage()"></b-img-lazy>
           </b-button>
         </b-input-group-prepend>
         <v-carousel v-if="hasMedias()" height="250" hide-delimiters>
-          <v-carousel-item
-            v-for="item in getMedias()"
-            :key="item.link"
-            v-html="getMovieHTML(item)"
-          >
+          <v-carousel-item v-for="item in getMedias()" :key="item.link" v-html="getMovieHTML(item)">
           </v-carousel-item>
         </v-carousel>
       </b-input-group>
@@ -38,9 +22,9 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator';
-import { IStrDetailValue, IMedia } from '@/Services/Interfaces';
-import { globalUpdateDetailService } from '@/Services/GlobalService';
-import BaseSubComponent from './BaseSubComponent.vue';
+import { IStrDetailValue, IMedia } from '../../Services/Interfaces';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.ts';
 import ActionComponent from './ActionComponent.vue';
 
 @Component({ components: { BaseSubComponent, ActionComponent } })

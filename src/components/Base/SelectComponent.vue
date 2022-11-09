@@ -29,15 +29,15 @@ import {
   IFullText,
   IFullTextBase,
   IInfo
-} from '@/Services/Interfaces';
+} from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService
-} from '@/Services/GlobalService';
-import { InfoType, CrudType } from '@/Services/enums';
+} from '../../Services/GlobalService';
+import { InfoType, CrudType } from '../../Services/enums';
 import ActionComponent from './ActionComponent.vue';
-import BaseSubComponent from './BaseSubComponent.vue';
-import { dataService } from '@/Services/DataServices';
+import BaseSubComponent from './BaseSubComponent.ts';
+import { dataService } from '../../Services/DataServices';
 import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })

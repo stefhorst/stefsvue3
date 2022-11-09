@@ -3,39 +3,23 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template >
   <div>
-    <transition
-      name="fade"
-      enter-active-class="animated pulse"
-      leave-active-class="animated bounceOutRight"
-    >
+    <transition name="fade" enter-active-class="animated pulse" leave-active-class="animated bounceOutRight">
       <div v-if="showMessage == true">
         <v-card color="#E1F5FE" class="alert-info">
           <v-card-text>
             <div v-if="!thismodel.Id || thismodel.Id < 1">
-              <EmailComponent :model="strmodel"></EmailComponent>
+              <EmailComponent :model="strmod  el"></EmailComponent>
             </div>
             <v-row v-if="thismodel.Id < 1 ">
-              <v-text-field
-                label="Titel"
-                v-model="newmodel.Titel"
-              ></v-text-field>
+              <v-text-field label="Titel" v-model="newmodel.Titel"></v-text-field>
             </v-row>
             <v-row>
               <v-col cols="10">
-                <v-textarea
-                  v-if="newmodel != undefined"
-                  v-model="newmodel.Text"
-                  clearable
-                  :label="label"
-                  auto-grow
-                ></v-textarea>
+                <v-textarea v-if="newmodel != undefined" v-model="newmodel.Text" clearable :label="label" auto-grow>
+                </v-textarea>
               </v-col>
               <v-col>
-                <vue-record-audio
-                  :mode="recMode"
-                  style="float: right"
-                  @result="onResult($event)"
-                >
+                <vue-record-audio :mode="recMode" style="float: right" @result="onResult($event)">
                   Record
                   <template v-slot:isInitiating>
                     Grant microphone permissions
@@ -46,15 +30,8 @@
               </v-col>
             </v-row>
             <v-chip-group align="left">
-              <v-chip
-                v-if="newmodel != undefined"
-                outlined
-                color="#EF6C00"
-                :disabled="!canSave()"
-                @click="send"
-                background-color="#4fc3f7"
-                >Los...</v-chip
-              >
+              <v-chip v-if="newmodel != undefined" outlined color="#EF6C00" :disabled="!canSave()" @click="send"
+                background-color="#4fc3f7">Los...</v-chip>
             </v-chip-group>
           </v-card-text>
         </v-card>
@@ -72,12 +49,12 @@ import {
   ISendWhatsup,
   IInfo,
   IUser,
-} from '@/Services/Interfaces';
-import { globalInfoService } from '@/Services/GlobalService';
-import { InfoType } from '@/Services/enums';
+} from '../../Services/Interfaces';
+import { globalInfoService } from '../../Services/GlobalService';
+import { InfoType } from '../../Services/enums';
 import { dataService } from '../Services/DataServices';
 import store from '../store';
-import { loginViewModel } from '@/Services/LoginViewModel';
+import { loginViewModel } from '../../Services/LoginViewModel';
 import VueRecord from '@codekraft-studio/vue-record';
 
 @Component({

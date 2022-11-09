@@ -1,39 +1,24 @@
 <template >
   <div v-if="canShow(thismodel)">
-    <b-form-group
-      :id="'labelcheck' + thismodel.id"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      style="color:  darkblue; "
-      :label="thismodel.fieldname"
-      :label-for="'check' + thismodel.id"
-      v-b-tooltip.hover
-      :title="thismodel.tooltip"
-    >
+    <b-form-group :id="'labelcheck' + thismodel.id" label-cols-sm="2" label-cols-lg="2" style="color:  darkblue; "
+      :label="thismodel.fieldname" :label-for="'check' + thismodel.id" v-b-tooltip.hover :title="thismodel.tooltip">
 
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
-          <b-button size="sm" @click="canAction = !canAction" variant="transparent"><b-img-lazy :src="loadActionImage()" ></b-img-lazy></b-button>
+          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
+            <b-img-lazy :src="loadActionImage()"></b-img-lazy>
+          </b-button>
         </b-input-group-prepend>
 
-        <div v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && ( !thismodel.listvalues  ||  thismodel.listvalues.length == 0  )  ">
-          <v-checkbox
-           :id="'check' + thismodel.id"
-           v-model="checked"
-           @change="onCheckboxChange"
-    ></v-checkbox>
+        <div
+          v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && ( !thismodel.listvalues  ||  thismodel.listvalues.length == 0  )  ">
+          <v-checkbox :id="'check' + thismodel.id" v-model="checked" @change="onCheckboxChange"></v-checkbox>
 
         </div>
         <div v-else>
-          <b-form-checkbox
-            v-for="option in getList(thismodel)"
-            v-model="thismodel.strvalue"
-            :key="option"
-            :value="option"
-            name="flavour-3a"
-            inline
-            @change="onUpdate(thismodel, option)"
-          >{{ option }}</b-form-checkbox>
+          <b-form-checkbox v-for="option in getList(thismodel)" v-model="thismodel.strvalue" :key="option"
+            :value="option" name="flavour-3a" inline @change="onUpdate(thismodel, option)">{{ option }}
+          </b-form-checkbox>
         </div>
       </b-input-group>
     </b-form-group>
@@ -43,12 +28,12 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator';
-import { IStrDetailValue } from '@/Services/Interfaces';
+import { IStrDetailValue } from '../../Services/Interfaces';
 
-import { InfoType, CrudType } from '@/Services/enums';
-import { globalUpdateDetailService } from '@/Services/GlobalService';
+import { InfoType, CrudType } from '../../Services/enums';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
 import ActionComponent from './ActionComponent.vue';
-import BaseSubComponent from './BaseSubComponent.vue';
+import BaseSubComponent from './BaseSubComponent.ts';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
 export default class CheckBoxComponent extends BaseSubComponent {

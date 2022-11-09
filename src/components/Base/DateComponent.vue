@@ -1,15 +1,8 @@
 <template>
   <div>
     <div v-if="canShow(thismodel)">
-      <b-form-group
-        :id="'labeldate'+ thismodel.id"
-        label-cols-sm="2"
-        label-cols-lg="2"
-        style="color:  darkblue; "
-        :label="getLabelText(thismodel)"
-        :label-for="'date'+ thismodel.id.toString()"
-        :title="thismodel.tooltip"
-      >
+      <b-form-group :id="'labeldate'+ thismodel.id" label-cols-sm="2" label-cols-lg="2" style="color:  darkblue; "
+        :label="getLabelText(thismodel)" :label-for="'date'+ thismodel.id.toString()" :title="thismodel.tooltip">
         <b-input-group>
           <b-input-group-prepend v-if="showAction(thismodel)">
             <b-button size="sm" @click="canAction = !canAction" variant="transparent">
@@ -17,35 +10,19 @@
             </b-button>
           </b-input-group-prepend>
 
-          <b-form-input
-            :ref="'ref' + thismodel.id.toString()"
-            :id="'date'+ thismodel.id.toString()"
-            type="text"
-            :plaintext="!canEdit(thismodel)"
-            v-model="thismodel.strvalue"
-            @blur="onblurUpdate(thismodel)"
-          ></b-form-input>
+          <b-form-input :ref="'ref' + thismodel.id.toString()" :id="'date'+ thismodel.id.toString()" type="text"
+            :plaintext="!canEdit(thismodel)" v-model="thismodel.strvalue" @blur="onblurUpdate(thismodel)">
+          </b-form-input>
 
           <b-input-group-append>
-            <b-button
-              class="float-left sm"
-              pill
-              variant="outline-info"
-              v-b-toggle="'date-'+ thismodel.id.toString()"
-            >
+            <b-button class="float-left sm" pill variant="outline-info" v-b-toggle="'date-'+ thismodel.id.toString()">
               <v-icon medium>menu</v-icon>
             </b-button>
           </b-input-group-append>
         </b-input-group>
         <b-collapse v-model="vis" :id="'date-'+thismodel.id.toString()">
-          <v-date-picker
-            v-bind:key="thismodel.id"
-            color="green lighten-3"
-            style="align: left;"
-            class="float-left ma-4"
-            v-model="isodate"
-            no-title
-          ></v-date-picker>
+          <v-date-picker v-bind:key="thismodel.id" color="green lighten-3" style="align: left;" class="float-left ma-4"
+            v-model="isodate" no-title></v-date-picker>
         </b-collapse>
       </b-form-group>
       <ActionComponent :showAction="canAction" :model="thismodel" />
@@ -55,14 +32,14 @@
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
-import { IStrDetailValue, IInfo } from '@/Services/Interfaces';
+import { IStrDetailValue, IInfo } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService
-} from '@/Services/GlobalService';
-import { InfoType, CrudType } from '@/Services/enums';
+} from '../../Services/GlobalService';
+import { InfoType, CrudType } from '../../Services/enums';
 
-import BaseSubComponent from './BaseSubComponent.vue';
+import BaseSubComponent from './BaseSubComponent.ts';
 import ActionComponent from './ActionComponent.vue';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })

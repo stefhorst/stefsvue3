@@ -28,42 +28,38 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator';
-import { IStrDetailValue, IEmail } from '@/Services/Interfaces';
-import { globalUpdateDetailService } from '@/Services/GlobalService';
-import { loginViewModel } from '@/Services/LoginViewModel';
-import { CrudType } from '@/Services/enums';
-import BaseSubComponent from './BaseSubComponent.vue';
+import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
+import { loginViewModel } from '../../Services/LoginViewModel';
+import { CrudType } from '../../Services/enums';
+import BaseSubComponent from './BaseSubComponent.ts';
 import ActionComponent from './ActionComponent.vue';
 import store from 'src/store/store';
 
 @Component({ components: { ActionComponent, BaseSubComponent } })
-export default class EmailComponent extends BaseSubComponent {
-  emails: IEmail[];
-  Id: number;
-  constructor() {
+  rt default cl ails: IEmail[];
+    mber;
+    uctor() {
     super();
-    this.name = 'EmailComponent';
-
-    this.thismodel = <IStrDetailValue>{};
-    this.selectedemail = {};
+    .name = 'EmailComponent';
+      this.thismodel = <IStrDetailValue>{};
+   thi.selectedemail = {};
     this.Id = new Date().getTime();
     this.emails = new Array<IEmail>();
   }
 
-/**Email darf eeditiert werden */
-CanEmailEdit(model: IStrDetailValue) : boolean
+  Email darf eeditiert werden */
+    ilEdit(model: IStrDetailValue) : boolean
 {
   return true;
   if (model == undefined) return false;
   if (model.typname.toLowerCase() == 'whatsup')
   {
-      if (model.crud == 'create') return true;
+     if (model.crud == 'create') return true;
       return this.emails.filter(t=> t.email == model.strvalue).length > 0;
-  }
-  var result =  model.crud != 'noedit'  ;
-  if (!result)
-  {
-      return this.emails.filter(t=> t.email == model.strvalue).length > 0;
+       sult =  model.crud != 'noedit'  ;
+      t)
+         return this.emails.filter(t=> t.email == model.strvalue).length > 0;
   }
   return result;
 }

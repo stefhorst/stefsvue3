@@ -1,7 +1,7 @@
 <template >
   <div v-if="canShow(this model)">
     <b-form-group :id="'labeltext' + thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
-      :label="getLabe lText(thismodel)" style="color: darkblue; " :label-for="'text' + thismodel.id.toString()"
+      :label="getLab  e lText(thismodel)" style="color: darkblue; " :label-for="'text' + thismodel.id.toString()"
       v-b-tooltip.hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
@@ -51,11 +51,11 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from "vue-property-decorator";
-import { IStrDetailValue, IRelationBaseValue } from "@/Services/Interfaces";
-import { globalUpdateDetailService } from "@/Services/GlobalService";
-import { InfoType, CrudType } from "@/Services/enums";
+import { IStrDetailValue, IRelationBaseValue } from "../../Services/Interfaces";
+import { globalUpdateDetailService } from "../../Services/GlobalService";
+import { InfoType, CrudType } from "../../Services/enums";
 import ActionComponent from "./ActionComponent.vue";
-import BaseSubComponent from "./BaseSubComponent.vue";
+import BaseSubComponent from "./BaseSubComponent.ts";
 import MemoComponent from "./MemoComponent.vue";
 import router from 'src/router';
 import DeleteButton from "../Controls/DeleteButton.vue";

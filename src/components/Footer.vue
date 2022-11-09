@@ -24,17 +24,17 @@ import {
 import { Component, Vue } from 'vue-property-decorator';
 
 
-import { InfoType } from '@/Services/enums';
-import router from '@/router';
-import { IBaseObjectResult, IUser } from '@/Services/Interfaces';
+import { InfoType } from '../../Services/enums';
+import router from '../../router';
+import { IBaseObjectResult, IUser } from '../../Services/Interfaces';
 
 @Component
 export default class Footer extends Vue {
   picture: string;
-  user: any;
+    user: any;
 
-  constructor() {
-    super();
+  constructor( {
+      super();
     this._logo = '../assets/favicon.png';
     this._pic = '';
 

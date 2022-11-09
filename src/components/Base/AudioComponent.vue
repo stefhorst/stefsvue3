@@ -2,7 +2,7 @@
 <template>
   <div>
     <b-form-group :id="'labelAudio'+ thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
-      style="color:  darkblue; " :label="''" :label-for="'Audio'+ thismodel.id.toString()" v-b-tooltip.hover
+      style="color:  darkblue; " :label="''" :label-for="'Audio  '+ thismodel.id.toString()" v-b-tooltip.hover
       :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="showAction(thismodel)">
@@ -31,12 +31,12 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator';
-import { IStrDetailValue, IMedia, IMediaDynamic } from '@/Services/Interfaces';
+import { IStrDetailValue, IMedia, IMediaDynamic } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
   globalUpdateDetailService
-} from '@/Services/GlobalService';
-import BaseSubComponent from './BaseSubComponent.vue';
+} from '../../Services/GlobalService';
+import BaseSubComponent from './BaseSubComponent.ts';
 import ActionComponent from './ActionComponent.vue';
 import router from 'src/router';
 

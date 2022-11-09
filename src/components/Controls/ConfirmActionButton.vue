@@ -1,25 +1,21 @@
 <template>
   <div>
-          <div v-if="doAction">
-            <transition name="fade">
-              <b-button  class="sm"  pill @click="cancel()" variant="outline-secondary">Abbrechen</b-button>
-            </transition>
-          </div>
-          <b-button
-            class="sm"
-            pill
-            @click="actionitem()"
-            variant="outline-primary"
-          >{{ doAction ? "Jetzt aber... " + actionLabel : actionLabel}}</b-button>
+    <div v-if="doAction">
+      <transition name="fade">
+        <b-button class="sm" pill @click="cancel()" variant="outline-secondary">Abbrechen</b-button>
+      </transition>
+    </div>
+    <b-button class="sm" pill @click="action  item()" variant="outline-primary">{{ doAction ? "Jetzt aber... " +
+    actionLabel : actionLabel}}</b-button>
 
   </div>
 </template>
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
-import { IStrDetailValue } from '@/Services/Interfaces';
+import { IStrDetailValue } from '../../Services/Interfaces';
 
-import { globalUpdateDetailService } from '@/Services/GlobalService';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
 
 @Component
 export default class ConfirmActionButton extends Vue {
@@ -70,7 +66,7 @@ export default class ConfirmActionButton extends Vue {
 
     if (this.doAction && this.doAction === true) {
 
-      if (this.model != undefined) {  
+      if (this.model != undefined) {
         this.thismodel = this.model;
         this.$emit('doAction', {...this.thismodel});
       }

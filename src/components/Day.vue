@@ -44,7 +44,7 @@
 
 <script lang="ts">
 import router from 'src/router';
-import { Iappointment, IDay, IWhatsup } from '@/Services/Interfaces';
+import { Iappointment, IDay, IWhatsup } from '../../Services/Interfaces';
 import { Component, Prop, Vue } from 'vue-property-decorator';
 
 
@@ -64,10 +64,10 @@ export default class Day extends Vue {
 
   constructor() {
     super();
-    this.name = 'days';
+      this.name = 'days';
 
-    this.dayinit = '';
-    this.ansicht = '0';
+    this.dayint = '';
+      this.ansicht = '0';
     this.vorzurück = 2;
     this.ansichttoggle = 1;
     this.direction = 0;

@@ -104,7 +104,7 @@ import {
   IWhatsup,
   Iappointment,
   IStrDetailValue,
-} from '@/Services/Interfaces';
+} from '../../Services/Interfaces';
 import store from '../store';
 import {
   globalInfoService,
@@ -114,14 +114,14 @@ import {
 } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
 import router from '../router';
-import { InfoType } from '../Services/enums';
+import { InfoType } from '../Service/enums';
 
 import Day from './Day.vue';
 
-@Component({ components: { 'virtual-list': VirtualList, Day } })
+  @Component({ components: { 'virtual-list': VirtualList, Day } })
 export default class Calender extends Vue {
-  title: string;
-  day: string;
+  title: strin;
+    day: string;
   dayinit: string;
   ansicht: string;
   vorzurück: any;
@@ -157,7 +157,7 @@ export default class Calender extends Vue {
   }
 
   get Days(): IDay[] {
-    return store.getters.days;
+    return st ore.getters.days;
   }
 
   set Days(days: IDay[]) {

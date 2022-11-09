@@ -1,48 +1,29 @@
-<template><div></div></template>
-
-<script lang="ts">
 import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
-import { defineComponent, ref } from 'vue';
 
-export interface IBaseSubComponent {
-  showAction(field: IStrDetailValue): boolean;
-  canEdit(field: IStrDetailValue): boolean;
-  canEditMemo(field: IStrDetailValue): boolean;
-  canShow(field: IStrDetailValue): boolean;
-  canUpdate(field: IStrDetailValue): boolean;
-  canShowLabel(field: IStrDetailValue): boolean;
-}
+export class BaseSubComponent {
+  canAction = false;
+  modus: string | undefined;
+  // siehe Date in den eeinzelkomponenten
+  model: IStrDetailValue | undefined;
 
-export default defineComponent ({
-  name: 'BaseSubComponent',
-  setup() {
-    const canAction =  ref(false);
-    return { canAction}
+  constructor() {
+    // this.$emit('childRefs', this.$refs);
   }
 
-  ,
-  props:
-  {
-  modus: String ,
-  // siehe Date in den eeinzelkomponenten
-  model: { default: <IStrDetailValue>{} }
-  },
-
- methods: {
-   loadActionImage(): any {
+  loadActionImage(): any {
     try {
       return require('../../assets/gifs/advance.png');
     } catch (e) {
       return '';
     }
-  },
+  }
 
   getLabelText(model: IStrDetailValue): string {
     return model ? model.fieldname : '';
-  },
+  }
 
-   canShowLabel(field: IStrDetailValue): boolean {
+  canShowLabel(field: IStrDetailValue): boolean {
     //  console.debug( "canshow  " +  field.visibility +  "modus"  +  this.modus);
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
@@ -54,7 +35,7 @@ export default defineComponent ({
       return false;
 
     return true;
-  },
+  }
 
   /**Kann angezeigt werden */
   canShow(field: IStrDetailValue): boolean {
@@ -70,12 +51,12 @@ export default defineComponent ({
       return false;
 
     return true;
-  },
+  }
 
   // @Prop()
   //models: IStrDetailValue[];
 
-   canUpdate(field: IStrDetailValue): boolean {
+  canUpdate(field: IStrDetailValue): boolean {
     if (field == undefined || field.crud == undefined) {
       return false;
     }
@@ -84,19 +65,19 @@ export default defineComponent ({
       field.crud == CrudType.updatememovalue
       ? true
       : false;
-  },
+  }
 
-   isNew(field: IStrDetailValue): boolean {
+  isNew(field: IStrDetailValue): boolean {
     if (field == undefined || field.crud == undefined) return false;
     return field.crud === CrudType.create;
-  },
+  }
 
   showAction(field: IStrDetailValue): boolean {
     if (field == undefined || field.crud == undefined) return false;
     if (field.valuetyp.toLowerCase() == 'relation') return false;
     if (field.crud == CrudType.create) return false;
     return this.canEdit(field);
-  },
+  }
 
   canShowMemo(field: IStrDetailValue): boolean {
     if (
@@ -107,7 +88,7 @@ export default defineComponent ({
       return true;
 
     return false;
-  },
+  }
 
   canEditMemo(field: IStrDetailValue): boolean {
     if (
@@ -119,9 +100,9 @@ export default defineComponent ({
       return false;
     if (field.typname.toLowerCase() == 'whatsup') return false;
     return this.canEdit(field);
-  },
+  }
 
-   canEdit(field: IStrDetailValue): boolean {
+  canEdit(field: IStrDetailValue): boolean {
     if (field == undefined) return false;
     if (field.crud == undefined) return false;
 
@@ -131,13 +112,5 @@ export default defineComponent ({
       field.crud == CrudType.updatememovalue
       ? true
       : false;
-  },
-
-
-  mounted() {
-    this.$emit('childRefs', this.$refs);
   }
 }
-
-})
-</script>

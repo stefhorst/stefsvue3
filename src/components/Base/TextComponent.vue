@@ -53,7 +53,7 @@ import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, ref } from 'vue';
 import ActionComponent from './ActionComponent.vue';
-import BaseSubComponent from './BaseSubComponent.vue';
+import BaseSubComponent from './BaseSubComponent.ts';
 import MemoComponent from './MemoComponent.vue';
 
 export default defineComponent({
