@@ -2,12 +2,18 @@
   <div>
     <div v-if="doAction">
       <transition name="fade">
-        <b-button class="sm" pill @click="cancel()" variant="outline-secondary">Abbrechen</b-button>
+        <b-button class="sm" pill @click="cancel()" variant="outline-secondary"
+          >Abbrechen</b-button
+        >
       </transition>
     </div>
-    <b-button class="sm" pill @click="action  item()" variant="outline-primary">{{ doAction ? "Jetzt aber... " +
-    actionLabel : actionLabel}}</b-button>
-
+    <b-button
+      class="sm"
+      pill
+      @click="action  item()"
+      variant="outline-primary"
+      >{{ doAction ? 'Jetzt aber... ' + actionLabel : actionLabel }}</b-button
+    >
   </div>
 </template>
 
@@ -23,22 +29,19 @@ export default class ConfirmActionButton extends Vue {
   thismodel: IStrDetailValue = <IStrDetailValue>{};
   funct = '';
   thiscanaction = true;
-  constructor() {
-    super();
+  constructor() {}
 
-  }
+   props: {
+  actionLabel: string | undefined;
 
-  @Prop()
-  actionLabel: string | undefined ;
+   props: {
+  model: IStrDetailValue | undefined;
 
-  @Prop()
-  model: IStrDetailValue | undefined ;
+   props: {
+  canaction: boolean | undefined;
 
-  @Prop()
-  canaction: boolean|undefined ;
-
-  @Prop()
-  functionName : string|undefined;
+   props: {
+  functionName: string | undefined;
 
   cancel(): void {
     this.jetzdoAction = false;
@@ -49,10 +52,9 @@ export default class ConfirmActionButton extends Vue {
       thismodel: this.model,
       thiscanaction: this.canaction,
       funct: this.functionName,
-      actionLabel: this.actionLabel
+      actionLabel: this.actionLabel,
     };
   }
-
 
   public get doAction(): boolean {
     return this.jetzdoAction;
@@ -63,12 +65,10 @@ export default class ConfirmActionButton extends Vue {
   }
 
   actionitem(): void {
-
     if (this.doAction && this.doAction === true) {
-
       if (this.model != undefined) {
         this.thismodel = this.model;
-        this.$emit('doAction', {...this.thismodel});
+        this.$emit('doAction', { ...this.thismodel });
       }
     }
 
@@ -78,4 +78,3 @@ export default class ConfirmActionButton extends Vue {
   created() {}
 }
 </script>
-

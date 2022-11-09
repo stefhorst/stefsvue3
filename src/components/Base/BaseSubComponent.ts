@@ -24,7 +24,7 @@ export class BaseSubComponent {
   }
 
   canShowLabel(field: IStrDetailValue): boolean {
-    //  console.debug( "canshow  " +  field.visibility +  "modus"  +  this.modus);
+    //  console.debug( "basecomponent.canShow  " +  field.visibility +  "modus"  +  this.modus);
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 

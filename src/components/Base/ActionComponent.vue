@@ -151,7 +151,6 @@ import {
   IStefsLinkModel,
   IWhatsup,
 } from '../../Services/Interfaces';
-import FileUpload from 'vue-upload-component';
 
 import { InfoType, CrudType, SearchType } from '../../Services/enums';
 import {
@@ -165,11 +164,15 @@ import store from 'src/store/store';
 import DeleteButton from '../Controls/DeleteButton.vue';
 import { dataService } from '../../Services/DataServices';
 import ConfirmActionButton from '../Controls/ConfirmActionButton.vue';
-import { defineComponent, ref } from 'vue';
+import { defineComponent, inject, ref } from 'vue';
+import { isFile } from '@babel/types';
+import { info } from 'console';
+import { BaseSubComponent } from './BaseSubComponent';
 
 export default defineComponent({
   name: 'ActionComponent',
-  setup() {
+  setup(props) {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
     const thismodel = ref(<IStrDetailValue>{});
     const showthisAction = ref(false);
     const linkadd = ref(<IMediaDynamic>{});
@@ -186,7 +189,8 @@ export default defineComponent({
 
 
     return {
-      thismodel, showthisAction, linkadd, info, encryptcode, token, valuedecryptcode, urllink, files, loeschen
+      thismodel, showthisAction, linkadd, info, encryptcode, token, valuedecryptcode, urllink, files, loeschen,
+      basecomponent
     };
 
   },

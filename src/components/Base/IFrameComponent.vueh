@@ -1,0 +1,61 @@
+<template>
+  <div v-if="basecomponent.canShow(thismodel)">
+    <b-container>
+      <b-form-group
+        :id="'labelframe' + thismodel.id"
+        label-cols-sm="2"
+        label-cols-lg="2"
+        style="color: darkblue"
+        v-b-tooltip.hover
+        :title="thismodel.tooltip"
+      >
+        <div center v-html="thismodel.memovalue"></div>
+      </b-form-group>
+    </b-container>
+  </div>
+</template>
+
+<script lang="ts">
+import { IStrDetailValue } from '../../Services/Interfaces';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
+import { CrudType } from '../../Services/enums';
+import { defineComponent, inject, reactive } from 'vue';
+import { BaseSubComponent } from './BaseSubComponent';
+
+export default  defineComponent ({
+  name: 'IFrameComponent',
+  setup(props) {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    const thismodel = reactive({ ...props.model });
+
+
+      return {
+
+         basecomponent, thismodel
+      }
+  },
+props:{
+   model : { default : <IStrDetailValue>{} }
+
+},
+methods:
+{
+
+  onUpdate(model: any) {
+    if (this.basecomponent.canUpdate(model)) {
+      {
+        model.crud = CrudType.updatestrvalue;
+        globalUpdateDetailService.sendMessage(model);
+      }
+    }
+  },
+
+  data() {
+    return {
+      thismodel: this.model,
+    };
+  },
+
+  computed() {},
+})
+</script>

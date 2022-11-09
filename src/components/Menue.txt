@@ -185,7 +185,7 @@ export default class Menue extends Vue {
   routerList: IFullText[] = new Array<IFullText>();
 
   constructor() {
-    super();
+
     this.badgeInfo = 0;
     this._logo = "../assets/favicon.png";
     this._pic = "";

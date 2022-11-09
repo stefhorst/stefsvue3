@@ -148,8 +148,9 @@ export default class LoginViewModel extends BaseService {
   connection: HubConnection;
 
   constructor() {
-    super();
+super();
     this.timestamp = new Date().getUTCMilliseconds();
+
     this.email = '';
     this.psw = '';
     this.encryptcode = '';

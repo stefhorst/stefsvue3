@@ -3,12 +3,18 @@
   <div>
     <div v-if="loeschen">
       <transition name="fade">
-        <b-button class="sm" pill @click="cancel()" variant="outline-primary">Abbrechen</b-button>
+        <b-button class="sm" pill @click="cancel()" variant="outline-primary"
+          >Abbrechen</b-button
+        >
       </transition>
     </div>
-    <b-button class="sm" pill @click="delete  item()" variant="outline-warning">{{ loeschen ? "Jetzt aber...löschen" :
-    "Löschen"}}</b-button>
-
+    <b-button
+      class="sm"
+      pill
+      @click="delete item()"
+      variant="outline-warning"
+      >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}</b-button
+    >
   </div>
 </template>
 
@@ -24,19 +30,16 @@ export default class DeleteButton extends Vue {
   thismodel: IStrDetailValue = <IStrDetailValue>{};
   funct = '';
   thiscanDelete = true;
-  constructor() {
-    super();
+  constructor() {}
 
-  }
+   props: {
+  model: IStrDetailValue | undefined;
 
-  @Prop()
-  model: IStrDetailValue | undefined ;
+   props: {
+  canDelete: boolean | undefined;
 
-  @Prop()
-  canDelete: boolean|undefined ;
-
-  @Prop()
-  functionName : string|undefined;
+   props: {
+  functionName: string | undefined;
 
   cancel(): void {
     this.jetzloeschen = false;
@@ -50,7 +53,6 @@ export default class DeleteButton extends Vue {
     };
   }
 
-
   public get loeschen(): boolean {
     return this.jetzloeschen;
   }
@@ -60,9 +62,7 @@ export default class DeleteButton extends Vue {
   }
 
   deleteitem(): void {
-
     if (this.loeschen && this.loeschen === true) {
-
       if (this.model != undefined) {
         var thismodel = this.model;
         thismodel.crud = this.funct;
@@ -76,4 +76,3 @@ export default class DeleteButton extends Vue {
   created() {}
 }
 </script>
-

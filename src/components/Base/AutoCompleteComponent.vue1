@@ -47,7 +47,7 @@ import { BaseSubComponent } from './BaseSubComponent';
 export default defineComponent({
   name: 'AutoCompleteComponent',
   setup() {
-
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
 
     const strsearch = ref('');
 

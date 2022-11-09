@@ -70,30 +70,12 @@ import { CrudType, InfoType } from '../Services/enums';
 import store from 'src/store/store';
 import { defineComponent, inject, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
-import Feeds from 'src/components/Feeds.vue';
 
 export default defineComponent({
   name: 'DynComponent',
   components: {
     Titel,
-  //  TextComponent: () => import('./Base/TextComponent.vue'),
-    /* RelationComponent: () => import("./Base/RelationComponent.vue"),
 
-    mponent: () => import("./Base/ActionComponent.vue"),
-    IFrameComponent: () => import("./Base/IFrameComponent.vue"),
-    CheckBoxComponent: () => import("./Base/CheckBoxComponent.vue"),
-    MemoComponent: () => import("./Base/MemoComponent.vue"),
-    EmailComponent: () => import("./Base/EmailComponent.vue"),
-    DateComponent: () => import("./Base/DateComponent.vue"),
-    Feeds: () => import("./Feeds.vue"),
-    URLComponent: () => import("./Base/UriComponent.vue"),
-    PictureComponent: () => import("./Base/PictureComponent.vue"),
-    AutoCompleteComponent: () => import("./Base/AutoCompleteComponent.vue"),
-    SelectComponent: () => import("./Base/SelectComponent.vue"),
-    DeleteButton,
-    MovieComponent: () => import("./Base/MovieComponent.vue"),
-    AudioComponent: () => import("./Base/AudioComponent.vue"),
-    AskaQuestionComponent: () => import("./Base/AskaQuestionComponent.vue"), */
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;

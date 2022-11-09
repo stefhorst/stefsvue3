@@ -3,13 +3,18 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div id="Footer">
-    <b-img-lazy center v-if="picture" height="35" @click="gotoIch()" :src="picture"></b-img-lazy>
+    <b-img-lazy
+      center
+      v-if="picture"
+      height="35"
+      @click="gotoIch()"
+      :src="picture"
+    ></b-img-lazy>
     <div v-else>...</div>
   </div>
 </template>
 
-
-<script lang="ts"  >
+<script lang="ts">
 import  loginViewModel  from '../Services/LoginViewModel';
 
 import IInfo from 'Service/Interfaces';
@@ -34,7 +39,7 @@ export default class Footer extends Vue {
     user: any;
 
   constructor( {
-      super();
+
     this._logo = '../assets/favicon.png';
     this._pic = '';
 
