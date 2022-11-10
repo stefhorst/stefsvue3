@@ -3,46 +3,67 @@
 <template>
   <div class="q-pa-xs">
     <q-list bordered separator>
-      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionEnd($event, item)">
+      <q-slide-item
+        v-for="item in termine"
+        :key="item.Id"
+        @action="transitionEnd($event, item)"
+      >
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
+        <q-item
+          @click="edit(item.base_id)"
+          clickable
+          v-bind:class="termineClass(item)"
+        >
           <q-item-section avatar>
             <q-avatar>
               <img :src="item.gif" async draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ item.titel }}</q-item-label>
+            <q-item-label><span v-html="item.titel"></span></q-item-label>
 
             <q-item-label caption>
               {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
-                  item.zeit
-              }}</q-item-label>
+                item.zeit
+              }}</q-item-label
+            >
           </q-item-section>
         </q-item>
       </q-slide-item>
 
-      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
+      <q-slide-item
+        v-for="item in viewmodel"
+        :key="item.Id"
+        @action="transitionEnd($event, item)"
+      >
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
+        <q-item
+          clickable
+          v-bind:class="whatsupClass(item)"
+          @click="edit(item.Id)"
+        >
           <q-item-section avatar>
             <q-avatar>
               <img async :src="getImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ item.Titel }}</q-item-label>
+            <q-item-label><span v-html="item.Titel"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
 
-      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id"
-        v-model="actionTopnews">
+      <q-slide-item
+        @action="transitionEnd($event, item)"
+        v-for="item in topnews"
+        :key="item.Id"
+        v-model="actionTopnews"
+      >
         <template v-slot:right>
           <q-icon name="alarm" />
         </template>
@@ -53,7 +74,7 @@
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ item.Titel }}</q-item-label>
+            <q-item-label><span v-html="item.Titel"></span></q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
@@ -471,9 +492,9 @@ export default defineComponent({
           dataService
             .get<IBaseResult>(
               'Service/UpdateFieldValuebyBaseId/' +
-              item.base_id +
-              '/Datum/' +
-              nextday.toLocaleDateString('de-DE')
+                item.base_id +
+                '/Datum/' +
+                nextday.toLocaleDateString('de-DE')
             )
             .then((d) => {
               if (d.error) {
@@ -495,9 +516,9 @@ export default defineComponent({
                 dataService
                   .get<IBaseResult>(
                     'Service/UpdateFieldValuebyBaseId/' +
-                    item.base_id +
-                    '/BisDatum/' +
-                    nextbis.toLocaleDateString('de-DE')
+                      item.base_id +
+                      '/BisDatum/' +
+                      nextbis.toLocaleDateString('de-DE')
                   )
                   .then((er) => {
                     //ok bis auch geändert

@@ -2,10 +2,53 @@
   <q-layout view="lHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" to="/" @click="toggleLeftDrawer" />
+        <q-btn
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          to="/"
+          @click="toggleLeftDrawer"
+        />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select class="bg-white" filled v-model="model" hide-selected use-input fill-input input-debounce="0"
-          :options="options" @filter="filterFn" style="min-width: 50%">
+        <q-select
+          class="bg-grey-3"
+          label="Sprungbrett"
+          filled
+          v-model="model"
+          emit-value
+          map-options
+          use-input
+          input-debounce="100"
+          :options="options"
+          clearable
+          @clear="clearFn"
+          stack-label
+          option-disable="inaktiv ... "
+          @filter="filterFn"
+          style="min-width: 40%"
+        >
+          <template v-slot:option="scope">
+            <q-item v-bind="scope.itemProps" @click="search(model)">
+              <q-item-section avatar>
+                <q-img
+                  :src="getImage(scope.opt.gif)"
+                  style="height: 40px; max-width: 30px"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>{{ scope.opt.search }}</q-item-label>
+                <q-item-label caption
+                  >{{ scope.opt.description }} &ensp;{{
+                    scope.opt.typnames && scope.opt.typnames.length > 0
+                      ? scope.opt.typnames[0]
+                      : ''
+                  }}</q-item-label
+                >
+              </q-item-section>
+            </q-item>
+          </template>
           <template v-slot:no-option>
             <q-item>
               <q-item-section class="text-grey">
@@ -13,21 +56,35 @@
               </q-item-section>
             </q-item>
           </template>
+          <template v-slot:selected>
+            {{ model?.search }}
+          </template>
         </q-select>
         <q-checkbox :modelValue="loggedin">
           <q-menu rounded class="bg-grey-2">
             <q-list>
               <q-item>
-                <q-btn class="full-width" color="secondary" @click="link('/login')" rounded>Login
+                <q-btn
+                  class="full-width"
+                  color="secondary"
+                  @click="link('/login')"
+                  rounded
+                  >Login
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn class="full-width" color="secondary" @click="link('/service')" rounded>Service
+                <q-btn
+                  class="full-width"
+                  color="secondary"
+                  @click="link('/service')"
+                  rounded
+                  >Service
                 </q-btn>
               </q-item>
               <q-separator />
               <q-item>
-                <q-btn class="full-width bg-amber-3" @click="logout" rounded>LogOut
+                <q-btn class="full-width bg-amber-3" @click="logout" rounded
+                  >LogOut
                 </q-btn>
               </q-item>
             </q-list>
@@ -39,15 +96,30 @@
 
     <q-drawer v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
+        <q-item-label
+          class="text-center text-black"
+          header
+          @click="toggleLeftDrawer"
+        >
           <q-item-section style="align-content: center">
             <Titel :zurueckicon="stefsIcon"></Titel>
           </q-item-section>
         </q-item-label>
-        <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
-          <q-btn no-caps dense class="full-width" color="green-5" @click="
-            goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
-          " rounded>
+        <q-item
+          dense
+          v-for="item in loginViewModel.naventries"
+          :key="item.base_id"
+        >
+          <q-btn
+            no-caps
+            dense
+            class="full-width"
+            color="green-5"
+            @click="
+              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
+            "
+            rounded
+          >
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -63,7 +135,7 @@
 <script lang="ts">
 import router from 'src/router';
 import { dataService } from 'src/Services/DataServices';
-import { SearchType } from 'src/Services/enums';
+import { InfoType, SearchType } from 'src/Services/enums';
 import {
   globalappcontrolService,
   globalInfoService,
@@ -84,16 +156,8 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import DynComponent from 'src/components/DynComponent.vue';
-import { defineComponent, inject, ref } from 'vue';
-
-const stringOptions = [
-  'Google',
-  'Facebook',
-  'Twitter',
-  'Apple',
-  'Oracle',
-  'fafororm',
-];
+import { defineComponent, inject, reactive, ref, watch } from 'vue';
+import store from 'src/store/store';
 
 export default defineComponent({
   components: { Intro, Titel },
@@ -111,36 +175,35 @@ export default defineComponent({
     };
   },
   setup() {
-    const options = ref(stringOptions);
     const user = ref(<IUser>{});
     const srchlist = ref(new Array<IFullText>());
+    const options = ref(new Array<IFullText>());
     const toggleMenu = ref(true);
     const showSearchMenue = ref(false);
     const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    const model = reactive(<IFullText>{});
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
+
+    watch(model, (m) => {
+      // alert('ädernung ');
+    });
 
     return {
       stefsIcon,
       srchlist,
       user,
+      options,
       loginViewModel,
       showSearchMenue,
       toggleMenu,
-      model: ref(null),
-      options,
-      filterFn(val, update, abort) {
-        if (val.length < 1) {
-          abort();
-          return;
-        }
-        update(() => {
-          const needle = val.toLowerCase();
-          options.value = stringOptions.filter(
-            (v) => v.toLowerCase().indexOf(needle) > -1
-          );
-        });
+      model,
+      clearFn(e) {
+        options.value = srchlist.value;
+      },
+      clickFn(e) {
+        alert('from');
       },
     };
   },
@@ -255,9 +318,106 @@ export default defineComponent({
       return this.loginViewModel.loggedin();
     },
   },
+  mounted() {
+    this.leftDrawerOpen = false;
+  },
+
   methods: {
-    mounted() {
-      this.leftDrawerOpen = false;
+    filterFn(val, update, abort) {
+      if (val == undefined || val.length < 1) {
+        this.options = this.srchlist;
+        return;
+      }
+      this.options = this.srchlist;
+      this.filter(val);
+      update(() => {
+        const needle = val.toLowerCase();
+
+        this.options = this.srchlist.filter(
+          (v) => v.search.toLowerCase().indexOf(needle) > -1
+        );
+      });
+    },
+    getImage(g: string) {
+      return new URL(g, import.meta.url).href;
+    },
+
+    search(searchItem: IFullText): void {
+      var str = searchItem.search;
+      try {
+        this.isLoading = true;
+        var searchItem = this.srchlist.filter(
+          (t) => t.search != undefined && t.search == str
+        )[0];
+        if (
+          searchItem != undefined &&
+          searchItem.searchtype == SearchType.Router
+        ) {
+          router.push(searchItem.keyword);
+        } else if (
+          searchItem != undefined &&
+          searchItem.searchtype == SearchType.OuterLink
+        ) {
+          window.open(searchItem.search, searchItem.description, 'noreferrer');
+        } else if (
+          searchItem != undefined &&
+          searchItem.searchtype == SearchType.NachTypname
+        ) {
+          router.push(
+            '/srch/*/' +
+              searchItem.typnames.join(';') +
+              '/' +
+              searchItem.searchtype
+          );
+        } else if (
+          searchItem != undefined &&
+          (searchItem.searchtype == SearchType.FullText ||
+            searchItem.searchtype == SearchType.LastSearch)
+        ) {
+          router.push(
+            '/srch/' + searchItem.keyword + '/Adresse/' + searchItem.searchtype
+          );
+        } else if (
+          searchItem != undefined &&
+          searchItem.searchtype != SearchType.NachTypname
+        ) {
+          if (searchItem.base_id && searchItem.base_id > 0) {
+            router.push(
+              '/dyn/' +
+                searchItem.base_id +
+                '/update/' +
+                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+            );
+          } else {
+            router.push('/srch/' + str + '/all/0');
+          }
+        } else if (searchItem == undefined) {
+          var srch = this.searchInput;
+          var typ =
+            store.state.favoritetypen.length > 0
+              ? store.state.favoritetypen
+              : 'Adresse';
+          router.push('/srch/' + srch + '/' + typ + '/all');
+        } else {
+          var srch = this.searchInput;
+          var typ =
+            store.state.favoritetypen.length > 0
+              ? store.state.favoritetypen
+              : 'Adresse';
+          router.push(
+            '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype
+          );
+        }
+        store.dispatch('srchtext', srch);
+        store.dispatch('srchlist', this.srchlist);
+        this.isLoading = false;
+      } catch (e) {
+        this.isLoading = false;
+        globalInfoService.sendMessage(<IInfo>{
+          msg: ' Starten der Suche ging schief...',
+          error: e,
+        });
+      }
     },
     logout(event: any) {
       this.loginViewModel.logOut();
@@ -376,6 +536,93 @@ export default defineComponent({
     },
     getSearchIcon(): any {
       return '../assets/search.png';
+    },
+
+    /**Filter ausführen bei search änderung */
+    filter(srch: string) {
+      try {
+        if (this.isLoading) return;
+
+        var type = this.srchlist.filter(
+          (t) =>
+            t.typnames &&
+            t.typnames.filter((t) => t == srch).length > 0 &&
+            t.searchtype == SearchType.NachTypname
+        );
+
+        if (srch.length < 3) return;
+
+        var firstfd = this.srchlist.filter(
+          (t) =>
+            t.search != undefined &&
+            t.search.startsWith(srch) &&
+            t.searchtype == SearchType.FullText
+        );
+        if (srch.length > 3 && firstfd.length > 0) {
+          this.isLoading = false;
+        }
+
+        this.isLoading = true;
+
+        if (this.user == undefined || this.user.token == undefined) {
+          this.isLoading = false;
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Eingeschränktes Suchen.. User noch unbekannt. ',
+            type: InfoType.info,
+          });
+          this.isLoading = false;
+          return;
+        }
+
+        dataService.InitbyToken(this.user.token);
+
+        var url = 'Service/GetAutoCompleteValues';
+        dataService.InitbyToken(this.user.token);
+        var p1 = <any>{
+          filter: srch.toLowerCase(),
+          typname: '',
+          valuetyp: 'unbekannt',
+          fieldname: '',
+        };
+
+        dataService
+          .post<IStrDetailValue, IFullTextBase[]>(url, p1)
+          .then((d) => {
+            if (d.length > 0) {
+              this.srchlist = this.srchlist.filter(
+                (t) => t.searchtype != SearchType.FullText
+              );
+            }
+            var coming = new Array<IFullText>();
+            d.forEach((g) => {
+              coming.push(<IFullText>{
+                search: g.search,
+                keyword: g.keyword,
+                typnames: g.typnames,
+                gif: this.getSearchIcon(),
+                searchtype: SearchType.FullText,
+                description: 'Volltext ',
+              });
+              this.isLoading = false;
+            });
+            this.srchlist = [...this.srchlist, ...coming];
+            this.options = this.srchlist.filter((t) =>
+              t.search.startsWith(srch.toLowerCase())
+            );
+          })
+          .catch((err) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Fehler bei der Vorauswahl ',
+              error: err,
+            });
+          })
+          .finally(() => (this.isLoading = false));
+      } catch (ee) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Fehler bei der Vorauswahl ',
+          error: ee,
+        });
+      }
     },
 
     getRouterLinks(): Array<IFullText> {
