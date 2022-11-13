@@ -5,9 +5,9 @@
       :label-for="'actionimage' + thismodel.id" v-b-tooltip.hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <b-button size="sm" @click="canAction = !canAction" variant="transparent">
+          <q-btn size="sm" @click="canAction = !canAction" variant="transparent">
             <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </b-button>
+          </q-btn>
         </b-input-group-prepend>
 
         <v-combobox v-model="autovalue" :ref="'ref' + thismodel.id.toString()"

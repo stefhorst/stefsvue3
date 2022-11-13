@@ -81,7 +81,7 @@ import router from 'src/router';
 import { Iappointment, IDay, IWhatsup } from '../../Services/Interfaces';
 
 
-@Component
+
 export default class Day extends Vue {
   day: string;
   dayinit: string;

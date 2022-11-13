@@ -15,13 +15,13 @@
     >
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <b-button
+          <q-btn
             size="sm"
             @click="canAction = !canAction"
             variant="transparent outline"
           >
             <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </b-button>
+          </q-btn>
         </b-input-group-prepend>
         <b-form-input
           v-if="basecomponent.canEdit(thismodel)"
@@ -34,11 +34,11 @@
         </b-form-input>
 
         <b-input-group-append v-if="basecomponent.canEdit(thismodel)">
-          <b-button
+          <q-btn
             class="float-right sm"
             variant="outline-info rounded"
             v-b-toggle="'collaps-' + thismodel.id.toString()"
-            >&vArr;</b-button
+            >&vArr;</q-btn
           >
         </b-input-group-append>
         <div v-if="!canEditMemo(thismodel)">
@@ -47,11 +47,11 @@
               <span v-html="thismodel.strvalue"></span>
             </v-col>
             <v-col>
-              <b-button
+              <q-btn
                 class="float-right sm"
                 variant="outline-info rounded"
                 v-b-toggle="'collaps-' + thismodel.id.toString()"
-                >&vArr;</b-button
+                >&vArr;</q-btn
               >
             </v-col>
           </v-row>
@@ -74,13 +74,13 @@
       >
         <b-input-group>
           <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-            <b-button
+            <q-btn
               size="sm"
               @click="canAction = !canAction"
               variant="transparent outline"
             >
               <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-            </b-button>
+            </q-btn>
           </b-input-group-prepend>
           <b-form-textarea
             v-if="basecomponent.canEditMemo(thismodel)"

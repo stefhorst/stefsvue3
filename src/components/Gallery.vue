@@ -6,12 +6,12 @@
     <b-row>
       <b-col>
         <b-form-group>
-          <b-button
+          <q-btn
             class="float-left sm"
             variant="outline-primary"
-            pill
+            rounded
             v-on:click="$router.go(-1)"
-            >Zurück</b-button
+            >Zurück</q-btn
           >
         </b-form-group>
       </b-col>
@@ -111,7 +111,7 @@ import {
 import { dataService } from "../Services/DataServices";
 import store from 'src/store/store';
 
-@Component
+
 export default class Gallery extends Vue {
   constructor() {
 

@@ -24,12 +24,13 @@
         </v-col>
 
         <v-col>
-          <b-button
+          <q-btn
             class="float-right sm"
-            variant="outline-success"
-            pill
+            color="green-4"
+            outline
+            rounded
             @click="newTermin()"
-            >Neu</b-button
+            >Neu</q-btn
           >
         </v-col>
       </v-row>
@@ -141,7 +142,7 @@ import { InfoType } from '../Service/enums';
 
 import Day from './Day.vue';
 
-  @Component({ components: { 'virtual-list': VirtualList, Day } })
+  ({ components: { 'virtual-list': VirtualList, Day } })
 export default class Calender extends Vue {
   title: strin;
     day: string;

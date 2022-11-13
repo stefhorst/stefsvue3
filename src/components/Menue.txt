@@ -13,48 +13,48 @@
             menu-class="w-100"
             class="m-2"
           >
-            <b-button
+            <q-btn
               dense
-              pill
+              rounded
               block
-              variant="outline-success"
+              color="green-4" outline
               class="sm"
               @click="routeTo(item.keyword)"
             >
               <img height="35px" async :src="item.gif" />
               {{ item.search }}
-            </b-button>
+            </q-btn>
           </b-dropdown-item>
 
           <b-dropdown-divider> </b-dropdown-divider>
           <b-dropdown-item class="m-2" menu-class="w-100">
             <div v-if="viewmodel && viewmodel.hasPermission('service')">
-              <b-button
+              <q-btn
 
-                >Service</b-button
+                >Service</q-btn
               >
             </div>
           </b-dropdown-item>
           <b-dropdown-item class="m-2" menu-class="w-100">
-            <b-button
+            <q-btn
               dense
               block
               @click="link('/login')"
-              pill
+              rounded
               class="sm"
               variant="outline-primary"
-              >Login</b-button
+              >Login</q-btn
             >
           </b-dropdown-item>
           <b-dropdown-item class="m-2" menu-class="w-100">
-            <b-button
+            <q-btn
               dense
               block
-              pill
+              rounded
               class="sm"
               v-on:click="logout"
               variant="outline-secondary"
-              >Logout</b-button
+              >Logout</q-btn
             >
           </b-dropdown-item>
         </b-dropdown>
@@ -62,13 +62,13 @@
           @click="link('/whatsup')"
           v-if="badgeInfo > 0"
           variant="success"
-          pill
+          rounded
           >{{ badgeInfo }}</b-badge
         >
       </b-navbar-brand>
 
       <b-navbar-nav>
-        <b-button variant="transparent" @click="gotoIch()">
+        <q-btn variant="transparent" @click="gotoIch()">
           <b-img-lazy
             v-if="picture"
             style="height: 35px !important"
@@ -76,7 +76,7 @@
             :src="picture"
           >
           </b-img-lazy>
-        </b-button>
+        </q-btn>
       </b-navbar-nav>
 
       <b-navbar-toggle class="float-right" target="nav-collapse">
@@ -84,15 +84,15 @@
       <b-collapse id="nav-collapse" class="float-right" is-nav>
         <b-navbar-nav>
           <b-container fluid>
-            <b-button
+            <q-btn
               v-for="item in viewmodel.naventries"
               v-bind:key="item.title"
               @click="
                 link('/dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
               "
-              variant="outline-info"
+              color="blue-4" outline
               size="sm"
-              >{{ item.title }}</b-button
+              >{{ item.title }}</q-btn
             >
           </b-container>
         </b-navbar-nav>
@@ -174,7 +174,7 @@ import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 
 import { InfoType, SearchType } from "../../Services/enums";
 
-@Component
+
 export default class Menue extends Vue {
   picture: string;
   typen: string[];

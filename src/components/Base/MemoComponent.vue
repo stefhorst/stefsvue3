@@ -1,5 +1,9 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div>
+  <div></div>
+  <!--  <div>
     <div v-if="basecomponent.canShow(thismodel)">
       <b-form-group
         :id="'labelmemo' + thismodel.id"
@@ -18,13 +22,13 @@
       >
         <b-input-group>
           <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-            <b-button
+            <q-btn
               size="sm"
               @click="canAction = !canAction"
               variant="transparent"
             >
               <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-            </b-button>
+            </q-btn>
           </b-input-group-prepend>
           <b-form-textarea
             v-if="basecomponent.canEditMemo(thismodel)"
@@ -51,63 +55,47 @@
         :model="thismodel"
       />
     </div>
-  </div>
+  </div> -->
 </template>
 
 <script lang="ts">
-
 import { IStrDetailValue } from '../../Services/Interfaces';
 import { InfoType, CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
-import BaseSubComponent from './BaseSubComponent.ts';
 import ActionComponent from './ActionComponent.vue';
+import { defineComponent, inject } from 'vue';
+import { BaseSubComponent } from './BaseSubComponent';
 
-@Component({ components: { ActionComponent, BaseSubComponent } })
-export default class MemoComponent defineComponent({
-  labelcols: number;
-  textarearows: number;
-  thisshowLabel: boolean;
-  thismodel: IStrDetailValue;
-
-  constructor() {
+export default defineComponent({
+  name: 'MemoComponent',
+  setup() {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    this.name = 'MemoComponent';
+
     this.labelcols = 2;
     this.textarearows = 2;
     this.thisshowLabel = true;
     this.thismodel = <IStrDetailValue>{};
-  }
-
-  name: string;
-
-   props: {
-  showLabel: boolean | undefined;
-
-  setlabelsize(rowcols: any): void {
-    if (!rowcols) return;
-    this.labelcols = rowcols.cols;
-    if (rowcols.rows) {
-      this.textarearows = this.textarearows * rowcols.rows;
-    }
-  }
-
-  onUpdate(model: any) {
-    if (this.canUpdate(model)) {
-      {
-        this.thismodel.crud = CrudType.updatememovalue;
-        globalUpdateDetailService.sendMessage(this.thismodel);
+  },
+  props: {
+    // showLabel: boolean | undefined;
+  },
+  methods: {
+    setlabelsize(rowcols: any): void {
+      if (!rowcols) return;
+      this.labelcols = rowcols.cols;
+      if (rowcols.rows) {
+        this.textarearows = this.textarearows * rowcols.rows;
       }
-    }
-  }
+    },
 
-  data() {
-    return {
-      thismodel: this.model,
-      labelcols: 2,
-      thisshowLabel: this.showLabel ? this.showLabel : true,
-    };
-  }
-
-  computed() {}
-}
+    onUpdate(model: any) {
+      if (this.canUpdate(model)) {
+        {
+          this.thismodel.crud = CrudType.updatememovalue;
+          globalUpdateDetailService.sendMessage(this.thismodel);
+        }
+      }
+    },
+  },
+});
 </script>

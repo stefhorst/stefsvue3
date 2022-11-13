@@ -1,11 +1,9 @@
 import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 
-export class BaseSubComponent {
+export default class BaseSubComponent {
   canAction = false;
-  modus: string | undefined;
-  // siehe Date in den eeinzelkomponenten
-  model: IStrDetailValue | undefined;
+  modus = 'noedit';
 
   constructor() {
     // this.$emit('childRefs', this.$refs);
@@ -13,7 +11,8 @@ export class BaseSubComponent {
 
   loadActionImage(): any {
     try {
-      return require('../../assets/gifs/advance.png');
+      return new URL('../../assets/gifs/advance.png', import.meta.url).href;
+      //  return require('../../assets/gifs/advance.png');
     } catch (e) {
       return '';
     }

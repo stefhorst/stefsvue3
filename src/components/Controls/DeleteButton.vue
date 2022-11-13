@@ -1,78 +1,65 @@
-<!-- eslint-disable quotes -->
 <template>
-  <div>
-    <div v-if="loeschen">
-      <transition name="fade">
-        <b-button class="sm" pill @click="cancel()" variant="outline-primary"
-          >Abbrechen</b-button
-        >
-      </transition>
-    </div>
-    <b-button
-      class="sm"
-      pill
-      @click="delete item()"
-      variant="outline-warning"
-      >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}</b-button
-    >
+  <div v-if="loeschen">
+    <transition name="fade">
+      <q-btn class="text-primary bg-white" dense rounded @click="cancel()"
+        >Abbrechen</q-btn
+      >
+    </transition>
   </div>
+  <q-btn
+    class="text-warning bg-white"
+    rounded
+    @click="deleteitem()"
+    color="amber"
+    outline
+    >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}
+  </q-btn>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
 import { IStrDetailValue } from '../../Services/Interfaces';
 
 import { globalUpdateDetailService } from '../../Services/GlobalService';
+import { defineComponent, reactive, ref } from 'vue';
 
-@Component
-export default class DeleteButton extends Vue {
-  public jetzloeschen = false;
-  thismodel: IStrDetailValue = <IStrDetailValue>{};
-  funct = '';
-  thiscanDelete = true;
-  constructor() {}
+export default defineComponent({
+  name: 'DeleteButton',
+  props: {
+    model: { default: <IStrDetailValue>{} },
+    canDelete: { default: false },
+    functionName: { default: '' },
+  },
 
-   props: {
-  model: IStrDetailValue | undefined;
+  setup(props) {
+    const jetzloeschen = ref(false);
+    const loeschen = ref(false);
+    const thismodel = reactive({ ...props.model });
+    const thiscanDelete = ref(true);
 
-   props: {
-  canDelete: boolean | undefined;
-
-   props: {
-  functionName: string | undefined;
-
-  cancel(): void {
-    this.jetzloeschen = false;
-  }
-
-  data() {
     return {
-      thismodel: this.model,
-      thiscanDelete: this.canDelete,
-      funct: this.functionName,
+      loeschen,
+      jetzloeschen,
+      thismodel,
+      thiscanDelete,
     };
-  }
+  },
+  methods: {
+    cancel(): void {
+      this.jetzloeschen = false;
+      this.loeschen = false;
+    },
 
-  public get loeschen(): boolean {
-    return this.jetzloeschen;
-  }
-
-  public set loeschen(v: boolean) {
-    this.jetzloeschen = v;
-  }
-
-  deleteitem(): void {
-    if (this.loeschen && this.loeschen === true) {
-      if (this.model != undefined) {
-        var thismodel = this.model;
-        thismodel.crud = this.funct;
-        globalUpdateDetailService.sendMessage(thismodel);
+    deleteitem(): void {
+      if (this.loeschen && this.loeschen === true) {
+        if (this.model != undefined) {
+          var thismodel = this.model;
+          thismodel.crud = this.functionName;
+          globalUpdateDetailService.sendMessage(thismodel);
+        }
       }
-    }
-
-    this.jetzloeschen = !this.jetzloeschen;
-  }
-
-  created() {}
-}
+      this.loeschen = !this.loeschen;
+      this.jetzloeschen = !this.jetzloeschen;
+    },
+  },
+});
 </script>

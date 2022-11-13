@@ -12,13 +12,13 @@
     >
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <b-button
+          <q-btn
             size="sm"
             @click="basecomponent.canAction = !basecomponent.canAction"
             variant="transparent"
           >
             <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </b-button>
+          </q-btn>
         </b-input-group-prepend>
         <b-form-group>
           <v-carousel

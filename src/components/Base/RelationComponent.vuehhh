@@ -12,13 +12,13 @@
     >
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <b-button
+          <q-btn
             size="sm"
             @click="canAction = !canAction"
             variant="transparent"
           >
             <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </b-button>
+          </q-btn>
         </b-input-group-prepend>
         <b-form-input
           :id="'text' + thismodel.id.toString()"
@@ -28,20 +28,20 @@
           v-model="thismodel.relations.length"
         ></b-form-input>
         <b-input-group-append>
-          <b-button
+          <q-btn
             class="float-right sm"
             v-if="hasPictures()"
-            variant="outline-info"
+            color="blue-4" outline
             @click="startGallery"
             >Gallery
-          </b-button>
-          <b-button
+          </q-btn>
+          <q-btn
             class="float-right sm"
-            variant="outline-info"
+            color="blue-4" outline
             :disabled="!canNew(thismodel)"
             @click="newRelation"
           >
-            Neu...</b-button
+            Neu...</q-btn
           >
           <DeleteButton
             class="float-right sm"
@@ -49,11 +49,11 @@
             :functionName="'deletevalue'"
             :model="thismodel"
           ></DeleteButton>
-          <b-button
+          <q-btn
             class="float-right sm"
-            variant="outline-success"
+            color="green-4" outline
             v-b-toggle="'collapsrel-' + thismodel.id.toString()"
-            >&vArr;</b-button
+            >&vArr;</q-btn
           >
         </b-input-group-append>
       </b-input-group>

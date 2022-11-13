@@ -1,19 +1,55 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable -->
+
 <template>
-  <div id="app">
+  <div id="app" class="q-pa-md">
     <Titel :title="title"></Titel>
-    <div class="row">
-      <q-bar>
-        <q-btn
-          v-if="modus.toLowerCase() === 'create'"
-          class="float-left sm"
-          :disabled="!canSave()"
-          color="success"
-          rounded
-          v-on:click="save()"
-          >Speichern</q-btn
-        >
-      </q-bar>
-    </div>
+    <q-bar class="bg-gray-2">
+      <q-btn
+        v-if="modus && modus.toLowerCase() === 'create'"
+        dense
+        class="bg-green-3 text-blue"
+        :disabled="!canSave()"
+        v-on:click="save()"
+        >Speichern</q-btn
+      >
+      <separator vertical inset></separator>
+      <div
+        class="cursor-pointer non-selectable bg-transparent text-blue-10"
+        v-if="canField()"
+      >
+        Felder
+        <q-menu>
+          <q-list dense style="min-width: 100px">
+            <q-item
+              v-for="feld in felder"
+              clickable
+              v-close-popup
+              @click="newField(feld)"
+            >
+              <q-item-section>{{ feld }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </div>
+      <separator vertical inset></separator>
+      <q-btn-toggle
+        class="bg-green-2"
+        v-if="canKategorien()"
+        v-model="kategorie"
+        :options="kategorien.map(f=>
+           <any>{ label: f, value: f })"
+        @click="loadbyKategorie(kategorie)"
+      >
+      </q-btn-toggle>
+      <q-space />
+      <DeleteButton
+        v-if="canDelete()"
+        :functionName="'deletebase'"
+        :model="basemodel"
+      ></DeleteButton>
+    </q-bar>
 
     <div class="app">
       <component
@@ -25,30 +61,16 @@
         :modus="modus"
         @childRefs="addRefs"
       ></component>
-
-      <!--    <q-form v-if="canField()" id="felder" label-cols-sm="2" label-cols-lg="2" label="Hinzufügen..">
-        <q-form class="d-flex">
-          <q-select append-to-body id="selelt" v-model="fieldname" attach :items="felder" filled @change="newField"
-            single-line return-object></q-select>
-        </q-form>
-      </q-form>
-
-      <q-form :id="'selectkat'" label-cols-sm="2" label-cols-lg="2" style="color: darkblue" label="Kategorie"
-        v-if="canKategorien()">
-        <q-btn-toggle :options="[{ label: kategorie }]" flat background-color="transparent">
-          <q-btn @click="loadbyKategorie(item)" v-for="item in kategorien" :key="item">{{ item }}</q-btn>
-        </q-btn-toggle>
-      </q-form> -->
     </div>
-    <q-btn-group class="float-right">
-      <!--   <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton> -->
-    </q-btn-group>
   </div>
 </template>
 
 <script lang="ts">
 import { dataService } from '../Services/DataServices';
 import Titel from 'src/components/Titel.vue';
+import TextComponent from 'src/components/Base/TextComponent.vue';
+import MemoComponent from 'src/components/Base/MemoComponent.vue';
+import ActionComponent from 'src/components/Base/ActionComponent.vue';
 
 import {
   IStrDetailValue,
@@ -70,12 +92,16 @@ import { CrudType, InfoType } from '../Services/enums';
 import store from 'src/store/store';
 import { defineComponent, inject, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
+import DeleteButton from './Controls/DeleteButton.vue';
 
 export default defineComponent({
   name: 'DynComponent',
   components: {
     Titel,
-
+    TextComponent,
+    MemoComponent,
+    ActionComponent,
+    DeleteButton
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
@@ -129,7 +155,7 @@ export default defineComponent({
       }
     },
 
-    loadbyKategorie(kat: string): void {
+    loadbyKategorie(kat: any): void {
       {
         var url =
           'Service/GetDetailValuesbyKategorie/' + this.baseid + '/' + kat;
@@ -506,187 +532,187 @@ export default defineComponent({
 
       return 'TextComponent';
     },
+  },
 
-    mounted() {
-      this.baseid = Number(this.$route.params.base_id);
-      this.modus = this.$route.params.modus.toString();
-      this.typ = this.$route.params.typ.toString();
-      this.value_id = Number(this.$route.params.value_id);
-      this.loginViewModel.GetUser().then(() => {
-        this.load('');
-      });
-    },
+  mounted() {
+    this.baseid = Number(this.$route.params.base_id);
+    this.modus = this.$route.params.modus.toString();
+    this.typ = this.$route.params.typ.toString();
+    this.value_id = Number(this.$route.params.value_id);
+    this.loginViewModel.GetUser().then(() => {
+      this.load('');
+    });
+  },
 
-    created() {
-      globalUpdateMediaService.getMessage().subscribe((update) => {
-        if (update.typ == 'löschen' || update.typ == 'delete') {
-          this.loadMedias();
-        }
-      });
-      globalUpdateDetailService.getMessage().subscribe((update) => {
-        if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
-          dataService.InitbyToken(store.getters.user.token);
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)
-            .then((r) => {
-              update.error = r.error;
-              globalInfoService.sendMessage(<IInfo>{
-                id: update.id,
-                msg: 'Relation komplett gelöscht..',
-                type: InfoType.warning,
-                error: r.message,
-                loading: false,
-              });
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Datensatz konnte nicht gelöscht werden ... ',
-                error: e,
-              });
+  created() {
+    globalUpdateMediaService.getMessage().subscribe((update) => {
+      if (update.typ == 'löschen' || update.typ == 'delete') {
+        this.loadMedias();
+      }
+    });
+    globalUpdateDetailService.getMessage().subscribe((update) => {
+      if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)
+          .then((r) => {
+            update.error = r.error;
+            globalInfoService.sendMessage(<IInfo>{
+              id: update.id,
+              msg: 'Relation komplett gelöscht..',
+              type: InfoType.warning,
+              error: r.message,
+              loading: false,
             });
-        } else if (update.crud.toLowerCase() == CrudType.updatechildbaseid) {
-          if (update.id < 1) return;
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .get<IBaseResult>(
-              'Service/UpdateChildRelation/' +
-                update.id +
-                '/' +
-                +update.child_base_id +
-                '/' +
-                update.strvalue
-            )
-            .then((r) => {
-              // ok
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
-                error: e,
-              });
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Datensatz konnte nicht gelöscht werden ... ',
+              error: e,
             });
-        } else if (update.crud.toLowerCase() == CrudType.deletebase) {
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
-            .then((r) => {
-              update.error = r.error;
-              globalInfoService.sendMessage(<IInfo>{
-                id: update.id,
-                msg: 'Komplett gelöscht..',
-                type: InfoType.warning,
-                error: r.message,
-                loading: false,
-              });
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Datensatz konnte nicht gelöscht werden ... ',
-                error: e,
-              });
-            });
-        } else if (update.crud.toLowerCase() == CrudType.deletevalue) {
-          if (update.id < 1) return;
-
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .get<IBaseResult>('Service/DeleteValue/' + update.id)
-            .then((r) => {
-              update.error = r.error;
-              globalInfoActionService.sendMessage(<IInfo>{
-                id: update.id,
-                msg: 'Löschen..',
-                type: InfoType.warning,
-                error: r.message,
-                loading: false,
-              });
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Nicht gelöscht ... ',
-                error: e,
-              });
-            });
-        } else if (update.crud.toLowerCase() == CrudType.updatememovalue) {
-          if (update.id < 1) return;
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
-              IUpdateValueModel
-            >{
-              value_id: update.id,
-              txtvalue: update.memovalue,
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Could not update memo,... ',
-                error: e,
-              });
-            });
-        } else if (
-          update.valuetyp.toLowerCase() == 'secure' &&
-          update.crud.toLowerCase() == CrudType.updatestrvalue
-        ) {
-          var token = store.getters.user.token;
-          var user = store.getters.user;
-          dataService
-            .GetEncryptCode(user.base_id)
-            .then((code) => {
-              dataService.InitbyToken(store.getters.user.token);
-              var crypt = dataService.Encrypt(code.key, update.strvalue);
-              var ec = <ICryptData>{
-                id: update.id,
-                encryptedtext: crypt,
-              };
-              dataService
-                .post<ICryptData, any>('Service/UpdateSecureValue', ec)
-                .then((g) => {
-                  //
-                })
-                .catch((e) => {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: 'Update des Wertes geht leider nicht ...',
-                    error: e,
-                  });
-                });
-            })
-            .catch((ex) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Unmöglich sichere Daten zu speichern',
-                error: ex,
-              });
-            });
-        } else if (update.crud.toLowerCase() == CrudType.updatestrvalue) {
-          if (update.id < 1) return;
-          dataService.InitbyToken(store.getters.user.token);
-          dataService
-            .get<any>(
-              'Service/UpdateStrValue?valueid=' +
-                update.id +
-                '&strvalue=' +
-                update.strvalue
-            )
-            .then((t) => {
-              let idx = this.fields.findIndex((g) => g.id == update.id);
-              if (idx > -1) {
-                this.fields[idx] = update;
-              }
-            })
-            .catch((e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Update des Wertes geht leider nicht ...',
-                error: e,
-              });
-            });
-        } else {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Unbekannte Aktion ' + update.crud,
-            type: InfoType.warning,
           });
-        }
-      });
-    },
+      } else if (update.crud.toLowerCase() == CrudType.updatechildbaseid) {
+        if (update.id < 1) return;
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IBaseResult>(
+            'Service/UpdateChildRelation/' +
+              update.id +
+              '/' +
+              +update.child_base_id +
+              '/' +
+              update.strvalue
+          )
+          .then((r) => {
+            // ok
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
+              error: e,
+            });
+          });
+      } else if (update.crud.toLowerCase() == CrudType.deletebase) {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
+          .then((r) => {
+            update.error = r.error;
+            globalInfoService.sendMessage(<IInfo>{
+              id: update.id,
+              msg: 'Komplett gelöscht..',
+              type: InfoType.warning,
+              error: r.message,
+              loading: false,
+            });
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Datensatz konnte nicht gelöscht werden ... ',
+              error: e,
+            });
+          });
+      } else if (update.crud.toLowerCase() == CrudType.deletevalue) {
+        if (update.id < 1) return;
+
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IBaseResult>('Service/DeleteValue/' + update.id)
+          .then((r) => {
+            update.error = r.error;
+            globalInfoActionService.sendMessage(<IInfo>{
+              id: update.id,
+              msg: 'Löschen..',
+              type: InfoType.warning,
+              error: r.message,
+              loading: false,
+            });
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Nicht gelöscht ... ',
+              error: e,
+            });
+          });
+      } else if (update.crud.toLowerCase() == CrudType.updatememovalue) {
+        if (update.id < 1) return;
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
+            IUpdateValueModel
+          >{
+            value_id: update.id,
+            txtvalue: update.memovalue,
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Could not update memo,... ',
+              error: e,
+            });
+          });
+      } else if (
+        update.valuetyp.toLowerCase() == 'secure' &&
+        update.crud.toLowerCase() == CrudType.updatestrvalue
+      ) {
+        var token = store.getters.user.token;
+        var user = store.getters.user;
+        dataService
+          .GetEncryptCode(user.base_id)
+          .then((code) => {
+            dataService.InitbyToken(store.getters.user.token);
+            var crypt = dataService.Encrypt(code.key, update.strvalue);
+            var ec = <ICryptData>{
+              id: update.id,
+              encryptedtext: crypt,
+            };
+            dataService
+              .post<ICryptData, any>('Service/UpdateSecureValue', ec)
+              .then((g) => {
+                //
+              })
+              .catch((e) => {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: 'Update des Wertes geht leider nicht ...',
+                  error: e,
+                });
+              });
+          })
+          .catch((ex) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Unmöglich sichere Daten zu speichern',
+              error: ex,
+            });
+          });
+      } else if (update.crud.toLowerCase() == CrudType.updatestrvalue) {
+        if (update.id < 1) return;
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<any>(
+            'Service/UpdateStrValue?valueid=' +
+              update.id +
+              '&strvalue=' +
+              update.strvalue
+          )
+          .then((t) => {
+            let idx = this.fields.findIndex((g) => g.id == update.id);
+            if (idx > -1) {
+              this.fields[idx] = update;
+            }
+          })
+          .catch((e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Update des Wertes geht leider nicht ...',
+              error: e,
+            });
+          });
+      } else {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Unbekannte Aktion ' + update.crud,
+          type: InfoType.warning,
+        });
+      }
+    });
   },
 });
 </script>

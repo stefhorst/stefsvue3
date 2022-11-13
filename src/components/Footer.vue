@@ -33,7 +33,7 @@ import { InfoType } from '../../Services/enums';
 import router from '../../router';
 import { IBaseObjectResult, IUser } from '../../Services/Interfaces';
 
-@Component
+
 export default class Footer extends Vue {
   picture: string;
     user: any;
@@ -74,7 +74,7 @@ export default class Footer extends Vue {
 
 
         GetPicture(): any {
-    return require(this._logo);
+    return return new URLthis._logo, import.meta.url).href;
   }
 
   _logo: string;

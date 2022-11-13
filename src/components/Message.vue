@@ -81,10 +81,10 @@ import store from '../store';
 import { loginViewModel } from '../../Services/LoginViewModel';
 import VueRecord from '@codekraft-studio/vue-record';
 
-@Component({
+({
   components: {
     VueRecord,
-    EmailComponent: () => import('./Base/EmailComponent.vue'),
+    EmailComponent: () => import('./Base/EmailComponent.vue1'),
   },
 })
 export default class Message extends Vue {

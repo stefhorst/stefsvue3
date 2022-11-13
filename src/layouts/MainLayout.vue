@@ -8,7 +8,6 @@
           round
           icon="menu"
           aria-label="Menu"
-          to="/"
           @click="toggleLeftDrawer"
         />
         <q-toolbar-title> Stefs </q-toolbar-title>
@@ -607,7 +606,7 @@ export default defineComponent({
             });
             this.srchlist = [...this.srchlist, ...coming];
             this.options = this.srchlist.filter((t) =>
-              t.search.startsWith(srch.toLowerCase())
+              t.search.toLowerCase().startsWith(srch.toLowerCase())
             );
           })
           .catch((err) => {

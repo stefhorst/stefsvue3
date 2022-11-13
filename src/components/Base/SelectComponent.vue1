@@ -12,13 +12,13 @@
     >
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <b-button
+          <q-btn
             size="sm"
             @click="canAction = !canAction"
             variant="transparent"
           >
             <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </b-button>
+          </q-btn>
         </b-input-group-prepend>
 
         <v-select
@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+
 import {
   IStrDetailValue,
   IStrValue,
@@ -64,7 +64,7 @@ import BaseSubComponent from './BaseSubComponent.ts';
 import { dataService } from '../../Services/DataServices';
 import store from 'src/store/store';
 
-@Component({ components: { ActionComponent, BaseSubComponent } })
+({ components: { ActionComponent, BaseSubComponent } })
 export default class SelectComponent defineComponent({
   count: any;
   autovalue: any;
