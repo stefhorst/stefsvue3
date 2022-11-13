@@ -14,7 +14,6 @@
         v-on:click="save()"
         >Speichern</q-btn
       >
-      <separator vertical inset></separator>
       <div
         class="cursor-pointer non-selectable bg-transparent text-blue-10"
         v-if="canField()"
@@ -33,7 +32,7 @@
           </q-list>
         </q-menu>
       </div>
-      <separator vertical inset></separator>
+
       <q-btn-toggle
         class="bg-green-2"
         v-if="canKategorien()"
@@ -53,7 +52,6 @@
 
     <div class="app">
       <component
-        :medias="medias"
         v-for="field in fields"
         :key="field.id"
         :is="field.component"
@@ -69,6 +67,7 @@
 import { dataService } from '../Services/DataServices';
 import Titel from 'src/components/Titel.vue';
 import TextComponent from 'src/components/Base/TextComponent.vue';
+import PictureComponent from 'src/components/Base/PictureComponent.vue';
 import MemoComponent from 'src/components/Base/MemoComponent.vue';
 import ActionComponent from 'src/components/Base/ActionComponent.vue';
 
@@ -90,7 +89,7 @@ import {
 
 import { CrudType, InfoType } from '../Services/enums';
 import store from 'src/store/store';
-import { defineComponent, inject, ref } from 'vue';
+import { defineComponent, inject, reactive, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 
@@ -99,9 +98,10 @@ export default defineComponent({
   components: {
     Titel,
     TextComponent,
+    PictureComponent,
     MemoComponent,
     ActionComponent,
-    DeleteButton
+    DeleteButton,
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
@@ -110,7 +110,7 @@ export default defineComponent({
     const title = ref('....');
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
-    const medias = ref(new Array<IMedia>());
+    const medias = reactive(new Array<IMedia>());
     const fieldnames = ref(new Array<any>());
     const felder = ref(new Array<string>());
     const kategorien = ref(new Array<string>());
@@ -178,19 +178,7 @@ export default defineComponent({
             this.fields.forEach((f) => {
               f.crud = this.modus;
               f.component = this.getComponentType(f);
-              if (
-                (f.component != undefined &&
-                  f.component.startsWith('Picture')) ||
-                f.component.startsWith('Movie') ||
-                f.component.startsWith('Audio')
-              ) {
-                hasmedias = true;
-              }
             });
-
-            if (hasmedias) {
-              this.loadMedias();
-            }
           },
           (e) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -292,19 +280,7 @@ export default defineComponent({
               this.fields.forEach((f) => {
                 f.crud = this.modus;
                 f.component = this.getComponentType(f);
-                if (
-                  (f.component != undefined &&
-                    f.component.startsWith('Picture')) ||
-                  f.component.startsWith('Movie') ||
-                  f.component.startsWith('Audio')
-                ) {
-                  hasmedias = true;
-                }
               });
-
-              if (hasmedias) {
-                this.loadMedias();
-              }
 
               var typ = g.length > 0 ? g[0].typname : 'unbekannt';
               this.typ = typ;
@@ -354,22 +330,6 @@ export default defineComponent({
             );
           });
       }
-    },
-
-    loadMedias(): void {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.baseid;
-      dataService.get<IMedia[]>(url).then(
-        (g) => {
-          this.medias = g;
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
     },
 
     selectKategorie(): void {

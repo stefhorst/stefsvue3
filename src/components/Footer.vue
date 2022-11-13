@@ -74,7 +74,7 @@ export default class Footer extends Vue {
 
 
         GetPicture(): any {
-    return return new URLthis._logo, import.meta.url).href;
+    return  new URL(this._logo, import.meta.url).href;
   }
 
   _logo: string;
