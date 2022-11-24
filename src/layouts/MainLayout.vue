@@ -117,7 +117,7 @@ export default defineComponent({
     const options = ref(new Array<IFullText>());
     const toggleMenu = ref(true);
     const leftDrawerOpen = ref(false);
-    const picture = =ref('');
+    const picture = ref('');
     const typen = ref(new Array<string>());
     const showSearchMenue = ref(false);
     const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
@@ -474,17 +474,17 @@ export default defineComponent({
     },
 
     getHistoryIcon(): any {
-      return '../assets/history.png';
+      return new URL('../assets/history.png', import.meta.url).href;;
     },
 
     getRouterIcon(): any {
-      return '../assets/router.png';
+      return new URL('../assets/router.png', import.meta.url).href;;
     },
     getPantherIcon(): any {
-      return '../assets/panther.png';
+      return new URL('../assets/panther.png', import.meta.url).href;;
     },
     getSearchIcon(): any {
-      return '../assets/search.png';
+      return new URL('../assets/search.png', import.meta.url).href;;
     },
 
     /**Filter ausführen bei search änderung */
