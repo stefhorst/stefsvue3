@@ -39,13 +39,7 @@
             reverse-transition="fade"
             transition="fade"
           >
-            <!--  <q-img
-              :alt="item.name"
-              :src="getPicture(item)"
-              contain
-              center
-              height="200"
-            ></q-img> -->
+           
           </q-carousel-slide>
         </q-carousel>
       </div>
@@ -65,6 +59,7 @@ import {
   IStrDetailValue,
   IMedia,
   IMediaDynamic,
+  IInfo,
 } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
