@@ -6,29 +6,64 @@
   <div id="app" class="q-pa-md">
     <Titel :title="title"></Titel>
     <q-bar class="bg-gray-2">
-      <q-btn v-if="modus && modus.toLowerCase() === 'create'" dense class="bg-green-3 text-blue" :disabled="!canSave()"
-        v-on:click="save()">Speichern</q-btn>
+      <q-btn
+        v-if="modus && modus.toLowerCase() === 'create'"
+        dense
+        class="bg-green-3 text-blue"
+        :disabled="!canSave()"
+        v-on:click="save()"
+        >Speichern</q-btn
+      >
       <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
-        Felder
+        <q-icon name="add"></q-icon>
         <q-menu v-if="canField()">
-          <q-list dense style="min-width: 100px">
-            <q-item v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
+          <q-list bordered separator style="min-width: 100px">
+            <q-item
+              v-ripple
+              v-for="feld in felder"
+              clickable
+              v-close-popup
+              @click="newField(feld)"
+            >
               <q-item-section>{{ feld }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
 
-      <q-btn-toggle class="bg-green-2" v-if="canKategorien()" v-model="kategorie" :options="kategorien.map(f =>
-      <any>{ label: f, value: f })" @click="loadbyKategorie(kategorie)">
-      </q-btn-toggle>
+      <q-btn class="cursor-pointer bg-grey-2 text-green-10">
+        {{ selectedkategorie }}
+        <q-menu v-if="canKategorien()">
+          <q-list bordered separator style="min-width: 100px">
+            <q-item
+              :active="active"
+              v-for="kategorie in kategorien"
+              clickable
+              v-close-popup
+              @click="loadbyKategorie(kategorie)"
+            >
+              <q-item-section>{{ kategorie }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
       <q-space />
-      <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton>
+      <DeleteButton
+        v-if="canDelete()"
+        :functionName="'deletebase'"
+        :model="basemodel"
+      ></DeleteButton>
     </q-bar>
 
     <div class="app">
-      <component v-for="field in fields" :key="field.id" :is="field.component" :model="field" :modus="modus"
-        @childRefs="addRefs"></component>
+      <component
+        v-for="field in fields"
+        :key="field.id"
+        :is="field.component"
+        :model="field"
+        :modus="modus"
+        @childRefs="addRefs"
+      ></component>
     </div>
   </div>
 </template>
@@ -92,7 +127,11 @@ export default defineComponent({
     const childRefs = ref(new Array<any>());
     const basemodel = ref(<IStrDetailValue>{});
     const value_id = ref(0);
+    const selectedkategorie = ref('Kategorien');
+
     return {
+      active: ref(true),
+      selectedkategorie,
       loginViewModel,
       title,
       baseid,
@@ -127,16 +166,18 @@ export default defineComponent({
 
     loadbyKategorie(kat: any): void {
       {
+        // this.selectedkategorie = 'laden.';
         var url =
           'Service/GetDetailValuesbyKategorie/' + this.baseid + '/' + kat;
         dataService.get<IStrDetailValue[]>(url).then(
           (g) => {
+            this.selectedkategorie = kat;
             if (g.length > 0) {
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -151,6 +192,7 @@ export default defineComponent({
             });
           },
           (e) => {
+            this.selectedkategorie = 'Kategorien';
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Details holen',
               error: e,
@@ -198,8 +240,8 @@ export default defineComponent({
               this.title =
                 this.typ +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
               this.fields = g;
@@ -236,8 +278,8 @@ export default defineComponent({
                 this.title =
                   g[0].typname +
                   (g[0].parent != undefined &&
-                    g[0].parent.base_identifier != undefined &&
-                    g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
@@ -289,7 +331,7 @@ export default defineComponent({
                       ? all[all.length - 1]
                       : this.fields[0];
                   this.setfocus(focusfld);
-                } catch (e) { }
+                } catch (e) {}
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -508,11 +550,11 @@ export default defineComponent({
         dataService
           .get<IBaseResult>(
             'Service/UpdateChildRelation/' +
-            update.id +
-            '/' +
-            +update.child_base_id +
-            '/' +
-            update.strvalue
+              update.id +
+              '/' +
+              +update.child_base_id +
+              '/' +
+              update.strvalue
           )
           .then((r) => {
             // ok
@@ -571,10 +613,10 @@ export default defineComponent({
         dataService
           .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
             IUpdateValueModel
-            >{
-              value_id: update.id,
-              txtvalue: update.memovalue,
-            })
+          >{
+            value_id: update.id,
+            txtvalue: update.memovalue,
+          })
           .catch((e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Could not update memo,... ',
@@ -620,9 +662,9 @@ export default defineComponent({
         dataService
           .get<any>(
             'Service/UpdateStrValue?valueid=' +
-            update.id +
-            '&strvalue=' +
-            update.strvalue
+              update.id +
+              '&strvalue=' +
+              update.strvalue
           )
           .then((t) => {
             let idx = this.fields.findIndex((g) => g.id == update.id);
