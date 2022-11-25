@@ -94,6 +94,7 @@ export default defineComponent({
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
     medias: { default: new Array<IMedia>() },
+    modus: { default: 'noedit' },
   },
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;

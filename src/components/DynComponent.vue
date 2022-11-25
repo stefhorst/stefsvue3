@@ -28,7 +28,11 @@
 
     <div class="app">
       <component v-for="field in fields" :key="field.id" :is="field.component" :model="field" :modus="modus"
-        @childRefs="addRefs"></component>
+
+
+        >
+        <!-- @childRefs="addRefs" -->
+      </component>
     </div>
   </div>
 </template>
@@ -140,11 +144,11 @@ export default defineComponent({
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
-            this.fields = g;
+            this.fields = g.filter(f=> f.valuetyp =="string") ;
             if (g.length > 0) {
               this.basemodel = <IStrDetailValue>g[0];
             }
-            var hasmedias = false;
+
             this.fields.forEach((f) => {
               f.crud = this.modus;
               f.component = this.getComponentType(f);
@@ -475,11 +479,7 @@ export default defineComponent({
   },
 
   created() {
-    globalUpdateMediaService.getMessage().subscribe((update) => {
-      if (update.typ == 'löschen' || update.typ == 'delete') {
-        this.loadMedias();
-      }
-    });
+
     globalUpdateDetailService.getMessage().subscribe((update) => {
       if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
         dataService.InitbyToken(store.getters.user.token);

@@ -138,7 +138,7 @@
             <div
               v-if="
                 isFile() &&
-                files != undefined &&
+                files != undefined && files instanceof Array &&
                 files.filter((t) => t.error).length > 0
               "
             >

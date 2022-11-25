@@ -63,18 +63,23 @@ import { IStrDetailValue } from '../../Services/Interfaces';
 import { InfoType, CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import ActionComponent from './ActionComponent.vue';
-import { defineComponent, inject } from 'vue';
-import { BaseSubComponent } from './BaseSubComponent';
+import { defineComponent, inject, ref } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
+
 
 export default defineComponent({
   name: 'MemoComponent',
   setup() {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
 
-    this.labelcols = 2;
-    this.textarearows = 2;
-    this.thisshowLabel = true;
-    this.thismodel = <IStrDetailValue>{};
+    return {
+      labelcols: 2,
+      textarearows: 2,
+      showLabel: ref(true),
+      thismodel: ref(<IStrDetailValue>{}),
+      basecomponent
+    }
+
   },
   props: {
     // showLabel: boolean | undefined;
@@ -89,7 +94,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
-      if (this.canUpdate(model)) {
+      if (this.basecomponent.canUpdate(model)) {
         {
           this.thismodel.crud = CrudType.updatememovalue;
           globalUpdateDetailService.sendMessage(this.thismodel);

@@ -2,11 +2,7 @@
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
     <div class="row">
       <div class="col-1">
-        <q-btn
-          dense
-          @click="canAction = !canAction"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-3^"
-        >
+        <q-btn dense @click="canAction = !canAction" class="cursor-pointer q-px-xs q-py-xs bg-green-3^">
           <q-avatar size="20px">
             <q-img :src="basecomponent.loadActionImage()" />
           </q-avatar>
@@ -16,47 +12,19 @@
         </q-btn>
       </div>
       <div class="col">
-        <q-carousel
-          :infinite="IsMultiPictures()"
-          v-model="currentPicture"
-          transition-prev="scale"
-          transition-next="scale"
-          :ref="'ref' + thismodel.id.toString()"
-          height="200"
-          swipeable
-          animated
-          control-color="white"
-          navigation
-          padding
-          arrows
-        >
-          <q-carousel-slide
-            name="style"
-            v-on:click="doDiashow()"
-            v-for="item in medias"
-            :key="item.link"
-            :img-src="item.link"
-            reverse-transition="fade"
-            transition="fade"
-          >
-            <!--  <q-img
-              :alt="item.name"
-              :src="getPicture(item)"
-              contain
-              center
-              height="200"
-            ></q-img> -->
+        <q-carousel :infinite="IsMultiPictures()" v-model="currentPicture" transition-prev="scale" thumbnails
+          transition-next="scale" :ref="'ref' + thismodel.id.toString()" center height="12rem" swipeable animated
+          autoplay control-color="white" navigation padding arrows>
+          <q-carousel-slide :name="item.link" v-on:click="doDiashow()" v-for="item in medias" :key="item.link"
+            height="12rem" reverse-transition="fade" transition="fade">
+            <q-img :src="getPicture(item)" fit="contain" />
           </q-carousel-slide>
         </q-carousel>
       </div>
     </div>
 
-    <ActionComponent
-      :medias="medias"
-      v-bind:key="'ac  tion' + thismodel.id.toString()"
-      :showAction="canAction"
-      :model="thismodel"
-    />
+    <ActionComponent :medias="medias" v-bind:key="'action' + thismodel.id.toString()" :showAction="canAction"
+      :model="thismodel" />
   </div>
 </template>
 
@@ -65,6 +33,7 @@ import {
   IStrDetailValue,
   IMedia,
   IMediaDynamic,
+  IInfo,
 } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
@@ -86,6 +55,7 @@ export default defineComponent({
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
+    modus: { default: 'noedit' },
   },
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
@@ -93,12 +63,15 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
 
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
+
     const linkadd = ref(<IMediaDynamic>{});
 
     const canAction = ref(false);
+
     return {
       thismodel,
+
       linkadd,
       canAction,
       basecomponent,
@@ -106,39 +79,45 @@ export default defineComponent({
       medias: ref(new Array<IMedia>()),
     };
   },
+
   mounted() {
-    dataService.InitbyToken(store.getters.user.token);
-    var url = 'Service/GetMedias/' + this.thismodel.base_id;
-    dataService.get<IMedia[]>(url).then(
-      (g) => {
-        this.medias = g.filter(
-          (t) => t.typ && t.typ.toLowerCase() == 'picture'
-        );
-      },
-      (e) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Bilder und Videos laden ging nicht...',
-          error: e,
-        });
-      }
-    );
+    this.load();
   },
 
   methods: {
+
+    load() {
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/GetMedias/' + this.model.base_id;
+      dataService.get<IMedia[]>(url).then(
+        (g) => {
+          this.medias = g.filter(
+            (t) => t.typ && t.typ.toLowerCase() == 'picture'
+          );
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bilder und Videos laden ging nicht...',
+            error: e,
+          });
+        }
+      );
+    },
     IsMultiPictures(): boolean {
       return this.medias.length > 1;
     },
 
-    getPicture(item: IMedia): string {
+    getPicture(item: IMedia): any {
       try {
-        return (
+        var image = new URL(
           item.link +
           (this.linkadd != undefined &&
-          this.linkadd.id == item.id &&
-          this.linkadd.query != undefined
+            this.linkadd.id == item.id &&
+            this.linkadd.query != undefined
             ? this.linkadd.query
             : '')
-        );
+          , import.meta.url).href;
+        return image;
       } catch (e) {
         return item.link;
       }
