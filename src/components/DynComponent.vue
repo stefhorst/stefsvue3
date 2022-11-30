@@ -5,74 +5,21 @@
 <template>
   <div id="app" class="q-pa-md">
     <Titel :title="title"></Titel>
-    <q-bar class="bg-gray-2">
-      <q-btn
-        v-if="modus && modus.toLowerCase() === 'create'"
-        dense
-        class="bg-green-3 text-blue"
-        :disabled="!canSave()"
-        v-on:click="save()"
-        >Speichern</q-btn
-      >
-      <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
-        <q-icon name="add"></q-icon>
-        <q-menu v-if="canField()">
-          <q-list bordered separator style="min-width: 100px">
-            <q-item
-              v-ripple
-              v-for="feld in felder"
-              clickable
-              v-close-popup
-              @click="newField(feld)"
-            >
-              <q-item-section>{{ feld }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-menu>
-      </q-btn>
 
-      <q-btn class="cursor-pointer bg-grey-2 text-green-10">
-        {{ selectedkategorie }}
-        <q-menu v-if="canKategorien()">
-          <q-list bordered separator style="min-width: 100px">
-            <q-item
-              :active="active"
-              v-for="kategorie in kategorien"
-              clickable
-              v-close-popup
-              @click="loadbyKategorie(kategorie)"
-            >
-              <q-item-section>{{ kategorie }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-menu>
-      </q-btn>
-      <q-space />
-      <DeleteButton
-        v-if="canDelete()"
-        :functionName="'deletebase'"
-        :model="basemodel"
-      ></DeleteButton>
-    </q-bar>
-
-    <div class="row" v-for="field in fields">
-      <div class="col-2">
-        <q-btn
-          rounded
-          size="0.1rem"
-          dense
-          @click="setcanAction(field)"
-          class="cursor-pointer"
-        >
-          <q-avatar dense center>
-            <q-img :src="basecomponent.loadActionImage()" />
-          </q-avatar>
-          <q-tooltip v-if="field.tooltip" >
+    <div v-for="field in fields">
+      <div class="row">
+        <q-avatar dense class="q-ma-xs">
+          <q-img
+            height="1.2rem"
+            width="1.2rem"
+            :src="basecomponent.loadActionImage()"
+            @click="setcanAction(field)"
+          />
+          <q-tooltip v-if="field.tooltip">
             {{ field.tooltip }}
           </q-tooltip>
-        </q-btn>
-      </div>
-      <div class="col">
+        </q-avatar>
+
         <component
           :key="field.id"
           :is="field.component"
@@ -83,8 +30,66 @@
           <!-- @childRefs="addRefs" -->
         </component>
       </div>
+      <div class="row">
+        <ActionComponent
+          :medias="medias"
+          v-bind:key="'action' + field.id.toString()"
+          :showAction="canAction[field.id]"
+          :model="field"
+        />
+      </div>
     </div>
-  </div>
+
+  <q-bar class="bg-gray-2">
+    <q-btn
+      v-if="modus && modus.toLowerCase() === 'create'"
+      dense
+      class="bg-green-3 text-blue"
+      :disabled="!canSave()"
+      v-on:click="save()"
+      >Speichern</q-btn
+    >
+    <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
+      <q-icon name="add"></q-icon>
+      <q-menu v-if="canField()">
+        <q-list bordered separator style="min-width: 100px">
+          <q-item
+            v-ripple
+            v-for="feld in felder"
+            clickable
+            v-close-popup
+            @click="newField(feld)"
+          >
+            <q-item-section>{{ feld }}</q-item-section>
+          </q-item>
+        </q-list>
+      </q-menu>
+    </q-btn>
+
+    <q-btn class="cursor-pointer bg-grey-2 text-green-10">
+      {{ selectedkategorie }}
+      <q-menu v-if="canKategorien()">
+        <q-list bordered separator style="min-width: 100px">
+          <q-item
+            :active="active"
+            v-for="kategorie in kategorien"
+            clickable
+            v-close-popup
+            @click="loadbyKategorie(kategorie)"
+          >
+            <q-item-section>{{ kategorie }}</q-item-section>
+          </q-item>
+        </q-list>
+      </q-menu>
+    </q-btn>
+    <q-space />
+    <DeleteButton
+      v-if="canDelete()"
+      :functionName="'deletebase'"
+      :model="basemodel"
+    ></DeleteButton>
+  </q-bar>
+</div>
 </template>
 
 <script lang="ts">

@@ -6,7 +6,7 @@
         <q-toolbar-title> Stefs </q-toolbar-title>
         <q-select class="bg-grey-2" label="Sprungbrett" filled v-model="model" emit-value map-options use-input
           input-debounce="400" :options="options" clearable @clear="clearFn" stack-label option-disable="inaktiv ... "
-          @filter="filterFn" style="width: 30%">
+          @filter="filterFn" style="width: 40%">
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>

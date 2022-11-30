@@ -1,30 +1,35 @@
 <template>
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <div class="row">
-      <div class="col-1">
-        <q-btn dense @click="canAction = !canAction" class="cursor-pointer q-px-xs q-py-xs bg-green-3^">
-          <q-avatar size="20px">
-            <q-img :src="basecomponent.loadActionImage()" />
-          </q-avatar>
-          <q-tooltip v-if="thismodel.tooltip">
-            {{ thismodel.tooltip }}
-          </q-tooltip>
-        </q-btn>
-      </div>
-      <div class="col">
-        <q-carousel :infinite="IsMultiPictures()" v-model="currentPicture" transition-prev="scale" thumbnails
-          transition-next="scale" :ref="'ref' + thismodel.id.toString()" center height="15rem" swipeable animated
-          autoplay control-color="white"  padding arrows>
-          <q-carousel-slide :name="item.link" v-on:click="doDiashow()" v-for="item in medias" :key="item.link"
-            height="15rem" reverse-transition="fade" transition="fade">
-            <q-img center :src="getPicture(item)" fit="contain" height="14rem" />
-          </q-carousel-slide>
-        </q-carousel>
-      </div>
-    </div>
+    <q-carousel
+      :infinite="IsMultiPictures()"
+      v-model="currentPicture"
+      transition-prev="scale"
+      thumbnails
+      transition-next="scale"
+      :ref="'ref' + thismodel.id.toString()"
+      center
+      swipeable
+      animated
+      autoplay
+      control-color="white"
+      padding
+      arrows
+    >
+      <q-carousel-slide
+        center
+        :name="item.link"
+        v-on:click="doDiashow()"
+        v-for="item in medias"
+        :key="item.link"
+        width="15rem"
+        reverse-transition="fade"
+        transition="fade"
+      >
+        <q-img center :src="getPicture(item)" width="14rem" />
+      </q-carousel-slide>
+    </q-carousel>
 
-    <ActionComponent :medias="medias" v-bind:key="'action' + thismodel.id.toString()" :showAction="canAction"
-      :model="thismodel" />
+  
   </div>
 </template>
 
@@ -85,7 +90,6 @@ export default defineComponent({
   },
 
   methods: {
-
     load() {
       dataService.InitbyToken(store.getters.user.token);
       var url = 'Service/GetMedias/' + this.model.base_id;
@@ -111,12 +115,13 @@ export default defineComponent({
       try {
         var image = new URL(
           item.link +
-          (this.linkadd != undefined &&
+            (this.linkadd != undefined &&
             this.linkadd.id == item.id &&
             this.linkadd.query != undefined
-            ? this.linkadd.query
-            : '')
-          , import.meta.url).href;
+              ? this.linkadd.query
+              : ''),
+          import.meta.url
+        ).href;
         return image;
       } catch (e) {
         return item.link;

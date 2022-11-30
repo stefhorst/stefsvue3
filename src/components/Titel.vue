@@ -1,8 +1,8 @@
 <template>
-  <q-bar class="bg-grey-2">
+  <q-bar class="bg-gray-2">
     <q-btn
       @click="viewmodel.goback()"
-      class="cursor-pointer q-px-xs q-py-xs bg-green-3^    "
+      class="cursor-pointer q-px-xs q-py-xs bg-green-3^"
     >
       <q-avatar size="20px">
         <img :src="zurueckicon" />

@@ -11,7 +11,6 @@
       :id="thismodel.id"
     >
     </q-input>
-    <ActionComponent :showAction="showAction" :model="thismodel" />
 
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
