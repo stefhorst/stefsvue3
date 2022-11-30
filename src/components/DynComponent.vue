@@ -55,13 +55,34 @@
       ></DeleteButton>
     </q-bar>
 
-    <div class="app">
-      <component v-for="field in fields" :key="field.id" :is="field.component" :model="field" :modus="modus"
-
-
+    <div class="row" v-for="field in fields">
+      <div class="col-2">
+        <q-btn
+          rounded
+          size="0.1rem"
+          dense
+          @click="setcanAction(field)"
+          class="cursor-pointer"
         >
-        <!-- @childRefs="addRefs" -->
-      </component>
+          <q-avatar dense center>
+            <q-img :src="basecomponent.loadActionImage()" />
+          </q-avatar>
+          <q-tooltip v-if="field.tooltip" >
+            {{ field.tooltip }}
+          </q-tooltip>
+        </q-btn>
+      </div>
+      <div class="col">
+        <component
+          :key="field.id"
+          :is="field.component"
+          :model="field"
+          :modus="modus"
+          :showAction="canAction[field.id]"
+        >
+          <!-- @childRefs="addRefs" -->
+        </component>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +116,7 @@ import store from 'src/store/store';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
+import BaseSubComponent from './Base/BaseSubComponent';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -107,6 +129,11 @@ export default defineComponent({
     DeleteButton,
   },
   setup() {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    if (basecomponent == undefined) {
+      new Error('Bassubcomponent not registered');
+    }
+
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -127,7 +154,11 @@ export default defineComponent({
     const value_id = ref(0);
     const selectedkategorie = ref('Kategorien');
 
+    const canAction = ref(<any>{});
+
     return {
+      basecomponent,
+      canAction,
       active: ref(true),
       selectedkategorie,
       loginViewModel,
@@ -148,8 +179,21 @@ export default defineComponent({
       value_id,
     };
   },
-
+  computed: {},
   methods: {
+    getcanAction(fld: IStrDetailValue): boolean {
+      if (this.canAction[fld.id] == undefined) {
+        return true;
+      }
+      return this.canAction[fld.id];
+    },
+    setcanAction(fld: IStrDetailValue): void {
+      if (this.canAction[fld.id] == undefined) {
+        this.canAction[fld.id] = true;
+        return;
+      }
+      this.canAction[fld.id] = this.canAction[fld.id] ? false : true;
+    },
     /**Impport dynamisches Laden */
     importBaseComponent(name: string) {
       try {
@@ -179,7 +223,7 @@ export default defineComponent({
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
-            this.fields = g.filter(f=> f.valuetyp =="string") ;
+            this.fields = g.filter((f) => f.valuetyp == 'string');
             if (g.length > 0) {
               this.basemodel = <IStrDetailValue>g[0];
             }
@@ -515,10 +559,8 @@ export default defineComponent({
   },
 
   created() {
-
     globalUpdateDetailService.getMessage().subscribe((update) => {
       if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
-        dataService.InitbyToken(store.getters.user.token);
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)

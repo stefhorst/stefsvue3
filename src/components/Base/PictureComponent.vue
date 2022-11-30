@@ -13,11 +13,11 @@
       </div>
       <div class="col">
         <q-carousel :infinite="IsMultiPictures()" v-model="currentPicture" transition-prev="scale" thumbnails
-          transition-next="scale" :ref="'ref' + thismodel.id.toString()" center height="12rem" swipeable animated
-          autoplay control-color="white" navigation padding arrows>
+          transition-next="scale" :ref="'ref' + thismodel.id.toString()" center height="15rem" swipeable animated
+          autoplay control-color="white"  padding arrows>
           <q-carousel-slide :name="item.link" v-on:click="doDiashow()" v-for="item in medias" :key="item.link"
-            height="12rem" reverse-transition="fade" transition="fade">
-            <q-img :src="getPicture(item)" fit="contain" />
+            height="15rem" reverse-transition="fade" transition="fade">
+            <q-img center :src="getPicture(item)" fit="contain" height="14rem" />
           </q-carousel-slide>
         </q-carousel>
       </div>

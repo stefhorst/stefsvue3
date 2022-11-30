@@ -4,32 +4,14 @@
 
 <template>
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <div class="row">
-      <div class="col-1">
-        <q-btn
-          dense
-          @click="canAction = !canAction"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-3^"
-        >
-          <q-avatar size="20px">
-            <q-img :src="basecomponent.loadActionImage()" />
-          </q-avatar>
-          <q-tooltip v-if="thismodel.tooltip">
-            {{ thismodel.tooltip }}
-          </q-tooltip>
-        </q-btn>
-      </div>
-      <div class="col">
-        <q-input
-          @change="onUpdate(thismodel)"
-          :label="basecomponent.getLabelText(thismodel)"
-          v-model="thismodel.strvalue"
-          :id="thismodel.id"
-        >
-        </q-input>
-      </div>
-    </div>
-    <ActionComponent :showAction="canAction" :model="thismodel" />
+    <q-input
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
+    </q-input>
+    <ActionComponent :showAction="showAction" :model="thismodel" />
 
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
@@ -104,10 +86,8 @@ export default defineComponent({
     const thismedias = reactive({ ...props.medias }) as IMedia[];
     const thismodel = reactive({ ...props.model });
 
-    const canAction = ref(false);
     return {
       thismodel,
-      canAction,
       basecomponent,
       thismedias,
     };

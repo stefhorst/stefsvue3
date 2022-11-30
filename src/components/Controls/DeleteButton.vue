@@ -1,16 +1,15 @@
 <template>
   <div v-if="loeschen">
-    <transition name="fade">
       <q-btn class="text-primary bg-white" dense rounded @click="cancel()"
+      transition="fade"
         >Abbrechen</q-btn
       >
-    </transition>
   </div>
   <q-btn
     class="text-warning bg-white"
     rounded
     @click="deleteitem()"
-    color="amber"
+    color="amber-9"
     outline
     >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}
   </q-btn>
