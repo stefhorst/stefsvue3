@@ -169,6 +169,7 @@ super();
         this.GetUser().then((user) => {
           this.TryLoginwithToken(user.token)
             .then((user) => {
+              store.dispatch("user",user);
               globalInfoService.sendMessage(<IInfo>{
                 msg: '',
                 type: InfoType.finished,
@@ -472,13 +473,14 @@ super();
   }
 
   TryLogin(): Promise<IUser> {
+    store.dispatch('clear');
     return new Promise<IUser>((resolve, reject) => {
       indedbService
         .db()
         .then((d) => {
           d.getAll('Login')
             .then((users) => {
-              store.dispatch('clear');
+
               if (users.length == 1 && users[0].token) {
                 this.user = users[users.length - 1];
                 d.close();

@@ -4,9 +4,9 @@
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select class="bg-grey-3" label="Sprungbrett" filled v-model="model" emit-value map-options use-input
-          input-debounce="100" :options="options" clearable @clear="clearFn" stack-label option-disable="inaktiv ... "
-          @filter="filterFn" style="min-width: 40%">
+        <q-select class="bg-grey-2" label="Sprungbrett" filled v-model="model" emit-value map-options use-input
+          input-debounce="400" :options="options" clearable @clear="clearFn" stack-label option-disable="inaktiv ... "
+          @filter="filterFn" style="width: 30%">
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
@@ -23,7 +23,7 @@
             </q-item>
           </template>
           <template v-slot:no-option>
-            <q-item>
+            <q-item v-if="isLoading == false" >
               <q-item-section class="text-grey">
                 Nix gefunden...
               </q-item-section>
@@ -112,7 +112,7 @@ export default defineComponent({
 
   setup() {
     const user = ref(<IUser>{});
-      const routerList = ref( new Array<IFullText>());
+    const routerList = ref(new Array<IFullText>());
     const srchlist = ref(new Array<IFullText>());
     const options = ref(new Array<IFullText>());
     const toggleMenu = ref(true);
@@ -141,7 +141,7 @@ export default defineComponent({
       model,
       leftDrawerOpen,
       routerList,
-      picture ,
+      picture,
       typen,
       isLoading: false,
 
@@ -203,6 +203,7 @@ export default defineComponent({
     });
 
     globalUserService.getMessage().subscribe((user) => {
+      this.user = user;
       dataService.InitbyToken(user.token);
       dataService
         .get<IUser>('Service/GetUserInfos')
@@ -218,7 +219,7 @@ export default defineComponent({
           });
         });
 
-      this.user = user;
+
       var url = 'Service/getTypen';
 
       var p = dataService
@@ -490,7 +491,7 @@ export default defineComponent({
     /**Filter ausführen bei search änderung */
     filter(srch: string) {
       try {
-        if (this.isLoading) return;
+
 
         var type = this.srchlist.filter(
           (t) =>
@@ -507,9 +508,7 @@ export default defineComponent({
             t.search.startsWith(srch) &&
             t.searchtype == SearchType.FullText
         );
-        if (srch.length > 3 && firstfd.length > 0) {
-          this.isLoading = false;
-        }
+
 
         this.isLoading = true;
 
