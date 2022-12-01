@@ -525,7 +525,7 @@ export default defineComponent({
       this.search(e, 0);
     },
 
-    onRowSelected(record: any) {
+    onRowSelected(evt: any, record: any, index: number) {
       router.push('/dyn/' + record.base_id + '/update/record');
     },
 

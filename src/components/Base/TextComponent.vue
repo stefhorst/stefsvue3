@@ -3,14 +3,14 @@
 <!-- eslint-disable vue/no-unused-components -->
 
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
     <q-input
+      size="50"
       @change="onUpdate(thismodel)"
       :label="basecomponent.getLabelText(thismodel)"
       v-model="thismodel.strvalue"
       :id="thismodel.id"
-    >
-    </q-input>
+    />
 
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
