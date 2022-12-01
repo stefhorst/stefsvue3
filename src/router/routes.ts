@@ -23,6 +23,12 @@ const routes: RouteRecordRaw[] = [
         path: '/feeds/:base_id',
         component: () => import('components/Feeds.vue'),
       },
+      {
+        path: '/srch/:srchtext/:typ/:searchtype',
+        name: 'linksrch',
+        component: () => import('components/SrcResultComponent.vue'),
+      },
+
     ],
   },
   {
@@ -41,6 +47,7 @@ const routes: RouteRecordRaw[] = [
     name: 'grid',
     component: () => import('components/GridComponent.vue'),
   },
+
 
   /*
   {
@@ -62,11 +69,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Calender.vue'),
   }
 
-  {
-    path: '/srch/:srchtext/:typ/:searchtype',
-    name: 'linksrch',
-    component: () => import('components/SrcResultComponent.vue'),
-  },
+
   {
     path: '/kalender',
     name: 'Kalender',

@@ -1,7 +1,80 @@
 /* eslint-disable */
 
 <template>
-  <div class="src">
+  <q-bar class="bg-green-1">
+    <q-select
+      append-to-body
+      v-model="selectedtypen"
+      :options="typen"
+      dense
+      attach
+      chips
+      deletable-chips
+      label="Kategorien"
+      multiple
+    ></q-select>
+    <q-space />
+    <q-btn
+      :disabled="!canNeu()"
+      color="green-4"
+      outline
+      rounded
+      class="mr-sm-1 float-right"
+      @click="newItem()"
+      >Neu</q-btn
+    >
+    <q-space />
+    <q-btn
+      v-if="canReport()"
+      :disabled="!selectedtypen || selectedtypen.length > 1"
+      dense
+      rounded
+      type="button"
+      @click="report()"
+      v-b-tooltip.hover
+      title="Datenliste"
+    >
+      <q-icon name="folder_open"></q-icon> Liste
+    </q-btn>
+    <q-btn
+      v-if="canExcel()"
+      :disabled="!selectedtypen || selectedtypen.length > 1"
+      size="sm"
+      rounded
+      type="button"
+      variant="success"
+      @click="excel()"
+      v-b-tooltip.hover
+      title="Als Excel ausgeben..."
+    >
+      <q-icon name="book"></q-icon>Excel
+    </q-btn>
+    <q-btn
+      v-if="canPrint()"
+      :disabled="!selectedtypen || selectedtypen.length > 1"
+      variant="success"
+      size="sm"
+      rounded
+      type="button"
+      @click="print()"
+      v-b-tooltip.hover
+      title="Als PDF ausgeben..."
+    >
+      <q-icon name="print"></q-icon> Pdf
+    </q-btn>
+  </q-bar>
+  <q-table
+    title="Gefunden...."
+    :rows="viewmodels"
+    :columns="fields"
+    row-key="id"
+    auto-width
+    v-model:pagination="pagination"
+    wrap-cells
+    @row-click="onRowSelected"
+  ></q-table>
+
+  <!--   <div class="src">
     <v-container fluid>
       <b-row class="my-1">
         <b-col cols="8">
@@ -187,11 +260,11 @@
         </template>
       </v-virtual-scroll>
     </v-container>
-  </div>
+  </div> -->
 </template>
 
 <script lang="ts">
-import Vue, { defineComponent, ref } from 'vue';
+import Vue, { defineComponent, inject, ref } from 'vue';
 
 import { dataService } from '../Services/DataServices';
 
@@ -199,6 +272,7 @@ import {
   globalWhatsUpService,
   globalUserService,
   globalInfoService,
+  globalSrchService,
   globalappcontrolService,
   globalLastSrchService,
 } from '../Services/GlobalService';
@@ -216,7 +290,7 @@ import {
   IOutput,
   IFullText,
 } from '../Services/Interfaces';
-import loginViewModel from '../Services/LoginViewModel';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   name: 'SrcResultComponent',
@@ -236,33 +310,35 @@ export default defineComponent({
     const srchtext = '';
     const typename = '';
 
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    if (loginViewModel == undefined)
+      throw new Error('inject Error loginViewModel');
+
     const fields = ref([
       {
-        value: 'base_identifier',
-        text: 'Name',
+        name: 'base_identifier',
+        field: 'base_identifier',
+        label: 'Name',
         sortable: true,
-        cols: 6,
         align: 'left',
-        filterable: true,
       },
       {
-        value: 'strvalue',
-        text: 'Text found',
+        name: 'strvalue',
+        field: 'strvalue',
+        label: 'Text found',
         sortable: true,
-        cols: 4,
-        filterable: false,
       },
       {
-        value: 'typname',
-        text: 'Typ',
-        cols: 2,
+        name: 'typname',
+        field: 'typname',
+        label: 'Typ',
         sortable: true,
-        filterable: false,
       },
     ]);
 
     return {
       typen,
+      loginViewModel,
       selectedtypen,
       typ,
       user,
@@ -272,6 +348,9 @@ export default defineComponent({
       srchtext,
       typename,
       fields,
+      pagination: ref({
+        rowsPerPage: 15,
+      }),
     };
   },
 
@@ -338,6 +417,7 @@ export default defineComponent({
         .post<ISrchValue, IOutput>('Service/LoadPDFData', <ISrchValue>{
           strvalue: this.srchtext,
           typenames: this.selectedtypen,
+          searchtype: SearchType.unbekannt,
         })
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -370,6 +450,7 @@ export default defineComponent({
         .post<ISrchValue, IOutput>('Service/LoadExcelData', <ISrchValue>{
           strvalue: this.srchtext,
           typenames: this.selectedtypen,
+          searchtype: SearchType.unbekannt,
         })
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -402,6 +483,7 @@ export default defineComponent({
         .post<ISrchValue, IReportOutput>('Service/LoadReportData', <ISrchValue>{
           strvalue: this.srchtext,
           typenames: this.selectedtypen,
+          searchtype: SearchType.unbekannt,
         })
         .then((d) => {
           store.state.array = d.array;
@@ -556,61 +638,77 @@ export default defineComponent({
     getSearchIcon(): any {
       return new URL('../assets/repeat.png', import.meta.url).href;
     },
+    loadbyParam(): void {
+      try {
+        this.searchtype = Number(this.$route.params.searchtype)
+          ? Number(this.$route.params.searchtype)
+          : 0;
+        this.srchtext =
+          this.$route.params.srchtext == undefined
+            ? store.getters.srchtxt
+            : this.$route.params.srchtext.toString();
+
+        if (
+          this.$route.params.srchtext &&
+          this.$route.params.srchtext.toString() == 'all'
+        ) {
+          this.srchtext = '%';
+        } else if (
+          this.$route.params.srchtext &&
+          this.$route.params.srchtext.indexOf('*') == -1
+        ) {
+          this.srchtext = '*' + this.$route.params.srchtext + '*';
+        }
+        this.typ = this.$route.params.typ;
+        this.msg = '';
+        if (
+          this.typen &&
+          this.typen.length > 0 &&
+          store.getters.favoritetypen &&
+          store.getters.favoritetypen.length > 0
+        ) {
+          this.selectedtypen = store.getters.favoritetypen;
+          this.search(this.selectedtypen, 0);
+        } else {
+          this.loginViewModel.GetUser().then((user) => {
+            this.user = user;
+            this.loginViewModel.getTypen(user.token).then((t) => {
+              this.typen = t;
+              this.selectedtypen =
+                this.typ != undefined && this.typ.length > 2
+                  ? this.typ.split(';')
+                  : store.getters.favoritetypen &&
+                    store.getters.favoritetypen.length > 0
+                  ? store.getters.favoritetypen
+                  : <string[]>['Adresse'];
+              this.search(this.selectedtypen, 0);
+            });
+          });
+        }
+      } catch (e) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Sorry, Fehler beim Starten der Suche ... ',
+          error: e,
+        });
+      }
+    },
+  },
+
+  created() {
+    globalSrchService.getMessage().subscribe((f) => {
+      this.srchtext = f.search || f.keyword;
+      this.searchtype = f.searchtype;
+      this.search(f.typnames, 0);
+    });
+  },
+
+  beforeRouteUpdate(to, from, next) {
+    this.loadbyParam();
+    next();
   },
 
   mounted() {
-    try {
-      this.searchtype = Number(this.$route.params.searchtype)
-        ? Number(this.$route.params.searchtype)
-        : 0;
-      this.srchtext =
-        this.$route.params.srchtext == undefined
-          ? store.getters.srchtxt
-          : this.$route.params.srchtext.toString();
-
-      if (
-        this.$route.params.srchtext &&
-        this.$route.params.srchtext.toString() == 'all'
-      ) {
-        this.srchtext = '%';
-      } else if (
-        this.$route.params.srchtext &&
-        this.$route.params.srchtext.indexOf('*') == -1
-      ) {
-        this.srchtext = '*' + this.$route.params.srchtext + '*';
-      }
-      this.typ = this.$route.params.typ;
-      this.msg = '';
-      if (
-        this.typen &&
-        this.typen.length > 0 &&
-        store.getters.favoritetypen &&
-        store.getters.favoritetypen.length > 0
-      ) {
-        this.selectedtypen = store.getters.favoritetypen;
-        this.search(this.selectedtypen, 0);
-      } else {
-        loginViewModel.GetUser().then((user) => {
-          this.user = user;
-          loginViewModel.getTypen(user.token).then((t) => {
-            this.typen = t;
-            this.selectedtypen =
-              this.typ != undefined && this.typ.length > 2
-                ? this.typ.split(';')
-                : store.getters.favoritetypen &&
-                  store.getters.favoritetypen.length > 0
-                ? store.getters.favoritetypen
-                : <string[]>['Adresse'];
-            this.search(this.selectedtypen, 0);
-          });
-        });
-      }
-    } catch (e) {
-      globalInfoService.sendMessage(<IInfo>{
-        msg: 'Sorry, Fehler beim Starten der Suche ... ',
-        error: e,
-      });
-    }
+    this.loadbyParam();
   },
 });
 </script>

@@ -331,8 +331,8 @@ export interface IEmail {
 export interface ISrchValue {
   strvalue: string;
   typenames: string[];
-  top: number;
-  smallerthanbaseid: number;
+  top?: number;
+  smallerthanbaseid?: number;
 
   searchtype: SearchType;
 

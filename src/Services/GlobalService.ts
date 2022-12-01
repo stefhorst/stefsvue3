@@ -38,6 +38,8 @@ export const globalTopNewsReceiveService = new GlobalService<ITopNew>();
 export const globalappcontrolService = new GlobalService<IAppControl>();
 export const globalAppointmentService = new GlobalService<Iappointment[]>();
 
+export const globalSrchService = new GlobalService<IFullText>();
+
 export const globalLastSrchService = new GlobalService<IFullText>();
 export const globalUpdateMediaService = new GlobalService<IMediaConvert>();
 export const globalInnerLinkService = new GlobalService<IRelation[]>();
