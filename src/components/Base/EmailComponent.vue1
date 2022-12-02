@@ -8,7 +8,7 @@
       :label="thismodel.fieldname"
       style="color: darkblue"
       :label-for="'emailinput' + thismodel.id.toString()"
-      v-b-tooltip.hover
+      .hover
       :title="thismodel.tooltip"
     >
       <b-input-group>

@@ -1,278 +1,46 @@
-/* eslint-disable */
+
 
 <template>
-  <q-bar class="bg-green-1">
-    <q-select
-      append-to-body
-      v-model="selectedtypen"
-      :options="typen"
-      dense
-      attach
-      chips
-      deletable-chips
-      label="Kategorien"
-      multiple
-    ></q-select>
-    <q-space />
-    <q-btn
-      :disabled="!canNeu()"
-      color="green-4"
-      outline
-      rounded
-      class="mr-sm-1 float-right"
-      @click="newItem()"
-      >Neu</q-btn
-    >
-    <q-space />
-    <q-btn
-      v-if="canReport()"
-      :disabled="!selectedtypen || selectedtypen.length > 1"
-      dense
-      rounded
-      type="button"
-      @click="report()"
-      v-b-tooltip.hover
-      title="Datenliste"
-    >
-      <q-icon name="folder_open"></q-icon> Liste
-    </q-btn>
-    <q-btn
-      v-if="canExcel()"
-      :disabled="!selectedtypen || selectedtypen.length > 1"
-      size="sm"
-      rounded
-      type="button"
-      variant="success"
-      @click="excel()"
-      v-b-tooltip.hover
-      title="Als Excel ausgeben..."
-    >
-      <q-icon name="book"></q-icon>Excel
-    </q-btn>
-    <q-btn
-      v-if="canPrint()"
-      :disabled="!selectedtypen || selectedtypen.length > 1"
-      variant="success"
-      size="sm"
-      rounded
-      type="button"
-      @click="print()"
-      v-b-tooltip.hover
-      title="Als PDF ausgeben..."
-    >
-      <q-icon name="print"></q-icon> Pdf
-    </q-btn>
-  </q-bar>
-  <q-table
-    title="Gefunden...."
-    :rows="viewmodels"
-    :columns="fields"
-    row-key="id"
-    auto-width
-    v-model:pagination="pagination"
-    wrap-cells
-    @row-click="onRowSelected"
-  ></q-table>
+  <div class="q-pa-md">
+    <Titel :title="getTitle"></Titel>
+    <q-bar class="bg-green-1">
+      <q-select append-to-body v-model="selectedtypen" :options="typen" dense attach chips deletable-chips
+        @update:model-value="changeClick" label="Kategorien" multiple></q-select>
+      <q-btn @click="bettersearch()" variant="search" type="button" title="Besser suchen">
+        <q-tooltip>Besser suchen</q-tooltip>
+        <q-icon name="star"></q-icon>
+      </q-btn>
 
-  <!--   <div class="src">
-    <v-container fluid>
-      <b-row class="my-1">
-        <b-col cols="8">
-          <b-form-group
-            id="'labelsrach"
-            label-cols-sm="2"
-            label-cols-lg="2"
-            label="Suchen"
-            style="color: darkblue"
-          >
-            <b-input-group>
-              <b-form-input
-                block
-                v-model="srchtext"
-                size="sm"
-                type="search"
-                class="mr-sm-2"
-                @keyup.enter="search(selectedtypen, 0)"
-                placeholder="Such mal.."
-              ></b-form-input>
-              <b-input-group-append>
-                <q-btn
-                  variant="search"
-                  size="sm"
-                  type="button"
-                  class="mr-sm-1"
-                  @click="search(selectedtypen, 0)"
-                  v-b-tooltip.hover
-                  title="suchen"
-                >
-                  <v-icon color="blue" small>search</v-icon>
-                </q-btn>
-              </b-input-group-append>
-              <b-input-group-append>
-                <q-btn
-                  @click="bettersearch()"
-                  variant="search"
-                  size="sm"
-                  type="button"
-                  class="mr-sm-1"
-                  v-b-tooltip.hover
-                  title="Besser suchen"
-                >
-                  <v-icon color="blue darken-2" small>call_split</v-icon>
-                </q-btn>
-              </b-input-group-append>
-              <b-input-group-append
-                v-if="this.viewmodel && this.viewmodel.length > 0"
-              >
-                <q-btn
-                  @click="forward()"
-                  variant="search"
-                  size="sm"
-                  type="button"
-                  class="mr-sm-1"
-                  v-b-tooltip.hover
-                  title="Nächste..."
-                >
-                  <v-icon color="blue darken-2" small>forward</v-icon>
-                </q-btn>
-              </b-input-group-append>
-            </b-input-group>
-          </b-form-group>
-        </b-col>
+      <q-btn :disabled="!canNeu()" color="green-4" outline rounded class="mr-sm-1 float-right" @click="newItem()">Neu
+        <q-tooltip>Neu {{ selectedtypen[0] }}</q-tooltip>
+      </q-btn>
 
-        <b-col cols="2">
-          <b-dropdown
-            dropdown-append-to-body
-            variant="info"
-            v-if="selectedtypen && selectedtypen.length == 1"
-          >
-            <b-dropdown-item>
-              <q-btn
-                v-if="canReport()"
-                :disabled="!selectedtypen || selectedtypen.length > 1"
-                variant="success"
-                size="sm"
-                rounded
-                type="button"
-                @click="report()"
-                v-b-tooltip.hover
-                title="Datenliste"
-              >
-                <v-icon small>folder_open</v-icon> Liste
-              </q-btn>
-            </b-dropdown-item>
-            <b-dropdown-item>
-              <q-btn
-                v-if="canExcel()"
-                :disabled="!selectedtypen || selectedtypen.length > 1"
-                size="sm"
-                rounded
-                type="button"
-                variant="success"
-                @click="excel()"
-                v-b-tooltip.hover
-                title="Als Excel ausgeben..."
-              >
-                <v-icon small>book</v-icon>Excel
-              </q-btn>
-            </b-dropdown-item>
-            <b-dropdown-item>
-              <q-btn
-                v-if="canPrint()"
-                :disabled="!selectedtypen || selectedtypen.length > 1"
-                variant="success"
-                size="sm"
-                rounded
-                type="button"
-                @click="print()"
-                v-b-tooltip.hover
-                title="Als PDF ausgeben..."
-              >
-                <v-icon small>print</v-icon> Pdf
-              </q-btn>
-            </b-dropdown-item>
-          </b-dropdown>
-        </b-col>
-        <b-col cols="2">
-          <q-btn
-            :disabled="!canNeu()"
-            color="green-4"
-            outline
-            rounded
-            class="mr-sm-1 float-right"
-            color="green"
-            @click="newItem()"
-            >Neu</q-btn
-          >
-        </b-col>
-      </b-row>
-      <b-row>
-        <v-select
-          append-to-body
-          v-model="selectedtypen"
-          :items="typen"
-          dense
-          attach
-          chips
-          deletable-chips
-          label="Kategorien"
-          multiple
-          @input="search(selectedtypen, 0)"
-        ></v-select>
-      </b-row>
-    </v-container>
-
-    <v-container fluid>
-      <v-row>
-        <v-col
-          :cols="field.cols"
-          style="
-            padding-left: 1.5rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          "
-          v-for="field in fields"
-          :key="field.text"
-          dark
-          >{{ field.text }}</v-col
-        >
-      </v-row>
-      <hr />
-      <v-virtual-scroll height="1000" item-height="50" :items="viewmodels">
-        <template v-slot:default="{ item }">
-          <v-row @click="onRowSelected(item)" class="green-bg">
-            <v-col
-              style="
-                padding-left: 1.5rem;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-              "
-              :cols="field.cols"
-              v-for="field in fields"
-              :key="field.value"
-              bench="1"
-            >
-              {{ item[field.value] }}
-            </v-col>
-          </v-row>
-        </template>
-      </v-virtual-scroll>
-    </v-container>
-  </div> -->
+      <q-space />
+      <q-btn v-if="canReport()" :disabled="!selectedtypen || selectedtypen.length > 1" dense rounded type="button"
+        @click="report()" title="Datenliste">
+        <q-icon name="folder_open"></q-icon> Liste
+      </q-btn>
+      <q-btn v-if="canExcel()" :disabled="!selectedtypen || selectedtypen.length > 1" rounded type="button"
+        variant="success" @click="excel()" title="Als Excel ausgeben...">
+        <q-icon name="book"></q-icon>Excel
+      </q-btn>
+      <q-btn v-if="canPrint()" :disabled="!selectedtypen || selectedtypen.length > 1" variant="success" rounded
+        type="button" @click="print()" title="Als PDF ausgeben...">
+        <q-icon name="print"></q-icon> Pdf
+      </q-btn>
+    </q-bar>
+    <q-table :rows="viewmodels" :columns="fields" row-key="id" auto-width v-model:pagination="pagination" wrap-cells
+      @row-click="onRowSelected"></q-table>
+  </div>
 </template>
 
 <script lang="ts">
-import Vue, { defineComponent, inject, ref } from 'vue';
-
+import { defineComponent, inject, ref } from 'vue';
+import Titel from 'src/components/Titel.vue';
 import { dataService } from '../Services/DataServices';
 
 import {
-  globalWhatsUpService,
-  globalUserService,
   globalInfoService,
-  globalSrchService,
   globalappcontrolService,
   globalLastSrchService,
 } from '../Services/GlobalService';
@@ -294,15 +62,15 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   name: 'SrcResultComponent',
-  components: {},
+  components: { Titel },
   setup() {
     const typen = ref([]);
 
-    const selectedtypen = ref([]);
+    const selectedtypen = ref(new Array<string>());
     const typ = ref('');
     const user = ref(<IUser>{});
 
-    const searchtype = ref(<SearchType>{});
+    const searchtype = ref(SearchType.unbekannt);
 
     const viewmodel = ref(new Array<IStrValue>());
     const msg = '';
@@ -314,25 +82,27 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-    const fields = ref([
+    const fields = ref(<any>[
       {
-        name: 'base_identifier',
+
         field: 'base_identifier',
         label: 'Name',
-        sortable: true,
+
         align: 'left',
       },
       {
-        name: 'strvalue',
+
         field: 'strvalue',
         label: 'Text found',
-        sortable: true,
+
+        align: 'left',
       },
       {
-        name: 'typname',
+
         field: 'typname',
         label: 'Typ',
-        sortable: true,
+
+        align: 'left',
       },
     ]);
 
@@ -358,6 +128,9 @@ export default defineComponent({
     viewmodels(): IStrValue[] {
       return this.viewmodel;
     },
+    getTitle(): string {
+      return this.viewmodel == undefined || this.viewmodel.length == 0 ? 'Suchen nach ' + this.srchtext : 'Gefunden für ' + this.srchtext;
+    }
   },
   methods: {
     canPrint(): boolean {
@@ -569,9 +342,9 @@ export default defineComponent({
         typenames: selectedtypen,
         top:
           this.srchtext == undefined ||
-          this.srchtext.length == 0 ||
-          this.srchtext == '*' ||
-          this.srchtext == '%'
+            this.srchtext.length == 0 ||
+            this.srchtext == '*' ||
+            this.srchtext == '%'
             ? 100 * 10
             : 0,
       };
@@ -638,28 +411,29 @@ export default defineComponent({
     getSearchIcon(): any {
       return new URL('../assets/repeat.png', import.meta.url).href;
     },
-    loadbyParam(): void {
+    loadbyParam(routparams: any): void {
       try {
-        this.searchtype = Number(this.$route.params.searchtype)
-          ? Number(this.$route.params.searchtype)
+        this.searchtype = Number(routparams.searchtype)
+          ? Number(routparams.searchtype)
           : 0;
         this.srchtext =
-          this.$route.params.srchtext == undefined
+          routparams.srchtext == undefined
             ? store.getters.srchtxt
-            : this.$route.params.srchtext.toString();
+            : routparams.srchtext.toString();
 
         if (
-          this.$route.params.srchtext &&
-          this.$route.params.srchtext.toString() == 'all'
+          routparams.srchtext &&
+          routparams.srchtext.toString() == 'all'
         ) {
           this.srchtext = '%';
         } else if (
-          this.$route.params.srchtext &&
-          this.$route.params.srchtext.indexOf('*') == -1
+          routparams.srchtext &&
+          routparams.srchtext.indexOf('*') == -1
+          && routparams.srchtext.indexOf('%') == -1
         ) {
-          this.srchtext = '*' + this.$route.params.srchtext + '*';
+          this.srchtext = '*' + routparams.srchtext + '*';
         }
-        this.typ = this.$route.params.typ;
+        this.typ = routparams.typ ?? 'Adresse';
         this.msg = '';
         if (
           this.typen &&
@@ -679,8 +453,8 @@ export default defineComponent({
                   ? this.typ.split(';')
                   : store.getters.favoritetypen &&
                     store.getters.favoritetypen.length > 0
-                  ? store.getters.favoritetypen
-                  : <string[]>['Adresse'];
+                    ? store.getters.favoritetypen
+                    : <string[]>['Adresse'];
               this.search(this.selectedtypen, 0);
             });
           });
@@ -694,21 +468,15 @@ export default defineComponent({
     },
   },
 
-  created() {
-    globalSrchService.getMessage().subscribe((f) => {
-      this.srchtext = f.search || f.keyword;
-      this.searchtype = f.searchtype;
-      this.search(f.typnames, 0);
-    });
-  },
+
 
   beforeRouteUpdate(to, from, next) {
-    this.loadbyParam();
+    this.loadbyParam(to.params);
     next();
   },
 
   mounted() {
-    this.loadbyParam();
+    this.loadbyParam(this.$route.params);
   },
 });
 </script>

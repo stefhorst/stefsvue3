@@ -4,16 +4,8 @@
 <template>
   <div class="q-ma-md">
     <Titel title="Datenblatt"></Titel>
-    <q-table
-      title=""
-      :rows="viewmodel"
-      :columns="fields"
-      row-key="id"
-      auto-width
-      v-model:pagination="pagination"
-      wrap-cells
-      @row-click="onRowSelected"
-    >
+    <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
+      wrap-cells @row-click="onRowSelected">
       <!--   <template v-slot:cell(Bild)="data">
         <v-img width="100" aspect-ratio="1.7" left v-if="data.item.Bild" :lazy-src="data.item.Bild"></v-img>
       </template>

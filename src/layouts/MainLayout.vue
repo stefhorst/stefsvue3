@@ -2,50 +2,23 @@
   <q-layout view="lHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        />
+        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select
-          class="bg-grey-2"
-          label="Sprungbrett"
-          filled
-          v-model="model"
-          emit-value
-          map-options
-          use-input
-          input-debounce="400"
-          :options="options"
-          clearable
-          @clear="clearFn"
-          @keyup.enter="searchEnter($event)"
-          stack-label
-          option-disable="inaktiv ... "
-          @filter="filterFn"
-          style="width: 40%"
-        >
+        <q-select class="bg-grey-2" label="Sprungbrett" filled v-model="model" use-input input-debounce="400"
+          :options="options" clearable @clear="clearFn" @keyup.enter="searchEnter($event)" stack-label emit-value
+          option-disable="inaktiv ... " @filter="filterFn">
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img
-                  :src="getImage(scope.opt.gif)"
-                  style="height: 40px; max-width: 30px"
-                />
+                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption
-                  >{{ scope.opt.description }} &ensp;{{
+                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
                     scope.opt.typnames && scope.opt.typnames.length > 0
                       ? scope.opt.typnames[0]
                       : ''
-                  }}</q-item-label
-                >
+                }}</q-item-label>
               </q-item-section>
             </q-item>
           </template>
@@ -64,27 +37,16 @@
           <q-menu rounded class="bg-grey-2">
             <q-list>
               <q-item>
-                <q-btn
-                  class="full-width"
-                  color="secondary"
-                  @click="link('/login')"
-                  rounded
-                  >Login
+                <q-btn class="full-width" color="secondary" @click="link('/login')" rounded>Login
                 </q-btn>
               </q-item>
               <q-item>
-                <q-btn
-                  class="full-width"
-                  color="secondary"
-                  @click="link('/service')"
-                  rounded
-                  >Service
+                <q-btn class="full-width" color="secondary" @click="link('/service')" rounded>Service
                 </q-btn>
               </q-item>
               <q-separator />
               <q-item>
-                <q-btn class="full-width bg-amber-3" @click="logout" rounded
-                  >LogOut
+                <q-btn class="full-width bg-amber-3" @click="logout" rounded>LogOut
                 </q-btn>
               </q-item>
             </q-list>
@@ -96,30 +58,15 @@
 
     <q-drawer v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label
-          class="text-center text-black"
-          header
-          @click="toggleLeftDrawer"
-        >
+        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
             <q-img width="6rem" :src="stefsIcon" />
           </q-item-section>
         </q-item-label>
-        <q-item
-          dense
-          v-for="item in loginViewModel.naventries"
-          :key="item.base_id"
-        >
-          <q-btn
-            no-caps
-            dense
-            class="full-width"
-            color="green-5"
-            @click="
-              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
-            "
-            rounded
-          >
+        <q-item dense v-for="item in loginViewModel.naventries" :key="item.base_id">
+          <q-btn no-caps dense class="full-width" color="green-5" @click="
+            goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
+          " rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -141,7 +88,7 @@ import {
   globalInfoService,
   globalInnerLinkService,
   globalLastSrchService,
-  globalSrchService,
+
   globalUserService,
 } from 'src/Services/GlobalService';
 import {
@@ -203,7 +150,7 @@ export default defineComponent({
       timeoutId: undefined,
 
       clearFn(e) {
-        options.value = srchlist.value;
+        // options.value = srchlist.value;
       },
       clickFn(e) {
         alert('from');
@@ -328,6 +275,7 @@ export default defineComponent({
   },
 
   methods: {
+
     filterFn(val: any, update: any, abort: any) {
       if (val == undefined || val.length < 1) {
         this.options = this.srchlist;
@@ -348,6 +296,7 @@ export default defineComponent({
     },
 
     searchEnter(e: any): void {
+      if (e.target.value == undefined) return;
       this.searchInput = e.target.value;
 
       this.search(<IFullText>{
@@ -379,9 +328,9 @@ export default defineComponent({
         ) {
           router.push(
             '/srch/*/' +
-              searchItem.typnames.join(';') +
-              '/' +
-              searchItem.searchtype
+            searchItem.typnames.join(';') +
+            '/' +
+            searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -398,9 +347,9 @@ export default defineComponent({
           if (searchItem.base_id && searchItem.base_id > 0) {
             router.push(
               '/dyn/' +
-                searchItem.base_id +
-                '/update/' +
-                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+              searchItem.base_id +
+              '/update/' +
+              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
             router.push('/srch/' + str + '/all/0');
@@ -424,11 +373,7 @@ export default defineComponent({
         }
         store.dispatch('srchtext', srch);
         store.dispatch('srchlist', this.srchlist);
-        globalSrchService.sendMessage(<IFullText>{
-          search: srch,
-          typnames: this.srchlist,
-          keyword: srch,
-        });
+
         this.isLoading = false;
       } catch (e) {
         this.isLoading = false;

@@ -8,7 +8,7 @@
         style="color: darkblue"
         :label="thismodel.fieldname"
         :label-for="'url' + thismodel.id"
-        v-b-tooltip.hover
+        .hover
         :title="thismodel.tooltip"
         :description="
           canEdit(thismodel) && hasUrlTitel(thismodel) ? thismodel.strvalue : ''

@@ -6,7 +6,7 @@
         label-cols-sm="2"
         label-cols-lg="2"
         style="color: darkblue"
-        v-b-tooltip.hover
+        .hover
         :title="thismodel.tooltip"
       >
         <div center v-html="thismodel.memovalue"></div>

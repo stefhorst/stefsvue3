@@ -2,7 +2,7 @@
   <div v-if="basecomponent.canShow(thismodel)">
     <b-form-group :id="'action' + thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
       :label="basecomponent.getLabelText(thismodel)" style="color:  darkblue; "
-      :label-for="'actionimage' + thismodel.id" v-b-tooltip.hover :title="thismodel.tooltip">
+      :label-for="'actionimage' + thismodel.id" .hover :title="thismodel.tooltip">
       <b-input-group>
         <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
           <q-btn size="sm" @click="canAction = !canAction" variant="transparent">

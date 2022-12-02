@@ -4,13 +4,8 @@
 
 <template>
   <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <q-input
-      size="50"
-      @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)"
-      v-model="thismodel.strvalue"
-      :id="thismodel.id"
-    />
+    <q-input size="40" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)" class="inputfield"
+      v-model="thismodel.strvalue" :id="thismodel.id" />
 
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
@@ -19,7 +14,7 @@
       :label="basecomponent.getLabelText(thismodel)"
       style="color: darkblue"
       :label-for="'text' + thismodel.id.toString()"
-      v-b-tooltip.hover
+      .hover
       :title="thismodel.tooltip"
     >
       <b-input-group>
@@ -62,7 +57,7 @@
 <script lang="ts">
 import { CrudType } from 'src/Services/enums';
 import { globalUpdateDetailService } from 'src/Services/GlobalService';
-import { IMedia, IStrDetailValue } from 'src/Services/Interfaces';
+import { IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref, reactive } from 'vue';
 import ActionComponent from './ActionComponent.vue';
 import BaseSubComponent from './BaseSubComponent';
@@ -74,7 +69,6 @@ export default defineComponent({
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
-    medias: { default: new Array<IMedia>() },
     modus: { default: 'noedit' },
   },
   setup(props) {
@@ -82,13 +76,10 @@ export default defineComponent({
     if (basecomponent == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismedias = reactive({ ...props.medias }) as IMedia[];
     const thismodel = reactive({ ...props.model });
-
     return {
       thismodel,
       basecomponent,
-      thismedias,
     };
   },
   methods: {
@@ -106,3 +97,8 @@ export default defineComponent({
   },
 });
 </script>
+<style>
+.inputfield {
+  width: 100%;
+}
+</style>

@@ -10,7 +10,7 @@
       label="Frage"
       style="color: darkblue"
       :label-for="'text' + thismodel.id.toString()"
-      v-b-tooltip.hover
+      .hover
       :title="thismodel.tooltip"
     >
       <b-input-group>

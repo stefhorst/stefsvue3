@@ -1,0 +1,80 @@
+<template>
+  <div v-if="basecomponent.canShow(thismodel)">
+    <div
+      v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && (!thismodel.listvalues || thismodel.listvalues.length == 0)">
+      <q-checkbox size="sm" :label="thismodel.fieldname" :id="'check' + thismodel.id" v-model="checked"
+        @change="onCheckboxChange"></q-checkbox>
+    </div>
+    <div v-else>
+      <q-option-group :label="thismodel.fieldname" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
+        :options="getList(thismodel)" color="primary" inline />
+    </div>
+
+
+  </div>
+</template>
+
+<script lang="ts">
+import { IStrDetailValue } from '../../Services/Interfaces';
+
+import { CrudType } from '../../Services/enums';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
+import ActionComponent from './ActionComponent.vue';
+
+import { defineComponent, inject, reactive, ref } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
+
+
+export default defineComponent({
+  name: 'CheckBoxComponent',
+  components: { ActionComponent, BaseSubComponent },
+  props: {
+    model: { default: <IStrDetailValue>{} },
+    showAction: { default: false },
+    modus: { default: 'noedit' },
+  },
+
+  setup(props) {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    const checked = ref(false);
+    if (basecomponent == undefined) {
+      new Error('Bassubcomponent not registered');
+    }
+    const thismodel = reactive({ ...props.model });
+    return {
+      thismodel,
+      basecomponent,
+      checked
+    };
+  },
+  methods: {
+
+
+    getList(field: IStrDetailValue): any[] {
+      if (field.valuetyp.toLowerCase() == 'checkbox') {
+      }
+
+      return field.listvalues.split(';').map(f => { return { label: f, value: f } });
+    },
+
+
+    onCheckboxChange(newValue: any) {
+      this.onUpdate(this.thismodel, newValue ? '-1' : '0');
+    },
+
+    onOptionChange(newValue: any) {
+      this.onUpdate(this.thismodel, newValue);
+    },
+
+
+    onUpdate(model: IStrDetailValue, option: string) {
+      if (this.basecomponent.canUpdate(model)) {
+        this.thismodel.strvalue = option;
+        this.thismodel.crud = CrudType.updatestrvalue;
+        globalUpdateDetailService.sendMessage(this.thismodel);
+      }
+    }
+
+  }
+})
+</script>
