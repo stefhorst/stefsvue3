@@ -4,7 +4,7 @@
 
 <template>
   <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <q-input size="40" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)" class="inputfield"
+    <q-input size="50" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)" class="inputfield"
       v-model="thismodel.strvalue" :id="thismodel.id" />
 
     <!--     <b-form-group

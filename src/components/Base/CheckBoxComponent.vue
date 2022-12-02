@@ -2,11 +2,11 @@
   <div v-if="basecomponent.canShow(thismodel)">
     <div
       v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && (!thismodel.listvalues || thismodel.listvalues.length == 0)">
-      <q-checkbox size="sm" :label="thismodel.fieldname" :id="'check' + thismodel.id" v-model="checked"
+      <q-checkbox size="sm" :label="basecomponent.getLabelText(thismodel)" :id="'check' + thismodel.id" v-model="checked"
         @change="onCheckboxChange"></q-checkbox>
     </div>
     <div v-else>
-      <q-option-group :label="thismodel.fieldname" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
+      <q-option-group :label="basecomponent.getLabelText(thismodel)" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
         :options="getList(thismodel)" color="primary" inline />
     </div>
 
