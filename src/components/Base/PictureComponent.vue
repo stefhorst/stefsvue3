@@ -1,8 +1,9 @@
 <template>
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-    
+
     <q-carousel :infinite="IsMultiPictures()" v-model="currentPicture" transition-prev="scale" thumbnails
       transition-next="scale" :ref="'ref' + thismodel.id.toString()" center swipeable animated autoplay
+      height="12rem"
       control-color="white" padding arrows>
       <q-carousel-slide center :name="item.link" v-on:click="doDiashow()" v-for="item in medias" :key="item.link"
         width="15rem" reverse-transition="fade" transition-show="jump-in">

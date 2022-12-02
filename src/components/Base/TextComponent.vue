@@ -99,6 +99,6 @@ export default defineComponent({
 </script>
 <style>
 .inputfield {
-  width: 100%;
+  width: 50vH;
 }
 </style>

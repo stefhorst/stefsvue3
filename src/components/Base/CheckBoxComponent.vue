@@ -1,16 +1,31 @@
 <template>
   <div v-if="basecomponent.canShow(thismodel)">
     <div
-      v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && (!thismodel.listvalues || thismodel.listvalues.length == 0)">
-      <q-checkbox size="sm" :label="basecomponent.getLabelText(thismodel)" :id="'check' + thismodel.id" v-model="checked"
-        @change="onCheckboxChange"></q-checkbox>
+      v-if="
+        thismodel.valuetyp.toLowerCase() === 'checkbox' &&
+        (!thismodel.listvalues || thismodel.listvalues.length == 0)
+      "
+    >
+      <q-checkbox
+        size="sm"
+        :label="basecomponent.getLabelText(thismodel)"
+        :id="'check' + thismodel.id"
+        v-model="checked"
+        @update:model-value="onCheckboxChange"
+      ></q-checkbox>
     </div>
     <div v-else>
-      <q-option-group :label="basecomponent.getLabelText(thismodel)" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
-        :options="getList(thismodel)" color="primary" inline />
+      <q-option-group
+        dense
+        size="sm"
+        :label="basecomponent.getLabelText(thismodel)"
+        v-model="thismodel.strvalue"
+        @update:model-value="onOptionChange"
+        :options="getList(thismodel)"
+        color="primary"
+        inline
+      />
     </div>
-
-
   </div>
 </template>
 
@@ -24,7 +39,6 @@ import ActionComponent from './ActionComponent.vue';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
 
-
 export default defineComponent({
   name: 'CheckBoxComponent',
   components: { ActionComponent, BaseSubComponent },
@@ -36,27 +50,28 @@ export default defineComponent({
 
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    const checked = ref(false);
     if (basecomponent == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
+
+    const checked = ref(props.model.strvalue == '-1');
+
     return {
       thismodel,
       basecomponent,
-      checked
+      checked,
     };
   },
   methods: {
-
-
     getList(field: IStrDetailValue): any[] {
       if (field.valuetyp.toLowerCase() == 'checkbox') {
       }
 
-      return field.listvalues.split(';').map(f => { return { label: f, value: f } });
+      return field.listvalues.split(';').map((f) => {
+        return { label: f, value: f };
+      });
     },
-
 
     onCheckboxChange(newValue: any) {
       this.onUpdate(this.thismodel, newValue ? '-1' : '0');
@@ -66,15 +81,13 @@ export default defineComponent({
       this.onUpdate(this.thismodel, newValue);
     },
 
-
     onUpdate(model: IStrDetailValue, option: string) {
       if (this.basecomponent.canUpdate(model)) {
         this.thismodel.strvalue = option;
         this.thismodel.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(this.thismodel);
       }
-    }
-
-  }
-})
+    },
+  },
+});
 </script>

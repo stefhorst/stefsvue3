@@ -1,17 +1,34 @@
 <template>
   <div v-if="basecomponent.canShow(thismodel)">
-    <q-input size="50" type="email" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)"
-      class="inputfield" :readonly="!CanEmailEdit(thismodel)" v-model="thismodel.strvalue" :id="thismodel.id">
+    <q-input
+      size="50"
+      type="email"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      :readonly="!CanEmailEdit(thismodel)"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
     </q-input>
-    <q-select v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail" :options="emails" dense attach
-      chips deletable-chips option-label="name" @update:model-value="changeEmail" label="Liste Emails"
-      single></q-select>
+    <q-select
+      v-if="CanEmailSelect(thismodel)"
+      append-to-body
+      v-model="selectedemail"
+      :options="emails"
+      dense
+      attach
+      chips
+      deletable-chips
+      option-label="name"
+      @update:model-value="changeEmail"
+      label="Liste Emails"
+      single
+    ></q-select>
   </div>
-
 </template>
 
 <script lang="ts">
-
 import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 
@@ -43,30 +60,35 @@ export default defineComponent({
       basecomponent,
       selectedemail: ref(''),
       loginViewModel,
-      emails
+      emails,
     };
   },
   methods: {
-
     changeEmail(e): void {
       this.thismodel.strvalue = e.email;
     },
 
     CanEmailEdit(model: IStrDetailValue): boolean {
-
       if (model == undefined) return false;
       if (model.crud == 'noedit') return false;
-      if (model.typname.toLowerCase() == 'whatsup') {
+      if (
+        model.fieldname.toLowerCase() == 'to' ||
+        model.fieldname.toLowerCase() == 'email'
+      ) {
         if (model.crud == 'create') return true;
-        return this.emails.filter(t => t.email == model.strvalue).length > 0;
+        if (this.emails == undefined) return false;
+        return this.emails.filter((t) => t.email == model.strvalue).length > 0;
       }
-      return true;
+      return false;
     },
 
-
     CanEmailSelect(model: IStrDetailValue): boolean {
-
       if (model == undefined) return false;
+      if (
+        model.fieldname.toLowerCase() == 'to' ||
+        model.fieldname.toLowerCase() == 'email'
+      ) { return true;
+      }
       if (model.crud == 'noedit') return false;
 
       if (model.crud == 'create') return true;
@@ -76,7 +98,7 @@ export default defineComponent({
     getHint(e: IEmail): string {
       if (!this.emails) return '';
       var email = e.email == undefined ? <any>e : e.email;
-      var filtertxte = this.emails.filter(t => t.email == email);
+      var filtertxte = this.emails.filter((t) => t.email == email);
       if (filtertxte.length > 0) return filtertxte[0].name;
       return e.email == undefined ? <any>e : e.name;
     },
@@ -85,12 +107,11 @@ export default defineComponent({
       this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
       this.onUpdate(this.thismodel);
       if (this.thismodel.id && this.thismodel.id > 0) {
-        this.loginViewModel.getEmails().then(e => {
+        this.loginViewModel.getEmails().then((e) => {
           this.emails = e;
         });
       }
     },
-
 
     onUpdate(model: IStrDetailValue): void {
       if (this.basecomponent.canUpdate(model)) {
@@ -98,17 +119,17 @@ export default defineComponent({
         globalUpdateDetailService.sendMessage(model);
         this.selectedemail = model.strvalue;
       }
-    }
+    },
   },
 
   mounted() {
     try {
-      this.loginViewModel.getEmails().then(e => {
+      this.loginViewModel.getEmails().then((e) => {
         this.emails = e;
       });
     } catch (e) {
       console.debug(e);
     }
-  }
-})
+  },
+});
 </script>
