@@ -51,7 +51,12 @@
       >
       <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
         <q-icon name="add"></q-icon>
-        <q-menu v-if="canField()">
+        <q-menu v-if="canField()"
+        transition-show="scale"
+          transition-hide="scale"
+
+
+        >
           <q-list bordered separator style="min-width: 100px">
             <q-item
               v-ripple
@@ -68,12 +73,20 @@
 
       <q-btn class="cursor-pointer bg-grey-2 text-green-10">
         {{ selectedkategorie }}
-        <q-menu v-if="canKategorien()">
-          <q-list bordered separator style="min-width: 100px">
+        <q-menu v-if="canKategorien()"
+          transition-show="scale"
+          transition-hide="scale"
+
+
+        >
+          <q-list bordered separator style="min-width: 100px"
+
+          >
             <q-item
               :active="active"
               v-for="kategorie in kategorien"
               clickable
+
               v-close-popup
               @click="loadbyKategorie(kategorie)"
             >
