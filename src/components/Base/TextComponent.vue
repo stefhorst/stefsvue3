@@ -4,9 +4,17 @@
 
 <template>
   <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <q-input size="50" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)" class="inputfield"
-      v-model="thismodel.strvalue" :id="thismodel.id" />
-
+    <span v-if="!modus || modus == 'noedit'" v-html="thismodel.strvalue">
+    </span>
+    <q-input
+      v-else
+      size="50"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    />
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
       label-cols-sm="2"
@@ -99,6 +107,6 @@ export default defineComponent({
 </script>
 <style>
 .inputfield {
-  width: 50vH;
+  width: 50vh;
 }
 </style>

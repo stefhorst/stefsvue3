@@ -2,7 +2,7 @@ import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 
 export default class BaseSubComponent {
-  canAction = false;
+
   modus = 'noedit';
 
   constructor() {

@@ -95,6 +95,7 @@ export default defineComponent({
 
     getPicture(item: IMedia): any {
       try {
+
         var image = new URL(
           item.link +
           (this.linkadd != undefined &&

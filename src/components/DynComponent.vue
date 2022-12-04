@@ -8,7 +8,7 @@
 
     <div v-for="field in fields">
       <div class="row">
-        <q-avatar dense class="q-ma-xs">
+        <q-avatar dense class="q-ma-xs" v-if="!modus || modus != 'noedit'">
           <q-img
             height="1.2rem"
             width="1.2rem"
@@ -40,7 +40,7 @@
       </div>
     </div>
 
-    <q-bar class="bg-gray-2">
+    <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
         dense
@@ -101,6 +101,8 @@ import MemoComponent from 'src/components/Base/MemoComponent.vue';
 import ActionComponent from 'src/components/Base/ActionComponent.vue';
 import CheckBoxComponent from 'src/components/Base/CheckBoxComponent.vue';
 import EmailComponent from 'src/components/Base/EmailComponent.vue';
+import IFrameComponent from 'src/components/Base/IFrameComponent.vue';
+import Feeds from 'src/components/Feeds.vue';
 
 import {
   IStrDetailValue,
@@ -136,6 +138,8 @@ export default defineComponent({
     DeleteButton,
     CheckBoxComponent,
     EmailComponent,
+    Feeds,
+    IFrameComponent,
   },
   setup() {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;

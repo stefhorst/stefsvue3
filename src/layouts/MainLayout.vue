@@ -112,10 +112,9 @@
             no-caps
             dense
             class="full-width"
-            color="green-5"
-            @click="
-              goto('dyn/' + item.base_id + '/' + item.modus + '/' + item.typ)
-            "
+            color="green-4"
+            outline
+            @click="gotoLink(item)"
             rounded
           >
             {{ item.title }}
@@ -353,6 +352,7 @@ export default defineComponent({
     },
     search(searchItem: IFullText): void {
       var str = searchItem.search;
+      router.push('/#');
       try {
         this.isLoading = true;
         var searchItem = this.srchlist.filter(
@@ -434,7 +434,18 @@ export default defineComponent({
     },
     toggleLeftDrawer() {
       this.leftDrawerOpen = !this.leftDrawerOpen;
+      if (this.leftDrawerOpen) {
+        router.push('/#');
+      }
     },
+    gotoLink(item: any) {
+      var url = '/dyn/' + item.base_id + '/' + item.modus + '/' + item.typ;
+
+      router.push({ path: url, force: true });
+
+      this.leftDrawerOpen = !this.leftDrawerOpen;
+    },
+
     goto(urlrel: string): void {
       router.push(urlrel);
       this.leftDrawerOpen = !this.leftDrawerOpen;
