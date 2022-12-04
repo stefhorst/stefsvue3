@@ -4,7 +4,8 @@
 
 <template>
   <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <span v-if="!modus || modus == 'noedit'" v-html="thismodel.strvalue">
+    
+    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
     </span>
     <q-input
       v-else

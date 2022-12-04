@@ -3,7 +3,13 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div v-if="basecomponent.canShow(thismodel)">
+    <span
+      v-if="modus == undefined || modus == 'noedit'"
+      v-html="thismodel.memovalue"
+    >
+    </span>
     <q-input
+      v-else
       @change="onUpdate(thismodel)"
       :label="basecomponent.getLabelText(thismodel)"
       class="inputfieldtextarea"
@@ -67,6 +73,6 @@ export default defineComponent({
 </script>
 <style>
 .inputfieldtextarea {
-  width: 50vH;
+  width: 50vh;
 }
 </style>
