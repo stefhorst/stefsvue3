@@ -2,10 +2,15 @@
   <div v-if="basecomponent.canShow(thismodel)">
     <q-input size="50" type="email" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)"
       class="inputfield" :readonly="!CanEmailEdit(thismodel)" v-model="thismodel.strvalue" :id="thismodel.id">
+
+      <template v-slot:append>
+        <q-select v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail" :options="emails" dense attach
+          chips deletable-chips option-label="name" @update:model-value="changeEmail" label="Liste Emails"
+          single></q-select>
+      </template>
+
     </q-input>
-    <q-select v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail" :options="emails" dense attach
-      chips deletable-chips option-label="name" @update:model-value="changeEmail" label="Liste Emails"
-      single></q-select>
+
   </div>
 
 </template>
@@ -58,17 +63,20 @@ export default defineComponent({
       if (model.crud == 'noedit') return false;
       if (model.typname.toLowerCase() == 'whatsup') {
         if (model.crud == 'create') return true;
+        if (this.emails == undefined) return false;
         return this.emails.filter(t => t.email == model.strvalue).length > 0;
       }
-      return true;
+      return false;
     },
 
 
     CanEmailSelect(model: IStrDetailValue): boolean {
 
       if (model == undefined) return false;
+      if (model.fieldname.toLowerCase() == 'to') {
+        return true;
+      }
       if (model.crud == 'noedit') return false;
-
       if (model.crud == 'create') return true;
       return false;
     },
