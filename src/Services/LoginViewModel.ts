@@ -148,7 +148,7 @@ export default class LoginViewModel extends BaseService {
   connection: HubConnection;
 
   constructor() {
-super();
+    super();
     this.timestamp = new Date().getUTCMilliseconds();
 
     this.email = '';
@@ -169,7 +169,7 @@ super();
         this.GetUser().then((user) => {
           this.TryLoginwithToken(user.token)
             .then((user) => {
-              store.dispatch("user",user);
+              store.dispatch('user', user);
               globalInfoService.sendMessage(<IInfo>{
                 msg: '',
                 type: InfoType.finished,
@@ -222,7 +222,9 @@ super();
           .then((user) => {
             globalInfoService.sendMessage(<IInfo>{ msg: '' });
             globalUserService.sendMessage(user);
+            this.createNaventries(user);
             if (user.token) {
+
               this.getTypen(user.token);
             }
 
@@ -480,7 +482,6 @@ super();
         .then((d) => {
           d.getAll('Login')
             .then((users) => {
-
               if (users.length == 1 && users[0].token) {
                 this.user = users[users.length - 1];
                 d.close();

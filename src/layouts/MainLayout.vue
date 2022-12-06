@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
         <q-btn
           flat
@@ -16,7 +16,6 @@
           label="Sprungbrett"
           filled
           v-model="model"
-          hide-selected
           use-input
           input-debounce="0"
           :options="options"
@@ -58,8 +57,9 @@
             {{ model?.search }}
           </template>
         </q-select>
+
         <q-checkbox :modelValue="loggedin">
-          <q-menu rounded class="bg-grey-2">
+          <q-menu rounded class="bg-grey-3">
             <q-list>
               <q-item>
                 <q-btn
@@ -90,9 +90,14 @@
         </q-checkbox>
       </q-toolbar>
       <Intro></Intro>
+      <q-tabs align="left">
+        <q-route-tab to="/" label="Was ist los" />
+        <q-route-tab to="/chat" label="Chating" />
+        <q-route-tab to="/calendar" label="Kalender" />
+      </q-tabs>
     </q-header>
 
-    <q-drawer v-model="leftDrawerOpen" bordered>
+    <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
         <q-item-label
           class="text-center text-black"
@@ -112,7 +117,7 @@
             no-caps
             dense
             class="full-width"
-            color="green-4"
+            color="blue-8"
             outline
             @click="gotoLink(item)"
             rounded
@@ -322,11 +327,16 @@ export default defineComponent({
 
   methods: {
     filterFn(val: any, update: any, abort: any) {
-      if (val == undefined || val.length < 1) {
-        this.options = this.srchlist;
+      if (val == '') {
+        update(() => {
+          this.options = [...this.srchlist];
+
+          // here you have access to "ref" which
+          // is the Vue reference of the QSelect
+        });
         return;
       }
-      this.options = this.srchlist;
+      this.options = [...this.srchlist];
       this.filter(val);
       update(() => {
         const needle = val.toLowerCase();
@@ -568,8 +578,6 @@ export default defineComponent({
             t.typnames.filter((t) => t == srch).length > 0 &&
             t.searchtype == SearchType.NachTypname
         );
-
-        if (srch.length < 3) return;
 
         var firstfd = this.srchlist.filter(
           (t) =>
