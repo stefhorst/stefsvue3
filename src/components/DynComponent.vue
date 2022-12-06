@@ -8,32 +8,63 @@
 
     <div v-for="field in fields">
       <div class="row">
-        <q-avatar dense class="q-ma-xs">
-          <q-img height="1.2rem" width="1.2rem" :src="basecomponent.loadActionImage()" @click="setcanAction(field)" />
+        <q-avatar dense class="q-ma-xs" v-if="!modus || modus != 'noedit'">
+          <q-img
+            height="1.2rem"
+            width="1.2rem"
+            :src="basecomponent.loadActionImage()"
+            @click="setcanAction(field)"
+          />
           <q-tooltip v-if="field.tooltip">
             {{ field.tooltip }}
           </q-tooltip>
         </q-avatar>
 
-        <component :key="field.id" :is="field.component" :model="field" :modus="modus"
-          :showAction="canAction[field.id]">
+        <component
+          :key="field.id"
+          :is="field.component"
+          :model="field"
+          :modus="modus"
+          :showAction="canAction[field.id]"
+        >
           <!-- @childRefs="addRefs" -->
         </component>
       </div>
       <div class="row">
-        <ActionComponent :medias="medias" v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]"
-          :model="field" />
+        <ActionComponent
+          :medias="medias"
+          v-bind:key="'action' + field.id.toString()"
+          :showAction="canAction[field.id]"
+          :model="field"
+        />
       </div>
     </div>
 
-    <q-bar class="bg-gray-2">
-      <q-btn v-if="modus && modus.toLowerCase() === 'create'" dense class="bg-green-3 text-blue" :disabled="!canSave()"
-        v-on:click="save()">Speichern</q-btn>
+    <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
+      <q-btn
+        v-if="modus && modus.toLowerCase() === 'create'"
+        dense
+        class="bg-green-3 text-blue"
+        :disabled="!canSave()"
+        v-on:click="save()"
+        >Speichern</q-btn
+      >
       <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
         <q-icon name="add"></q-icon>
-        <q-menu v-if="canField()">
+        <q-menu v-if="canField()"
+        transition-show="scale"
+          transition-hide="scale"
+
+
+        >
           <q-list bordered separator style="min-width: 100px">
-            <q-item v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
+            <q-item
+              v-ripple
+              v-for="feld in felder"
+              clickable
+              v-close-popup
+              @click="newField(feld)"
+            >
               <q-item-section>{{ feld }}</q-item-section>
             </q-item>
           </q-list>
@@ -42,17 +73,34 @@
 
       <q-btn class="cursor-pointer bg-grey-2 text-green-10">
         {{ selectedkategorie }}
-        <q-menu v-if="canKategorien()">
-          <q-list bordered separator style="min-width: 100px">
-            <q-item :active="active" v-for="kategorie in kategorien" clickable v-close-popup
-              @click="loadbyKategorie(kategorie)">
+        <q-menu v-if="canKategorien()"
+          transition-show="scale"
+          transition-hide="scale"
+
+
+        >
+          <q-list bordered separator style="min-width: 100px"
+
+          >
+            <q-item
+              :active="active"
+              v-for="kategorie in kategorien"
+              clickable
+
+              v-close-popup
+              @click="loadbyKategorie(kategorie)"
+            >
               <q-item-section>{{ kategorie }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
       <q-space />
-      <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton>
+      <DeleteButton
+        v-if="canDelete()"
+        :functionName="'deletebase'"
+        :model="basemodel"
+      ></DeleteButton>
     </q-bar>
   </div>
 </template>
@@ -66,7 +114,8 @@ import MemoComponent from 'src/components/Base/MemoComponent.vue';
 import ActionComponent from 'src/components/Base/ActionComponent.vue';
 import CheckBoxComponent from 'src/components/Base/CheckBoxComponent.vue';
 import EmailComponent from 'src/components/Base/EmailComponent.vue';
-
+import IFrameComponent from 'src/components/Base/IFrameComponent.vue';
+import Feeds from 'src/components/Feeds.vue';
 
 import {
   IStrDetailValue,
@@ -101,7 +150,9 @@ export default defineComponent({
     ActionComponent,
     DeleteButton,
     CheckBoxComponent,
-    EmailComponent
+    EmailComponent,
+    Feeds,
+    IFrameComponent,
   },
   setup() {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
@@ -193,8 +244,8 @@ export default defineComponent({
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -257,8 +308,8 @@ export default defineComponent({
               this.title =
                 this.typ +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
               this.fields = g;
@@ -295,8 +346,8 @@ export default defineComponent({
                 this.title =
                   g[0].typname +
                   (g[0].parent != undefined &&
-                    g[0].parent.base_identifier != undefined &&
-                    g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
@@ -348,7 +399,7 @@ export default defineComponent({
                       ? all[all.length - 1]
                       : this.fields[0];
                   this.setfocus(focusfld);
-                } catch (e) { }
+                } catch (e) {}
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -561,11 +612,11 @@ export default defineComponent({
         dataService
           .get<IBaseResult>(
             'Service/UpdateChildRelation/' +
-            update.id +
-            '/' +
-            +update.child_base_id +
-            '/' +
-            update.strvalue
+              update.id +
+              '/' +
+              +update.child_base_id +
+              '/' +
+              update.strvalue
           )
           .then((r) => {
             // ok
@@ -624,10 +675,10 @@ export default defineComponent({
         dataService
           .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
             IUpdateValueModel
-            >{
-              value_id: update.id,
-              txtvalue: update.memovalue,
-            })
+          >{
+            value_id: update.id,
+            txtvalue: update.memovalue,
+          })
           .catch((e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Could not update memo,... ',
@@ -673,9 +724,9 @@ export default defineComponent({
         dataService
           .get<any>(
             'Service/UpdateStrValue?valueid=' +
-            update.id +
-            '&strvalue=' +
-            update.strvalue
+              update.id +
+              '&strvalue=' +
+              update.strvalue
           )
           .then((t) => {
             let idx = this.fields.findIndex((g) => g.id == update.id);

@@ -8,8 +8,7 @@
           </q-btn>
         </div>
       </q-card-section>
-      <q-card-section dense>
-        <div v-if="viewmodel.error != undefined">
+      <q-card-section dense v-if="viewmodel.error != undefined" >
           <q-banner dense rounded v-if="viewmodel.error.length > 0" v-bind:class="warnclass">{{ viewmodel.error }}
           </q-banner>
           <q-banner dense rounded v-if="viewmodel.error.statusText != undefined" v-bind:class="warnclass">
@@ -21,7 +20,6 @@
             {{ viewmodel.error.message }}</q-banner>
           <q-banner dense rounded v-if="viewmodel.error.url != undefined" class="text-black bg-whitesmoke">
             {{ viewmodel.error.url }}</q-banner>
-        </div>
       </q-card-section>
     </q-card>
   </div>

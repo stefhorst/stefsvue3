@@ -5,6 +5,7 @@ import {
 } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
+
   {
     path: '/',
     redirect: undefined,
@@ -17,6 +18,9 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/dyn/:base_id/:modus/:typ',
         component: () => import('components/DynComponent.vue'),
+        
+
+
       },
       { path: '/service', component: () => import('components/Service.vue') },
       {

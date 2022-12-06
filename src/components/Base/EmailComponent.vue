@@ -12,11 +12,9 @@
     </q-input>
 
   </div>
-
 </template>
 
 <script lang="ts">
-
 import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 
@@ -48,33 +46,43 @@ export default defineComponent({
       basecomponent,
       selectedemail: ref(''),
       loginViewModel,
-      emails
+      emails,
     };
   },
   methods: {
-
     changeEmail(e): void {
       this.thismodel.strvalue = e.email;
     },
 
     CanEmailEdit(model: IStrDetailValue): boolean {
-
       if (model == undefined) return false;
       if (model.crud == 'noedit') return false;
-      if (model.typname.toLowerCase() == 'whatsup') {
+      if (
+        model.fieldname.toLowerCase() == 'to' ||
+        model.fieldname.toLowerCase() == 'email'
+      ) {
         if (model.crud == 'create') return true;
         if (this.emails == undefined) return false;
+<<<<<<< HEAD
         return this.emails.filter(t => t.email == model.strvalue).length > 0;
+=======
+        return this.emails.filter((t) => t.email == model.strvalue).length > 0;
+>>>>>>> 35aac3175c447cbdae90fae8e9080bd02d72b05f
       }
       return false;
     },
 
-
     CanEmailSelect(model: IStrDetailValue): boolean {
-
       if (model == undefined) return false;
+<<<<<<< HEAD
       if (model.fieldname.toLowerCase() == 'to') {
         return true;
+=======
+      if (
+        model.fieldname.toLowerCase() == 'to' ||
+        model.fieldname.toLowerCase() == 'email'
+      ) { return true;
+>>>>>>> 35aac3175c447cbdae90fae8e9080bd02d72b05f
       }
       if (model.crud == 'noedit') return false;
       if (model.crud == 'create') return true;
@@ -84,7 +92,7 @@ export default defineComponent({
     getHint(e: IEmail): string {
       if (!this.emails) return '';
       var email = e.email == undefined ? <any>e : e.email;
-      var filtertxte = this.emails.filter(t => t.email == email);
+      var filtertxte = this.emails.filter((t) => t.email == email);
       if (filtertxte.length > 0) return filtertxte[0].name;
       return e.email == undefined ? <any>e : e.name;
     },
@@ -93,12 +101,11 @@ export default defineComponent({
       this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
       this.onUpdate(this.thismodel);
       if (this.thismodel.id && this.thismodel.id > 0) {
-        this.loginViewModel.getEmails().then(e => {
+        this.loginViewModel.getEmails().then((e) => {
           this.emails = e;
         });
       }
     },
-
 
     onUpdate(model: IStrDetailValue): void {
       if (this.basecomponent.canUpdate(model)) {
@@ -106,17 +113,17 @@ export default defineComponent({
         globalUpdateDetailService.sendMessage(model);
         this.selectedemail = model.strvalue;
       }
-    }
+    },
   },
 
   mounted() {
     try {
-      this.loginViewModel.getEmails().then(e => {
+      this.loginViewModel.getEmails().then((e) => {
         this.emails = e;
       });
     } catch (e) {
       console.debug(e);
     }
-  }
-})
+  },
+});
 </script>
