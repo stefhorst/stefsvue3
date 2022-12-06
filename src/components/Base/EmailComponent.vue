@@ -63,26 +63,15 @@ export default defineComponent({
       ) {
         if (model.crud == 'create') return true;
         if (this.emails == undefined) return false;
-<<<<<<< HEAD
         return this.emails.filter(t => t.email == model.strvalue).length > 0;
-=======
-        return this.emails.filter((t) => t.email == model.strvalue).length > 0;
->>>>>>> 35aac3175c447cbdae90fae8e9080bd02d72b05f
       }
       return false;
     },
 
     CanEmailSelect(model: IStrDetailValue): boolean {
       if (model == undefined) return false;
-<<<<<<< HEAD
       if (model.fieldname.toLowerCase() == 'to') {
         return true;
-=======
-      if (
-        model.fieldname.toLowerCase() == 'to' ||
-        model.fieldname.toLowerCase() == 'email'
-      ) { return true;
->>>>>>> 35aac3175c447cbdae90fae8e9080bd02d72b05f
       }
       if (model.crud == 'noedit') return false;
       if (model.crud == 'create') return true;
