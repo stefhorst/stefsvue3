@@ -2,47 +2,24 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        />
+        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title> Stefs </q-toolbar-title>
-        <q-select
-          class="bg-grey-1"
-          label="Sprungbrett"
-          filled
-          v-model="model"
-          use-input
-          input-debounce="0"
-          :options="options"
-          clearable
-          @keyup.enter="searchEnter($event)"
-          stack-label
-          emit-value
-          option-disable="inaktiv ... "
-          @filter="filterFn"
-        >
+        <q-space />
+        <q-select class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input input-debounce="0"
+          :options="options" clearable @keyup.enter="searchEnter($event)" stack-label emit-value
+          option-disable="inaktiv ... " @filter="filterFn">
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img
-                  :src="getImage(scope.opt.gif)"
-                  style="height: 40px; max-width: 30px"
-                />
+                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption
-                  >{{ scope.opt.description }} &ensp;{{
+                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
                     scope.opt.typnames && scope.opt.typnames.length > 0
                       ? scope.opt.typnames[0]
                       : ''
-                  }}</q-item-label
-                >
+                }}</q-item-label>
               </q-item-section>
             </q-item>
           </template>
@@ -58,36 +35,18 @@
           </template>
         </q-select>
 
-        <q-checkbox :modelValue="loggedin">
-          <q-menu rounded class="bg-grey-3">
-            <q-list>
-              <q-item>
-                <q-btn
-                  class="full-width"
-                  color="secondary"
-                  @click="link('/login')"
-                  rounded
-                  >Login
-                </q-btn>
-              </q-item>
-              <q-item>
-                <q-btn
-                  class="full-width"
-                  color="secondary"
-                  @click="link('/service')"
-                  rounded
-                  >Service
-                </q-btn>
-              </q-item>
-              <q-separator />
-              <q-item>
-                <q-btn class="full-width bg-amber-3" @click="logout" rounded
-                  >LogOut
-                </q-btn>
-              </q-item>
-            </q-list>
-          </q-menu>
-        </q-checkbox>
+        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'" size="sm"
+          class=“q-btn–fab-mini” icon="keyboard_arrow_down" label-position="left" direction="down">
+          <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
+            :icon="loggedin ? 'check' : 'login'" label-position="left"
+            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
+          <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
+            label="Service" label-position="left" />
+          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="alarm" label="Log out "
+            label-position="left" />
+        </q-fab>
+
+
       </q-toolbar>
       <Intro></Intro>
       <q-tabs align="left">
@@ -99,29 +58,13 @@
 
     <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label
-          class="text-center text-black"
-          header
-          @click="toggleLeftDrawer"
-        >
+        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
             <q-img width="6rem" :src="stefsIcon" />
           </q-item-section>
         </q-item-label>
-        <q-item
-          dense
-          v-for="item in loginViewModel.naventries"
-          :key="item.base_id"
-        >
-          <q-btn
-            no-caps
-            dense
-            class="full-width"
-            color="blue-8"
-            outline
-            @click="gotoLink(item)"
-            rounded
-          >
+        <q-item dense v-for="item in naventries" :key="item.base_id">
+          <q-btn no-caps dense class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -150,6 +93,7 @@ import {
   IFullText,
   IFullTextBase,
   IInfo,
+  INav,
   IRelation,
   IStrDetailValue,
   IUser,
@@ -178,6 +122,9 @@ export default defineComponent({
     const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const model = reactive(<IFullText>{});
+    const naventries = ref(new Array<INav>());
+
+
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
@@ -186,6 +133,7 @@ export default defineComponent({
     });
 
     return {
+      naventries,
       stefsIcon,
       srchlist,
       user,
@@ -254,9 +202,13 @@ export default defineComponent({
       }
     });
 
-    globalUserService.getMessage().subscribe((user) => {
+    this.loginViewModel.GetUser().then((user) => {
       this.user = user;
-
+      if (this.naventries.length == 0) {
+        this.loginViewModel.createNaventries(user).then(navs => {
+          this.naventries = navs;
+        })
+      }
       dataService.InitbyToken(user.token);
       dataService
         .get<IUser>('Service/GetUserInfos')
@@ -326,6 +278,7 @@ export default defineComponent({
   },
 
   methods: {
+
     filterFn(val: any, update: any, abort: any) {
       if (val == '') {
         update(() => {
@@ -384,9 +337,9 @@ export default defineComponent({
         ) {
           router.push(
             '/srch/*/' +
-              searchItem.typnames.join(';') +
-              '/' +
-              searchItem.searchtype
+            searchItem.typnames.join(';') +
+            '/' +
+            searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -403,9 +356,9 @@ export default defineComponent({
           if (searchItem.base_id && searchItem.base_id > 0) {
             router.push(
               '/dyn/' +
-                searchItem.base_id +
-                '/update/' +
-                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+              searchItem.base_id +
+              '/update/' +
+              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
             router.push('/srch/' + str + '/all/0');
@@ -444,9 +397,6 @@ export default defineComponent({
     },
     toggleLeftDrawer() {
       this.leftDrawerOpen = !this.leftDrawerOpen;
-      if (this.leftDrawerOpen) {
-        router.push('/#');
-      }
     },
     gotoLink(item: any) {
       var url = '/dyn/' + item.base_id + '/' + item.modus + '/' + item.typ;

@@ -1,8 +1,6 @@
 <template>
-  <Intro></Intro>
-
   <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
-
+    <Intro></Intro>
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
@@ -13,7 +11,6 @@
           <div class="row">
             <q-input label="Email" v-model="viewmodel.email" style="width: 100%" class="" id="Email" type="email" />
           </div>
-
           <div class="row">
             <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%"
               v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />

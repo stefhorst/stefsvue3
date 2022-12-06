@@ -2,83 +2,33 @@
   <div class="q-pa-md">
     <Titel :title="getTitle"></Titel>
     <q-bar class="bg-green-1">
-      <q-select
-        append-to-body
-        v-model="selectedtypen"
-        :options="typen"
-        dense
-        attach
-        chips
-        deletable-chips
-        @update:model-value="changeClick"
-        label="Kategorien"
-        multiple
-      ></q-select>
-      <q-btn
-        @click="bettersearch()"
-        variant="search"
-        type="button"
-        title="Besser suchen"
-      >
+      <q-select append-to-body v-model="selectedtypen" :options="typen" dense attach chips deletable-chips
+        @update:model-value="changeClick" label="Kategorien" multiple></q-select>
+      <q-btn v-if="canBetterSearch" @click="bettersearch()" variant="search" type="button" title="Besser suchen">
         <q-tooltip>Besser suchen</q-tooltip>
         <q-icon name="star"></q-icon>
       </q-btn>
 
-      <q-btn
-        :disabled="!canNeu()"
-        color="green-4"
-        outline
-        rounded
-        class="mr-sm-1 float-right"
-        @click="newItem()"
-        >Neu
+      <q-btn :disabled="!canNeu()" color="green-4" outline rounded class="mr-sm-1 float-right" @click="newItem()">Neu
         <q-tooltip>Neu {{ selectedtypen[0] }}</q-tooltip>
       </q-btn>
 
       <q-space />
-      <q-btn
-        v-if="canReport()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        dense
-        rounded
-        type="button"
-        @click="report()"
-        title="Datenliste"
-      >
+      <q-btn v-if="canReport()" :disabled="!selectedtypen || selectedtypen.length > 1" dense rounded type="button"
+        @click="report()" title="Datenliste">
         <q-icon name="folder_open"></q-icon> Liste
       </q-btn>
-      <q-btn
-        v-if="canExcel()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        rounded
-        type="button"
-        variant="success"
-        @click="excel()"
-        title="Als Excel ausgeben..."
-      >
+      <q-btn v-if="canExcel()" :disabled="!selectedtypen || selectedtypen.length > 1" rounded type="button"
+        variant="success" @click="excel()" title="Als Excel ausgeben...">
         <q-icon name="book"></q-icon>Excel
       </q-btn>
-      <q-btn
-        v-if="canPrint()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        variant="success"
-        rounded
-        type="button"
-        @click="print()"
-        title="Als PDF ausgeben..."
-      >
+      <q-btn v-if="canPrint()" :disabled="!selectedtypen || selectedtypen.length > 1" variant="success" rounded
+        type="button" @click="print()" title="Als PDF ausgeben...">
         <q-icon name="print"></q-icon> Pdf
       </q-btn>
     </q-bar>
-    <q-table
-      :rows="viewmodels"
-      :columns="fields"
-      row-key="id"
-      auto-width
-      v-model:pagination="pagination"
-      wrap-cells
-      @row-click="onRowSelected"
-    ></q-table>
+    <q-table :rows="viewmodels" :columns="fields" row-key="id" auto-width v-model:pagination="pagination" wrap-cells
+      @row-click="onRowSelected"></q-table>
   </div>
 </template>
 
@@ -170,6 +120,9 @@ export default defineComponent({
   },
 
   computed: {
+    canBetterSearch(): boolean {
+      return this.srchtext != undefined && this.srchtext.replaceAll("*", '').length > 0;
+    },
     viewmodels(): IStrValue[] {
       return this.viewmodel;
     },
@@ -389,9 +342,9 @@ export default defineComponent({
         typenames: selectedtypen,
         top:
           this.srchtext == undefined ||
-          this.srchtext.length == 0 ||
-          this.srchtext == '*' ||
-          this.srchtext == '%'
+            this.srchtext.length == 0 ||
+            this.srchtext == '*' ||
+            this.srchtext == '%'
             ? 100 * 10
             : 0,
       };
@@ -497,8 +450,8 @@ export default defineComponent({
                   ? this.typ.split(';')
                   : store.getters.favoritetypen &&
                     store.getters.favoritetypen.length > 0
-                  ? store.getters.favoritetypen
-                  : <string[]>['Adresse'];
+                    ? store.getters.favoritetypen
+                    : <string[]>['Adresse'];
               this.search(this.selectedtypen, 0);
             });
           });

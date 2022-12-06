@@ -16,7 +16,7 @@
 
 <script lang="ts">
 import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
-import { globalUpdateDetailService } from '../../Services/GlobalService';
+import { globalUpdateDetailService, globalUserService } from '../../Services/GlobalService';
 
 import { CrudType } from '../../Services/enums';
 
@@ -89,10 +89,15 @@ export default defineComponent({
     changed(e: IEmail): void {
       this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
       this.onUpdate(this.thismodel);
+
       if (this.thismodel.id && this.thismodel.id > 0) {
-        this.loginViewModel.getEmails().then((e) => {
+        globalUserService.getMessage().subscribe(user => {
+        this.loginViewModel.getEmails(user.token).then((e) => {
           this.emails = e;
         });
+      })
+
+
       }
     },
 
@@ -107,12 +112,18 @@ export default defineComponent({
 
   mounted() {
     try {
-      this.loginViewModel.getEmails().then((e) => {
+      globalUserService.getMessage().subscribe(user => {
+      this.loginViewModel.getEmails(user.token).then((e) => {
         this.emails = e;
       });
+    })
+
     } catch (e) {
       console.debug(e);
     }
+
+
+
   },
 });
 </script>

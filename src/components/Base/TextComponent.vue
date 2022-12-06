@@ -4,18 +4,12 @@
 
 <template>
   <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-    
+
     <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
     </span>
-    <q-input
-      v-else
-      size="50"
-      @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)"
-      class="inputfield"
-      v-model="thismodel.strvalue"
-      :id="thismodel.id"
-    />
+    <q-input v-else size="50" style="width: 100%" @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
+      :id="thismodel.id" />
     <!--     <b-form-group
       :id="'labeltext' + thismodel.id.toString()"
       label-cols-sm="2"

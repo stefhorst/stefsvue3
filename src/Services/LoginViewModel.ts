@@ -49,8 +49,9 @@ export default class LoginViewModel extends BaseService {
     if (store.state.picture !== undefined) {
       return Promise.resolve(store.state.picture);
     }
-    const url = `Service/GetPicture/${this.user.email}`;
-    dataService.InitbyToken(this.user.token);
+
+    const url = `Service/GetPicture/${store.getters.user.email}`;
+    dataService.InitbyToken(store.getters.user.token);
     const promise = dataService.get<IBaseObjectResult>(url);
 
     promise.catch((r) => {
@@ -70,15 +71,14 @@ export default class LoginViewModel extends BaseService {
       msg: 'Good bye....',
       type: InfoType.info,
     });
-    this.user = <IUser>{};
-    store.dispatch('user', this.user);
+
+    store.dispatch('user', <IUser>{});
     window.location.assign('http://stefhorst.de');
     indedbService.deleteDB();
   }
 
   logouterrorevent(logoutevent: Event): void {
-    this.user = <IUser>{};
-    store.dispatch('user', this.user);
+    store.dispatch('user', <IUser>{});
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Logged out',
       error: 'Error while getting out here.',
@@ -139,9 +139,7 @@ export default class LoginViewModel extends BaseService {
 
   data = new DataServices();
 
-  user: IUser;
-
-  naventries: Array<INav>;
+  naventries: Array<INav> = [];
 
   typen: Array<string>;
 
@@ -159,43 +157,57 @@ export default class LoginViewModel extends BaseService {
     this.naventries = Array<INav>();
     this.connection = <HubConnection>{};
 
-    this.user = <IUser>{};
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
     router
       .isReady()
       .then((r) => {
-        this.GetUser().then((user) => {
-          this.TryLoginwithToken(user.token)
-            .then((user) => {
-              store.dispatch('user', user);
-              globalInfoService.sendMessage(<IInfo>{
-                msg: '',
-                type: InfoType.finished,
+        this.GetUser()
+          .then((user) => {
+            this.TryLoginwithToken(user.token)
+              .then((user) => {
+                store.dispatch('user', user);
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: '',
+                  type: InfoType.finished,
+                });
+              })
+              .catch((e) => {
+                router.push('/login');
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: 'Noch nicht angemeldet....',
+                  error: e,
+                  type: InfoType.Login,
+                });
               });
-            })
-            .catch((e) => {
-              router.push('/login');
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Noch nicht angemeldet....',
-                error: e,
-                type: InfoType.Login,
-              });
+          })
+          .catch((e) => {
+            router.push('/login');
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Noch nicht angemeldet....',
+              error: e,
+              type: InfoType.info,
             });
-        });
+          });
       })
       .catch((e) => {
         router.push('/login');
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Noch nicht angemeldet....',
+          error: e,
+          type: InfoType.Login,
+        });
       });
 
     router.beforeEach((to, from, next) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
         this.TryLoginwithToken(to.query.token)
           .then((us) => {
-            this.user = us;
             if (to.query && to.query.token) {
-              this.user.token = to.query.token.toString();
+              const user = store.getters.user;
+              user.token = to.query.token.toString();
+              store.dispatch('user', user);
             }
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Hi ' + us.name,
@@ -220,14 +232,13 @@ export default class LoginViewModel extends BaseService {
       } else if (!this.loggedin() && to.path !== '/login') {
         this.TryLogin()
           .then((user) => {
+            store.dispatch('user', user);
             globalInfoService.sendMessage(<IInfo>{ msg: '' });
             globalUserService.sendMessage(user);
-            this.createNaventries(user);
-            if (user.token) {
 
+            if (user.token) {
               this.getTypen(user.token);
             }
-
             next();
           })
           .catch((g) => {
@@ -264,7 +275,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   CanSaveEnccryptCode(): boolean {
-    if (!this.user) return false;
+    if (!store.getters.user) return false;
     if (!this.encryptcode) return false;
     if (this.encryptcode.length < 3) return false;
     return true;
@@ -272,16 +283,16 @@ export default class LoginViewModel extends BaseService {
 
   /** Schlüssel festlegen für sichere Übertragenung */
   onSaveEnccryptCode(): void {
-    if (!this.user) return;
+    if (!store.getters.user) return;
     const dbservice = indedbService;
 
     const value = dbservice
       .db()
       .then((db) => {
-        db.delete('Kennung', this.user.base_id)
+        db.delete('Kennung', store.getters.user.base_id)
           .then((delted) => {
             const kennung = <IEncrypt>{
-              base_id: this.user.base_id,
+              base_id: store.getters.user.base_id,
               key: this.encryptcode,
             };
 
@@ -316,15 +327,16 @@ export default class LoginViewModel extends BaseService {
   }
 
   hasPermission(permtext: string): boolean {
-    if (this.user == undefined) return false;
-    if (this.user.email == undefined) return false;
-    if (this.user.email.toLowerCase() == 'stefhorst@hotmail.com') return true;
+    if (store.getters.user == undefined) return false;
+    if (store.getters.user.email == undefined) return false;
+    if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com')
+      return true;
     return false;
   }
 
-  getEmails(): Promise<IEmail[]> {
+  getEmails(token: string): Promise<IEmail[]> {
     const url = 'Service/GetEmails';
-    dataService.InitbyToken(this.user.token);
+    dataService.InitbyToken(token);
     const p = dataService.get<IEmail[]>(url);
     p.then((g) => {
       this.emails = g.map(
@@ -367,30 +379,32 @@ export default class LoginViewModel extends BaseService {
     return p;
   }
 
-  createNaventries(user: IUser): void {
-    this.naventries = new Array<INav>();
-
-    const url = 'Service/GetValues?str_value=[Favorit:Ja]&typname=Links';
-    dataService.InitbyToken(user.token);
-    dataService
-      .get<IStrValue[]>(url)
-      .then((g) => {
-        this.naventries = g.map(
-          (h) =>
-            <INav>{
-              base_id: h.base_id,
-              title: h.strvalue,
-              modus: 'noedit',
-              typ: 'Links',
-            }
-        );
-      })
-      .catch((e) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Menue load fails',
-          error: e,
+  createNaventries(user: IUser): Promise<INav[]> {
+    return new Promise<INav[]>((resolve, reject) => {
+      const url = 'Service/GetValues?str_value=[Favorit:Ja]&typname=Links';
+      dataService.InitbyToken(user.token);
+      dataService
+        .get<IStrValue[]>(url)
+        .then((g) => {
+          this.naventries = g.map(
+            (h) =>
+              <INav>{
+                base_id: h.base_id,
+                title: h.strvalue,
+                modus: 'noedit',
+                typ: 'Links',
+              }
+          );
+          resolve(this.naventries);
+        })
+        .catch((e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Menue load fails',
+            error: e,
+          });
+          resolve(this.naventries);
         });
-      });
+    });
   }
 
   /** Return des angemeldete Useers */
@@ -431,15 +445,14 @@ export default class LoginViewModel extends BaseService {
           .then((u) => {
             u.token = token;
             store.dispatch('user', u);
-            this.user = u;
+
             this.email = u.email;
-            globalUserService.sendMessage(this.user);
+            globalUserService.sendMessage(store.getters.user);
             const value = indedbService
               .db()
               .then((db) => {
                 db.put('Login', u)
                   .then((q) => {
-                    this.createNaventries(u);
                     this.getTypen(token);
                     db.close();
                     resolve(u);
@@ -483,10 +496,11 @@ export default class LoginViewModel extends BaseService {
           d.getAll('Login')
             .then((users) => {
               if (users.length == 1 && users[0].token) {
-                this.user = users[users.length - 1];
+                const user = users[users.length - 1];
+                store.dispatch('user', user);
                 d.close();
-                store.dispatch('user', this.user);
-                resolve(this.user);
+
+                  resolve(user);
               } else {
                 users.forEach((u) => {
                   d.delete('Login', u.base_id);
@@ -608,12 +622,12 @@ export default class LoginViewModel extends BaseService {
             .get<IUser>('Service/GetUserInfos')
             .then((result) => {
               this.hasSignalConnection = false;
-              this.user = result;
-              this.user.token = token.token;
-              store.dispatch('user', this.user);
-              this.createNaventries(this.user);
-              this.getTypen(this.user.token);
-              this.initSignal(this.user.token).then((c) => {
+              const user = result as IUser;
+              user.token = token.token;
+              store.dispatch('user', user);
+              globalUserService.sendMessage(store.getters.user);
+              this.getTypen(store.getters.user.token);
+              this.initSignal(store.getters.user.token).then((c) => {
                 this.connection = c;
               });
 
@@ -631,7 +645,6 @@ export default class LoginViewModel extends BaseService {
                         } else {
                           router.push('/');
                         }
-                        globalUserService.sendMessage(this.user);
                       })
                       .catch((r) => {
                         globalInfoService.sendMessage(<IInfo>{
@@ -671,7 +684,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   ongetLog(): void {
-    if (this.user) {
+    if (store.getters.user) {
       router.push('/grid/log');
     }
   }
@@ -701,7 +714,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onNeuStart() {
-    dataService.InitbyToken(this.user.token);
+    dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/restart';
     dataService
       .get<IBaseResult>(url)
@@ -717,15 +730,17 @@ export default class LoginViewModel extends BaseService {
   }
 
   canEinstellungen(): boolean {
-    return this.user && this.user.base_id_einstellungen > 0;
+    return store.getters.user && store.getters.user.base_id_einstellungen > 0;
   }
 
   onEinstellungen(): void {
-    router.push(`/dyn/${this.user.base_id_einstellungen}/update/Einstellungen`);
+    router.push(
+      `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`
+    );
   }
 
   onDataSave() {
-    dataService.InitbyToken(this.user.token);
+    dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/backup';
     dataService
       .get<IBaseResult>(url)
