@@ -2,7 +2,7 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-btn flat   round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title> Stefs </q-toolbar-title>
         <q-space />
         <q-select class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input input-debounce="0"
@@ -37,6 +37,7 @@
 
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'" size="sm"
           class=“q-btn–fab-mini” icon="keyboard_arrow_down" label-position="left" direction="down">
+          
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
@@ -49,7 +50,7 @@
 
       </q-toolbar>
       <Intro></Intro>
-      <q-tabs align="left">
+      <q-tabs >
         <q-route-tab to="/" label="Was ist los" />
         <q-route-tab to="/chat" label="Chating" />
         <q-route-tab to="/calendar" label="Kalender" />
@@ -63,8 +64,8 @@
             <q-img width="6rem" :src="stefsIcon" />
           </q-item-section>
         </q-item-label>
-        <q-item dense v-for="item in naventries" :key="item.base_id">
-          <q-btn no-caps dense class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
+        <q-item   v-for="item in naventries" :key="item.base_id">
+          <q-btn no-caps   class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
