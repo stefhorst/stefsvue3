@@ -3,57 +3,43 @@
 <!-- eslint-disable vue/no-unused-components -->
 
 <template>
-  <div class="row" v-if="basecomponent && basecomponent.canShow(thismodel)">
-
-    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
-    </span>
-    <q-input v-else size="50" style="width: 100%" @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
-      :id="thismodel.id" />
-    <!--     <b-form-group
-      :id="'labeltext' + thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      :label="basecomponent.getLabelText(thismodel)"
-      style="color: darkblue"
-      :label-for="'text' + thismodel.id.toString()"
-      .hover
-      :title="thismodel.tooltip"
+  <div
+    class="row"
+    style="min-width: 90%"
+    v-if="basecomponent && basecomponent.canShow(thismodel)"
+  >
+    <span
+      v-if="modus == undefined || modus == 'noedit'"
+      v-html="thismodel.strvalue"
     >
-      <b-input-group>
-        <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <q-btn
-            size="sm"
-            @click="canAction = !canAction"
-            variant="transparent"
-          >
-            <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </q-btn>
-        </b-input-group-prepend>
-        <b-form-input
-          :ref="'ref' + thismodel.id.toString()"
-          :id="'text' + thismodel.id.toString()"
-          type="text"
-          :plaintext="!basecomponent.canEdit(thismodel)"
-          v-model="thismodel.strvalue"
-          @change="onUpdate(thismodel)"
-        ></b-form-input>
-        <b-input-group-append v-if="basecomponent.canShowMemo(thismodel)">
-          <q-btn
-            class="float-right sm"
-            color="green-4" outline
-            v-b-toggle="'collaps-' + thismodel.id.toString()"
-            >&vArr;</q-btn
-          >
-        </b-input-group-append>
-      </b-input-group>
-    </b-form-group>
-    <ActionComponent :showAction="canAction" :model="thismodel" />
-    <div v-if="basecomponent.canShowMemo(thismodel)">
-      <b-collapse aria-expanded :id="'collaps-' + thismodel.id.toString()">
-         <MemoComponent :showLabel="false" :model="thismodel"></MemoComponent>
-      </b-collapse>
-    </div> -->
+    </span>
+    <q-input
+      v-else
+      size="50"
+      style="min-width: 90%"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
+      <template v-slot:append>
+        <q-expansion-item
+          v-if="basecomponent.canShowMemo(thismodel)"
+          expand-separator
+          icon="down"
+          v-model="isopen"
+        >
+        </q-expansion-item>
+      </template>
+    </q-input>
+    <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
+      <MemoComponent
+        v-if="isopen"
+        :showLabel="false"
+        :model="thismodel"
+      ></MemoComponent>
+    </div>
   </div>
 </template>
 
@@ -83,9 +69,13 @@ export default defineComponent({
     return {
       thismodel,
       basecomponent,
+      isopen: ref(false),
     };
   },
   methods: {
+    onScroll(position) {
+      console.debug(position);
+    },
     hasFocus(model: IStrDetailValue): boolean {
       if (!model) return false;
       return model.page == 1 && model.pagesection == 1;

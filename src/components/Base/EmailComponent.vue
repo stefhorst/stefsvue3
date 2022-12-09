@@ -1,22 +1,42 @@
 <template>
-  <div v-if="basecomponent.canShow(thismodel)">
-    <q-input size="50" type="email" @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)"
-      class="inputfield" :readonly="!CanEmailEdit(thismodel)" v-model="thismodel.strvalue" :id="thismodel.id">
-
+  <div style="min-width: 90%" v-if="basecomponent.canShow(thismodel)">
+    <q-input
+      style="min-width: 90%"
+      type="email"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      :readonly="!CanEmailEdit(thismodel)"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
       <template v-slot:append>
-        <q-select v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail" :options="emails" dense attach
-          chips deletable-chips option-label="name" @update:model-value="changeEmail" label="Liste Emails"
-          single></q-select>
+        <q-select
+          style="width: 5rem"
+          v-if="CanEmailSelect(thismodel)"
+          append-to-body
+          v-model="selectedemail"
+          :options="emails"
+          dense
+          attach
+          chips
+          deletable-chips
+          option-label="name"
+          @update:model-value="changeEmail"
+          label="Emails"
+          single
+        ></q-select>
       </template>
-
     </q-input>
-
   </div>
 </template>
 
 <script lang="ts">
 import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
-import { globalUpdateDetailService, globalUserService } from '../../Services/GlobalService';
+import {
+  globalUpdateDetailService,
+  globalUserService,
+} from '../../Services/GlobalService';
 
 import { CrudType } from '../../Services/enums';
 
@@ -63,7 +83,7 @@ export default defineComponent({
       ) {
         if (model.crud == 'create') return true;
         if (this.emails == undefined) return false;
-        return this.emails.filter(t => t.email == model.strvalue).length > 0;
+        return this.emails.filter((t) => t.email == model.strvalue).length > 0;
       }
       return false;
     },
@@ -91,13 +111,11 @@ export default defineComponent({
       this.onUpdate(this.thismodel);
 
       if (this.thismodel.id && this.thismodel.id > 0) {
-        globalUserService.getMessage().subscribe(user => {
-        this.loginViewModel.getEmails(user.token).then((e) => {
-          this.emails = e;
+        this.loginViewModel.GetUser().then((user) => {
+          this.loginViewModel.getEmails(user.token).then((e) => {
+            this.emails = e;
+          });
         });
-      })
-
-
       }
     },
 
@@ -112,18 +130,14 @@ export default defineComponent({
 
   mounted() {
     try {
-      globalUserService.getMessage().subscribe(user => {
-      this.loginViewModel.getEmails(user.token).then((e) => {
-        this.emails = e;
+      this.loginViewModel.GetUser().then((user) => {
+        this.loginViewModel.getEmails(user.token).then((e) => {
+          this.emails = e;
+        });
       });
-    })
-
     } catch (e) {
       console.debug(e);
     }
-
-
-
   },
 });
 </script>

@@ -1,6 +1,6 @@
 <template>
   <div style="width: 100%" v-if="basecomponent.canShow(thismodel)">
-    <div style=" width: 70%; margin;: auto" v-html="thismodel.memovalue"></div>
+    <div style=" width: 80%; margin;: auto" v-html="thismodel.memovalue"></div>
   </div>
 </template>
 
