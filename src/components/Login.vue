@@ -1,10 +1,10 @@
 <template>
-  <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
+  <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%" >
     <Intro></Intro>
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
-    <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
+    <q-card :title="viewmodel.title" class="q-pa-sm shadow-4" >
       <Titel title="Login"></Titel>
       <q-card-section>
         <form>

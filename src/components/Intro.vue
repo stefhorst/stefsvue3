@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md row  q-gutter-sm" v-if="viewmodel && viewmodel.msg">
     <q-card dense class="bg-amber-1 text-dark full-width" transition-show="fade" transition-hide="jump-up">
-      <q-card-section dense>
+      <q-card-section dense >
         <div class="text-h7">
           {{ viewmodel.msg }}
           <q-btn class="float-right" v-if="viewmodel.link" to="viewmodel.link" label="Link" outline color="purple">

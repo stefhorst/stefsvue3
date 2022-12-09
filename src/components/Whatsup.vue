@@ -415,7 +415,7 @@ export default defineComponent({
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
-    onLeft({ details }) {
+    onLeft({ details  }) {
       var t = details;
       var ts = t();
     },

@@ -56,7 +56,7 @@
       </q-tabs>
     </q-header>
 
-    <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
+    <q-drawer  class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
         <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
