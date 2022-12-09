@@ -8,9 +8,7 @@
     style="min-width: 90%"
     v-if="basecomponent && basecomponent.canShow(thismodel)"
   >
-    <span
-      v-if="modus == undefined || modus == 'noedit'"
-      v-html="thismodel.strvalue"
+    <span    v-if="modus == undefined || modus == 'noedit'"      v-html="thismodel.strvalue"
     >
     </span>
     <q-input

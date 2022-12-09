@@ -13,6 +13,7 @@
       <template v-slot:append>
         <q-select
           style="width: 5rem"
+          closable
           v-if="CanEmailSelect(thismodel)"
           append-to-body
           v-model="selectedemail"

@@ -3,7 +3,7 @@ import { IStrDetailValue } from 'src/Services/Interfaces';
 
 export default class BaseSubComponent {
 
-  modus = 'noedit';
+
 
   constructor() {
     // this.$emit('childRefs', this.$refs);
@@ -75,7 +75,7 @@ export default class BaseSubComponent {
     if (field == undefined || field.crud == undefined) return false;
     if (field.valuetyp.toLowerCase() == 'relation') return false;
     if (field.crud == CrudType.create) return false;
-    return this.canEdit(field);
+    return this.canEdit(field, 'update');
   }
 
   canShowMemo(field: IStrDetailValue): boolean {
@@ -98,10 +98,11 @@ export default class BaseSubComponent {
     )
       return false;
     if (field.typname.toLowerCase() == 'whatsup') return false;
-    return this.canEdit(field);
+    return this.canEdit(field,'update');
   }
 
-  canEdit(field: IStrDetailValue): boolean {
+  canEdit(field: IStrDetailValue, modus : string): boolean {
+    if (modus == 'noedit') return false;
     if (field == undefined) return false;
     if (field.crud == undefined) return false;
 

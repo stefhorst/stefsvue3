@@ -1,0 +1,86 @@
+<template>
+
+
+  <div class="row" style="min-width: 90%" v-if="basecomponent && basecomponent.canShow(thismodel)">
+    <q-input :id="'url' + thismodel.id" type="text" :readonly="modus == 'noedit'" :model-value="
+  thismodel.strvalue == undefined ||
+    thismodel.strvalue.length == 0
+    ? thismodel.memovalue
+    : thismodel.strvalue" style="min-width: 90%">
+      <template v-slot:append>
+        <q-btn v-if="thismodel.memovalue && modus != 'noedit'" dense @click="memomodus = !memomodus">
+          <q-icon color="green" name="arrow_circle_down"></q-icon>
+        </q-btn>
+        <q-btn v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)" dense>
+          <q-icon color="primary" name="forward"></q-icon>
+        </q-btn>
+      </template>
+    </q-input>
+    <div v-if="basecomponent.canEdit(thismodel, modus) && memomodus" style="min-width: 100%">
+      <MemoComponent :modus="modus" :showLabel="false" :model="thismodel"></MemoComponent>
+    </div>
+  </div>
+</template>
+
+<script lang="ts">
+import { IStrDetailValue } from '../../Services/Interfaces';
+import { globalUpdateDetailService } from '../../Services/GlobalService';
+import { CrudType } from '../../Services/enums';
+
+import MemoComponent from './MemoComponent.vue';
+import { defineComponent, inject, ref, reactive } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
+
+export default defineComponent({
+  name: 'UriComponent',
+  components: { MemoComponent },
+  props: {
+    model: { default: <IStrDetailValue>{} },
+    showAction: { default: false },
+    modus: { default: 'noedit' },
+  },
+  setup(props) {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    if (basecomponent == undefined) {
+      new Error('Bassubcomponent not registered');
+    }
+    const thismodel = reactive({ ...props.model });
+    return {
+      thismodel,
+      basecomponent,
+      isopen: ref(false),
+      memomodus: ref(false)
+    };
+  },
+
+  methods: {
+
+    goto(uri) {
+      window.open(uri, "_new");
+    },
+    hasUrlTitel(model: IStrDetailValue) {
+      return (
+        model.strvalue &&
+        model.strvalue.length > 0 &&
+        model.strvalue.indexOf('//') == -1
+      );
+    },
+
+    onUpdate(model: any) {
+      if (this.basecomponent.canUpdate(model)) {
+        model.crud = CrudType.updatememovalue;
+        globalUpdateDetailService.sendMessage(model);
+      }
+    }
+  },
+
+
+  mounted() {
+    this.thismodel.memovalue =
+      this.thismodel.memovalue == undefined ||
+        this.thismodel.memovalue.length == 0
+        ? this.thismodel.strvalue
+        : this.thismodel.memovalue;
+  }
+})
+</script>

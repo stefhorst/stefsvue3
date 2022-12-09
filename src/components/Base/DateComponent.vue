@@ -1,61 +1,20 @@
 <template>
-  <div>
-    <div v-if="basecomponent.canShow(thismodel)">
-      <!--    <b-form-group
-        :id="'labeldate' + thismodel.id"
-        label-cols-sm="2"
-        label-cols-lg="2"
-        style="color: darkblue"
-        :label="getLabelText(thismodel)"
-        :label-for="'date' + thismodel.id.toString()"
-        :title="thismodel.tooltip"
-      >
-        <b-input-group>
-          <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-            <q-btn
-              size="sm"
-              @click="canAction = !canAction"
-              variant="transparent"
-            >
-              <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-            </q-btn>
-          </b-input-group-prepend>
 
-          <b-form-input
-            :ref="'ref' + thismodel.id.toString()"
-            :id="'date' + thismodel.id.toString()"
-            type="text"
-            :plaintext="!canEdit(thismodel)"
-            v-model="thismodel.strvalue"
-            @blur="onblurUpdate(thismodel)"
-          >
-          </b-form-input>
+  <div v-if="basecomponent.canShow(thismodel)" class="row" style="min-width: 90%">
+    <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text"
+      style="min-width: 90%" :readonly="!basecomponent.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
+      @blur="onblurUpdate(thismodel)">
+      <template v-slot:append>
+        <q-icon @click="(vis = !vis)" name="menu"></q-icon>
+        <q-date body v-if="vis" v-bind:key="thismodel.id" minimal :locale="myLocale" v-model="isodate"
+          @update:model-value="onPropertyChanged" no-title>
+          <div class="row items-center justify-end q-gutter-sm">
+            <q-btn label="...schließen" color="primary" flat @click="vis = false" />
+          </div>
+        </q-date>
+      </template>
+    </q-input>
 
-          <b-input-group-append>
-            <q-btn
-              class="float-left sm"
-              rounded
-              color="blue-4" outline
-              v-b-toggle="'date-' + thismodel.id.toString()"
-            >
-              <v-icon medium>menu</v-icon>
-            </q-btn>
-          </b-input-group-append>
-        </b-input-group>
-        <b-collapse v-model="vis" :id="'date-' + thismodel.id.toString()">
-          <v-date-picker
-            v-bind:key="thismodel.id"
-            color="green lighten-3"
-            style="align: left"
-            class="float-left ma-4"
-            v-model="isodate"
-            no-title
-          ></v-date-picker>
-        </b-collapse>
-      </b-form-group>
-      <ActionComponent :showAction="canAction" :model="thismodel" />
-    </div> -->
-    </div>
   </div>
 </template>
 
@@ -66,7 +25,7 @@ import {
   globalUpdateDetailService,
   globalInfoService,
 } from '../../Services/GlobalService';
-import { InfoType, CrudType } from '../../Services/enums';
+import { CrudType } from '../../Services/enums';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
 
@@ -100,10 +59,10 @@ export default defineComponent({
     const thismodel = reactive({ ...props.model });
 
     const startdate = parseDate(props.model.strvalue)
-      .toISOString()
+      .toISOString().replaceAll("-", "/")
       .substr(0, 10);
     const isodate = parseDate(props.model.strvalue)
-      .toISOString()
+      .toISOString().replaceAll("-", "/")
       .substr(0, 10);
 
     return {
@@ -112,21 +71,32 @@ export default defineComponent({
       basecomponent,
       startdate,
       isodate,
-      vis: ref(true),
+      vis: ref(false),
+      myLocale: {
+        /* starting with Sunday */
+        days: 'Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Sonnabend'.split('_'),
+        daysShort: 'So_Mo_Di_Mi_Do_Fr_Sa'.split('_'),
+        months: 'Januar_Februar_März_April_May_Juni_Juli_August_September_Oktober_November_Dezember'.split('_'),
+        monthsShort: 'Jan_Feb_Mä_Ap_Mai_Jun_Jul_Aug_Sept_Okt_Nov_Dez'.split('_'),
+        firstDayOfWeek: 1, // 0-6, 0 - Sunday, 1 Monday, ...
+        format24h: true,
+        pluralDay: 'Tage'
+      }
     };
   },
 
   watch: {
-    onPropertyChanged(value: any) {
+
+  },
+  /** */
+  methods: {
+    onPropertyChanged(value: any, reason, details) {
       if (value != undefined) {
         this.thismodel.strvalue = this.formatDate(new Date(value));
         this.onUpdate(this.thismodel);
         this.vis = false;
       }
-    }
-  },
-  /** */
-  methods: {
+    },
     formatDate(date: Date): string {
       try {
         var m = date.getMonth() + 1;
