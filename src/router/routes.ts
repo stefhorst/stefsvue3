@@ -18,7 +18,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/dyn/:base_id/:modus/:typ',
         component: () => import('components/DynComponent.vue'),
-        
+
 
 
       },
@@ -51,7 +51,10 @@ const routes: RouteRecordRaw[] = [
     name: 'grid',
     component: () => import('components/GridComponent.vue'),
   },
-
+  {
+    path: '/gallery/:base_id',
+    component: () => import('components/Gallery.vue'),
+  },
 
   /*
   {
@@ -63,10 +66,7 @@ const routes: RouteRecordRaw[] = [
 
 
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
-  {
-    path: '/gallery/:base_id',
-    component: () => import('components/Gallery.vue'),
-  },
+
   {
     path: '/days/:day/:ansicht/:direction',
     name: 'days',

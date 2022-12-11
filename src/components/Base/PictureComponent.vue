@@ -1,17 +1,33 @@
 <template>
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-
-    <q-carousel :infinite="IsMultiPictures()" v-model="currentPicture" transition-prev="scale" thumbnails
-      transition-next="scale" :ref="'ref' + thismodel.id.toString()" center swipeable animated autoplay
-      height="12rem"
-      control-color="white" padding arrows>
-      <q-carousel-slide center :name="item.link" v-on:click="doDiashow()" v-for="item in medias" :key="item.link"
-        width="15rem" reverse-transition="fade" transition-show="jump-in">
+    <q-carousel
+      :infinite="IsMultiPictures()"
+      v-model="currentPicture"
+      transition-prev="scale"
+      thumbnails
+      transition-next="scale"
+      :ref="'ref' + thismodel.id.toString()"
+      center
+      swipeable
+      animated
+      autoplay
+      control-color="white"
+      padding
+      arrows
+    >
+      <q-carousel-slide
+        center
+        :name="item.link"
+        v-on:click="doDiashow()"
+        v-for="item in medias"
+        :key="item.link"
+        width="15rem"
+        reverse-transition="fade"
+        transition-show="jump-in"
+      >
         <q-img center :src="getPicture(item)" width="14rem" />
       </q-carousel-slide>
     </q-carousel>
-
-
   </div>
 </template>
 
@@ -55,6 +71,7 @@ export default defineComponent({
     const linkadd = ref(<IMediaDynamic>{});
 
     const canAction = ref(false);
+    const medias = ref(new Array<IMedia>());
 
     return {
       thismodel,
@@ -63,10 +80,15 @@ export default defineComponent({
       canAction,
       basecomponent,
       currentPicture: ref(null),
-      medias: ref(new Array<IMedia>()),
+      medias,
     };
   },
 
+  computed: {
+    thismedias() {
+      return this.medias;
+    },
+  },
   mounted() {
     this.load();
   },
@@ -95,14 +117,13 @@ export default defineComponent({
 
     getPicture(item: IMedia): any {
       try {
-
         var image = new URL(
           item.link +
-          (this.linkadd != undefined &&
+            (this.linkadd != undefined &&
             this.linkadd.id == item.id &&
             this.linkadd.query != undefined
-            ? this.linkadd.query
-            : ''),
+              ? this.linkadd.query
+              : ''),
           import.meta.url
         ).href;
         return image;
@@ -130,7 +151,7 @@ export default defineComponent({
     globalUpdateMediaService.getMessage().subscribe((t) => {
       var add = t.media as IMediaDynamic;
       add.query = '?' + new Date().getMilliseconds().toString();
-      this.linkadd = add;
+      this.lxinkadd = add;
     });
   },
 });
