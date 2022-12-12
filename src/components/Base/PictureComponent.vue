@@ -3,12 +3,15 @@
     <q-carousel v-if="IsMultiPictures()" infinite v-model="currentPicture" transition-prev="scale"
       transition-next="scale" :ref="'ref' + thismodel.id.toString()" center swipeable animated autoplay
       control-color="white" padding height="15rem" arrows>
-      <q-carousel-slide center :name="item.link" v-on:click="doDiashow()" v-for="item in thismedias" :key="item.link"
+      <q-carousel-slide
+      class="img-responsive"
+          :ratio="0"
+       :name="item.link" v-on:click="doDiashow()" v-for="item in thismedias" :key="item.link"
         style="width: 15rem" :img-src="item.link" reverse-transition="fade" transition-show="jump-in">
       </q-carousel-slide>
     </q-carousel>
     <q-img style="width: 20rem; " v-if="thismedias && thismedias.length == 1" :src="getPicture(thismedias[0])" />
-    <div v-if="!thismedias || thismedias.length == 0">Kein Bild</div>
+    <div class="text-blue-3" v-if="!thismedias || thismedias.length == 0">Kein Bild</div>
   </div>
 </template>
 

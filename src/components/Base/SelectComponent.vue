@@ -1,46 +1,24 @@
 <template>
   <div v-if="basecomponent.canShow(thismodel)">
-    <b-form-group
-      :id="'action' + thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      :label="getLabelText(thismodel)"
-      style="color: darkblue"
-      :label-for="'actionimage' + thismodel.id"
-      .hover
-      :title="thismodel.tooltip"
-    >
-      <b-input-group>
-        <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <q-btn
-            size="sm"
-            @click="canAction = !canAction"
-            variant="transparent"
-          >
-            <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </q-btn>
-        </b-input-group-prepend>
+     <q-select
+          style="width: 5rem"
+          closable
 
-        <v-select
           append-to-body
           v-model="autovalue"
-          :ref="'ref' + thismodel.id.toString()"
-          :id="'actionimage' + thismodel.id.toString()"
-          :items="entries"
-          :loading="isLoading"
-          item-text="search"
-          item-value="search"
-          :readonly="!canEdit(thismodel)"
+          :options="entries"
+          dense
           attach
-          allow-overflow
-          @change="onUpdate(autovalue)"
-          v-model:search-input="strsearch"
-          color="white"
-          :return-object="true"
-        ></v-select>
-      </b-input-group>
-    </b-form-group>
-    <ActionComponent :showAction="canAction" :model="thismodel" />
+          chips
+          deletable-chips
+          option-label="name"
+          @update:model-value="onPropertyChanged"
+          :label="thismodel.fieldname"
+           :readonly="!basecomponent.canEdit(thismodel, modus)"
+          single
+        ></q-select>
+
+
   </div>
 </template>
 
@@ -60,35 +38,44 @@ import {
 } from '../../Services/GlobalService';
 import { InfoType, CrudType } from '../../Services/enums';
 import ActionComponent from './ActionComponent.vue';
-import BaseSubComponent from './BaseSubComponent.ts';
 import { dataService } from '../../Services/DataServices';
 import store from 'src/store/store';
+import { reactive, ref, defineComponent, inject } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
 
-({ components: { ActionComponent, BaseSubComponent } })
-export default class SelectComponent defineComponent({
-  count: any;
-  autovalue: any;
-  entries: IFullText[];
-  isLoading: any;
-  descriptionLimit: any;
-  private strsearch = '';
-  thismodels: any;
-  thismodel: IStrDetailValue;
-  isactivated = false;
 
-  constructor() {
+export default  defineComponent({
+  name: 'SelectComponent',
+  props: {
+    model: { default: <IStrDetailValue>{} },
+    showAction: { default: false },
+    modus: { default: 'noedit' },
+  },
+  setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    this.name = 'AutoCompleteComponent';
-    this.canAction = false;
-    this.model = <IStrDetailValue>{};
-    this.thismodel = <IStrDetailValue>{};
-    this.autovalue = null;
-    this.isLoading = false;
-    this.entries = new Array<IFullText>();
-  }
+    if (basecomponent == undefined) {
+      new Error('Bassubcomponent not registered');
+    }
+    const thismodel = reactive({ ...props.model });
+    const count =  ref(0);
+  const autovalue = ref( null);
+  const entries = new Array< IFullText>();
+  const isLoading = ref(false);
+  const descriptionLimit = ref(0);
+
+    return {
+      thismodel,
+      basecomponent,
+      isopen: ref(false),
+      count, autovalue, entries, isLoading, descriptionLimit,
+      isactivated: ref(false)
+    };
+  },
+  methods: {
+
 
   onUpdate(model: any) {
-    if (this.canUpdate(this.thismodel)) {
+    if (this.basecomponent.canUpdate(this.thismodel)) {
       if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
         if (model.base_id == undefined) {
           globalInfoService.sendMessage(<IInfo>{
@@ -109,10 +96,9 @@ export default class SelectComponent defineComponent({
 
       globalUpdateDetailService.sendMessage(this.thismodel);
     }
-  }
+  },
 
-  @Watch('strsearch')
-  onPropertyChanged(value: any) {
+  onPropertyChanged(value: any, e ,f) {
     if (this.isactivated == false) return;
 
     // Items have already been loaded
@@ -140,28 +126,18 @@ export default class SelectComponent defineComponent({
         });
       })
       .finally(() => (this.isLoading = false));
-  }
+  },
 
   items(): IFullText[] {
     return this.entries;
-  }
+  },
 
-  public data() {
-    return {
-      thismodel: this.model,
-      autovalue: this.model ? this.model.strvalue : null,
-      descriptionLimit: 60,
-      isLoading: false,
-      currentval: this.model ? this.model.strvalue : null,
-      canAction: false,
-      isactivated: false,
-    };
-  }
 
-  computed() {}
+
 
   mounted() {
     this.isactivated = true;
-  }
-}
+  },
+}})
+
 </script>
