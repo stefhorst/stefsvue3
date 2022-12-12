@@ -1,33 +1,14 @@
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <q-carousel
-      :infinite="IsMultiPictures()"
-      v-model="currentPicture"
-      transition-prev="scale"
-      thumbnails
-      transition-next="scale"
-      :ref="'ref' + thismodel.id.toString()"
-      center
-      swipeable
-      animated
-      autoplay
-      control-color="white"
-      padding
-      arrows
-    >
-      <q-carousel-slide
-        center
-        :name="item.link"
-        v-on:click="doDiashow()"
-        v-for="item in medias"
-        :key="item.link"
-        width="15rem"
-        reverse-transition="fade"
-        transition-show="jump-in"
-      >
-        <q-img center :src="getPicture(item)" width="14rem" />
+  <div style="width: 100%;" v-if="basecomponent && basecomponent.canShow(thismodel)">
+    <q-carousel v-if="IsMultiPictures()" infinite v-model="currentPicture" transition-prev="scale"
+      transition-next="scale" :ref="'ref' + thismodel.id.toString()" center swipeable animated autoplay
+      control-color="white" padding height="15rem" arrows>
+      <q-carousel-slide center :name="item.link" v-on:click="doDiashow()" v-for="item in thismedias" :key="item.link"
+        style="width: 15rem" :img-src="item.link" reverse-transition="fade" transition-show="jump-in">
       </q-carousel-slide>
     </q-carousel>
+    <q-img style="width: 20rem; " v-if="thismedias && thismedias.length == 1" :src="getPicture(thismedias[0])" />
+    <div v-if="!thismedias || thismedias.length == 0">Kein Bild</div>
   </div>
 </template>
 
@@ -119,11 +100,11 @@ export default defineComponent({
       try {
         var image = new URL(
           item.link +
-            (this.linkadd != undefined &&
+          (this.linkadd != undefined &&
             this.linkadd.id == item.id &&
             this.linkadd.query != undefined
-              ? this.linkadd.query
-              : ''),
+            ? this.linkadd.query
+            : ''),
           import.meta.url
         ).href;
         return image;
@@ -134,8 +115,6 @@ export default defineComponent({
 
     doDiashow(): void {
       router.push('/gallery/' + this.thismodel.base_id);
-      //var url =      "//stefhorst.de/Diashow.html?imageurl=../images/jpg/" +     this.thismodel.base_id;
-      // window.open(url, "diashow");
     },
 
     onUpdate(model: any) {
@@ -151,7 +130,7 @@ export default defineComponent({
     globalUpdateMediaService.getMessage().subscribe((t) => {
       var add = t.media as IMediaDynamic;
       add.query = '?' + new Date().getMilliseconds().toString();
-      this.lxinkadd = add;
+      this.linkadd = add;
     });
   },
 });

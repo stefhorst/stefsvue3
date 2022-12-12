@@ -4,35 +4,14 @@
 <template>
   <div>
     <Titel title="Gallery"></Titel>
-
-    <q-carousel
-      :infinite="true"
-      v-for="item in pictures"
-      :key="item.base_id"
-      :model-value="thiscarousel"
-      transition-prev="scale"
-      thumbnails
-      transition-next="scale"
-      center
-      swipeable
-      animated
-      autoplay
-      control-color="green"
-      padding
-      arrows
-    >
-      <q-carousel-slide
-        center
-        :name="bild"
-        v-for="bild in item.bilder"
-        :key="bild"
-        :img-src="getPicture(bild)"
-        reverse-transition="fade"
-        transition-show="jump-in"
-      >
-        <q-img center :src="(bild)" />
+    <q-carousel fullscreen v-if="thismedias != undefined && thismedias.length > 0" infinite v-model="currentPicture"
+      style="height: 70rem; overflow: auto" transition-prev="scale" :thumbnails="thismedias.length > 4" center swipeable
+      animated autoplay padding arrows>
+      <q-carousel-slide center :name="item" v-for="item in thismedias" :key="item" :img-src="item"
+        reverse-transition="fade" transition-show="jump-in">
       </q-carousel-slide>
     </q-carousel>
+    <div v-if="thismedias == undefined || thismedias.length == 0">Kein Bild</div>
   </div>
 </template>
 
@@ -56,7 +35,14 @@ export default defineComponent({
     return {
       pictures,
       thiscarousel: ref(null),
+      currentPicture: ref(null)
     };
+  },
+  computed:
+  {
+    thismedias(): string[] {
+      return this.pictures != undefined && this.pictures.length > 0 ? this.pictures[0].bilder : [];
+    }
   },
   methods: {
     getPicture(bild: string): any {

@@ -2,7 +2,7 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat   round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
         <q-toolbar-title> Stefs </q-toolbar-title>
         <q-space />
         <q-select class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input input-debounce="0"
@@ -37,7 +37,7 @@
 
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'" size="sm"
           class=“q-btn–fab-mini” icon="keyboard_arrow_down" label-position="left" direction="down">
-          
+
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
@@ -50,22 +50,22 @@
 
       </q-toolbar>
       <Intro></Intro>
-      <q-tabs >
+      <q-tabs>
         <q-route-tab to="/" label="Was ist los" />
         <q-route-tab to="/chat" label="Chating" />
         <q-route-tab to="/calendar" label="Kalender" />
       </q-tabs>
     </q-header>
 
-    <q-drawer  class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
+    <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
         <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
             <q-img width="6rem" :src="stefsIcon" />
           </q-item-section>
         </q-item-label>
-        <q-item   v-for="item in naventries" :key="item.base_id">
-          <q-btn no-caps   class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
+        <q-item v-for="item in naventries" :key="item.base_id">
+          <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>

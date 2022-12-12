@@ -5,7 +5,6 @@ import {
 } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
-
   {
     path: '/',
     redirect: undefined,
@@ -18,9 +17,6 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/dyn/:base_id/:modus/:typ',
         component: () => import('components/DynComponent.vue'),
-
-
-
       },
       { path: '/service', component: () => import('components/Service.vue') },
       {
@@ -32,7 +28,10 @@ const routes: RouteRecordRaw[] = [
         name: 'linksrch',
         component: () => import('components/SrcResultComponent.vue'),
       },
-
+      {
+        path: '/interngallery/:base_id',
+        component: () => import('components/Gallery.vue'),
+      },
     ],
   },
   {

@@ -2,109 +2,46 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <q-bar
-    class="alert alert-warning"
-    v-if="model.error != undefined && model.error.length > 0"
-  >
+  <q-bar class="alert alert-warning" v-if="model.error != undefined && model.error.length > 0">
     {{ model.error }}
   </q-bar>
 
   <div @keydown.esc="showthisAction = false" v-if="showthisAction">
-    <q-bar
-      class="bg-amber-1 q-ml-xs"
-      variant="outline"
-      id="securecontrl"
-      transition="fade"
-    >
-      <q-btn
-        class="q-pa-xs"
-        dense
-        rounded
-        @click="showthisAction = false"
-        variant="light"
-      >
-        <q-icon name="close"></q-icon>
-      </q-btn>
+    <transition appear enter="fadeIn" leave="fadeOut">
+      <q-bar class="bg-amber-1 q-ml-xs " variant="outline" id="securecontrl" transition-show="slide">
+        <q-btn class="q-pa-xs" dense rounded @click="showthisAction = false" variant="light">
+          <q-icon name="close"></q-icon>
+        </q-btn>
 
-      <div class="row">
-        <q-bar
-          class="bg-amber-1 q-ml-xs"
-          v-if="IsSecureText() && encryptcode.key != undefined"
-          :id="'labelsecure' + thismodel.id.toString()"
-          label-cols-sm="4"
-          label-cols-lg="4"
-          label="Kennung eingeben"
-          style="color: darkblue"
-          :label-for="'secure' + thismodel.id.toString()"
-          title="Kennung"
-        >
-          <div class="row">
-            <q-input
-              class="col-6"
-              v-model="valuedecryptcode"
-              :id="'secure' + thismodel.id.toString()"
-              type="password"
-            >
-            </q-input>
-            <div class="col-6">
-              <q-btn dense @click="decrypt()" variant="warning"
-                >Entschlüsseln</q-btn
-              >
+        <div>
+          <div class="bg-amber-1 q-ml-xs" v-if="IsSecureText() && encryptcode.key != undefined"
+            :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
+            style="color: darkblue" :label-for="'secure' + thismodel.id.toString()" title="Kennung">
+            <div class="row">
+              <q-input class="col-6" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+                type="password">
+              </q-input>
+              <div class="col-6">
+                <q-btn dense @click="decrypt()" variant="warning">Entschlüsseln</q-btn>
+              </div>
             </div>
           </div>
-        </q-bar>
 
-        <q-btn
-          dense
-          rounded
-          v-if="isLocation()"
-          @click="getLocation(thismodel)"
-          color="blue-4"
-          outline
-          >Hier sind wir ...</q-btn
-        >
+          <q-btn dense rounded v-if="isLocation()" @click="getLocation(thismodel)" color="blue-4" outline>Hier sind wir
+            ...</q-btn>
 
-        <q-btn
-          dense
-          rounded
-          v-if="isInnerLink()"
-          @click="gotoInnerLink()"
-          color="green-4"
-          outline
-          >Gehe zu ...</q-btn
-        >
+          <q-btn dense rounded v-if="isInnerLink()" @click="gotoInnerLink()" color="green-4" outline>Gehe zu ...</q-btn>
 
-        <q-btn
-          dense
-          rounded
-          v-if="isValidEmail()"
-          @click="gotoEmailLink()"
-          color="green-4"
-          outline
-          >Gehe zu Adresse ...</q-btn
-        >
+          <q-btn dense rounded v-if="isValidEmail()" @click="gotoEmailLink()" color="green-4" outline>Gehe zu Adresse
+            ...</q-btn>
 
-        <q-btn
-          dense
-          rounded
-          v-if="urllink && urllink.name"
-          @click="gotoUrllink()"
-          color="blue-4"
-          outline
-          >{{ urllink.name }}</q-btn
-        >
+          <q-btn dense rounded v-if="urllink && urllink.name" @click="gotoUrllink()" color="blue-3" outline>{{
+              urllink.name
+          }}</q-btn>
 
-        <q-btn
-          dense
-          rounded
-          v-if="canGroesser()"
-          @click="groesser()"
-          color="blue-4"
-          outline
-          >Größer</q-btn
-        >
+          <q-btn dense rounded v-if="canGroesser()" @click="groesser()" color="blue-4" outline>Größer</q-btn>
 
-        <!--        <file-upload
+          <!--        <file-upload
               v-if="isFile()"
               left
               class="form-control btn btn-primary sm"
@@ -122,136 +59,82 @@
               <i class="fa fa-plus"></i>
               Dateien auswählen
             </file-upload> -->
-        <button
-          :disabled="files == undefined || files.length === 0"
-          type="button"
-          class="btn btn-success"
-          v-if="isFile() && $refs && (!$refs.upload || !$refs.upload.active)"
-          @click.prevent="$refs.upload.active = true"
-        >
-          <i class="fa fa-arrow-up" aria-hidden="true"></i>
-          Start {{ files == undefined ? '0' : files.length }}
-        </button>
-        <div
-          v-if="
+          <button :disabled="files == undefined || files.length === 0" type="button" class="btn btn-success"
+            v-if="isFile() && $refs && (!$refs.upload || !$refs.upload.active)"
+            @click.prevent="$refs.upload.active = true">
+            <i class="fa fa-arrow-up" aria-hidden="true"></i>
+            Start {{ files == undefined ? '0' : files.length }}
+          </button>
+          <div v-if="
             isFile() &&
             files != undefined &&
             files instanceof Array &&
             files.filter((t) => t.error).length > 0
-          "
-        >
-          <ul v-bind:key="file.name" v-for="file in files">
-            <li>
-              <b>{{ file.name }} </b>
-            </li>
-            <li>
-              {{ file.error }}
-            </li>
-          </ul>
+          ">
+            <ul v-bind:key="file.name" v-for="file in files">
+              <li>
+                <b>{{ file.name }} </b>
+              </li>
+              <li>
+                {{ file.error }}
+              </li>
+            </ul>
+          </div>
+          <q-btn v-if="medias && medias.length > 0 && model" class="float-right sm" color="blue-4" outline
+            @click="expandMedias = !expandMedias">&vArr;</q-btn>
+          <DeleteButton v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
+
+          <ConfirmActionButton v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
+            :actionLabel="'Link auf StefApp schicken '" :functionName="'sendLink'" :model="thismodel">
+          </ConfirmActionButton>
         </div>
-        <q-btn
-          v-if="medias && medias.length > 0 && model"
-          class="float-right sm"
-          color="blue-4"
-          outline
-          @click="expandMedias = !expandMedias"
-          >&vArr;</q-btn
-        >
-        <DeleteButton
-          v-if="canDelete()"
-          functionName="deletevalue"
-          :model="model"
-        ></DeleteButton>
 
-        <ConfirmActionButton
-          v-if="isValidEmail() == true && canSendLink() == true"
-          @doAction="doLinkAction"
-          :actionLabel="'Link auf StefApp schicken '"
-          :functionName="'sendLink'"
-          :model="thismodel"
-        >
-        </ConfirmActionButton>
-      </div>
-
-      <div v-if="info && info.msg" class="alert alert-default">
-        <div v-if="info.error != undefined">
-          <div class="row">
-            <div class="col">{{ info.msg }}</div>
-            <div class="col">
-              <div v-if="info.error.length > 0" class="alert alert-info">
-                {{ info.error }}
+        <div v-if="info && info.msg" class="alert alert-default">
+          <div v-if="info.error != undefined">
+            <div class="row">
+              <div class="col">{{ info.msg }}</div>
+              <div class="col">
+                <div v-if="info.error.length > 0" class="alert alert-info">
+                  {{ info.error }}
+                </div>
               </div>
+              <div class="col"></div>
             </div>
-            <div class="col"></div>
           </div>
         </div>
-      </div>
-      <q-expansion-item
-        v-model="expandMedias"
-        v-if="medias && model"
-        :id="'collapsepic-' + model.id.toString()"
-      >
-        <div class="q-pa-xs">
-          <div
-            class="row"
-            v-bind:key="file.link"
-            v-for="file in medias.filter(
+        <q-expansion-item v-model="expandMedias" v-if="medias && model" :id="'collapsepic-' + model.id.toString()">
+          <div class="q-pa-xs">
+            <div class="row" v-bind:key="file.link" v-for="file in medias.filter(
               (t) => t.typ && t.typ.toLowerCase() == 'picture'
-            )"
-          >
-            <div class="col-4">
-              <q-img
-                aspect-ratio="1.7"
-                max-width="100"
-                contain
-                :src="getPicture(file)"
-              ></q-img>
-            </div>
-            <div class="col-2">
-              <q-btn rounded variant="success" @click="convert(file, 'drehen')"
-                >&curarr;</q-btn
-              >
-            </div>
-            <div class="col-4">
-              <q-btn
-                class="flow-right sm"
-                rounded
-                color="amber"
-                outline
-                @click="loeschen = file"
-                >Löschen
-              </q-btn>
-              <div class="row" v-if="loeschen === file">
-                <div class="col">
-                  <q-btn
-                    class="float-left sm"
-                    rounded
-                    @click="loeschen = ''"
-                    variant="secondary"
-                    transition="fade"
-                    >Abbrechen
-                  </q-btn>
-                </div>
-                <div class="col">
-                  <q-btn
-                    style="margin-left: 6px"
-                    class="float-left sm"
-                    rounded
-                    @click="
-                      convert(file, 'löschen');
-                      loeschen = '';
-                    "
-                    color="amber"
-                    outline
-                    >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}</q-btn
-                  >
+            )">
+              <div class="col-4">
+                <q-img aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
+              </div>
+              <div class="col-2">
+                <q-btn rounded variant="success" @click="convert(file, 'drehen')">&curarr;</q-btn>
+              </div>
+              <div class="col-4">
+                <q-btn class="flow-right sm" rounded color="amber" outline @click="loeschen = file">Löschen
+                </q-btn>
+                <div class="row" v-if="loeschen === file">
+                  <div class="col">
+                    <q-btn class="float-left sm" rounded @click="loeschen = ''" variant="secondary"
+                      transition="fade">Abbrechen
+                    </q-btn>
+                  </div>
+                  <div class="col">
+                    <q-btn style="margin-left: 6px" class="float-left sm" rounded @click="
+  convert(file, 'löschen');
+loeschen = '';
+                    " color="amber" outline>{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}</q-btn>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </q-expansion-item>
-    </q-bar>
+        </q-expansion-item>
+      </q-bar>
+    </transition>
   </div>
 </template>
 
@@ -337,8 +220,8 @@ export default defineComponent({
         return (
           item.link +
           (this.linkadd != undefined &&
-          this.linkadd.id == item.id &&
-          this.linkadd.query != undefined
+            this.linkadd.id == item.id &&
+            this.linkadd.query != undefined
             ? this.linkadd.query
             : '')
         );
@@ -569,7 +452,7 @@ export default defineComponent({
     gotoUrllink() {
       if (this.urllink) {
         if (this.urllink.typ == 'diashow') {
-          router.push('/gallery/' + this.thismodel.base_id);
+          router.push('/interngallery/' + this.thismodel.base_id);
         } else {
           window.open(
             this.urllink.href,
@@ -632,9 +515,9 @@ export default defineComponent({
     gotoInnerLink(): void {
       router.push(
         '/dyn/' +
-          this.thismodel.child_base_id +
-          '/update/' +
-          this.thismodel.typname
+        this.thismodel.child_base_id +
+        '/update/' +
+        this.thismodel.typname
       );
     },
 
@@ -686,7 +569,7 @@ export default defineComponent({
         this.thismodel.strvalue &&
         this.thismodel.strvalue.length > 0 &&
         this.thismodel.strvalue.toLowerCase() ==
-          store.getters.user.email.toLowerCase()
+        store.getters.user.email.toLowerCase()
       )
         return false;
       return (
