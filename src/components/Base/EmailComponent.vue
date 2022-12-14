@@ -1,32 +1,12 @@
 <template>
-  <div style="min-width: 90%" v-if="basecomponent.canShow(thismodel)">
-    <q-input
-      style="min-width: 90%"
-      type="email"
-      @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)"
-      class="inputfield"
-      :readonly="!CanEmailEdit(thismodel)"
-      v-model="thismodel.strvalue"
-      :id="thismodel.id"
-    >
+  <div style="min-width: 100%" v-if="basecomponent.canShow(thismodel)">
+    <q-input style="min-width: 100%" type="email" @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
+      v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
-        <q-select
-          style="width: 5rem"
-          closable
-          v-if="CanEmailSelect(thismodel)"
-          append-to-body
-          v-model="selectedemail"
-          :options="emails"
-          dense
-          attach
-          chips
-          deletable-chips
-          option-label="name"
-          @update:model-value="changeEmail"
-          label="Emails"
-          single
-        ></q-select>
+        <q-select style="width: 5rem" closable v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail"
+          :options="emails" dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
+          label="Emails" single></q-select>
       </template>
     </q-input>
   </div>

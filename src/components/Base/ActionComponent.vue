@@ -6,8 +6,8 @@
     {{ model.error }}
   </q-bar>
 
-  <div @keydown.esc="showthisAction = false" v-if="showthisAction">
-    <transition appear enter="fadeIn" leave="fadeOut">
+  <div @keydown.esc="showthisAction = false" v-if="showthisAction"  class="q-mb-xl"  >
+    <transition appear enter="fadein" leave="fadeout">
       <q-bar class="bg-amber-1 q-ml-xs " variant="outline" id="securecontrl" transition-show="slide">
         <q-btn class="q-pa-xs" dense rounded @click="showthisAction = false" variant="light">
           <q-icon name="close"></q-icon>
@@ -452,7 +452,7 @@ export default defineComponent({
     gotoUrllink() {
       if (this.urllink) {
         if (this.urllink.typ == 'diashow') {
-          router.push('/interngallery/' + this.thismodel.base_id);
+          router.push('/gallery/' + this.thismodel.base_id);
         } else {
           window.open(
             this.urllink.href,

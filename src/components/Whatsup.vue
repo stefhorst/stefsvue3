@@ -65,7 +65,7 @@
         v-model="actionTopnews"
       >
         <template v-slot:right>
-          <q-icon name="alarm" />
+          <q-icon name="logout" />
         </template>
         <q-item clickable @click="goto(item)">
           <q-item-section avatar>

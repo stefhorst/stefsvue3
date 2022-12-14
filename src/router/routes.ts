@@ -27,11 +27,7 @@ const routes: RouteRecordRaw[] = [
         path: '/srch/:srchtext/:typ/:searchtype',
         name: 'linksrch',
         component: () => import('components/SrcResultComponent.vue'),
-      },
-      {
-        path: '/interngallery/:base_id',
-        component: () => import('components/Gallery.vue'),
-      },
+      }
     ],
   },
   {

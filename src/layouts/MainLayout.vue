@@ -43,7 +43,7 @@
             :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
           <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
             label="Service" label-position="left" />
-          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="alarm" label="Log out "
+          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out "
             label-position="left" />
         </q-fab>
 

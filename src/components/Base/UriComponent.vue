@@ -1,12 +1,12 @@
 <template>
 
 
-  <div class="row" style="min-width: 90%" v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div class="row" style="min-width: 100%" v-if="basecomponent && basecomponent.canShow(thismodel)">
     <q-input :id="'url' + thismodel.id" type="text" :readonly="modus == 'noedit'" :model-value="
   thismodel.strvalue == undefined ||
     thismodel.strvalue.length == 0
     ? thismodel.memovalue
-    : thismodel.strvalue" style="min-width: 90%">
+    : thismodel.strvalue" style="min-width: 100%">
       <template v-slot:append>
         <q-btn v-if="thismodel.memovalue && modus != 'noedit'" dense @click="memomodus = !memomodus">
           <q-icon color="green" name="arrow_circle_down"></q-icon>

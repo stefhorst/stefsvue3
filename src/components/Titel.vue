@@ -1,14 +1,12 @@
 <template>
-  <q-bar class="bg-gray-2">
-    <q-btn
-      @click="viewmodel.goback()"
-      class="cursor-pointer q-px-xs q-py-xs bg-green-3^"    >
-      <q-avatar size="20px">
+  <q-toolbar dense class="bg-blue-1">
+    <q-btn @click="viewmodel.goback()" class="cursor-pointer q-px-xs q-py-xs bg-green-3^">
+      <q-avatar size="30px">
         <img :src="zurueckicon" />
       </q-avatar>
     </q-btn>
-    <span v-if="title" class="text-weight-bold q-ml-lg">{{ title }} </span>
-  </q-bar>
+    <span v-if="title" class="text-weight-4 q-ml-lg">{{ title }} </span>
+  </q-toolbar>
 </template>
 
 <script lang="ts">
