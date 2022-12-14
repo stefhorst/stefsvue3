@@ -1,73 +1,93 @@
-<template >
-  <div v-if="basecomponent.canShow(thismodel)">
-    <b-form-group :id="'action' + thismodel.id.toString()" label-cols-sm="2" label-cols-lg="2"
-      :label="basecomponent.getLabelText(thismodel)" style="color:  darkblue; "
-      :label-for="'actionimage' + thismodel.id" .hover :title="thismodel.tooltip">
-      <b-input-group>
-        <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <q-btn size="sm" @click="canAction = !canAction" variant="transparent">
-            <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </q-btn>
-        </b-input-group-prepend>
-
-        <v-combobox v-model="autovalue" :ref="'ref' + thismodel.id.toString()"
-          :id="'actionimage' + thismodel.id.toString()" :items="entries" :loading="isLoading" item-text="search"
-          item-value="search" :readonly="!basecomponent.canEdit(thismodel)" attach allow-overflow
-          @change="onUpdate(autovalue)" @input="inputValue()" v-model:search-input="strsearch" color="white"
-          :return-object="true"></v-combobox>
-      </b-input-group>
-    </b-form-group>
-    <ActionComponent :showAction="canAction" :model="thismodel" />
+<template>
+  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+    <q-select
+      filled
+      dense
+      color="blue-6"
+      v-model="thismodel.strvalue"
+      use-input
+      fill-input
+      input-debounce="0"
+      hide-selected
+      :options="options"
+      @filter="filterFn"
+      @input-value="setModel"
+      style="width: 100%"
+      emit-value
+      map-options
+    >
+      <template v-slot:no-option>
+        <q-item>
+          <q-item-section class="text-grey-2"> Nix </q-item-section>
+        </q-item>
+      </template>
+    </q-select>
   </div>
 </template>
 
 <script lang="ts">
 import {
   IStrDetailValue,
-  IStrValue,
-  ISelectItem,
   IFullText,
-  IFullTextBase,
   IInfo,
-  IUser
+  IUser,
 } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
-  globalInfoService
+  globalInfoService,
 } from '../../Services/GlobalService';
 import { InfoType, CrudType } from '../../Services/enums';
-import ActionComponent from './ActionComponent.vue';
 
 import { dataService } from '../../Services/DataServices';
-import store from 'src/store/store';
-import { defineComponent, inject, ref } from 'vue';
-import { BaseSubComponent } from './BaseSubComponent';
-
+import { defineComponent, inject, ref, reactive } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
 
 export default defineComponent({
   name: 'AutoCompleteComponent',
-  setup() {
+  props: {
+    model: { default: <IStrDetailValue>{} },
+    showAction: { default: false },
+    modus: { default: 'noedit' },
+  },
+  setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-
-    const strsearch = ref('');
 
     const user = ref(<IUser>{});
     const isactivated = ref(false);
 
     const canAction = ref(false);
 
-    const thismodel = ref(<IStrDetailValue>{});
-    const autovalue = ref(null);
+    const thismodel = reactive({ ...props.model });
+    const autovalue = ref({ ...props.model });
     const isLoading = ref(false);
+    const options = ref(new Array<string>());
     const entries = ref(new Array<IFullText>());
 
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-
     return {
-      strsearch, user, isactivated, canAction, thismodel, autovalue, isLoading, entries, basecomponent,
-    }
+      user,
+      isactivated,
+      canAction,
+      thismodel,
+      autovalue,
+      isLoading,
+      options,
+      basecomponent,
+      entries,
+    };
   },
   methods: {
+    filterFn(val: any, update: any, abort: any) {
+      this.strsearch(val);
+      update(() => {
+        if (this.entries) {
+          this.options = [...this.entries.map((f) => f.keyword)];
+        }
+      });
+    },
+
+    setModel(val: any) {
+      this.thismodel.strvalue = val;
+    },
 
     onUpdate(model: any) {
       if (this.basecomponent.canUpdate(this.thismodel)) {
@@ -76,7 +96,7 @@ export default defineComponent({
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Bitte auch eine Verknüpfung auswählen.. nicht wahr.',
               type: InfoType.warning,
-              error: 'Link unbekannt'
+              error: 'Link unbekannt',
             });
           } else {
             this.thismodel.crud = CrudType.updatechildbaseid;
@@ -93,30 +113,20 @@ export default defineComponent({
       }
     },
 
-
-    inputValue() {
-      if (!this.strsearch) {
-        switch (this.thismodel.fieldname.toLowerCase()) {
-          case 'ort':
-            this.strsearch = '';
-        }
-      }
+    items(): string[] {
+      return this.options;
     },
 
-    items(): IFullText[] {
-      return this.entries;
-    }
-  },
-  watch: {
-
-
     strsearch(value: any) {
-
-
       if (this.isactivated == false) return;
 
       // Items have already been loaded
-      if (this.items != undefined && this.items.length > 0) return;
+      if (
+        this.options != undefined &&
+        value &&
+        this.options.filter((t) => t.startsWith(value.toLowerCase())).length > 0
+      )
+        return;
 
       // Items have already been requested
       if (this.isLoading) return;
@@ -129,26 +139,24 @@ export default defineComponent({
       this.thismodel.filter = !value ? '' : value;
       dataService
         .post<IStrDetailValue, IFullText[]>(url, this.thismodel)
-        .then(res => {
+        .then((res) => {
           this.entries = res;
+          this.options = [...this.entries.map((f) => f.keyword)];
           this.isLoading = false;
         })
-        .catch(err => {
+        .catch((err) => {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Werte zum vervollständigen konnten nicht geholt werden.',
             type: InfoType.warning,
-            error: err
+            error: err,
           });
         })
         .finally(() => (this.isLoading = false));
-    }
+    },
   },
-
 
   mounted() {
     this.isactivated = true;
-
-  }
-})
+  },
+});
 </script>
-

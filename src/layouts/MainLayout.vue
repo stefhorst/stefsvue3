@@ -73,7 +73,7 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view class="q-ma-ys" />
+      <router-view  />
     </q-page-container>
   </q-layout>
 </template>
@@ -152,7 +152,7 @@ export default defineComponent({
       searchInput: undefined,
       timeoutId: undefined,
 
-      clickFn(e) {
+      clickFn(e: any) {
         alert('from');
       },
     };

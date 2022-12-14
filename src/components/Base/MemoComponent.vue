@@ -2,11 +2,11 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div class="row" style="min-width: 100%" v-if="basecomponent.canShow(thismodel)">
+  <div  v-if="basecomponent.canShow(thismodel)">
     <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.memovalue">
     </span>
     <q-input v-else @change="onUpdate(thismodel)" :label="basecomponent.getLabelText(thismodel)"
-      class="inputfieldtextarea" type="textarea" autogrow style="min-width: 100%" size="50"
+      class="inputfieldtextarea" type="textarea" autogrow style="width: 100%" size="50"
       v-model="thismodel.memovalue" :id="thismodel.id" />
   </div>
 </template>

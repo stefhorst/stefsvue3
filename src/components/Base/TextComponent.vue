@@ -6,7 +6,7 @@
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
     <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
     </span>
-    <q-input v-else size="50" style="min-width: 100%" @change="onUpdate(thismodel)"
+    <q-input v-else size="50" style="width: 100%" @change="onUpdate(thismodel)"
       :label="basecomponent.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
         <q-expansion-item v-if="basecomponent.canShowMemo(thismodel)" expand-separator icon="down" v-model="isopen">
@@ -49,7 +49,7 @@ export default defineComponent({
     };
   },
   methods: {
-    onScroll(position) {
+    onScroll(position : any) {
       console.debug(position);
     },
     hasFocus(model: IStrDetailValue): boolean {

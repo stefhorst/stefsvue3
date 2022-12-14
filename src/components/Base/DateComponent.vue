@@ -1,8 +1,8 @@
 <template>
 
-  <div v-if="basecomponent.canShow(thismodel)" class="row" style="min-width: 100%">
+  <div v-if="basecomponent.canShow(thismodel)" >
     <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text"
-      style="min-width: 100%" :readonly="!basecomponent.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
+      style="width: 100%" :readonly="!basecomponent.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
       @blur="onblurUpdate(thismodel)">
       <template v-slot:append>
         <q-icon @click="(vis = !vis)" name="menu"></q-icon>
@@ -90,7 +90,7 @@ export default defineComponent({
   },
   /** */
   methods: {
-    onPropertyChanged(value: any, reason, details) {
+    onPropertyChanged(value: any, reason: any, details: any) {
       if (value != undefined) {
         this.thismodel.strvalue = this.formatDate(new Date(value));
         this.onUpdate(this.thismodel);

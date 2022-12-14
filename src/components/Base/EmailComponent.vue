@@ -1,12 +1,32 @@
 <template>
-  <div style="min-width: 100%" v-if="basecomponent.canShow(thismodel)">
-    <q-input style="min-width: 100%" type="email" @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
-      v-model="thismodel.strvalue" :id="thismodel.id">
+  <div v-if="basecomponent.canShow(thismodel)">
+    <q-input
+      style="width: 100%"
+      type="email"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      :readonly="!CanEmailEdit(thismodel)"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
       <template v-slot:append>
-        <q-select style="width: 5rem" closable v-if="CanEmailSelect(thismodel)" append-to-body v-model="selectedemail"
-          :options="emails" dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
-          label="Emails" single></q-select>
+        <q-select
+          style="width: 5rem"
+          closable
+          v-if="CanEmailSelect(thismodel)"
+          append-to-body
+          v-model="selectedemail"
+          :options="emails"
+          dense
+          attach
+          chips
+          deletable-chips
+          option-label="name"
+          @update:model-value="changeEmail"
+          label="Emails"
+          single
+        ></q-select>
       </template>
     </q-input>
   </div>
@@ -51,7 +71,7 @@ export default defineComponent({
     };
   },
   methods: {
-    changeEmail(e): void {
+    changeEmail(e: any): void {
       this.thismodel.strvalue = e.email;
     },
 
@@ -64,7 +84,9 @@ export default defineComponent({
       ) {
         if (model.crud == 'create') return true;
         if (this.emails == undefined) return false;
-        return this.emails.filter((t) => t.email == model.strvalue).length > 0;
+        return (
+          this.emails.filter((t: any) => t.email == model.strvalue).length > 0
+        );
       }
       return false;
     },
@@ -82,7 +104,7 @@ export default defineComponent({
     getHint(e: IEmail): string {
       if (!this.emails) return '';
       var email = e.email == undefined ? <any>e : e.email;
-      var filtertxte = this.emails.filter((t) => t.email == email);
+      var filtertxte = this.emails.filter((t: any) => t.email == email);
       if (filtertxte.length > 0) return filtertxte[0].name;
       return e.email == undefined ? <any>e : e.name;
     },

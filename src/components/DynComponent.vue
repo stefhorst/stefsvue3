@@ -3,28 +3,29 @@
 <!-- eslint-disable -->
 
 <template>
-  <div class="q-pa-md">
+  <div class="q-pa-xs">
     <Titel :title="title"></Titel>
 
     <div v-for="field in fields">
       <div class="row">
-        <div class="col-1">
-          <q-avatar dense class="q-ma-xs" v-if="!modus || modus != 'noedit'">
+        <div class="col-2">
+          <q-avatar   class="q-ma-xs" v-if="!modus || modus != 'noedit'">
             <q-img height="1.2rem" width="1.2rem" :src="basecomponent.loadActionImage()" @click="setcanAction(field)" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
             </q-tooltip>
           </q-avatar>
         </div>
-        <div class="col-11">
+        <div class="col-10">
           <component :key="field.id" :is="field.component" :model="field" :modus="modus"
             :showAction="canAction[field.id]">
             <!-- @childRefs="addRefs" -->
           </component>
-          <ActionComponent  :medias="medias" v-bind:key="'action' + field.id.toString()"
-            :showAction="canAction[field.id]" :model="field" />
+
         </div>
       </div>
+        <ActionComponent  :medias="medias" v-bind:key="'action' + field.id.toString()"
+            :showAction="canAction[field.id]" :model="field" />
     </div>
 
       <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
@@ -34,7 +35,7 @@
           <q-icon name="add"></q-icon>
           <q-menu v-if="canField()" transition-show="scale" transition-hide="scale">
 
-            <q-list bordered separator style="min-width: 100px">
+            <q-list bordered separator style="width: 100%">
               <q-item class="text-secondary" clickable v-close-popup>
                 <q-item-section>Schließen</q-item-section>
               </q-item>
@@ -49,7 +50,7 @@
         <q-btn class="cursor-pointer bg-grey-2 text-green-10">
           {{ selectedkategorie }}
           <q-menu v-if="canKategorien()" transition-show="scale" transition-hide="scale">
-            <q-list bordered separator style="min-width: 100px">
+            <q-list bordered separator style="width: 100%">
               <q-item class="text-secondary" clickable v-close-popup>
                 <q-item-section>Schließen</q-item-section>
               </q-item>
@@ -133,6 +134,9 @@ export default defineComponent({
     Feeds: defineAsyncComponent(() => import('src/components/Feeds.vue')),
     IFrameComponent: defineAsyncComponent(
       () => import('src/components/Base/IFrameComponent.vue')
+    ),
+    AutoCompleteComponent: defineAsyncComponent(
+      () => import('src/components/Base/AutoCompleteComponent.vue')
     ),
   },
   setup() {
