@@ -116,12 +116,20 @@ export default defineComponent({
     DateComponent: defineAsyncComponent(
       () => import('src/components/Base/DateComponent.vue')
     ),
+    MovieComponent: defineAsyncComponent(
+      () => import('src/components/Base/MovieComponent.vue')
+    ),
+    SelectComponent: defineAsyncComponent(
+      () => import('src/components/Base/SelectComponent.vue')
+    ),
     MemoComponent,
     ActionComponent,
     DeleteButton,
     CheckBoxComponent,
     EmailComponent,
-    UriComponent: defineAsyncComponent(() => import('src/components/Base/UriComponent.vue')),
+    UriComponent: defineAsyncComponent(
+      () => import('src/components/Base/UriComponent.vue')
+    ),
     Feeds: defineAsyncComponent(() => import('src/components/Feeds.vue')),
     IFrameComponent: defineAsyncComponent(
       () => import('src/components/Base/IFrameComponent.vue')
@@ -217,8 +225,8 @@ export default defineComponent({
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -281,8 +289,8 @@ export default defineComponent({
               this.title =
                 this.typ +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
               this.fields = g;
@@ -319,8 +327,8 @@ export default defineComponent({
                 this.title =
                   g[0].typname +
                   (g[0].parent != undefined &&
-                    g[0].parent.base_identifier != undefined &&
-                    g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
@@ -372,7 +380,7 @@ export default defineComponent({
                       ? all[all.length - 1]
                       : this.fields[0];
                   this.setfocus(focusfld);
-                } catch (e) { }
+                } catch (e) {}
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -596,11 +604,11 @@ export default defineComponent({
         dataService
           .get<IBaseResult>(
             'Service/UpdateChildRelation/' +
-            update.id +
-            '/' +
-            +update.child_base_id +
-            '/' +
-            update.strvalue
+              update.id +
+              '/' +
+              +update.child_base_id +
+              '/' +
+              update.strvalue
           )
           .then((r) => {
             // ok
@@ -659,10 +667,10 @@ export default defineComponent({
         dataService
           .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
             IUpdateValueModel
-            >{
-              value_id: update.id,
-              txtvalue: update.memovalue,
-            })
+          >{
+            value_id: update.id,
+            txtvalue: update.memovalue,
+          })
           .catch((e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Could not update memo,... ',
@@ -708,9 +716,9 @@ export default defineComponent({
         dataService
           .get<any>(
             'Service/UpdateStrValue?valueid=' +
-            update.id +
-            '&strvalue=' +
-            update.strvalue
+              update.id +
+              '&strvalue=' +
+              update.strvalue
           )
           .then((t) => {
             let idx = this.fields.findIndex((g) => g.id == update.id);
