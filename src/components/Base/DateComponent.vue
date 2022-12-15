@@ -1,25 +1,41 @@
 <template>
-
-  <div v-if="basecomponent.canShow(thismodel)" >
-    <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text"
-      style="width: 100%" :readonly="!basecomponent.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
-      @blur="onblurUpdate(thismodel)">
+  <div v-if="basecomponent.canShow(thismodel)">
+    <q-input
+      :ref="'ref' + thismodel.id.toString()"
+      :id="'date' + thismodel.id.toString()"
+      type="text"
+      style="width: 100%"
+      :readonly="!basecomponent.canEdit(thismodel, modus)"
+      v-model="thismodel.strvalue"
+      @blur="onblurUpdate(thismodel)"
+    >
       <template v-slot:append>
-        <q-icon @click="(vis = !vis)" name="menu"></q-icon>
-        <q-date body v-if="vis" v-bind:key="thismodel.id" minimal :locale="myLocale" v-model="isodate"
-          @update:model-value="onPropertyChanged" no-title>
+        <q-icon @click="vis = !vis" name="menu"></q-icon>
+        <q-date
+          body
+          v-if="vis"
+          v-bind:key="thismodel.id"
+          minimal
+          :locale="myLocale"
+          v-model="isodate"
+          @update:model-value="onPropertyChanged"
+          no-title
+        >
           <div class="row items-center justify-end q-gutter-sm">
-            <q-btn label="...schließen" color="primary" flat @click="vis = false" />
+            <q-btn
+              label="...schließen"
+              color="primary"
+              flat
+              @click="vis = false"
+            />
           </div>
         </q-date>
       </template>
     </q-input>
-
   </div>
 </template>
 
 <script lang="ts">
-
 import { IStrDetailValue, IInfo } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
@@ -28,7 +44,6 @@ import {
 import { CrudType } from '../../Services/enums';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
-
 
 export default defineComponent({
   name: 'DateComponent',
@@ -55,14 +70,15 @@ export default defineComponent({
       }
     }
 
-
     const thismodel = reactive({ ...props.model });
 
     const startdate = parseDate(props.model.strvalue)
-      .toISOString().replaceAll("-", "/")
+      .toISOString()
+      .replaceAll('-', '/')
       .substr(0, 10);
     const isodate = parseDate(props.model.strvalue)
-      .toISOString().replaceAll("-", "/")
+      .toISOString()
+      .replaceAll('-', '/')
       .substr(0, 10);
 
     return {
@@ -74,20 +90,24 @@ export default defineComponent({
       vis: ref(false),
       myLocale: {
         /* starting with Sunday */
-        days: 'Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Sonnabend'.split('_'),
+        days: 'Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Sonnabend'.split(
+          '_'
+        ),
         daysShort: 'So_Mo_Di_Mi_Do_Fr_Sa'.split('_'),
-        months: 'Januar_Februar_März_April_May_Juni_Juli_August_September_Oktober_November_Dezember'.split('_'),
-        monthsShort: 'Jan_Feb_Mä_Ap_Mai_Jun_Jul_Aug_Sept_Okt_Nov_Dez'.split('_'),
+        months:
+          'Januar_Februar_März_April_May_Juni_Juli_August_September_Oktober_November_Dezember'.split(
+            '_'
+          ),
+        monthsShort: 'Jan_Feb_Mä_Ap_Mai_Jun_Jul_Aug_Sept_Okt_Nov_Dez'.split(
+          '_'
+        ),
         firstDayOfWeek: 1, // 0-6, 0 - Sunday, 1 Monday, ...
         format24h: true,
-        pluralDay: 'Tage'
-      }
+        pluralDay: 'Tage',
+      },
     };
   },
 
-  watch: {
-
-  },
   /** */
   methods: {
     onPropertyChanged(value: any, reason: any, details: any) {
@@ -113,7 +133,6 @@ export default defineComponent({
       }
     },
 
-
     onblurUpdate(model: IStrDetailValue) {
       try {
         var d = this.parseDate(model.strvalue);
@@ -136,8 +155,6 @@ export default defineComponent({
     computedDateFormatted() {
       return this.formatDate(new Date(this.isodate));
     },
-  }
-
-
-})
+  },
+});
 </script>

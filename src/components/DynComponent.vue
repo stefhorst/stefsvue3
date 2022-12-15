@@ -9,63 +9,104 @@
     <div v-for="field in fields">
       <div class="row">
         <div class="col-2">
-          <q-avatar   class="q-ma-xs" v-if="!modus || modus != 'noedit'">
-            <q-img height="1.2rem" width="1.2rem" :src="basecomponent.loadActionImage()" @click="setcanAction(field)" />
+          <q-avatar class="q-ma-xs" v-if="!modus || modus != 'noedit'">
+            <q-img
+              height="1.2rem"
+              width="1.2rem"
+              :src="basecomponent.loadActionImage()"
+              @click="setcanAction(field)"
+            />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
             </q-tooltip>
           </q-avatar>
         </div>
         <div class="col-10">
-          <component :key="field.id" :is="field.component" :model="field" :modus="modus"
-            :showAction="canAction[field.id]">
+          <component
+            :key="field.id"
+            :is="field.component"
+            :model="field"
+            :modus="modus"
+            :showAction="canAction[field.id]"
+            @onModelChanged="onModelChanged"
+          >
             <!-- @childRefs="addRefs" -->
           </component>
-
         </div>
       </div>
-        <ActionComponent  :medias="medias" v-bind:key="'action' + field.id.toString()"
-            :showAction="canAction[field.id]" :model="field" />
+      <ActionComponent
+        v-bind:key="'action' + field.id.toString()"
+        :showAction="canAction[field.id]"
+        :model="field"
+      />
     </div>
 
-      <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
-        <q-btn v-if="modus && modus.toLowerCase() === 'create'" dense class="bg-green-3 text-blue"
-          :disabled="!canSave()" v-on:click="save()">Speichern</q-btn>
-        <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
-          <q-icon name="add"></q-icon>
-          <q-menu v-if="canField()" transition-show="scale" transition-hide="scale">
+    <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
+      <q-btn
+        v-if="modus && modus.toLowerCase() === 'create'"
+        dense
+        class="bg-green-3 text-blue"
+        :disabled="!canSave()"
+        v-on:click="save()"
+        >Speichern</q-btn
+      >
+      <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
+        <q-icon name="add"></q-icon>
+        <q-menu
+          v-if="canField()"
+          transition-show="scale"
+          transition-hide="scale"
+        >
+          <q-list bordered separator style="width: 100%">
+            <q-item class="text-secondary" clickable v-close-popup>
+              <q-item-section>Schließen</q-item-section>
+            </q-item>
+            <q-separator />
+            <q-item
+              v-ripple
+              v-for="feld in felder"
+              clickable
+              v-close-popup
+              @click="newField(feld)"
+            >
+              <q-item-section>{{ feld }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
 
-            <q-list bordered separator style="width: 100%">
-              <q-item class="text-secondary" clickable v-close-popup>
-                <q-item-section>Schließen</q-item-section>
-              </q-item>
-              <q-separator />
-              <q-item v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
-                <q-item-section>{{ feld }}</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-        </q-btn>
-
-        <q-btn class="cursor-pointer bg-grey-2 text-green-10">
-          {{ selectedkategorie }}
-          <q-menu v-if="canKategorien()" transition-show="scale" transition-hide="scale">
-            <q-list bordered separator style="width: 100%">
-              <q-item class="text-secondary" clickable v-close-popup>
-                <q-item-section>Schließen</q-item-section>
-              </q-item>
-              <q-separator />
-              <q-item :active="active" v-for="kategorie in kategorien" clickable v-close-popup
-                @click="loadbyKategorie(kategorie)">
-                <q-item-section>{{ kategorie }}</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-        </q-btn>
-        <q-space />
-        <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton>
-      </q-bar>
-    </div>
+      <q-btn class="cursor-pointer bg-grey-2 text-green-10">
+        {{ selectedkategorie }}
+        <q-menu
+          v-if="canKategorien()"
+          transition-show="scale"
+          transition-hide="scale"
+        >
+          <q-list bordered separator style="width: 100%">
+            <q-item class="text-secondary" clickable v-close-popup>
+              <q-item-section>Schließen</q-item-section>
+            </q-item>
+            <q-separator />
+            <q-item
+              :active="active"
+              v-for="kategorie in kategorien"
+              clickable
+              v-close-popup
+              @click="loadbyKategorie(kategorie)"
+            >
+              <q-item-section>{{ kategorie }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+      <q-space />
+      <DeleteButton
+        v-if="canDelete()"
+        :functionName="'deletebase'"
+        :model="basemodel"
+      ></DeleteButton>
+    </q-bar>
+  </div>
 </template>
 
 <script lang="ts">
@@ -192,6 +233,14 @@ export default defineComponent({
   },
   computed: {},
   methods: {
+    onModelChanged(data: IStrDetailValue): void {
+      var id = this.fields.findIndex(
+        (i) => (i.id == data.id ) || ( this.modus =='create' && i.base_id == data.base_id && i.fieldname == data.fieldname )
+      );
+      if (id > -1) {
+        this.fields[id] = data;
+      }
+    },
     getcanAction(fld: IStrDetailValue): boolean {
       if (this.canAction[fld.id] == undefined) {
         return true;
@@ -582,6 +631,7 @@ export default defineComponent({
 
   created() {
     globalUpdateDetailService.getMessage().subscribe((update) => {
+      this.onModelChanged(update);
       if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
         dataService.InitbyToken(store.getters.user.token);
         dataService

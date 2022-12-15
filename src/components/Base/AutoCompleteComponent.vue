@@ -2,8 +2,9 @@
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
     <q-select
       filled
+      :label="basecomponent.getLabelText(thismodel)"
       dense
-      color="blue-6"
+      color="blue-6 bg-grey-1"
       v-model="autovalue"
       use-input
       fill-input
@@ -11,15 +12,14 @@
       hide-selected
       :options="options"
       @filter="filterFn"
-      @input-value="setModel"
-      @keyup.enter="setModel(autovalue)"
+      @update:model-value="setModel"
       style="width: 100%"
       emit-value
       map-options
     >
       <template v-slot:no-option>
         <q-item>
-          <q-item-section class="text-grey-2"> Nix </q-item-section>
+          <q-item-section class="text-grey-3"> Nix </q-item-section>
         </q-item>
       </template>
     </q-select>
@@ -75,8 +75,17 @@ export default defineComponent({
       entries,
     };
   },
+  watch: {
+    thismodel: {
+      handler(newValue, oldValue) {
+        this.$emit('onModelChanged', newValue);
+      },
+    },
+  },
+
   methods: {
     filterFn(val: string, update: any, abort: any) {
+      val = val && val.length > 0 ? val.trim() : '';
       val = val || this.autovalue;
       if (!val) return;
       if (val.trimEnd() == '') return;
@@ -88,10 +97,22 @@ export default defineComponent({
     },
 
     setModel(val: any) {
-      this.thismodel.strvalue = val;
+      if (!val) return;
+      if (this.entries.length == 0) return;
+      var fulltext = this.entries.filter((f) => f.search == val)[0];
+
+      this.onUpdate(fulltext);
     },
 
-    onUpdate(model: any) {
+    onUpdate(model: IFullText) {
+      if (model == undefined) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Bitte eine Verknüpfung auswählen..',
+          type: InfoType.warning,
+          error: 'Link unbekannt',
+        });
+        return;
+      }
       if (this.basecomponent.canUpdate(this.thismodel)) {
         if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {

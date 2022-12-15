@@ -1,31 +1,81 @@
 <template>
   <div class="days">
-    <b-card v-bind:key="source.id">
-      <b-card-header v-bind:class="getClass(source)"
+    <q-card v-bind:key="source.id">
+      <q-card-section v-bind:class="getClass(source)"
         >{{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
-      </b-card-header>
+      </q-card-section>
 
-      <v-list-item
-        @click="edit(birth.base_id)"
-        v-for="birth in source.birthdays"
-        v-bind:key="birth.id"
-      >
-        <v-list-item-avatar>
-          <v-img
-            aspect-ratio="1.7"
-            max-width="15"
-            contain
-            left
-            v-if="birth.gif"
-            :lazy-src="birth.gif"
-          ></v-img>
-        </v-list-item-avatar>
+      <q-list>
+        <q-item
+          clickable
+          @click="edit(birth.base_id)"
+          v-for="birth in source.birthdays"
+          v-bind:key="birth.base_id"
+        >
+          <q-item-section avatar>
+            <q-avatar v-if="birth.gif">
+              <q-img
+                aspect-ratio="1.7"
+                max-width="15"
+                contain
+                left
+                :src="birth.gif"
+              ></q-img>
+            </q-avatar>
+          </q-item-section>
+          <q-item-label><span v-html="birth.titel"></span></q-item-label>
+        </q-item>
 
-        <v-list-item-content>
-          <v-list-item-title v-text="birth.titel"></v-list-item-title>
-        </v-list-item-content>
-      </v-list-item>
+        <q-item
+          clickable
+          @click="edit(whatsup.Id)"
+          v-for="whatsup in source.whatsups"
+          v-bind:key="whatsup.Id"
+        >
+          <q-item-section avatar>
+            <q-avatar v-if="whatsup.Gif">
+              <q-img
+                aspect-ratio="1.7"
+                max-width="15"
+                contain
+                left
+                :src="whatsup.Gif"
+              ></q-img>
+            </q-avatar>
+          </q-item-section>
+          <q-item-label v-bind:class="getWhatsupClass(whatsup)"
+            ><span v-html="whatsup.Titel"></span
+          ></q-item-label>
+        </q-item>
 
+        <q-item
+        v-bind:class="getAppointmentClass(apps)"
+          clickable
+          @click="edit(apps.base_id)"
+          v-for="apps in source.appointments"
+          v-bind:key="apps.base_id"
+        >
+          <q-item-section avatar>
+            <q-avatar v-if="apps.gif">
+              <q-img
+                aspect-ratio="1.7"
+                :max-width="getgifappswidth(apps)"
+                contain
+                left
+                :src="apps.gif"
+              ></q-img>
+            </q-avatar>
+          </q-item-section>
+          <q-item-label
+            >
+            <span
+              >{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}</span
+            ></q-item-label
+          >
+        </q-item>
+      </q-list>
+
+      <!--
       <v-list-item
         @click="edit(wh.Id)"
         v-for="wh in source.whatsups"
@@ -71,115 +121,111 @@
             >{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}
           </v-list-item-title>
         </v-list-item-content>
-      </v-list-item>
-    </b-card>
+      </v-list-item> -->
+    </q-card>
   </div>
 </template>
 
 <script lang="ts">
+import { QCard } from 'quasar';
 import router from 'src/router';
-import { Iappointment, IDay, IWhatsup } from '../../Services/Interfaces';
+import { Iappointment, IWhatsup, IDay } from 'src/Services/Interfaces';
+import { defineComponent, ref } from 'vue';
 
+export default defineComponent({
+  name: 'day',
 
+  props: {
+    day: { default: <IDay>{} },
+    index: { default: -1 },
+  },
 
-export default class Day extends Vue {
-  day: string;
-  dayinit: string;
-  ansicht: string;
-  vorzurück: any;
-  ansichttoggle: any;
-  direction: number;
+  setup(props) {
+    //const model = ref(<IStrDetailValue>{});
 
-  constructor() {
-    this.name = 'days';
-
-    this.dayint = '';
-    this.ansicht = '0';
-    this.vorzurück = 2;
-    this.ansichttoggle = 1;
-    this.direction = 0;
-    this.day = new Date().toString();
-  }
-
-  name: string;
-
-  getgifappswidth(wh: Iappointment): number {
-    if (!wh.gif) return 0;
-    return wh.gif.toLowerCase().endsWith('png') ||
-      wh.gif.toLowerCase().endsWith('gif')
-      ? 15
-      : 75;
-  }
-
-  getgifwidth(wh: IWhatsup): number {
-    if (!wh.Gif) return 0;
-    return wh.Gif.toLowerCase().endsWith('png') ||
-      wh.Gif.toLowerCase().endsWith('gif')
-      ? 15
-      : 75;
-  }
-  newTermin(): void {
-    router.push('/dyn/0/create/Termine');
-  }
-
-  goto(day: string, ansicht: string, direction: number): void {
-    router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
-  }
-  go(step: number): void {
-    this.direction = this.direction + step;
-    this.goto(this.day, this.ansichttoggle, this.direction);
-  }
-
-  edit(e: number): void {
-    router.push('/dyn/' + e + '/update/termine');
-  }
-
-  getWhatsupClass(item: IWhatsup) {
-    var thisclass = '   ';
-    if (item.crud == 'update') return 'alert alert-info';
-    return thisclass;
-  }
-
-  getAppointmentClass(item: Iappointment) {
-    var thisclass = '   ';
-    if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
-    if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
-    if (item.crud == 'update') return 'alert alert-info';
-    return thisclass;
-  }
-
-  getClass(item: IDay): string {
-    var thisclass = ' rounded small  ';
-    if (item.istoday) return thisclass + ' alert alert-success';
-    if (item.holiday) return thisclass + ' holiday ';
-    if (item.weekend) return thisclass + ' weekend ';
-
-    return thisclass;
-  }
-
-  created(): void {}
-
-  mounted() {}
-
-   props: {
-  source: IDay | undefined;
-
-  data() {
+    const dayinit = ref('');
+    const ansicht = ref(0);
+    const vorzurück = ref(2);
+    const ansichttoggle = ref(1);
+    const direction = ref(0);
+    const source = ref(props.day);
     return {
-      day: this.dayinit,
-      direction: 0,
+      source,
+      dayinit,
+      ansicht,
+      vorzurück,
+      ansichttoggle,
+      direction,
     };
-  }
-}
+  },
+
+  methods: {
+    getgifappswidth(wh: Iappointment): number {
+      if (!wh.gif) return 0;
+      return wh.gif.toLowerCase().endsWith('png') ||
+        wh.gif.toLowerCase().endsWith('gif')
+        ? 15
+        : 75;
+    },
+
+    getgifwidth(wh: IWhatsup): number {
+      if (!wh.Gif) return 0;
+      return wh.Gif.toLowerCase().endsWith('png') ||
+        wh.Gif.toLowerCase().endsWith('gif')
+        ? 15
+        : 75;
+    },
+    newTermin(): void {
+      router.push('/dyn/0/create/Termine');
+    },
+
+    goto(day: string, ansicht: number, direction: number): void {
+      router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
+    },
+    go(step: number): void {
+      this.direction = this.direction + step;
+      this.goto(this.day, this.ansichttoggle, this.direction);
+    },
+
+    edit(e: number): void {
+      router.push('/dyn/' + e + '/update/termine');
+    },
+
+    getWhatsupClass(item: IWhatsup) {
+      var thisclass = '   ';
+      if (item.crud == 'update') return 'alert alert-info';
+      return thisclass;
+    },
+
+    getAppointmentClass(item: Iappointment) {
+      var thisclass = '   ';
+      if (item.ergebnis == 'schlecht') return 'bg-red-3';
+      if (item.ergebnis == 'abgesagt') return 'bg-warning';
+      if (item.ergebnis == 'verschoben') return 'bg-amber-3';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
+      if (item.crud == 'update') return 'alert alert-info';
+      return thisclass;
+    },
+
+    getClass(item: IDay): string {
+      var thisclass = ' rounded small  ';
+      if (item.istoday) return thisclass + 'bg-green-2';
+      if (item.holiday) return thisclass + ' holiday ';
+      if (item.weekend) return thisclass + ' weekend ';
+
+      return thisclass;
+    },
+  },
+});
 </script>
 
 <style scoped>
 .holiday {
-  background: rgb(243, 216, 158);
+  background: rgb(211, 240, 187);
 }
 
 .weekend {
-  background: rgb(213, 220, 235);
+  background: rgb(216, 222, 230);
 }
 
 .tile {

@@ -12,12 +12,14 @@
     >
       <template v-slot:append>
         <q-select
-          style="width: 5rem"
+          use-input
+          @filter="filterFn"
+          style="width: 10rem"
           closable
           v-if="CanEmailSelect(thismodel)"
           append-to-body
           v-model="selectedemail"
-          :options="emails"
+          :options="options"
           dense
           attach
           chips
@@ -26,7 +28,12 @@
           @update:model-value="changeEmail"
           label="Emails"
           single
-        ></q-select>
+          map-options
+        >
+          <template v-slot:selected>
+            {{ selectedemail.name }}
+          </template>
+        </q-select>
       </template>
     </q-input>
   </div>
@@ -62,17 +69,30 @@ export default defineComponent({
     }
     const thismodel = reactive({ ...props.model });
     const emails = ref();
+    const options = ref(new Array<IEmail>());
     return {
       thismodel,
       basecomponent,
-      selectedemail: ref(''),
+      selectedemail: ref(<IEmail>{}),
       loginViewModel,
       emails,
+      options,
     };
   },
+
   methods: {
+    filterFn(val: any, update: any, abort: any) {
+      update(() => {
+        const needle = val.toString().toLowerCase();
+        this.options = this.emails.filter(
+          (v: IEmail) => v.name.toString().toLowerCase().indexOf(needle) > -1
+        );
+      });
+    },
+
     changeEmail(e: any): void {
       this.thismodel.strvalue = e.email;
+      this.onUpdate(this.thismodel);
     },
 
     CanEmailEdit(model: IStrDetailValue): boolean {
@@ -117,6 +137,7 @@ export default defineComponent({
         this.loginViewModel.GetUser().then((user) => {
           this.loginViewModel.getEmails(user.token).then((e) => {
             this.emails = e;
+            this.options = [...this.emails];
           });
         });
       }
@@ -126,7 +147,6 @@ export default defineComponent({
       if (this.basecomponent.canUpdate(model)) {
         model.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
-        this.selectedemail = model.strvalue;
       }
     },
   },
@@ -136,6 +156,7 @@ export default defineComponent({
       this.loginViewModel.GetUser().then((user) => {
         this.loginViewModel.getEmails(user.token).then((e) => {
           this.emails = e;
+          this.options = [...this.emails];
         });
       });
     } catch (e) {

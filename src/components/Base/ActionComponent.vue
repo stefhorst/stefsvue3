@@ -15,13 +15,13 @@
     class="q-mb-xl"
   >
     <transition appear enter="fadein" leave="fadeout">
-      <q-bar  style="width: 100%" class="bg-amber-1 q-ml-md" variant="outline" id="securecontrl">
-        <q-btn
-          class="q-pa-xs"
-
-          @click="showthisAction = false"
-          variant="light"
-        >
+      <q-bar
+        style="width: 100%"
+        class="bg-amber-1 q-ml-md"
+        variant="outline"
+        id="securecontrl"
+      >
+        <q-btn class="q-pa-xs" @click="showthisAction = false" variant="light">
           <q-icon name="close"></q-icon>
         </q-btn>
 
@@ -46,7 +46,7 @@
               >
               </q-input>
               <div class="col-6">
-                <q-btn class="q-ml-md"  @click="decrypt()" variant="warning"
+                <q-btn class="q-ml-md" @click="decrypt()" variant="warning"
                   >Entschlüsseln</q-btn
                 >
               </div>
@@ -63,8 +63,6 @@
           >
 
           <q-btn
-
-
             v-if="isInnerLink()"
             @click="gotoInnerLink()"
             color="green-4"
@@ -74,8 +72,7 @@
           >
 
           <q-btn
-
-          class="q-ml-md"
+            class="q-ml-md"
             v-if="isValidEmail()"
             @click="gotoEmailLink()"
             color="green-4"
@@ -84,8 +81,7 @@
           >
 
           <q-btn
-
-          class="q-ml-md"
+            class="q-ml-md"
             v-if="urllink && urllink.name"
             @click="gotoUrllink()"
             color="blue-3"
@@ -94,8 +90,7 @@
           >
 
           <q-btn
-
-          class="q-ml-md"
+            class="q-ml-md"
             v-if="canGroesser()"
             @click="groesser()"
             color="blue-4"
@@ -297,7 +292,7 @@ export default defineComponent({
   components: { DeleteButton, ConfirmActionButton },
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    //    const thismedias = reactive({ ...props.medias }) as IMedia[];
+    const medias = ref(new Array<IMedia>());
     const thismodel = reactive({ ...props.model });
 
     const showthisAction = ref(false);
@@ -326,12 +321,12 @@ export default defineComponent({
       files,
       loeschen,
       basecomponent,
+      medias,
     };
   },
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
-    medias: { default: new Array<IMedia>() },
   },
   methods: {
     getPicture(item: IMedia): string {
@@ -729,6 +724,20 @@ export default defineComponent({
             error: ex,
           });
         });
+    } else {
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/GetMedias/' + this.model.base_id;
+      dataService.get<IMedia[]>(url).then(
+        (g) => {
+          this.medias = g;
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bilder und Videos laden ging nicht...',
+            error: e,
+          });
+        }
+      );
     }
   },
 

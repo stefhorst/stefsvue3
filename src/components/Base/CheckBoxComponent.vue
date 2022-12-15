@@ -6,25 +6,31 @@
         (!thismodel.listvalues || thismodel.listvalues.length == 0)
       "
     >
-      <q-checkbox
-        size="sm"
-        :label="basecomponent.getLabelText(thismodel)"
-        :id="'check' + thismodel.id"
-        v-model="checked"
-        @update:model-value="onCheckboxChange"
-      ></q-checkbox>
+      <div class="bg-grey-1 q-pa-sm rounded-borders">
+        <span>{{ basecomponent.getLabelText(thismodel) }}</span>
+        <q-checkbox
+          size="sm"
+          :label="basecomponent.getLabelText(thismodel)"
+          :id="'check' + thismodel.id"
+          v-model="checked"
+          @update:model-value="onCheckboxChange"
+        ></q-checkbox>
+      </div>
     </div>
     <div v-else>
-      <q-option-group
-        dense
-        size="sm"
-        :label="basecomponent.getLabelText(thismodel)"
-        v-model="thismodel.strvalue"
-        @update:model-value="onOptionChange"
-        :options="getList(thismodel)"
-        color="primary"
-        inline
-      />
+      <div class="bg-grey-1 q-pa-sm rounded-borders">
+        <span>{{ basecomponent.getLabelText(thismodel) }}</span>
+        <q-option-group
+          dense
+          size="sm"
+          :label="basecomponent.getLabelText(thismodel)"
+          v-model="thismodel.strvalue"
+          @update:model-value="onOptionChange"
+          :options="getList(thismodel)"
+          color="primary"
+          inline
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -63,6 +69,14 @@ export default defineComponent({
       checked,
     };
   },
+  watch: {
+    thismodel: {
+      handler(newValue, oldValue) {
+        this.$emit('onModelChanged', newValue);
+      },
+    },
+  },
+
   methods: {
     getList(field: IStrDetailValue): any[] {
       if (field.valuetyp.toLowerCase() == 'checkbox') {

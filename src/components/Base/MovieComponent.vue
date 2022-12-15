@@ -1,14 +1,26 @@
 <template>
-  <div class="row" style="height: 10rem" >
-  <q-carousel v-if="getMedias().length >1" style="height: 20rem"  animated  v-model="currentmovie" >
-    <q-carousel-slide :name="item.name" v-for="item in getMedias()" :key="item.link">
-
-       <q-video class="absolute-full" :src="item.link" />
-    </q-carousel-slide>
-  </q-carousel>
-  <q-video class="fit" style="height: 15rem" v-if="getMedias().length == 1"  :src="getMedias()[0].link" />
-
-</div>
+  <div class="row" style="height: 10rem">
+    <q-carousel
+      v-if="getMedias().length > 1"
+      style="height: 20rem"
+      animated
+      v-model="currentmovie"
+    >
+      <q-carousel-slide
+        :name="item.name"
+        v-for="item in getMedias()"
+        :key="item.link"
+      >
+        <q-video class="absolute-full" :src="item.link" />
+      </q-carousel-slide>
+    </q-carousel>
+    <q-video
+      class="fit"
+      style="height: 15rem"
+      v-if="getMedias().length == 1"
+      :src="getMedias()[0].link"
+    />
+  </div>
 </template>
 
 <script lang="ts">
@@ -50,6 +62,7 @@ export default defineComponent({
       medias,
     };
   },
+
   mounted() {
     this.load();
   },
@@ -89,7 +102,9 @@ export default defineComponent({
 
     getMedias(): IMedia[] {
       if (!this.medias) return [];
-      var medias = this.medias.filter((t) => t.typ && t.typ.toLowerCase() == 'movie');
+      var medias = this.medias.filter(
+        (t) => t.typ && t.typ.toLowerCase() == 'movie'
+      );
       return medias;
     },
 

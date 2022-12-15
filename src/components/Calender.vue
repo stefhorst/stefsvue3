@@ -2,28 +2,32 @@
 
 <template>
   <div class="days">
-    <v-container fluid>
-      <h3 style="text-align: center">{{ title }}</h3>
+    <div class="q-qa-xs">
+      <Titel :title="title" style="text-align: center"></Titel>
 
-      <v-row no-gutters>
-        <v-col>
-          <v-btn-toggle
-            class="float-left"
-            v-model="vorzurück"
-            color="deep-purple accent-3"
-            group
-            dense
-          >
-            <v-btn @click="go(-1)">
-              <img height="40px" async src="../assets/zurueck.png" />
-            </v-btn>
-            <v-btn @click="go(1)" class="lg">
-              <img height="40px" async src="../assets/vor.png" />
-            </v-btn>
-          </v-btn-toggle>
-        </v-col>
+      <div class="row" no-gutters>
+        <div class="col-10">
+          <div class="row" no-gutters>
+            <q-item>
+              <q-img
+                @click="go(-1)"
+                height="40px"
+                width="40px"
+                :src="getImage('../assets/zurueck.png')"
+              />
+            </q-item>
+            <q-item>
+              <q-img
+                @click="go(1)"
+                height="40px"
+                width="40px"
+                :src="getImage('../assets/vor.png')"
+              />
+            </q-item>
+          </div>
+        </div>
 
-        <v-col>
+        <div class="col">
           <q-btn
             class="float-right sm"
             color="green-4"
@@ -32,232 +36,230 @@
             @click="newTermin()"
             >Neu</q-btn
           >
-        </v-col>
-      </v-row>
-      <v-row>
-        <v-col>
-          <v-btn-toggle
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <q-btn-group
             v-model="ansichttoggle"
             class="float-left"
-            color="deep-green accent-3"
-            group
+            color="text-green-1"
+            inline
             dense
           >
-            <v-btn value="0" @click="goto(day, 0, 0)">Tag</v-btn>
-            <v-btn value="1" @click="goto(day, 1, 0)">Woche</v-btn>
-            <v-btn value="2" @click="goto(day, 2, 0)">Monat</v-btn>
-            <v-btn value="3" @click="goto(day, 3, 0)">Jahr</v-btn>
-          </v-btn-toggle>
-        </v-col>
-      </v-row>
+            <q-btn
+              :color="ansichttoggle == 0 ? 'secondary' : 'primary'"
+              value="0"
+              @click="goto(dayinit, 0, 0)"
+              >Tag</q-btn
+            >
+            <q-btn
+              :color="ansichttoggle == 1 ? 'secondary' : 'primary'"
+              value="1"
+              @click="goto(dayinit, 1, 0)"
+              >Woche</q-btn
+            >
+            <q-btn
+              :color="ansichttoggle == 2 ? 'secondary' : 'primary'"
+              value="2"
+              @click="goto(dayinit, 2, 0)"
+              >Monat</q-btn
+            >
+            <q-btn
+              :color="ansichttoggle == 3 ? 'secondary' : 'primary'"
+              value="3"
+              @click="goto(dayinit, 3, 0)"
+              >Jahr</q-btn
+            >
+          </q-btn-group>
+        </div>
+      </div>
 
-      <virtual-list
+      <q-virtual-scroll
         style="height: 1060px; overflow-y: auto"
-        :data-key="'id'"
-        :keeps="GetCountItem()"
-        :data-sources="Days"
-        :data-component="daycomponent"
+        :key="'id'"
+        :items="Days"
       >
-        <!-- <b-card  v-bind:key="item.date"  v-for="item in Days "   >
-        <b-card-header
-          v-bind:class="getClass(item)"
-        >{{item.strdate + (item.holiday ? ' ' + item.holiday : '' ) }}</b-card-header>
-
-        <v-list-item
-          @click="edit(birth.base_id)"
-          v-for="birth in item.birthdays"
-          v-bind:key="birth.id"
-        >
-          <v-list-item-avatar>
-            <v-img aspect-ratio="1.7" max-width="15" contain left v-if="birth.gif" :src="birth.gif"></v-img>
-          </v-list-item-avatar>
-
-          <v-list-item-content>
-            <v-list-item-title v-text="birth.titel"></v-list-item-title>
-          </v-list-item-content>
-        </v-list-item>
-
-        <v-list-item @click="edit(wh.Id)" v-for="wh in item.whatsups" v-bind:key="wh.Id">
-          <v-list-item-avatar>
-            <v-img
-              aspect-ratio="1.7"
-              :max-width="getgifwidth(wh)"
-              contain
-              left
-              v-if="wh.Gif"
-              :src="wh.Gif"
-            ></v-img>
-          </v-list-item-avatar>
-
-          <v-list-item-content >
-            <v-list-item-title v-bind:class="getWhatsupClass(wh)"  v-text="wh.Titel"></v-list-item-title>
-          </v-list-item-content>
-        </v-list-item>
-
-        <v-list-item
-          @click="edit(apps.base_id)"
-          v-for="apps in item.appointments"
-          v-bind:key="apps.id"
-        >
-          <v-list-item-avatar>
-            <v-img
-              aspect-ratio="1.7"
-              :max-width="getgifappswidth(apps)"
-              contain
-              left
-              v-if="apps.gif"
-              :src="apps.gif"
-            ></v-img>
-          </v-list-item-avatar>
-
-          <v-list-item-content  >
-            <v-list-item-title v-bind:class="getAppointmentClass(apps)" >{{apps.titel}} {{apps.zeit}} {{apps.ort}}</v-list-item-title>
-          </v-list-item-content>
-        </v-list-item>
-      </b-card> -->
-      </virtual-list>
-    </v-container>
+        <template v-slot="{ item, index }">
+          <Day :day="item" :index="index"></Day>
+        </template>
+      </q-virtual-scroll>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-
-import {
-  IInfo,
-  IDay,
-  IWhatsup,
-  Iappointment,
-  IStrDetailValue,
-} from '../../Services/Interfaces';
-import store from '../store';
 import {
   globalInfoService,
-  globalReceiveDetailsService,
   globalWhatsUpService,
   globalAppointmentService,
 } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
 import router from '../router';
-import { InfoType } from '../Service/enums';
 
-import Day from './Day.vue';
+import { defineComponent, ref, reactive } from 'vue';
+import store from 'src/store/store';
+import { InfoType } from 'src/Services/enums';
+import {
+  IStrDetailValue,
+  IDay,
+  Iappointment,
+  IWhatsup,
+  IInfo,
+} from 'src/Services/Interfaces';
+import Titel from 'src/components/Titel.vue';
+import Day from 'src/components//Day.vue';
 
-  ({ components: { 'virtual-list': VirtualList, Day } })
-export default class Calender extends Vue {
-  title: strin;
-    day: string;
-  dayinit: string;
-  ansicht: string;
-  vorzurück: any;
-  ansichttoggle: any;
-  direction: number;
-  private _model: IStrDetailValue;
+export default defineComponent({
+  name: 'Calender',
+  components: { Titel, Day },
 
+  setup() {
+    //const model = ref(<IStrDetailValue>{});
+    var d = new Date();
 
-  constructor() {
+    const startcalendar =
+      d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 
-    this.name = 'days';
-    this.model = <IStrDetailValue>{};
+    const title = ref('Kalender');
+    const dayinit = ref(startcalendar);
+    const ansicht = ref(0);
+    const vorzurück = ref(2);
+    const ansichttoggle = ref(1);
+    const direction = ref(0);
+    const modelintern = ref(<IStrDetailValue>{});
+    const Days = ref(new Array<IDay>());
+    return {
+      title,
+      dayinit,
+      ansicht,
+      vorzurück,
+      ansichttoggle,
+      direction,
+      modelintern,
+      Days,
+    };
+  },
 
-    this.Days = new Array<IDay>();
+  computed: {
+    model: {
+      get(): any {
+        return this.modelintern;
+      },
+      set(value: IStrDetailValue) {
+        this.modelintern = value;
+      },
+    },
+  },
 
-    this.title = '';
-    this.dayinit = '';
-    this.ansicht = '0';
-    this.vorzurück = 2;
-    this.ansichttoggle = 1;
-    this.direction = 0;
-    this.day = new Date().toString();
-    this._model = <IStrDetailValue>{};
-  }
+  methods: {
+    getImage(g: string): any {
+      return new URL(g, import.meta.url).href;
+    },
+    getgifappswidth(wh: Iappointment): number {
+      if (!wh.gif) return 0;
+      return wh.gif.toLowerCase().endsWith('png') ||
+        wh.gif.toLowerCase().endsWith('gif')
+        ? 15
+        : 75;
+    },
 
-  name: string;
-  get model() {
-    return this._model;
-  }
+    getgifwidth(wh: IWhatsup): number {
+      if (!wh.Gif) return 0;
+      return wh.Gif.toLowerCase().endsWith('png') ||
+        wh.Gif.toLowerCase().endsWith('gif')
+        ? 15
+        : 75;
+    },
+    newTermin(): void {
+      router.push('/dyn/0/create/Termine');
+    },
 
-  set model(value: IStrDetailValue) {
-    this._model = value;
-  }
+    goto(day: string, ansicht: number, direction: number): void {
+      router.push('/days/' + day + '/' + ansicht + '/' + direction);
+    },
+    go(step: number): void {
+      this.direction = this.direction + step;
+      this.goto(this.dayinit, this.ansichttoggle, this.direction);
+    },
 
-  get Days(): IDay[] {
-    return st ore.getters.days;
-  }
+    edit(e: number): void {
+      router.push('/dyn/' + e + '/update/termine');
+    },
 
-  set Days(days: IDay[]) {
-    store.commit('days', days);
-  }
+    getWhatsupClass(item: IWhatsup) {
+      var thisclass = '   ';
+      if (item.crud == 'update') return 'alert alert-info';
+      return thisclass;
+    },
 
-  getgifappswidth(wh: Iappointment): number {
-    if (!wh.gif) return 0;
-    return wh.gif.toLowerCase().endsWith('png') ||
-      wh.gif.toLowerCase().endsWith('gif')
-      ? 15
-      : 75;
-  }
+    getAppointmentClass(item: Iappointment) {
+      var thisclass = '   ';
+      if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
+      if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
+      if (item.crud == 'update') return 'alert alert-info';
+      return thisclass;
+    },
 
-  getgifwidth(wh: IWhatsup): number {
-    if (!wh.Gif) return 0;
-    return wh.Gif.toLowerCase().endsWith('png') ||
-      wh.Gif.toLowerCase().endsWith('gif')
-      ? 15
-      : 75;
-  }
-  newTermin(): void {
-    router.push('/dyn/0/create/Termine');
-  }
+    getClass(item: IDay): string {
+      var thisclass = ' rounded small  ';
+      if (item.istoday) return thisclass + ' alert alert-success';
+      if (item.holiday) return thisclass + ' holiday ';
+      if (item.weekend) return thisclass + ' weekend ';
 
-  goto(day: string, ansicht: string, direction: number): void {
-    router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
-  }
-  go(step: number): void {
-    this.direction = this.direction + step;
-    this.goto(this.day, this.ansichttoggle, this.direction);
-  }
+      return thisclass;
+    },
 
-  edit(e: number): void {
-    router.push('/dyn/' + e + '/update/termine');
-  }
-
-  getWhatsupClass(item: IWhatsup) {
-    var thisclass = '   ';
-    if (item.crud == 'update') return 'alert alert-info';
-    return thisclass;
-  }
-
-  getAppointmentClass(item: Iappointment) {
-    var thisclass = '   ';
-    if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
-    if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
-    if (item.crud == 'update') return 'alert alert-info';
-    return thisclass;
-  }
-
-  getClass(item: IDay): string {
-    var thisclass = ' rounded small  ';
-    if (item.istoday) return thisclass + ' alert alert-success';
-    if (item.holiday) return thisclass + ' holiday ';
-    if (item.weekend) return thisclass + ' weekend ';
-
-    return thisclass;
-  }
-
-  GetCountItem(): number {
-    if (this.ansichttoggle) {
-      switch (this.ansichttoggle) {
-        case 0:
-          return 1;
-        case 1:
-          return 7;
-        case 2:
-          return 31;
-        case 3:
-          return 366;
+    load(day: string, ansicht: number, direction: number) {
+      if (Number(ansicht) > 1) {
+        globalInfoService.sendMessage(<IInfo>{
+          type: InfoType.loading,
+        });
       }
-    }
 
-    return 30;
-  }
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/GetKalender/' + day + '/' + ansicht + '/' + direction;
+      dataService.InitbyToken(store.getters.user.token);
+      this.Days = [];
+
+      dataService.get<IDay[]>(url).then(
+        (g) => {
+          globalInfoService.sendMessage(<IInfo>{
+            type: InfoType.finished,
+          });
+
+          this.Days = g;
+          this.direction = direction;
+          this.ansichttoggle = ansicht;
+          /*  this.$route.params.day = day;
+          this.$route.params.ansicht = ansicht.toString(); */
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Getting details for days',
+            error: e,
+          });
+        }
+      );
+    },
+
+    GetCountItem(): number {
+      if (this.ansichttoggle) {
+        switch (this.ansichttoggle) {
+          case 0:
+            return 1;
+          case 1:
+            return 7;
+          case 2:
+            return 31;
+          case 3:
+            return 366;
+        }
+      }
+
+      return 30;
+    },
+  },
 
   created(): void {
     globalWhatsUpService.getMessage().subscribe((ws) => {
@@ -310,11 +312,9 @@ export default class Calender extends Vue {
 
           if (index > -1) {
             if (w.crud == 'delete') {
-              //day.appointments.splice(index, 1);
-              Vue.delete(day.appointments, index);
+              day.appointments.splice(index, 1);
             } else {
-              //day.appointments[index] = w;
-              Vue.set(day.appointments, index, w);
+              day.appointments[index] = w;
             }
             // console.debug("update " + JSON.stringify(w) );
           } else {
@@ -330,55 +330,26 @@ export default class Calender extends Vue {
         });
       }
     });
-  }
+  },
+
+  beforeRouteUpdate(to, from, next) {
+    this.dayinit = to.params.day.toString();
+    this.ansicht = Number(to.params.ansicht);
+    var direction = Number(to.params.direction);
+
+    this.load(this.dayinit, this.ansicht, direction);
+
+    next();
+  },
 
   mounted() {
-    this.dayinit = this.$route.params.day;
-    this.ansicht = this.$route.params.ansicht;
+    this.dayinit = this.$route.params.day.toString();
+    this.ansicht = Number(this.$route.params.ansicht);
     var direction = Number(this.$route.params.direction);
 
     this.load(this.dayinit, this.ansicht, direction);
-  }
-
-  data() {
-    return {
-      day: this.dayinit,
-      direction: 0,
-      daycomponent: Day,
-    };
-  }
-
-  load(day: string, ansicht: string, direction: number) {
-    if (Number(ansicht) > 1) {
-      globalInfoService.sendMessage(<IInfo>{
-        type: InfoType.loading,
-      });
-    }
-
-    dataService.InitbyToken(store.getters.user.token);
-    var url = 'Service/GetKalender/' + day + '/' + ansicht + '/' + direction;
-    dataService.InitbyToken(store.getters.user.token);
-    dataService.get<IDay[]>(url).then(
-      (g) => {
-        globalInfoService.sendMessage(<IInfo>{
-          type: InfoType.finished,
-        });
-
-        this.Days = g;
-        this.direction = direction;
-        this.ansichttoggle = ansicht;
-        this.$route.params.day = day;
-        this.$route.params.ansicht = ansicht;
-      },
-      (e) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Getting details for days',
-          error: e,
-        });
-      }
-    );
-  }
-}
+  },
+});
 </script>
 
 <style scoped>

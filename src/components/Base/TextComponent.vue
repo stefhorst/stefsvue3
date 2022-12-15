@@ -4,17 +4,37 @@
 
 <template>
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
-    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
+    <span
+      v-if="modus == undefined || modus == 'noedit'"
+      v-html="thismodel.strvalue"
+    >
     </span>
-    <q-input v-else size="50" style="width: 100%" @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue" :id="thismodel.id">
+    <q-input
+      v-else
+      size="50"
+      style="width: 100%"
+      @change="onUpdate(thismodel)"
+      :label="basecomponent.getLabelText(thismodel)"
+      class="inputfield"
+      v-model="thismodel.strvalue"
+      :id="thismodel.id"
+    >
       <template v-slot:append>
-        <q-expansion-item v-if="basecomponent.canShowMemo(thismodel)" expand-separator icon="down" v-model="isopen">
+        <q-expansion-item
+          v-if="basecomponent.canShowMemo(thismodel)"
+          expand-separator
+          icon="down"
+          v-model="isopen"
+        >
         </q-expansion-item>
       </template>
     </q-input>
     <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
-      <MemoComponent v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
+      <MemoComponent
+        v-if="isopen"
+        :showLabel="false"
+        :model="thismodel"
+      ></MemoComponent>
     </div>
   </div>
 </template>
@@ -41,15 +61,16 @@ export default defineComponent({
     if (basecomponent == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
     return {
       thismodel,
       basecomponent,
       isopen: ref(false),
     };
   },
+
   methods: {
-    onScroll(position : any) {
+    onScroll(position: any) {
       console.debug(position);
     },
     hasFocus(model: IStrDetailValue): boolean {

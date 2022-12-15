@@ -2,24 +2,47 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-btn
+          flat
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="toggleLeftDrawer"
+        />
         <q-toolbar-title> Stefs </q-toolbar-title>
         <q-space />
-        <q-select class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input input-debounce="0"
-          :options="options" clearable @keyup.enter="searchEnter($event)" stack-label emit-value
-          option-disable="inaktiv ... " @filter="filterFn">
+        <q-select
+          class="bg-grey-1"
+          label="Sprungbrett"
+          filled
+          v-model="model"
+          use-input
+          input-debounce="0"
+          :options="options"
+          clearable
+          @keyup.enter="searchEnter($event)"
+          stack-label
+          emit-value
+          option-disable="inaktiv ... "
+          @filter="filterFn"
+        >
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
+                <q-img
+                  :src="getImage(scope.opt.gif)"
+                  style="height: 40px; max-width: 30px"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
+                <q-item-label caption
+                  >{{ scope.opt.description }} &ensp;{{
                     scope.opt.typnames && scope.opt.typnames.length > 0
                       ? scope.opt.typnames[0]
                       : ''
-                }}</q-item-label>
+                  }}</q-item-label
+                >
               </q-item-section>
             </q-item>
           </template>
@@ -35,37 +58,73 @@
           </template>
         </q-select>
 
-        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'" size="sm"
-          class=“q-btn–fab-mini” icon="keyboard_arrow_down" label-position="left" direction="down">
-
-          <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
-            :icon="loggedin ? 'check' : 'login'" label-position="left"
-            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
-          <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
-            label="Service" label-position="left" />
-          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out "
-            label-position="left" />
+        <q-fab
+          glossy
+          external-label
+          vertical-actions-align="left"
+          :color="loggedin ? 'info' : 'warning'"
+          size="sm"
+          class="“q-btn–fab-mini”"
+          icon="keyboard_arrow_down"
+          label-position="left"
+          direction="down"
+        >
+          <q-fab-action
+            external-label
+            :color="loggedin ? 'info' : 'warning'"
+            @click="link('/login')"
+            :icon="loggedin ? 'check' : 'login'"
+            label-position="left"
+            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'"
+          />
+          <q-fab-action
+            v-if="loggedin"
+            external-label
+            color="secondary"
+            @click="link('/service')"
+            icon="settings"
+            label="Service"
+            label-position="left"
+          />
+          <q-fab-action
+            v-if="loggedin"
+            external-label
+            color="warning"
+            @click="logout"
+            icon="logout"
+            label="Log out "
+            label-position="left"
+          />
         </q-fab>
-
-
       </q-toolbar>
       <Intro></Intro>
       <q-tabs>
         <q-route-tab to="/" label="Was ist los" />
-        <q-route-tab to="/chat" label="Chating" />
-        <q-route-tab to="/calendar" label="Kalender" />
+        <q-route-tab to="/chat" label="Chatting" />
+        <q-route-tab :to="startcalendar" label="Kalender" />
       </q-tabs>
     </q-header>
 
     <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
+        <q-item-label
+          class="text-center text-black"
+          header
+          @click="toggleLeftDrawer"
+        >
           <q-item-section style="align-content: center">
             <q-img width="6rem" :src="stefsIcon" />
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
-          <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
+          <q-btn
+            no-caps
+            class="full-width"
+            color="blue-8"
+            outline
+            @click="gotoLink(item)"
+            rounded
+          >
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -73,7 +132,7 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view  />
+      <router-view />
     </q-page-container>
   </q-layout>
 </template>
@@ -124,8 +183,16 @@ export default defineComponent({
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const model = reactive(<IFullText>{});
     const naventries = ref(new Array<INav>());
+    var d = new Date();
 
-
+    const startcalendar =
+      '/days/' +
+      d.getFullYear() +
+      '-' +
+      (d.getMonth() + 1) +
+      '-' +
+      d.getDate() +
+      '/1/0';
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
@@ -148,6 +215,7 @@ export default defineComponent({
       picture,
       typen,
       isLoading: false,
+      startcalendar,
 
       searchInput: undefined,
       timeoutId: undefined,
@@ -206,9 +274,9 @@ export default defineComponent({
     this.loginViewModel.GetUser().then((user) => {
       this.user = user;
       if (this.naventries.length == 0) {
-        this.loginViewModel.createNaventries(user).then(navs => {
+        this.loginViewModel.createNaventries(user).then((navs) => {
           this.naventries = navs;
-        })
+        });
       }
       dataService.InitbyToken(user.token);
       dataService
@@ -279,7 +347,6 @@ export default defineComponent({
   },
 
   methods: {
-
     filterFn(val: any, update: any, abort: any) {
       if (val == '') {
         update(() => {
@@ -338,9 +405,9 @@ export default defineComponent({
         ) {
           router.push(
             '/srch/*/' +
-            searchItem.typnames.join(';') +
-            '/' +
-            searchItem.searchtype
+              searchItem.typnames.join(';') +
+              '/' +
+              searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -357,9 +424,9 @@ export default defineComponent({
           if (searchItem.base_id && searchItem.base_id > 0) {
             router.push(
               '/dyn/' +
-              searchItem.base_id +
-              '/update/' +
-              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+                searchItem.base_id +
+                '/update/' +
+                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
             router.push('/srch/' + str + '/all/0');

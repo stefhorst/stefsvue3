@@ -1,8 +1,7 @@
 <template>
-
   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
     sel
-  <!--   <q-select
+    <!--   <q-select
       style="width: 5rem"
       closable
       append-to-body
@@ -22,11 +21,7 @@
 </template>
 
 <script lang="ts">
-import {
-  IStrDetailValue,
-  IFullText,
-  IInfo,
-} from '../../Services/Interfaces';
+import { IStrDetailValue, IFullText, IInfo } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService,
@@ -68,6 +63,7 @@ export default defineComponent({
       isactivated: ref(false),
     };
   },
+
   methods: {
     onUpdate(model: any) {
       if (this.basecomponent.canUpdate(this.thismodel)) {
@@ -130,6 +126,6 @@ export default defineComponent({
     mounted() {
       this.isactivated = true;
     },
-  }
+  },
 });
 </script>

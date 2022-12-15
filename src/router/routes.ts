@@ -27,6 +27,10 @@ const routes: RouteRecordRaw[] = [
         path: '/srch/:srchtext/:typ/:searchtype',
         name: 'linksrch',
         component: () => import('components/SrcResultComponent.vue'),
+      }, {
+        path: '/days/:day/:ansicht/:direction',
+        name: 'days',
+        component: () => import('components/Calender.vue'),
       }
     ],
   },
@@ -51,6 +55,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Gallery.vue'),
   },
 
+
   /*
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
@@ -62,11 +67,6 @@ const routes: RouteRecordRaw[] = [
 
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
 
-  {
-    path: '/days/:day/:ansicht/:direction',
-    name: 'days',
-    component: () => import('components/Calender.vue'),
-  }
 
 
   {

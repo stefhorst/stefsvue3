@@ -14,7 +14,6 @@
       <template v-slot:append>
         <q-btn
           v-if="thismodel.memovalue && modus != 'noedit'"
-
           @click="memomodus = !memomodus"
         >
           <q-icon color="green" name="arrow_circle_down"></q-icon>
@@ -23,7 +22,6 @@
           class="q-ml-md"
           v-if="thismodel.memovalue"
           @click="goto(thismodel.memovalue)"
-
         >
           <q-icon color="secondary" name="forward"></q-icon>
         </q-btn>
