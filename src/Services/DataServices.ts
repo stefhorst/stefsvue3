@@ -10,6 +10,7 @@ import {
   LogLevel,
 } from '@microsoft/signalr';
 import { inject } from 'vue';
+import { InfoType } from './enums';
 
 export interface IDataServices {
   InitUser(): Promise<any>;
@@ -54,6 +55,15 @@ export default class DataServices extends BaseService implements IDataServices {
   psw = '';
 
   InitbyToken(token: string): void {
+    if (token == undefined)
+    {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Token unbekannt...',
+        error: "Anmelden nicht möglich",
+        type: InfoType.debug
+      });
+
+    }
     this.headers = new Headers();
     this.headers = new Headers();
     this.headers.append('Access-Control-Allow-Origin', '*');

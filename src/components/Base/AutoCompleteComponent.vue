@@ -4,7 +4,7 @@
       filled
       dense
       color="blue-6"
-      v-model="thismodel.strvalue"
+      v-model="autovalue"
       use-input
       fill-input
       input-debounce="0"
@@ -12,6 +12,7 @@
       :options="options"
       @filter="filterFn"
       @input-value="setModel"
+      @keyup.enter="setModel(autovalue)"
       style="width: 100%"
       emit-value
       map-options
@@ -41,6 +42,7 @@ import { InfoType, CrudType } from '../../Services/enums';
 import { dataService } from '../../Services/DataServices';
 import { defineComponent, inject, ref, reactive } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
+import store from 'src/store/store';
 
 export default defineComponent({
   name: 'AutoCompleteComponent',
@@ -52,19 +54,17 @@ export default defineComponent({
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
 
-    const user = ref(<IUser>{});
     const isactivated = ref(false);
 
     const canAction = ref(false);
 
     const thismodel = reactive({ ...props.model });
-    const autovalue = ref({ ...props.model });
+    const autovalue = ref(props.model.strvalue);
     const isLoading = ref(false);
     const options = ref(new Array<string>());
     const entries = ref(new Array<IFullText>());
 
     return {
-      user,
       isactivated,
       canAction,
       thismodel,
@@ -76,12 +76,14 @@ export default defineComponent({
     };
   },
   methods: {
-    filterFn(val: any, update: any, abort: any) {
+    filterFn(val: string, update: any, abort: any) {
+      val = val || this.autovalue;
+      if (!val) return;
+      if (val.trimEnd() == '') return;
+
       this.strsearch(val);
       update(() => {
-        if (this.entries) {
-          this.options = [...this.entries.map((f) => f.keyword)];
-        }
+        console.debug('update');
       });
     },
 
@@ -124,9 +126,11 @@ export default defineComponent({
       if (
         this.options != undefined &&
         value &&
-        this.options.filter((t) => t.startsWith(value.toLowerCase())).length > 0
-      )
+        this.options.filter((t) => t && t.startsWith(value.toLowerCase()))
+          .length > 0
+      ) {
         return;
+      }
 
       // Items have already been requested
       if (this.isLoading) return;
@@ -134,14 +138,14 @@ export default defineComponent({
       this.isLoading = true;
       var url = 'Service/GetAutoCompleteValues';
 
-      dataService.InitbyToken(this.user.token);
+      dataService.InitbyToken(store.getters.user?.token);
 
       this.thismodel.filter = !value ? '' : value;
       dataService
         .post<IStrDetailValue, IFullText[]>(url, this.thismodel)
         .then((res) => {
           this.entries = res;
-          this.options = [...this.entries.map((f) => f.keyword)];
+          this.options = [...this.entries.map((f) => f.search)];
           this.isLoading = false;
         })
         .catch((err) => {

@@ -1,33 +1,14 @@
 <template>
-  <div v-if="basecomponent.canShow(thismodel)">
-    <b-form-group
-      :id="'labeltext' + thismodel.id.toString()"
-      label-cols-sm="2"
-      label-cols-lg="2"
-      :label="getLabelText(thismodel)"
-      style="color: darkblue"
-      :label-for="'text' + thismodel.id.toString()"
-      .hover
-      :title="thismodel.tooltip"
-    >
-      <b-input-group>
-        <b-input-group-prepend v-if="basecomponent.showAction(thismodel)">
-          <q-btn
-            size="sm"
-            @click="canAction = !canAction"
-            variant="transparent"
-          >
-            <b-img-lazy :src="basecomponent.loadActionImage()"></b-img-lazy>
-          </q-btn>
-        </b-input-group-prepend>
-        <b-form-input
+  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+
+        <q-input
           :id="'text' + thismodel.id.toString()"
           type="text"
           class="font-weight-bold pt-0 center"
-          plaintext
+          readonly
           v-model="thismodel.relations.length"
-        ></b-form-input>
-        <b-input-group-append>
+        >
+        <template v-slot:append>
           <q-btn
             class="float-right sm"
             v-if="hasPictures()"
@@ -55,13 +36,15 @@
             v-b-toggle="'collapsrel-' + thismodel.id.toString()"
             >&vArr;</q-btn
           >
-        </b-input-group-append>
-      </b-input-group>
-    </b-form-group>
+        </template>
+
+      </q-input>
+
+
     <ActionComponent :showAction="canAction" :model="thismodel" />
     <div>
       <b-collapse aria-expanded :id="'collapsrel-' + thismodel.id.toString()">
-        <v-container fluid>
+        <div class="q-qa-xs">
           <b-form-group
             :id="'labeltext2' + thismodel.id.toString()"
             label-cols-sm="2"
@@ -95,7 +78,7 @@
               </v-btn>
             </b-input-group>
           </b-form-group>
-        </v-container>
+        </div>
       </b-collapse>
     </div>
   </div>
