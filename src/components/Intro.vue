@@ -1,5 +1,8 @@
 <template>
   <div class="q-pa-md row  q-gutter-sm" v-if="viewmodel && viewmodel.msg">
+    <q-expansion-item class="full-width" dense
+          v-model="expand"
+        >
     <q-card dense class="bg-amber-1 text-dark full-width" transition-show="fade" transition-hide="jump-up">
       <q-card-section dense >
         <div class="text-h7">
@@ -22,6 +25,7 @@
             {{ viewmodel.error.url }}</q-banner>
       </q-card-section>
     </q-card>
+    </q-expansion-item>
   </div>
   <div v-if="loading">
     <q-spinner class="absolute-center" color="white" size="2em" :thickness="4">loading</q-spinner>
@@ -42,6 +46,7 @@ export default defineComponent({
         console.debug(JSON.stringify(i));
         return;
       }
+      this.expand = true;
       this.viewmodel = i;
       this.loading = i.type == InfoType.loading ? true : false;
       if (i.type && i.type === InfoType.warning) {
@@ -63,6 +68,7 @@ export default defineComponent({
       loading,
       viewmodel,
       warnclass,
+      expand: ref(true)
     };
   },
 });
