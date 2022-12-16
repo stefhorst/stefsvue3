@@ -44,7 +44,6 @@
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
-        
         class="bg-green-3 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"
@@ -235,7 +234,9 @@ export default defineComponent({
   methods: {
     onModelChanged(data: IStrDetailValue): void {
       var id = this.fields.findIndex(
-        (i) => (i.id == data.id ) || ( this.modus =='create' && i.base_id == data.base_id && i.fieldname == data.fieldname )
+        (i) =>
+          (Number(data.id) > 0 && Number(i.id) > 0 && i.id == data.id) ||
+          (i.base_id == data.base_id && i.fieldname == data.fieldname)
       );
       if (id > -1) {
         this.fields[id] = data;
@@ -508,21 +509,18 @@ export default defineComponent({
             this.baseid = g[0].base_id;
             this.load('');
           } else {
-            this.fields.forEach((f) => {
-              if (
-                g.filter(
-                  (t) =>
-                    t.fieldname == f.fieldname && t.error && t.error.length > 0
-                ).length > 0
-              ) {
-                f.error = g.filter(
-                  (t) => t.fieldname == f.fieldname && t.error != undefined
-                )[0].error;
+            g.forEach((f) => {
+              if (f.error) {
                 globalInfoService.sendMessage(<IInfo>(<unknown>{
                   msg: 'Speicherproblem',
                   type: InfoType.warning,
-                  error: 'Leider ein Fehler ....' + f.error,
+                  error:
+                    'Leider ein Server-Fehler .... bei ' +
+                    f.fieldname +
+                    ' --> ' +
+                    f.error,
                 }));
+                return;
               }
             });
           }

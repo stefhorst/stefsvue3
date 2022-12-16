@@ -76,6 +76,7 @@ export default defineComponent({
     },
 
     onUpdate(model: IStrDetailValue, option: string) {
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(model)) {
         this.thismodel.strvalue = option;
         this.thismodel.crud = CrudType.updatestrvalue;

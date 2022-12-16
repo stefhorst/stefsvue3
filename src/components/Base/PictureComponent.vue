@@ -150,6 +150,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(model)) {
         {
           globalUpdateDetailService.sendMessage(model);

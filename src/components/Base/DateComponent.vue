@@ -149,6 +149,7 @@ export default defineComponent({
     },
 
     onUpdate(model: IStrDetailValue) {
+      this.$emit('onModelChanged', model);
       model.crud = CrudType.updatestrvalue;
       globalUpdateDetailService.sendMessage(model);
     },

@@ -1,33 +1,51 @@
-
-
- <!-- eslint-disable @typescript-eslint/no-unused-vars -->
+<!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-xs">
     <Titel :title="'Chat'"></Titel>
     <div class="row">
       <div class="col">
-        <q-btn class="float-right" pill @click="newWhatsup()">{{ !canNew ? "Neu" : "Zurück" }}</q-btn>
+        <q-btn class="float-right" pill @click="newWhatsup()">{{
+          !canNew ? 'Neu' : 'Zurück'
+        }}</q-btn>
       </div>
     </div>
+    <q-list bordered separator>
+      <q-slide-item v-for="item in viewmodel" :key="item.Id">
+        <template v-slot:left>
+          <q-icon name="done" />
+        </template>
+        <q-item
+          clickable
+          v-bind:class="whatsupClass(item)"
+          @click="edit(item.Id)"
+        >
+          <q-item-section avatar>
+            <q-avatar>
+              <img async :src="getImage(item)" draggable="false" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label><span v-html="item.Titel"></span></q-item-label>
+            <q-item-label caption>{{ item.FromName }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-slide-item>
+    </q-list>
 
-    <!-- <div>
-  <Message
-  id="newmessage"
-  :showMessage="canNew"
-  :model="blankWhatsup"
-  :label="'Message'"
-  ></Message>
-  </div> -->
-
+    <div>
+      <Message
+        id="newmessage"
+        :showMessage="canNew"
+        :model="blankWhatsup"
+        :label="'Message'"
+      ></Message>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import {
-  IWhatsup,
-  IInfo,
-} from '../Services/Interfaces';
+import { IWhatsup, IInfo } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import {
@@ -43,44 +61,39 @@ import router from 'src/router';
 import { useQuasar } from 'quasar';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Titel from 'src/components/Titel.vue';
+import Message from 'src/components/Message.vue';
 
 export default defineComponent({
   name: 'Chatting',
-  components: { Titel },
-  created() {
-
-    globalUserService.getMessage().subscribe((user) => {
-      //  console.debug("user" + JSON.stringify(user));
-      this.blankWhatsup.To = user.email;
-      globalInfoService.sendMessage(<IInfo>{
-        msg: '',
-        error: null,
-        type: InfoType.loading,
-      });
-      if (user.token) {
-        dataService.InitbyToken(user.token);
-        dataService
-          .get<IWhatsup[]>('Service/GetWhatsupsObjects')
-          .then((d) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: '',
-              error: null,
-              type: InfoType.finished,
-            });
-            this.viewmodel = d;
-            store.dispatch('whatsups', d);
-          })
-          .catch((ex) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Es gibt einen whatsup Fehler',
-              error: ex,
-            });
-          });
-      }
+  components: { Titel, Message },
+  mounted() {
+    var user = store.getters.user;
+    //  console.debug("user" + JSON.stringify(user));
+    this.blankWhatsup.To = user.email;
+    globalInfoService.sendMessage(<IInfo>{
+      msg: '',
+      error: null,
+      type: InfoType.loading,
     });
-
-
-
+    if (user.token) {
+      dataService.InitbyToken(user.token);
+      dataService
+        .get<IWhatsup[]>('Service/GetChatObjects')
+        .then((d) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: '',
+            error: null,
+            type: InfoType.finished,
+          });
+          this.viewmodel = d;
+        })
+        .catch((ex) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Es gibt einen whatsup Fehler',
+            error: ex,
+          });
+        });
+    }
   },
 
   setup() {
@@ -88,29 +101,25 @@ export default defineComponent({
 
     const today = new Date();
     const blankWhatsup = ref(<IWhatsup>{});
-
+    const viewmodel = ref(new Array<IWhatsup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
-
 
     return {
       today,
       blankWhatsup,
       loginViewModel,
       canNew: ref(false),
-      viewmodel: ref([])
+
+      viewmodel,
     };
   },
-
-
 
   methods: {
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
-
-
 
     whatsupClass(item: any): string {
       if (!item) return '';
@@ -129,7 +138,6 @@ export default defineComponent({
       );
     },
 
-
     /**Kann eine Message geschrieben ider beantworet werden */
     canMessage(item: IWhatsup): boolean {
       return (
@@ -140,15 +148,12 @@ export default defineComponent({
       );
     },
 
-
     goto(item: any): void {
       var url = item.Url;
       if (url) {
         window.open(url, '_v', 'noreferrer');
       }
     },
-
-
 
     canAntwort(item: IWhatsup): boolean {
       if (item == undefined) return false;
@@ -157,9 +162,6 @@ export default defineComponent({
       if (item.Typ && item.Typ.toLowerCase() == 'termine') return false;
       return item.crud != 'delete';
     },
-
-
-
 
     edit(baseid: number): void {
       router.push('/dyn/' + baseid + '/update/record');
@@ -171,10 +173,6 @@ export default defineComponent({
       // router.push('/dyn/' + baseid + '/update/record');
     },
 
-
-
-
-
     textwrapStyle(): string {
       return 'word-break: break-word;';
     },
@@ -184,5 +182,3 @@ export default defineComponent({
   },
 });
 </script>
-
-

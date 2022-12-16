@@ -33,6 +33,7 @@ export default defineComponent({
 
   methods: {
     onUpdate(model: any) {
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(model)) {
         {
           model.crud = CrudType.updatestrvalue;

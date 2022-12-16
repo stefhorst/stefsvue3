@@ -105,6 +105,7 @@ export default defineComponent({
     },
 
     onUpdate(model: IFullText) {
+
       if (model == undefined) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Bitte eine Verknüpfung auswählen..',
@@ -113,6 +114,7 @@ export default defineComponent({
         });
         return;
       }
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(this.thismodel)) {
         if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {

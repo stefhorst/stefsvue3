@@ -79,6 +79,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(model)) {
         this.thismodel.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(this.thismodel);

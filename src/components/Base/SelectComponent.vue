@@ -66,6 +66,7 @@ export default defineComponent({
 
   methods: {
     onUpdate(model: any) {
+      this.$emit('onModelChanged', model);
       if (this.basecomponent.canUpdate(this.thismodel)) {
         if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {
