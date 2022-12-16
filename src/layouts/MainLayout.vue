@@ -63,7 +63,7 @@
           external-label
           vertical-actions-align="left"
           :color="loggedin ? 'info' : 'warning'"
-          size="sm"
+
           class="“q-btn–fab-mini”"
           icon="keyboard_arrow_down"
           label-position="left"

@@ -286,7 +286,7 @@ export default defineComponent({
 
     newItem(): void {
       if (!this.canNeu()) return;
-      router.push('/dyn/' + -1 + '/create/' + this.selectedtypen[0]);
+      router.push('/dyn/0/create/' + this.selectedtypen[0]);
     },
 
     canNeu(): boolean {

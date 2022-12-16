@@ -1,35 +1,15 @@
 <template>
   <div v-if="basecomponent.canShow(thismodel)">
     <div
-      v-if="
-        thismodel.valuetyp.toLowerCase() === 'checkbox' &&
-        (!thismodel.listvalues || thismodel.listvalues.length == 0)
-      "
-    >
-      <div class="bg-grey-1 q-pa-sm rounded-borders">
-        <span>{{ basecomponent.getLabelText(thismodel) }}</span>
-        <q-checkbox
-          size="sm"
-          :label="basecomponent.getLabelText(thismodel)"
-          :id="'check' + thismodel.id"
-          v-model="checked"
-          @update:model-value="onCheckboxChange"
-        ></q-checkbox>
-      </div>
+      v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && (!thismodel.listvalues || thismodel.listvalues.length == 0)">
+      <q-checkbox :label="basecomponent.getLabelText(thismodel)" :id="'check' + thismodel.id" v-model="checked"
+        @update:model-value="onCheckboxChange"></q-checkbox>
     </div>
     <div v-else>
-      <div class="bg-grey-1 q-pa-sm rounded-borders">
-        <span>{{ basecomponent.getLabelText(thismodel) }}</span>
-        <q-option-group
-          dense
-          size="sm"
-          :label="basecomponent.getLabelText(thismodel)"
-          v-model="thismodel.strvalue"
-          @update:model-value="onOptionChange"
-          :options="getList(thismodel)"
-          color="primary"
-          inline
-        />
+      <div class="bg-grey-1  rounded-borders">
+        <span class="">{{ basecomponent.getLabelText(thismodel) }}</span>
+        <q-option-group  v-model="thismodel.strvalue" @update:model-value="onOptionChange"
+          :options="getList(thismodel)" color="primary" inline />
       </div>
     </div>
   </div>

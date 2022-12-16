@@ -7,6 +7,7 @@
       style="width: 100%"
       :readonly="!basecomponent.canEdit(thismodel, modus)"
       v-model="thismodel.strvalue"
+      :label="basecomponent.getLabelText(thismodel)"
       @blur="onblurUpdate(thismodel)"
     >
       <template v-slot:append>

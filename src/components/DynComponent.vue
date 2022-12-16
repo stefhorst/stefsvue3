@@ -44,7 +44,7 @@
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
-        dense
+        
         class="bg-green-3 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"

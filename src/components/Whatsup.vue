@@ -436,13 +436,13 @@ export default defineComponent({
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
-    onLeft({ details  }) {
+    onLeft({ details }) {
       var t = details;
       var ts = t();
     },
 
-    onRight({ details: any }) {
-      this.transitionEnd(details, 1);
+    onRight({ details }) {
+      this.transitionEnd(details , 1);
     },
 
     formatDateToTime(date: Date): string {
@@ -536,7 +536,7 @@ export default defineComponent({
       }
     },
 
-    transitionEnd(event, item): void {
+    transitionEnd(event: any, item: any): void {
       var side = event.side == 'right' ? 2 : 0;
       try {
         if (

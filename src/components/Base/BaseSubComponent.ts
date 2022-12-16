@@ -2,17 +2,9 @@ import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 
 export default class BaseSubComponent {
-
-
-
-  constructor() {
-    // this.$emit('childRefs', this.$refs);
-  }
-
   loadActionImage(): any {
     try {
       return new URL('../../assets/gifs/advance.png', import.meta.url).href;
-      //  return require('../../assets/gifs/advance.png');
     } catch (e) {
       return '';
     }
@@ -51,9 +43,6 @@ export default class BaseSubComponent {
 
     return true;
   }
-
-  // @Prop()
-  //models: IStrDetailValue[];
 
   canUpdate(field: IStrDetailValue): boolean {
     if (field == undefined || field.crud == undefined) {
@@ -98,10 +87,10 @@ export default class BaseSubComponent {
     )
       return false;
     if (field.typname.toLowerCase() == 'whatsup') return false;
-    return this.canEdit(field,'update');
+    return this.canEdit(field, 'update');
   }
 
-  canEdit(field: IStrDetailValue, modus : string): boolean {
+  canEdit(field: IStrDetailValue, modus: string): boolean {
     if (modus == 'noedit') return false;
     if (field == undefined) return false;
     if (field.crud == undefined) return false;
