@@ -404,7 +404,7 @@ export interface IKursPrediction {
 
 export type ITopNew = IWhatsup
 
-export interface IWhatsup {
+export interface IStrValueIWhatsup {
   Date: any;
   Id: number;
   To: string;

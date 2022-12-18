@@ -11,23 +11,22 @@
       </div>
     </div>
     <q-list bordered separator>
-      <q-slide-item v-for="item in viewmodel" :key="item.Id">
+      <q-slide-item v-for="item in viewmodel" :key="item.id">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
         <q-item
           clickable
           v-bind:class="whatsupClass(item)"
-          @click="edit(item.Id)"
+          @click="edit(item.id)"
         >
           <q-item-section avatar>
             <q-avatar>
-              <img async :src="getImage(item)" draggable="false" />
+              <img async :src="item.gif" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label><span v-html="item.Titel"></span></q-item-label>
-            <q-item-label caption>{{ item.FromName }}</q-item-label>
+            <q-item-label><span v-html="item.strvalue"></span></q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
@@ -45,7 +44,7 @@
 </template>
 
 <script lang="ts">
-import { IWhatsup, IInfo } from '../Services/Interfaces';
+import { IWhatsup, IInfo, IStrValue } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import {
@@ -78,7 +77,9 @@ export default defineComponent({
     if (user.token) {
       dataService.InitbyToken(user.token);
       dataService
-        .get<IWhatsup[]>('Service/GetChatObjects')
+        .get<IStrValue[]>(
+          'Service/GetChatGroups?email=' + store.getters.user.email + '&read=0'
+        )
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
             msg: '',
@@ -101,7 +102,7 @@ export default defineComponent({
 
     const today = new Date();
     const blankWhatsup = ref(<IWhatsup>{});
-    const viewmodel = ref(new Array<IWhatsup>());
+    const viewmodel = ref(new Array<IStrValue>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -118,7 +119,9 @@ export default defineComponent({
 
   methods: {
     getImage(item: IWhatsup): string {
-      return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
+      return item.Bild && item.Bild.length > 0
+        ? item.Bild
+        : item.Gif || item.gif;
     },
 
     whatsupClass(item: any): string {
