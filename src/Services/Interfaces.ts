@@ -1,15 +1,14 @@
 import { InfoType, KursType, SearchType } from './enums';
 
-export interface IStefsLinkModel
-    {
-        Email :string;
-        Token : string;
-        ServerUrl :string;
-    }
+export interface IStefsLinkModel {
+  Email: string;
+  Token: string;
+  ServerUrl: string;
+}
 
 export enum EntwicklungsType {
   Kurs = 0,
-  Ki = 1
+  Ki = 1,
 }
 
 export interface IEntwicklung {
@@ -35,7 +34,6 @@ export interface IKurs {
   Liste: number[];
   KBV: number[];
   KCV: number[];
-
 }
 
 export interface IFullTextBase {
@@ -52,7 +50,6 @@ export interface IFullText extends IFullTextBase {
   gif: any;
 }
 
-
 export interface IUrlLink {
   href: string;
   typ: string;
@@ -60,12 +57,10 @@ export interface IUrlLink {
   name: string;
 }
 
-
 export interface ICryptData {
   id: number;
   encryptedtext: string;
 }
-
 
 export interface ISelectItem {
   id: any;
@@ -77,7 +72,6 @@ export interface IMediaConvert {
   typ: string;
 
   base_id: number;
-
 }
 
 export interface IMediaDynamic extends IMedia {
@@ -90,11 +84,8 @@ export interface IMedia {
   typ: string;
 }
 
-
 export interface IAppControl {
-
-  searchmenuenabled: boolean
-
+  searchmenuenabled: boolean;
 }
 
 export interface Ibirthday {
@@ -109,9 +100,9 @@ export interface Iappointment {
   strdate: string;
   date: any;
   titel: string;
-  base_id: number,
+  base_id: number;
   gif: string;
-  picture: string,
+  picture: string;
   zeit: string;
   bis?: Date;
   ort: string;
@@ -120,7 +111,6 @@ export interface Iappointment {
 }
 
 export interface IDay {
-
   id: any; // pseudo
 
   date: Date;
@@ -157,12 +147,9 @@ export interface IDay {
   zeit: string;
 
   base_id: number;
-
-
 }
 
 export interface IFeed {
-
   subject: string;
   summary: string;
   publishDate: Date;
@@ -187,7 +174,6 @@ export interface IPicture {
   titel: string;
 }
 
-
 export interface IStrDetailValue extends IStrValue {
   component: string;
   // /filter too search
@@ -200,16 +186,14 @@ export interface IStrDetailValue extends IStrValue {
   pagesection: number;
   gif: string;
   relations: IRelationBaseValue[];
-
 }
 
 export interface IRelation {
-
   baseid: number;
   iscomplete: boolean;
   name: string;
   typname: string;
-  email: string,
+  email: string;
 }
 
 export interface IRelationBaseValue {
@@ -224,12 +208,9 @@ export interface IRelationBaseValue {
   child_base_identifier: string;
 
   gif: string;
-
 }
 
-
 export interface IUrllink {
-
   href: string;
 
   typ: string;
@@ -239,10 +220,7 @@ export interface IUrllink {
   name: string;
 
   showconveniencebuttons: boolean;
-
-
 }
-
 
 export interface IParentValue {
   base_id: number;
@@ -250,11 +228,9 @@ export interface IParentValue {
   value_id: number;
 
   base_identifier: string;
-
 }
 
 export interface IStrValue {
-
   token: string;
 
   base_id: number;
@@ -295,7 +271,6 @@ export interface IStrValue {
   html: string;
 }
 
-
 export interface INav {
   base_id: number;
   title: string;
@@ -306,7 +281,6 @@ export interface INav {
 export interface IToken {
   token: string;
 }
-
 
 export interface IReportOutput extends IOutput {
   array: any[];
@@ -319,6 +293,13 @@ export interface IOutput {
   error: string;
 }
 
+export interface IChatGroup {
+  base_id: number;
+  text: string;
+  name: string;
+  gif: string;
+}
+
 export interface IEmail {
   name: string;
   email: string;
@@ -327,7 +308,6 @@ export interface IEmail {
   base_id: number;
 }
 
-
 export interface ISrchValue {
   strvalue: string;
   typenames: string[];
@@ -335,20 +315,16 @@ export interface ISrchValue {
   smallerthanbaseid?: number;
 
   searchtype: SearchType;
-
 }
-
 
 export interface IBaseObjectResult extends IBaseResult {
   result: string;
 }
 
-
 export interface IBaseResult {
   error: string;
   message: string;
 }
-
 
 export interface IResult {
   base_id: number;
@@ -357,7 +333,6 @@ export interface IResult {
 export interface IEncrypt {
   base_id: number;
   key: string;
-
 }
 
 export interface IUser {
@@ -366,16 +341,14 @@ export interface IUser {
   email: string;
   name: string;
   allowdeleting: boolean;
-  datascheme: string,
+  datascheme: string;
   base_id_einstellungen: number;
-
 }
 
 export class ErrorReponse {
-  constructor () {
-  }
+  constructor() {}
   public status: any;
-  public statusText: any
+  public statusText: any;
 }
 
 export interface IUpdateValueModel {
@@ -391,7 +364,6 @@ export interface IInfo {
   link: string;
 }
 
-
 export interface ISendWhatsup {
   oldWhatsup: IWhatsup;
   newWhatsup: IWhatsup;
@@ -402,9 +374,9 @@ export interface IKursPrediction {
   ISIN: string;
 }
 
-export type ITopNew = IWhatsup
+export type ITopNew = IWhatsup;
 
-export interface IStrValueIWhatsup {
+export interface IWhatsup {
   Date: any;
   Id: number;
   To: string;

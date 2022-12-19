@@ -3,48 +3,60 @@
 <template>
   <div class="q-pa-xs">
     <Titel :title="'Chat'"></Titel>
-    <div class="row">
-      <div class="col">
-        <q-btn class="float-right" pill @click="newWhatsup()">{{
-          !canNew ? 'Neu' : 'Zurück'
-        }}</q-btn>
+    <div>
+      <Message id="newmessage" :showMessage="canNew" :model="blankWhatsup" :label="'Message'"></Message>
+      <div class="row">
+        <div class="col">
+          <q-btn class="float-right" pill @click="newWhatsup()">{{
+              !canNew ? 'Neu' : 'Zurück'
+          }}</q-btn>
+        </div>
       </div>
     </div>
-    <q-list bordered separator>
-      <q-slide-item v-for="item in viewmodel" :key="item.id">
+    <q-splitter v-model="splitter">
+
+      <template v-slot:before>
+        <q-tabs v-model="selectedTab" vertical>
+          <q-tab v-for="tab in viewmodel" :key="tab.name" :label="tab.name" :name="tab.name" />
+        </q-tabs>
+      </template>
+      <template v-slot:after>
+        <q-tab-panels keep-alive v-model="selectedTab" animated swipeable vertical transition-prev="jump-up"
+          transition-next="jump-up">
+          <q-tab-panel v-for="tab in viewmodel" :key="tab.name" :name="tab.name">
+            {{ tab.name }}
+          </q-tab-panel>
+        </q-tab-panels>
+      </template>
+
+    </q-splitter>
+
+
+    <!--     <q-list bordered separator>
+      <q-slide-item v-for="item in viewmodel" :key="item.base_id">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
-        <q-item
-          clickable
-          v-bind:class="whatsupClass(item)"
-          @click="edit(item.id)"
-        >
+        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.base_id)">
           <q-item-section avatar>
             <q-avatar>
               <img async :src="item.gif" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label><span v-html="item.strvalue"></span></q-item-label>
+            <q-item-label><span v-html="item.name"></span></q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
-    </q-list>
+    </q-list> -->
 
-    <div>
-      <Message
-        id="newmessage"
-        :showMessage="canNew"
-        :model="blankWhatsup"
-        :label="'Message'"
-      ></Message>
-    </div>
+
   </div>
 </template>
 
 <script lang="ts">
-import { IWhatsup, IInfo, IStrValue } from '../Services/Interfaces';
+
+import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import {
@@ -67,7 +79,6 @@ export default defineComponent({
   components: { Titel, Message },
   mounted() {
     var user = store.getters.user;
-    //  console.debug("user" + JSON.stringify(user));
     this.blankWhatsup.To = user.email;
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
@@ -77,7 +88,7 @@ export default defineComponent({
     if (user.token) {
       dataService.InitbyToken(user.token);
       dataService
-        .get<IStrValue[]>(
+        .get<IChatGroup[]>(
           'Service/GetChatGroups?email=' + store.getters.user.email + '&read=0'
         )
         .then((d) => {
@@ -102,7 +113,7 @@ export default defineComponent({
 
     const today = new Date();
     const blankWhatsup = ref(<IWhatsup>{});
-    const viewmodel = ref(new Array<IStrValue>());
+    const viewmodel = ref(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -113,7 +124,7 @@ export default defineComponent({
       loginViewModel,
       canNew: ref(false),
 
-      viewmodel,
+      viewmodel, selectedTab: ref(null), splitter: ref(20)
     };
   },
 
@@ -121,7 +132,7 @@ export default defineComponent({
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0
         ? item.Bild
-        : item.Gif || item.gif;
+        : item.Gif;
     },
 
     whatsupClass(item: any): string {
