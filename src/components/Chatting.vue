@@ -4,58 +4,44 @@
   <div class="q-pa-xs">
     <Titel :title="'Chat'"></Titel>
     <div>
-      <Message id="newmessage" :showMessage="canNew" :model="blankWhatsup" :label="'Message'"></Message>
+      <Message
+        id="newmessage"
+        :showMessage="canNew"
+        :model="blankWhatsup"
+        :label="'Message'"
+      ></Message>
       <div class="row">
         <div class="col">
           <q-btn class="float-right" pill @click="newWhatsup()">{{
-              !canNew ? 'Neu' : 'Zurück'
+            !canNew ? 'Neu' : 'Zurück'
           }}</q-btn>
         </div>
       </div>
     </div>
-    <q-splitter v-model="splitter">
 
-      <template v-slot:before>
-        <q-tabs v-model="selectedTab" vertical>
-          <q-tab v-for="tab in viewmodel" :key="tab.name" :label="tab.name" :name="tab.name" />
-        </q-tabs>
-      </template>
-      <template v-slot:after>
-        <q-tab-panels keep-alive v-model="selectedTab" animated swipeable vertical transition-prev="jump-up"
-          transition-next="jump-up">
-          <q-tab-panel v-for="tab in viewmodel" :key="tab.name" :name="tab.name">
-            {{ tab.name }}
-          </q-tab-panel>
-        </q-tab-panels>
-      </template>
-
-    </q-splitter>
-
-
-    <!--     <q-list bordered separator>
-      <q-slide-item v-for="item in viewmodel" :key="item.base_id">
-        <template v-slot:left>
-          <q-icon name="done" />
-        </template>
-        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.base_id)">
-          <q-item-section avatar>
-            <q-avatar>
-              <img async :src="item.gif" draggable="false" />
-            </q-avatar>
-          </q-item-section>
-          <q-item-section>
-            <q-item-label><span v-html="item.name"></span></q-item-label>
-          </q-item-section>
-        </q-item>
-      </q-slide-item>
-    </q-list> -->
-
-
+    <q-list style="justify-content: initial">
+      <q-item
+        clickable
+        :key="tab.base_id"
+        v-for="tab in viewmodel"
+        v-bind:class="whatsupClass(tab)"
+        @click="load(tab)"
+      >
+        <q-item-section avatar>
+          <q-avatar>
+            <img async :src="tab.gif" draggable="false" />
+          </q-avatar>
+        </q-item-section>
+        <q-item-section>
+          <q-item-label>{{ tab.name }}</q-item-label>
+          <q-item-label caption><span v-html="tab.text"></span></q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list>
   </div>
 </template>
 
 <script lang="ts">
-
 import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -64,7 +50,7 @@ import {
   globalInfoService,
 } from '../Services/GlobalService';
 
-import { defineComponent, inject, ref } from 'vue';
+import { defineComponent, inject, reactive, ref } from 'vue';
 import { InfoType } from '../Services/enums';
 
 import store from 'src/store/store';
@@ -123,16 +109,30 @@ export default defineComponent({
       blankWhatsup,
       loginViewModel,
       canNew: ref(false),
+      details: ref(new Array<IWhatsup>()),
 
-      viewmodel, selectedTab: ref(null), splitter: ref(20)
+      viewmodel,
+      selectedTab: ref(null),
+      splitter: ref(20),
+      answer: ref(<any>{}),
     };
   },
 
+  computed: {
+    thisanswer() {
+      return this.answer;
+    },
+  },
   methods: {
+    setAnswer(i) {
+      if (this.answer) {
+        this.answer = null;
+      } else {
+        this.answer = i;
+      }
+    },
     getImage(item: IWhatsup): string {
-      return item.Bild && item.Bild.length > 0
-        ? item.Bild
-        : item.Gif;
+      return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
 
     whatsupClass(item: any): string {
@@ -158,7 +158,9 @@ export default defineComponent({
         item.crud != 'create' &&
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||
-          item.Typ.toLowerCase() == 'mail')
+          item.Typ.toLowerCase() == 'mail') &&
+        this.thisanswer &&
+        this.thisanswer.Id == item.Id
       );
     },
 
@@ -176,7 +178,9 @@ export default defineComponent({
       if (item.Typ && item.Typ.toLowerCase() == 'termine') return false;
       return item.crud != 'delete';
     },
-
+    load(item: IChatGroup) {
+      router.push({ path: '/chatting/list/', query: { email: item.text } });
+    },
     edit(baseid: number): void {
       router.push('/dyn/' + baseid + '/update/record');
 

@@ -105,7 +105,7 @@ export default defineComponent({
       fieldname: 'To',
       typname: 'Whatsup',
       crud: 'create',
-      strvalue: '',
+      strvalue: props.model.From,
       inputtype: 'email',
       valuetyp: 'string',
     });
