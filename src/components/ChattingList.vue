@@ -3,6 +3,7 @@
 <template>
   <div class="q-pa-xs">
     <Titel :title="'Chat - Liste'"></Titel>
+
     <div>
       <Message
         id="newmessage"
@@ -18,58 +19,53 @@
         </div>
       </div>
     </div>
+    <div class="row">
+      <div class="col-6 text-left">
+        <span> {{ fromWhatsUp.FromName }}</span>
+      </div>
+      <div class="col-6">&ensp;</div>
+    </div>
 
-    <q-list bordered separator>
-      <q-slide-item v-for="item in details" :key="item.Id">
-        <Message
-          v-if="canMessage(item)"
-          :id="'antwort' + item.Id.toString()"
-          :showMessage="true"
-          :model="thisanswer"
-          :label="'Antwort'"
-        ></Message>
-        <template v-slot:left>
-          <q-icon name="done" />
-        </template>
+    <Message
+      :simple="true"
+      id="newmessage"
+      :showMessage="true"
+      v-bind:model="thisanswer"
+      @onSent="onSent"
+      :toemail="toemail"
+      :label="'Message'"
+    ></Message>
 
-        <q-item clickable v-bind:class="whatsupClass(item)">
-          <q-item-section avatar>
-            <q-avatar>
-              <img async :src="item.Gif" draggable="false" />
-            </q-avatar>
-          </q-item-section>
-          <q-item-section>
-            <q-item-label><span v-html="item.Titel"></span></q-item-label>
+    <q-list>
+      <q-card
+        v-for="item in details"
+        :key="item.Id"
+        rounded
+        dense
+        clickable
+        v-bind:class="chattClass(item)"
+        @click="edit(item.Id)"
+      >
+        <q-card-section>
+          <div class="row">
+            <div class="col-10 rounded-borders" v-html="item.Titel"></div>
+            <q-btn
+              v-if="canExpand(item)"
+              class="gt-xs float-right col"
+              size="12px"
+              flat
+              dense
+              round
+              icon="expand"
+              @click="setExpand(item)"
+            />
+          </div>
 
-            <q-item-label v-if="expand == item.Id"
-              ><span v-html="item.Text"></span
-            ></q-item-label>
-          </q-item-section>
-          <q-item-section top side>
-            <div class="text-blue-8 q-gutter-xs">
-              <q-btn
-                class="gt-xs"
-                size="12px"
-                flat
-                dense
-                round
-                icon="send"
-                @click="setAnswer(item)"
-              />
-
-              <q-btn
-                class="gt-xs"
-                size="12px"
-                flat
-                dense
-                round
-                icon="expand"
-                @click="setExpand(item)"
-              />
-            </div>
-          </q-item-section>
-        </q-item>
-      </q-slide-item>
+          <div class="row" v-if="expand && expand == item.Id && item.Text">
+            <div class="col-10" v-html="item.Text"></div>
+          </div>
+        </q-card-section>
+      </q-card>
     </q-list>
   </div>
 </template>
@@ -99,6 +95,14 @@ export default defineComponent({
   props: {},
   mounted() {
     var user = store.getters.user;
+    this.answer = <IWhatsup>{
+      From: user.email,
+      To: this.$route.query.email,
+      Text: '',
+      Titel: '',
+    };
+
+    this.toemail = this.$route.query.email;
     this.load(this.$route.query.email);
   },
 
@@ -122,8 +126,10 @@ export default defineComponent({
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: ref(<any>{}),
+      answer: reactive(<IWhatsup>{}),
       expand: ref(-1),
+      toemail: ref(''),
+      fromWhatsUp: ref(<IWhatsup>{}),
     };
   },
 
@@ -133,6 +139,16 @@ export default defineComponent({
     },
   },
   methods: {
+    onSent(d: IWhatsup): void {
+      d.crud = 'create';
+      this.details.unshift(d);
+    },
+    canExpand(item: IWhatsup): boolean {
+      if (item.Text && item.Text != item.Titel) {
+        return true;
+      }
+      return false;
+    },
     setExpand(item: IWhatsup): void {
       if (this.expand < 1) {
         this.expand = item.Id;
@@ -140,27 +156,21 @@ export default defineComponent({
         this.expand = -1;
       }
     },
-    setAnswer(i) {
-      if (this.answer) {
-        this.answer = null;
-      } else {
-        var newmess = { ...i } as IWhatsup;
-        newmess.Text = '';
-        newmess.To = i.from;
 
-        this.answer = newmess;
-      }
-    },
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
 
-    whatsupClass(item: any): string {
-      if (!item) return '';
-      if (item.crud == 'update') return 'bg-grey-1';
-      if (item.crud == 'create') return 'bg-info';
-      if (item.crud == 'delete') return 'bg-amber';
-      return '';
+    chattClass(item: any): string {
+      var cl = 'right ';
+      cl =
+        store.getters.user.email == item.To
+          ? 'bg-blue-2 left '
+          : 'bg-green-2 right';
+
+      return (
+        cl + (item.crud == 'create' ? ' text-blue-10 ' : ' text-black-10 ')
+      );
     },
 
     canAction(item: any): boolean {
@@ -211,6 +221,7 @@ export default defineComponent({
         .get<IWhatsup[]>('Service/GetChatObjects?email=' + email + '&read=1')
         .then((d) => {
           this.details = d;
+          this.fromWhatsUp = d.filter((f) => f.From == this.toemail)[0];
         })
         .catch((ex) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -221,12 +232,6 @@ export default defineComponent({
     },
     edit(baseid: number): void {
       router.push('/dyn/' + baseid + '/update/record');
-
-      //var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
-
-      //window.open(url, '_v', 'noreferrer');
-
-      // router.push('/dyn/' + baseid + '/update/record');
     },
 
     textwrapStyle(): string {
@@ -238,3 +243,13 @@ export default defineComponent({
   },
 });
 </script>
+<style>
+.left {
+  float: left;
+  width: 60%;
+}
+.right {
+  float: right;
+  width: 60%;
+}
+</style>

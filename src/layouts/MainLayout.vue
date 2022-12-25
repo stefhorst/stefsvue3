@@ -62,6 +62,7 @@
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
+          
           <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>

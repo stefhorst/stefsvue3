@@ -14,11 +14,16 @@
     v-if="showthisAction"
     class="q-mb-xl"
   >
-    <transition appear enter="fadein" leave="fadeout">
-      <q-bar
+    <transition
+      name="fade"
+      enter-active-class="animated bounceInLeft"
+      leave-active-class="animated bounceOutRight"
+    >
+      <q-toolbar
+        dense
         style="width: 100%"
-        class="bg-amber-1 q-ml-md"
-        variant="outline"
+        class="bg-amber-2 q-ml-md"
+        outlined
         id="securecontrl"
       >
         <q-btn class="q-pa-xs" @click="showthisAction = false" variant="light">
@@ -151,6 +156,7 @@
             @click="expandMedias = !expandMedias"
             >&vArr;</q-btn
           >
+
           <DeleteButton
             v-if="canDelete()"
             functionName="deletevalue"
@@ -212,15 +218,15 @@
                   d
                   color="amber"
                   outline
-                  @click="loeschen = file"
+                  @click="fileloeschen = file.name"
                   >Löschen
                 </q-btn>
-                <div class="row" v-if="loeschen === file">
+                <div class="row" v-if="fileloeschen === file.name">
                   <div class="col">
                     <q-btn
                       class="float-left sm"
                       d
-                      @click="loeschen = ''"
+                      @click="fileloeschen = ''"
                       variant="secondary"
                       transition="fade"
                       >Abbrechen
@@ -247,7 +253,7 @@
             </div>
           </div>
         </q-expansion-item>
-      </q-bar>
+      </q-toolbar>
     </transition>
   </div>
 </template>
@@ -306,7 +312,7 @@ export default defineComponent({
 
     const urllink = ref(<any>{});
     const files = ref(<any>{});
-    const loeschen = ref();
+    const loeschen = ref('');
 
     return {
       expandMedias: ref(false),
@@ -322,6 +328,7 @@ export default defineComponent({
       loeschen,
       basecomponent,
       medias,
+      fileloeschen: ref(''),
     };
   },
   props: {
