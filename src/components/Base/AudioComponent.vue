@@ -1,0 +1,136 @@
+<template>
+  <q-carousel
+    .infinite="false"
+    :ref="'ref' + thismodel.id.toString()"
+    v-model="currentAudio"
+    transition-prev="scale"
+    transition-next="scale"
+    animated
+    autoplay
+    control-color="white"
+    left
+    height="5rem"
+    arrows
+  >
+    <q-carousel-slide
+      no-padding
+      :ratio="0"
+      :name="item.link"
+      v-on:click="doDiashow()"
+      v-for="item in medias"
+      :key="item.link"
+      left
+      :img-src="item.link"
+      reverse-transition="fade"
+      transition-show="jump-in"
+    >
+      <audio controls autoplay>
+        <source :src="getAudio(item)" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </q-carousel-slide>
+  </q-carousel>
+</template>
+
+<script lang="ts">
+import {
+  IStrDetailValue,
+  IMedia,
+  IMediaDynamic,
+IInfo,
+} from '../../Services/Interfaces';
+import {
+  globalUpdateMediaService,
+  globalUpdateDetailService,
+  globalInfoService,
+} from '../../Services/GlobalService';
+import router from 'src/router';
+import { defineComponent, inject, reactive, ref } from 'vue';
+import BaseSubComponent from './BaseSubComponent';
+import { dataService } from 'src/Services/DataServices';
+import store from 'src/store/store';
+
+export default defineComponent({
+  name: 'AudioComponent',
+  components: {},
+  setup(props) {
+    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+
+    const linkadd = ref(<IMediaDynamic>{});
+    const medias = ref(new Array<IMedia>());
+    const thismodel = reactive({ ...props.model });
+
+    return {
+      thismodel,
+      basecomponent,
+      medias,
+      linkadd,
+      currentAudio: ref({}),
+    };
+  },
+  props: {
+    model: { default: <IStrDetailValue>{} },
+  },
+  methods: {
+    load() {
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/GetMedias/' + this.model.base_id;
+      dataService.get<IMedia[]>(url).then(
+        (g: IMedia[]) => {
+          this.medias = g.filter(
+            (t) => t.typ && t.typ.toLowerCase() == 'audio'
+          );
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bilder und Videos laden ging nicht...',
+            error: e,
+          });
+        }
+      );
+    },
+
+    IsMultiAudios(): boolean {
+      return this.medias.length > 1;
+    },
+
+    getAudio(item: IMedia): string {
+      try {
+        return (
+          item.link +
+          (this.linkadd != undefined &&
+          this.linkadd.id == item.id &&
+          this.linkadd.query != undefined
+            ? this.linkadd.query
+            : '')
+        );
+      } catch (e) {
+        return item.link;
+      }
+    },
+
+    doDiashow(): void {
+      router.push('/gallery/' + this.thismodel.base_id);
+      // var url =      "//stefhorst.de/Diashow.html?imageurl=../images/jpg/" +     this.thismodel.base_id;
+      // window.open(url, "diashow");
+    },
+
+    onUpdate(model: any) {
+      if (this.basecomponent.canUpdate(model)) {
+        {
+          globalUpdateDetailService.sendMessage(model);
+        }
+      }
+    },
+  },
+
+  created() {
+    globalUpdateMediaService.getMessage().subscribe((t) => {
+      var add = t.media as IMediaDynamic;
+      add.query = '?' + new Date().getMilliseconds().toString();
+      this.linkadd = add;
+    });
+  },
+  mounted() {this.load()},
+});
+</script>

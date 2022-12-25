@@ -6,7 +6,7 @@
       animated
       v-model="currentmovie"
     >
-      <q-carousel-slide
+      <q-carousel-slide 
         :name="item.name"
         v-for="item in getMedias()"
         :key="item.link"

@@ -160,6 +160,9 @@ export default defineComponent({
     MovieComponent: defineAsyncComponent(
       () => import('src/components/Base/MovieComponent.vue')
     ),
+    AudioComponent: defineAsyncComponent(
+      () => import('src/components/Base/AudioComponent.vue')
+    ),
     SelectComponent: defineAsyncComponent(
       () => import('src/components/Base/SelectComponent.vue')
     ),
