@@ -6,7 +6,7 @@
       animated
       v-model="currentmovie"
     >
-      <q-carousel-slide 
+      <q-carousel-slide
         :name="item.name"
         v-for="item in getMedias()"
         :key="item.link"
@@ -30,7 +30,7 @@ import {
   globalUpdateDetailService,
 } from '../../Services/GlobalService';
 import { defineComponent, inject, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
 
@@ -43,8 +43,10 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
 
@@ -57,7 +59,7 @@ export default defineComponent({
       thismodel,
       currentmovie: ref(null),
       canAction,
-      basecomponent,
+      baseCompService,
 
       medias,
     };
@@ -121,7 +123,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         {
           globalUpdateDetailService.sendMessage(model);
         }

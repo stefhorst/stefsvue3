@@ -17,14 +17,6 @@
             <q-item-label>
               <div v-html="item.summary"></div>
             </q-item-label>
-            <!--   <div
-              v-for="link in item.links.filter(
-                (t: any) => t.toLowerCase().indexOf('image') == -1
-              )"
-              v-bind:key="link"
-            >
-              <q-item v-bind:to="link" class="card-link">Gehe zu ..</q-item>
-            </div> -->
           </q-item-section>
         </q-item>
       </q-card>

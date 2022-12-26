@@ -1,7 +1,7 @@
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     <q-input
-    :label="basecomponent.getLabelText(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
       :id="'text' + thismodel.id.toString()"
       readonly
       class="font-weight-bold pt-0 center"
@@ -31,36 +31,31 @@
           :functionName="'deletevalue'"
           :model="thismodel"
         ></DeleteButton>
-
       </template>
     </q-input>
     <ActionComponent :showAction="showAction" :model="thismodel" />
     <div>
       <q-expansion-item class="full-width" dense v-model="expand">
         <div class="q-qa-xs">
-
           <div class="row col">
-              <q-btn
-                rounded
-                @click="edit(field.child_base_id)"
-                v-for="field in thismodel.relations"
-                :key="field.base_id"
-              >
+            <q-btn
+              rounded
+              @click="edit(field.child_base_id)"
+              v-for="field in thismodel.relations"
+              :key="field.base_id"
+            >
+              [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
 
-
-                  [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
-
-
-                    <q-img
-                      aspect-ratio="1.7"
-                      max-width="40"
-                      contain
-                      left
-                      v-if="field.gif && field.gif.length > 0"
-                      :src="field.gif"
-                    ></q-img>
-              </q-btn>
-            </div>
+              <q-img
+                aspect-ratio="1.7"
+                max-width="40"
+                contain
+                left
+                v-if="field.gif && field.gif.length > 0"
+                :src="field.gif"
+              ></q-img>
+            </q-btn>
+          </div>
         </div>
       </q-expansion-item>
     </div>
@@ -74,7 +69,7 @@ import { CrudType } from 'src/Services/enums';
 import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'RelationComponent',
@@ -84,14 +79,16 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       isopen: ref(false),
       expand: ref(false),
     };
@@ -135,7 +132,7 @@ export default defineComponent({
 
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         model.cr = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
       }

@@ -3,7 +3,7 @@
 <!-- eslint-disable vue/no-unused-components -->
 
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     <span
       v-if="modus == undefined || modus == 'noedit'"
       v-html="thismodel.strvalue"
@@ -14,14 +14,14 @@
       size="50"
       style="width: 100%"
       @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
       class="inputfield"
       v-model="thismodel.strvalue"
       :id="thismodel.id"
     >
       <template v-slot:append>
         <q-expansion-item
-          v-if="basecomponent.canShowMemo(thismodel)"
+          v-if="baseCompService.canShowMemo(thismodel)"
           expand-separator
           icon="down"
           v-model="isopen"
@@ -45,7 +45,7 @@ import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref, reactive } from 'vue';
 import ActionComponent from './ActionComponent.vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import MemoComponent from './MemoComponent.vue';
 
 export default defineComponent({
@@ -57,14 +57,16 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       isopen: ref(false),
     };
   },
@@ -80,7 +82,7 @@ export default defineComponent({
 
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         this.thismodel.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(this.thismodel);
       }

@@ -1,13 +1,13 @@
 <template>
-  <div v-if="basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService.canShow(thismodel)">
     <q-input
       :ref="'ref' + thismodel.id.toString()"
       :id="'date' + thismodel.id.toString()"
       type="text"
       style="width: 100%"
-      :readonly="!basecomponent.canEdit(thismodel, modus)"
+      :readonly="!baseCompService.canEdit(thismodel, modus)"
       v-model="thismodel.strvalue"
-      :label="basecomponent.getLabelText(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
       @blur="onblurUpdate(thismodel)"
     >
       <template v-slot:append>
@@ -44,7 +44,7 @@ import {
 } from '../../Services/GlobalService';
 import { CrudType } from '../../Services/enums';
 import { defineComponent, inject, reactive, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'DateComponent',
@@ -54,8 +54,10 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
 
@@ -85,7 +87,7 @@ export default defineComponent({
     return {
       parseDate,
       thismodel,
-      basecomponent,
+      baseCompService,
       startdate,
       isodate,
       vis: ref(false),

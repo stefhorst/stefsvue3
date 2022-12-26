@@ -1,8 +1,8 @@
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     <q-select
       filled
-      :label="basecomponent.getLabelText(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
       dense
       color="blue-6 bg-grey-1"
       v-model="autovalue"
@@ -41,7 +41,7 @@ import { InfoType, CrudType } from '../../Services/enums';
 
 import { dataService } from '../../Services/DataServices';
 import { defineComponent, inject, ref, reactive } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import store from 'src/store/store';
 
 export default defineComponent({
@@ -52,7 +52,9 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
 
     const isactivated = ref(false);
 
@@ -71,7 +73,7 @@ export default defineComponent({
       autovalue,
       isLoading,
       options,
-      basecomponent,
+      baseCompService,
       entries,
     };
   },
@@ -105,7 +107,6 @@ export default defineComponent({
     },
 
     onUpdate(model: IFullText) {
-
       if (model == undefined) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Bitte eine Verknüpfung auswählen..',
@@ -115,7 +116,7 @@ export default defineComponent({
         return;
       }
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(this.thismodel)) {
+      if (this.baseCompService.canUpdate(this.thismodel)) {
         if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {
             globalInfoService.sendMessage(<IInfo>{

@@ -1,7 +1,7 @@
 <template>
   <div
     style="width: 100%"
-    v-if="basecomponent && basecomponent.canShow(thismodel)"
+    v-if="baseCompService && baseCompService.canShow(thismodel)"
   >
     <q-carousel
       v-if="IsMultiPictures()"
@@ -61,7 +61,7 @@ import ActionComponent from './ActionComponent.vue';
 import router from 'src/router';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
 
@@ -74,8 +74,10 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
 
@@ -91,7 +93,7 @@ export default defineComponent({
 
       linkadd,
       canAction,
-      basecomponent,
+      baseCompService,
       currentPicture: ref(null),
       medias,
     };
@@ -151,7 +153,7 @@ export default defineComponent({
 
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         {
           globalUpdateDetailService.sendMessage(model);
         }

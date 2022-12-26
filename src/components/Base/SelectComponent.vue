@@ -1,5 +1,5 @@
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     sel
     <!--   <q-select
       style="width: 5rem"
@@ -14,7 +14,7 @@
       option-label="name"
       @update:model-value="onPropertyChanged"
       :label="thismodel.fieldname"
-      :readonly="!basecomponent.canEdit(thismodel, modus)"
+      :readonly="!baseCompService.canEdit(thismodel, modus)"
       single
     ></q-select> -->
   </div>
@@ -30,7 +30,7 @@ import { InfoType, CrudType } from '../../Services/enums';
 import { dataService } from '../../Services/DataServices';
 import store from 'src/store/store';
 import { reactive, ref, defineComponent, inject } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'SelectComponent',
@@ -40,8 +40,10 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
@@ -53,7 +55,7 @@ export default defineComponent({
 
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       isopen: ref(false),
       count,
       autovalue,
@@ -67,7 +69,7 @@ export default defineComponent({
   methods: {
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(this.thismodel)) {
+      if (this.baseCompService.canUpdate(this.thismodel)) {
         if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {
             globalInfoService.sendMessage(<IInfo>{

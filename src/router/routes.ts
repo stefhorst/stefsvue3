@@ -66,18 +66,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Gallery.vue'),
   },
 
-  /*
+
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
-    component: () => import('src/components/DynComponent.ts'),
+    component: () => import('src/components/DynComponent.vue'),
     props: true,
   },
 
 
-
+/*
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
 
-
+ */
 
   {
     path: '/kalender',
@@ -86,7 +86,7 @@ const routes: RouteRecordRaw[] = [
       new Date().getMonth() + 1
     }-${new Date().getDate()}/1/0`,
   },
- */
+
   // Always leave this as last one,
   // but you can also remove it
   {

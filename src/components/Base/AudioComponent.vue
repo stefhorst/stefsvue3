@@ -1,6 +1,6 @@
 <template>
   <MemoComponent
-    v-if="basecomponent && basecomponent.canShow(model)"
+    v-if="baseCompService && baseCompService.canShow(model)"
     :showLabel="true"
     :modus="modus"
     :model="thismodel"
@@ -50,16 +50,18 @@ import {
   globalInfoService,
 } from '../../Services/GlobalService';
 import { defineComponent, inject, reactive, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
 import MemoComponent from './MemoComponent.vue';
 
 export default defineComponent({
   name: 'AudioComponent',
-  components: {MemoComponent},
+  components: { MemoComponent },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
 
     const linkadd = ref(<IMediaDynamic>{});
     const medias = ref(new Array<IMedia>());
@@ -67,7 +69,7 @@ export default defineComponent({
 
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       medias,
       linkadd,
       currentAudio: ref({}),
@@ -75,7 +77,7 @@ export default defineComponent({
   },
   props: {
     model: { default: <IStrDetailValue>{} },
-      showAction: { default: false },
+    showAction: { default: false },
     modus: { default: 'noedit' },
   },
   methods: {
@@ -117,7 +119,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         {
           globalUpdateDetailService.sendMessage(model);
         }

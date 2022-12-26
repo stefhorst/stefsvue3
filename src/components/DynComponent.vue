@@ -8,12 +8,12 @@
 
     <div v-for="field in fields">
       <div class="row">
-        <div class="col-2">
+        <div v-if="modus != 'noedit'" class="col-2">
           <q-avatar class="q-ma-xs" v-if="!modus || modus != 'noedit'">
             <q-img
               height="1.2rem"
               width="1.2rem"
-              :src="basecomponent.loadActionImage()"
+              :src="baseCompService.loadActionImage()"
               @click="setcanAction(field)"
             />
             <q-tooltip v-if="field.tooltip">
@@ -21,7 +21,7 @@
             </q-tooltip>
           </q-avatar>
         </div>
-        <div class="col-10">
+        <div class="col">
           <component
             :key="field.id"
             :is="field.component"
@@ -144,7 +144,7 @@ import {
 } from 'vue';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
-import BaseSubComponent from './Base/BaseSubComponent';
+import BaseSubComponentService from './Base/BaseSubComponentService';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -186,8 +186,10 @@ export default defineComponent({
     ),
   },
   setup() {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
 
@@ -214,7 +216,7 @@ export default defineComponent({
     const canAction = ref(<any>{});
 
     return {
-      basecomponent,
+      baseCompService,
       canAction,
       active: ref(true),
       selectedkategorie,

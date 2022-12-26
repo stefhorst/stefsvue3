@@ -1,5 +1,5 @@
 <template>
-  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     <q-input
       :id="'url' + thismodel.id"
       type="text"
@@ -28,7 +28,7 @@
       </template>
     </q-input>
     <div
-      v-if="basecomponent.canEdit(thismodel, modus) && memomodus"
+      v-if="baseCompService.canEdit(thismodel, modus) && memomodus"
       style="width: 100%"
     >
       <MemoComponent
@@ -47,7 +47,7 @@ import { CrudType } from '../../Services/enums';
 
 import MemoComponent from './MemoComponent.vue';
 import { defineComponent, inject, ref, reactive } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'UriComponent',
@@ -58,14 +58,16 @@ export default defineComponent({
     modus: { default: 'noedit' },
   },
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       isopen: ref(false),
       memomodus: ref(false),
     };
@@ -85,7 +87,7 @@ export default defineComponent({
 
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         model.crud = CrudType.updatememovalue;
         globalUpdateDetailService.sendMessage(model);
       }

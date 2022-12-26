@@ -1,7 +1,7 @@
 import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 
-export default class BaseSubComponent {
+export default class BaseSubComponentService {
   loadActionImage(): any {
     try {
       return new URL('../../assets/gifs/advance.png', import.meta.url).href;
@@ -15,7 +15,7 @@ export default class BaseSubComponent {
   }
 
   canShowLabel(field: IStrDetailValue): boolean {
-    //  console.debug( "basecomponent.canShow  " +  field.visibility +  "modus"  +  this.modus);
+    //  console.debug( "baseCompService.canShow  " +  field.visibility +  "modus"  +  this.modus);
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 

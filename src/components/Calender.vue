@@ -1,48 +1,84 @@
 <!-- eslint-disable quotes -->
 
 <template>
-  <div class="days">
+  <div class="q-qa-xs">
+    <Titel :title="title" style="text-align: center"></Titel>
+
+    <div class="row q-qa-xs">
+      <div class="col-10">
+        <q-btn
+          @click="go(-1)"
+          class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
+        >
+          <q-avatar size="30px">
+            <img :src="getZurueckImage()" />
+          </q-avatar>
+        </q-btn>
+
+        <q-btn
+          @click="go(1)"
+          class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
+        >
+          <q-avatar size="30px">
+            <img :src="getVorImage()" />
+          </q-avatar>
+        </q-btn>
+      </div>
+
+      <div class="col-2">
+        <q-btn
+          class="float-right"
+          color="green-4"
+          outline
+          rounded
+          @click="newTermin()"
+          >Neu</q-btn
+        >
+      </div>
+    </div>
+    <div class="row q-qa-xs ">
+      <div class="col">
+        <q-btn-group
+          v-model="ansichttoggle"
+          class="float-left"
+          color="text-green-1"
+          inline
+          dense
+        >
+          <q-btn
+            :color="ansichttoggle == 0 ? 'secondary' : 'primary'"
+            value="0"
+            @click="goto(dayinit, 0, 0)"
+            >Tag</q-btn
+          >
+          <q-btn
+            :color="ansichttoggle == 1 ? 'secondary' : 'primary'"
+            value="1"
+            @click="goto(dayinit, 1, 0)"
+            >Woche</q-btn
+          >
+          <q-btn
+            :color="ansichttoggle == 2 ? 'secondary' : 'primary'"
+            value="2"
+            @click="goto(dayinit, 2, 0)"
+            >Monat</q-btn
+          >
+          <q-btn
+            :color="ansichttoggle == 3 ? 'secondary' : 'primary'"
+            value="3"
+            @click="goto(dayinit, 3, 0)"
+            >Jahr</q-btn
+          >
+        </q-btn-group>
+      </div>
+    </div>
+
     <div class="q-qa-xs">
-      <Titel :title="title" style="text-align: center"></Titel>
-
-      <div class="row">
-        <div class="col-10">
-          <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-2^">
-            <q-avatar size="30px">
-              <img :src="getZurueckImage()" />
-            </q-avatar>
-          </q-btn>
-
-          <q-btn @click="go(1)" class="cursor-pointer q-px-xs q-py-xs bg-green-2^">
-            <q-avatar size="30px">
-              <img :src="getVorImage()" />
-            </q-avatar>
-          </q-btn>
-
-
-        </div>
-
-        <div class="col-2">
-          <q-btn class="float-right" color="green-4" outline rounded @click="newTermin()">Neu</q-btn>
-        </div>
-
-      </div>
-      <div class="row">
-        <div class="col">
-          <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline dense>
-            <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0"
-              @click="goto(dayinit, 0, 0)">Tag</q-btn>
-            <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
-              @click="goto(dayinit, 1, 0)">Woche</q-btn>
-            <q-btn :color="ansichttoggle == 2 ? 'secondary' : 'primary'" value="2"
-              @click="goto(dayinit, 2, 0)">Monat</q-btn>
-            <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3"
-              @click="goto(dayinit, 3, 0)">Jahr</q-btn>
-          </q-btn-group>
-        </div>
-      </div>
-
-      <q-virtual-scroll style="height: 1060px; overflow-y: auto" :key="'id'" :items="Days">
+      <q-virtual-scroll
+        style="height: 512px; overflow-y: auto"
+        :key="'id'"
+        :items="Days"
+      >
         <template v-slot="{ item, index }">
           <Day :day="item" :index="index"></Day>
         </template>
@@ -116,14 +152,11 @@ export default defineComponent({
   },
 
   methods: {
-
     getZurueckImage() {
       return new URL('../assets/zurueck.png', import.meta.url).href;
     },
     getVorImage(): any {
-
       return new URL('../assets/vor.png', import.meta.url).href;
-
     },
     getgifappswidth(wh: Iappointment): number {
       if (!wh.gif) return 0;

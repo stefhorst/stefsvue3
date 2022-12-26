@@ -1,10 +1,10 @@
 <template>
-  <div v-if="basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService.canShow(thismodel)">
     <q-input
       style="width: 100%"
       type="email"
       @change="onUpdate(thismodel)"
-      :label="basecomponent.getLabelText(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
       class="inputfield"
       :readonly="!CanEmailEdit(thismodel)"
       v-model="thismodel.strvalue"
@@ -49,7 +49,7 @@ import {
 import { CrudType } from '../../Services/enums';
 
 import { inject, defineComponent, ref, reactive } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
@@ -63,8 +63,10 @@ export default defineComponent({
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
@@ -72,7 +74,7 @@ export default defineComponent({
     const options = ref(new Array<IEmail>());
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       selectedemail: ref(<IEmail>{}),
       loginViewModel,
       emails,
@@ -144,7 +146,7 @@ export default defineComponent({
     },
 
     onUpdate(model: IStrDetailValue): void {
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         model.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
       }

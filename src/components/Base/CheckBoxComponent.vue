@@ -1,15 +1,28 @@
 <template>
-  <div v-if="basecomponent.canShow(thismodel)">
+  <div v-if="baseCompService.canShow(thismodel)">
     <div
-      v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' && (!thismodel.listvalues || thismodel.listvalues.length == 0)">
-      <q-checkbox :label="basecomponent.getLabelText(thismodel)" :id="'check' + thismodel.id" v-model="checked"
-        @update:model-value="onCheckboxChange"></q-checkbox>
+      v-if="
+        thismodel.valuetyp.toLowerCase() === 'checkbox' &&
+        (!thismodel.listvalues || thismodel.listvalues.length == 0)
+      "
+    >
+      <q-checkbox
+        :label="baseCompService.getLabelText(thismodel)"
+        :id="'check' + thismodel.id"
+        v-model="checked"
+        @update:model-value="onCheckboxChange"
+      ></q-checkbox>
     </div>
     <div v-else>
-      <div class="bg-grey-1  rounded-borders">
-        <span class="">{{ basecomponent.getLabelText(thismodel) }}</span>
-        <q-option-group  v-model="thismodel.strvalue" @update:model-value="onOptionChange"
-          :options="getList(thismodel)" color="primary" inline />
+      <div class="bg-grey-1 rounded-borders">
+        <span class="">{{ baseCompService.getLabelText(thismodel) }}</span>
+        <q-option-group
+          v-model="thismodel.strvalue"
+          @update:model-value="onOptionChange"
+          :options="getList(thismodel)"
+          color="primary"
+          inline
+        />
       </div>
     </div>
   </div>
@@ -23,11 +36,11 @@ import { globalUpdateDetailService } from '../../Services/GlobalService';
 import ActionComponent from './ActionComponent.vue';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
-import BaseSubComponent from './BaseSubComponent';
+import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'CheckBoxComponent',
-  components: { ActionComponent, BaseSubComponent },
+  components: { ActionComponent, BaseSubComponentService },
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -35,8 +48,10 @@ export default defineComponent({
   },
 
   setup(props) {
-    const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
-    if (basecomponent == undefined) {
+    const baseCompService = inject(
+      'BaseSubComponentService'
+    ) as BaseSubComponentService;
+    if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
@@ -45,7 +60,7 @@ export default defineComponent({
 
     return {
       thismodel,
-      basecomponent,
+      baseCompService,
       checked,
     };
   },
@@ -77,7 +92,7 @@ export default defineComponent({
 
     onUpdate(model: IStrDetailValue, option: string) {
       this.$emit('onModelChanged', model);
-      if (this.basecomponent.canUpdate(model)) {
+      if (this.baseCompService.canUpdate(model)) {
         this.thismodel.strvalue = option;
         this.thismodel.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(this.thismodel);
