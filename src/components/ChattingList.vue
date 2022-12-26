@@ -77,7 +77,7 @@ import { dataService } from '../Services/DataServices';
 import {
   globalUserService,
   globalInfoService,
-globalWhatsUpService,
+  globalWhatsUpService,
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
@@ -103,8 +103,10 @@ export default defineComponent({
       Titel: '',
     };
 
-    this.toemail = this.$route.query.email;
-    this.load(this.$route.query.email);
+    if (this.$route.query.email) {
+      this.toemail = this.$route.query.email.toString();
+      this.load(this.$route.query.email.toString());
+    }
   },
 
   setup() {
@@ -139,7 +141,7 @@ export default defineComponent({
       return this.answer;
     },
   },
-  created () {
+  created() {
     globalWhatsUpService.getMessage().subscribe((ws) => {
       try {
         if (ws == undefined) return;
@@ -158,11 +160,8 @@ export default defineComponent({
           } else {
             w.crud = 'create';
             viewmodel.unshift(w);
-
           }
         });
-
-
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Es gibt einen Aktualisierungsfehler whatsup Fehler',

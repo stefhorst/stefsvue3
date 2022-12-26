@@ -1,6 +1,12 @@
 <template>
+  <MemoComponent
+    v-if="basecomponent && basecomponent.canShow(model)"
+    :showLabel="true"
+    :modus="modus"
+    :model="thismodel"
+  ></MemoComponent>
   <q-carousel
-    .infinite="false"
+    :infinite="false"
     :ref="'ref' + thismodel.id.toString()"
     v-model="currentAudio"
     transition-prev="scale"
@@ -16,7 +22,6 @@
       no-padding
       :ratio="0"
       :name="item.link"
-      v-on:click="doDiashow()"
       v-for="item in medias"
       :key="item.link"
       left
@@ -37,22 +42,22 @@ import {
   IStrDetailValue,
   IMedia,
   IMediaDynamic,
-IInfo,
+  IInfo,
 } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
   globalUpdateDetailService,
   globalInfoService,
 } from '../../Services/GlobalService';
-import router from 'src/router';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
+import MemoComponent from './MemoComponent.vue';
 
 export default defineComponent({
   name: 'AudioComponent',
-  components: {},
+  components: {MemoComponent},
   setup(props) {
     const basecomponent = inject('BaseSubComponent') as BaseSubComponent;
 
@@ -70,6 +75,8 @@ export default defineComponent({
   },
   props: {
     model: { default: <IStrDetailValue>{} },
+      showAction: { default: false },
+    modus: { default: 'noedit' },
   },
   methods: {
     load() {
@@ -109,12 +116,6 @@ export default defineComponent({
       }
     },
 
-    doDiashow(): void {
-      router.push('/gallery/' + this.thismodel.base_id);
-      // var url =      "//stefhorst.de/Diashow.html?imageurl=../images/jpg/" +     this.thismodel.base_id;
-      // window.open(url, "diashow");
-    },
-
     onUpdate(model: any) {
       if (this.basecomponent.canUpdate(model)) {
         {
@@ -131,6 +132,8 @@ export default defineComponent({
       this.linkadd = add;
     });
   },
-  mounted() {this.load()},
+  mounted() {
+    this.load();
+  },
 });
 </script>

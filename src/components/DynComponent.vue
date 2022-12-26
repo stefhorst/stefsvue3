@@ -157,6 +157,9 @@ export default defineComponent({
     DateComponent: defineAsyncComponent(
       () => import('src/components/Base/DateComponent.vue')
     ),
+    RelationComponent: defineAsyncComponent(
+      () => import('src/components/Base/RelationComponent.vue')
+    ),
     MovieComponent: defineAsyncComponent(
       () => import('src/components/Base/MovieComponent.vue')
     ),

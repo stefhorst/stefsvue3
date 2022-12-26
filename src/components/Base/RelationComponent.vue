@@ -1,11 +1,10 @@
 <template>
-  <div>ff</div>
-  <!--   <div v-if="basecomponent && basecomponent.canShow(thismodel)">
+  <div v-if="basecomponent && basecomponent.canShow(thismodel)">
     <q-input
+    :label="basecomponent.getLabelText(thismodel)"
       :id="'text' + thismodel.id.toString()"
-      type="text"
-      class="font-weight-bold pt-0 center"
       readonly
+      class="font-weight-bold pt-0 center"
       v-model="thismodel.relations.length"
     >
       <template v-slot:append>
@@ -18,9 +17,9 @@
           >Gallery
         </q-btn>
         <q-btn
-          class="float-right sm"
           color="blue-4"
           outline
+          rounded
           :disabled="!canNew(thismodel)"
           @click="newRelation"
         >
@@ -32,63 +31,48 @@
           :functionName="'deletevalue'"
           :model="thismodel"
         ></DeleteButton>
-        <q-btn
-          class="float-right sm"
-          color="green-4"
-          outline
-          v-b-toggle="'collapsrel-' + thismodel.id.toString()"
-          >&vArr;</q-btn
-        >
+
       </template>
     </q-input>
-    <ActionComponent :showAction="canAction" :model="thismodel" />
+    <ActionComponent :showAction="showAction" :model="thismodel" />
     <div>
-      <b-collapse aria-expanded :id="'collapsrel-' + thismodel.id.toString()">
+      <q-expansion-item class="full-width" dense v-model="expand">
         <div class="q-qa-xs">
-          <b-form-group
-            :id="'labeltext2' + thismodel.id.toString()"
-            label-cols-sm="2"
-            label-cols-lg="2"
-            label
-            style="color: darkblue"
-          >
-            <b-input-group>
-              <v-btn
-                block
+
+          <div class="row col">
+              <q-btn
                 rounded
                 @click="edit(field.child_base_id)"
                 v-for="field in thismodel.relations"
                 :key="field.base_id"
               >
-                <v-row>
-                  <v-col cols="6" style="text-align: left">{{
-                    getLabel(field)
-                  }}</v-col>
-                  <v-col>
-                    <v-img
+
+
+                  [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
+
+
+                    <q-img
                       aspect-ratio="1.7"
                       max-width="40"
                       contain
                       left
                       v-if="field.gif && field.gif.length > 0"
                       :src="field.gif"
-                    ></v-img>
-                  </v-col>
-                </v-row>
-              </v-btn>
-            </b-input-group>
-          </b-form-group>
+                    ></q-img>
+              </q-btn>
+            </div>
         </div>
-      </b-collapse>
+      </q-expansion-item>
     </div>
-  </div> -->
+  </div>
 </template>
 
-<script setup lang="ts">
-import { IStrDetailValue, IRelationBaseValue } from '../../Services/Interfaces';
-import { globalUpdateDetailService } from '../../Services/GlobalService';
-import { CrudType } from '../../Services/enums';
+<script lang="ts">
+import { QInput, QBtn } from 'quasar';
 import router from 'src/router';
+import { CrudType } from 'src/Services/enums';
+import { globalUpdateDetailService } from 'src/Services/GlobalService';
+import { IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref } from 'vue';
 import BaseSubComponent from './BaseSubComponent';
 
@@ -109,6 +93,7 @@ export default defineComponent({
       thismodel,
       basecomponent,
       isopen: ref(false),
+      expand: ref(false),
     };
   },
 
