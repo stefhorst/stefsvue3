@@ -12,7 +12,6 @@ import {
 import { inject } from 'vue';
 import { InfoType } from './enums';
 
-
 export interface IDataServices {
   InitUser(): Promise<any>;
   Init(email: string, psw: string): void;
@@ -95,8 +94,7 @@ export default class DataServices extends BaseService implements IDataServices {
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
   Encrypt(decpryptkey: string, strvalue: string): string {
     try {
-
-      const cryptojs = inject('cryptojs') as any;
+      var cryptojs = inject('cryptojs') as any;
       if (cryptojs == undefined) {
         throw Error('crypto konnte nicht gestartet werden');
       }
