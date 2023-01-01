@@ -12,6 +12,7 @@ import {
 import { inject } from 'vue';
 import { InfoType } from './enums';
 
+
 export interface IDataServices {
   InitUser(): Promise<any>;
   Init(email: string, psw: string): void;
@@ -55,14 +56,12 @@ export default class DataServices extends BaseService implements IDataServices {
   psw = '';
 
   InitbyToken(token: string): void {
-    if (token == undefined)
-    {
+    if (token == undefined) {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Token unbekannt...',
-        error: "Anmelden nicht möglich",
-        type: InfoType.debug
+        error: 'Anmelden nicht möglich',
+        type: InfoType.debug,
       });
-
     }
     this.headers = new Headers();
     this.headers = new Headers();
@@ -96,11 +95,12 @@ export default class DataServices extends BaseService implements IDataServices {
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
   Encrypt(decpryptkey: string, strvalue: string): string {
     try {
-      const cryoptojs = inject('cryptojs') as any;
-      const cipherText = cryoptojs.AES.encrypt(
-        strvalue,
-        decpryptkey
-      ).toString();
+
+      const cryptojs = inject('cryptojs') as any;
+      if (cryptojs == undefined) {
+        throw Error('crypto konnte nicht gestartet werden');
+      }
+      const cipherText = cryptojs.AES.encrypt(strvalue, decpryptkey).toString();
 
       return cipherText;
     } catch (e) {

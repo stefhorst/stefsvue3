@@ -42,15 +42,17 @@
           title="Kennung"
         >
           <div class="row">
+            <div class="col-6">
             <q-input
-              class="col-6 q-ml-md"
+
               v-model="valuedecryptcode"
               :id="'secure' + thismodel.id.toString()"
               type="password"
             >
             </q-input>
+            </div>
             <div class="col-6">
-              <q-btn class="q-ml-md" @click="decrypt()" variant="warning"
+              <q-btn class="q-ml-md text-amber-10" @click="decrypt()"
                 >Entschlüsseln</q-btn
               >
             </div>
@@ -102,91 +104,35 @@
           >Größer</q-btn
         >
 
-        <!--        <file-upload
-              v-if="isFile()"
-              left
-              class="form-control btn btn-primary sm"
-              :post-action="uploadaction()"
-              :extensions="extensions()"
-              :accept="acceptable()"
-              :multiple="true"
-              :size="0"
-              v-model="files"
-              :headers="{ base_id: model.base_id, id: model.id, token: token }"
-              @input-filter="inputFilter"
-              @input-file="inputFile"
-              ref="upload"
-            >
-              <i class="fa fa-plus"></i>
-              Dateien auswählen
-            </file-upload>
-          <button
-            :disabled="files == undefined || files.length === 0"
-            type="button"
-            class="btn btn-success"
-            v-if="isFile() && $refs && (!$refs.upload || !$refs.upload.active)"
-            @click.prevent="$refs.upload.active = true"
-          >
-            <i class="fa fa-arrow-up" aria-hidden="true"></i>
-            Start {{ files == undefined ? '0' : files.length }}
-          </button>
-          <div
-            v-if="
-              isFile() &&
-              files != undefined &&
-              files instanceof Array &&
-              files.filter((t) => t.error).length > 0
-            "
-          >
-            <ul v-bind:key="file.name" v-for="file in files">
-              <li>
-                <b>{{ file.name }} </b>
-              </li>
-              <li>
-                {{ file.error }}
-              </li>
-            </ul>
-          </div>
-
-        -->
         <DeleteButton
           v-if="canDelete()"
           functionName="deletevalue"
           :model="model"
         ></DeleteButton>
 
-        <q-file
+        <q-uploader
           v-if="isFile()"
           left
-          class="bg-green-3"
+          @uploaded="uploaded"
           style="width: 15rem"
-          :post-action="uploadaction()"
+          :url="uploadaction()"
+          @rejected="onRejected"
           :accept="acceptable()"
+          :headers="[
+            { name: 'base_id', value: model.base_id.toString() },
+            { name: 'id', value: model.id.toString() },
+            {
+              name: 'token',
+              value: token,
+            },
+          ]"
           v-model="files"
           label="Dateien auswählen..."
           filled
           multiple
           append
         >
-          <template v-slot:append>
-            <q-btn
-            dense
-            class="bg-amber-4"
-              :disabled="files == undefined || files.length === 0"
-              v-if="
-                isFile() && $refs && (!$refs.upload || !$refs.upload.active)
-              "
-              @click="$refs.upload.active = true"
-            >
-              <i class="fa fa-arrow-up" aria-hidden="true"></i>
-              Start {{ files == undefined ? '' : files.length }}
-            </q-btn>
-          </template>
-
-          <template v-slot:file="{ index, file }">
-           {{ index+1 }} -{{ file.name }}
-          </template>
-        </q-file>
+        </q-uploader>
 
         <ConfirmActionButton
           v-if="isValidEmail() == true && canSendLink() == true"
@@ -213,7 +159,7 @@
 
         <q-expansion-item
           append
-          style="width: 20rem"
+          style="width: 25rem"
           v-model="expandMedias"
           v-if="medias && model && medias.length > 0"
           :id="'collapsepic-' + model.id.toString()"
@@ -234,24 +180,23 @@
               ></q-img>
             </div>
             <div class="col-2">
-              <q-btn d variant="success" @click="convert(file, 'drehen')"
+              <q-btn class="bg-green-2" @click="convert(file, 'drehen')"
                 >&curarr;</q-btn
               >
             </div>
-            <div class="col-4">
+            <div class="col">
               <q-btn
-                class="flow-right sm"
-                color="amber"
+                class="bg-amber-6"
+                rounded
                 outline
                 @click="fileloeschen = file.name"
                 >Löschen
               </q-btn>
               <div class="row" v-if="fileloeschen === file.name">
-                <div class="col">
+                <div class="col-8">
                   <q-btn
-                    class="float-left sm"
                     @click="fileloeschen = ''"
-                    variant="secondary"
+                    class="bg-blue-7"
                     transition="fade"
                     >Abbrechen
                   </q-btn>
@@ -259,14 +204,12 @@
                 <div class="col">
                   <q-btn
                     style="margin-left: 6px"
-                    class="float-left sm"
                     @click="
                       convert(file, 'löschen');
                       loeschen = '';
                     "
-                    color="amber"
                     outline
-                    >{{ loeschen ? 'Jetzt aber...löschen' : 'Löschen' }}</q-btn
+                    >{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn
                   >
                 </div>
               </div>
@@ -358,6 +301,16 @@ export default defineComponent({
     showAction: { default: false },
   },
   methods: {
+    uploaded(info: any) {
+      this.loadMedias();
+    },
+    onRejected(rejectedEntries: any) {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: rejectedEntries.length + ' nicht übertragen',
+        type: InfoType.error,
+        error: null,
+      });
+    },
     getPicture(item: IMedia): string {
       try {
         return (
@@ -385,6 +338,8 @@ export default defineComponent({
         .then((d: IMediaConvert) => {
           media = d.media;
           globalUpdateMediaService.sendMessage(p);
+          this.loadMedias();
+          this.loeschen = '';
           var add = d.media as IMediaDynamic;
           add.query = '?' + new Date().getMilliseconds().toString();
           this.linkadd = add;
@@ -734,6 +689,21 @@ export default defineComponent({
         this.thismodel.inputtype.toLowerCase() == 'tel'
       );
     },
+    loadMedias(): void {
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/GetMedias/' + this.model.base_id;
+      dataService.get<IMedia[]>(url).then(
+        (g) => {
+          this.medias = g;
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bilder und Videos laden ging nicht...',
+            error: e,
+          });
+        }
+      );
+    },
   },
 
   mounted() {
@@ -754,19 +724,7 @@ export default defineComponent({
           });
         });
     } else if (this.isFile()) {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.model.base_id;
-      dataService.get<IMedia[]>(url).then(
-        (g) => {
-          this.medias = g;
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
+      this.loadMedias();
     }
   },
 

@@ -34,11 +34,13 @@
           </component>
         </div>
       </div>
-      <ActionComponent
-        v-bind:key="'action' + field.id.toString()"
-        :showAction="canAction[field.id]"
-        :model="field"
-      />
+      <div v-if="getcanAction(field)">
+        <ActionComponent
+          v-bind:key="'action' + field.id.toString()"
+          :showAction="canAction[field.id]"
+          :model="field"
+        />
+      </div>
     </div>
 
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">

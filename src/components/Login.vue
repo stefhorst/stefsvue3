@@ -1,44 +1,79 @@
 <template>
-  <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%" >
+  <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
     <Intro></Intro>
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>
-    <q-card :title="viewmodel.title" class="q-pa-sm shadow-4" >
+    <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
       <Titel title="Login"></Titel>
       <q-card-section>
         <form>
           <div class="row">
-            <q-input label="Email" v-model="viewmodel.email" style="width: 100%" class="" id="Email" type="email" />
+            <q-input
+              label="Email"
+              v-model="viewmodel.email"
+              style="width: 100%"
+              class=""
+              id="Email"
+              type="email"
+            />
           </div>
           <div class="row">
-            <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%"
-              v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
+            <q-input
+              aria-label="Passwort"
+              v-model="viewmodel.psw"
+              style="width: 100%"
+              v-on:keyup.enter="viewmodel.onLogin($event, to)"
+              class=""
+              id="PasswordBox"
+              type="password"
+            />
           </div>
         </form>
         <br />
-        <q-btn v-bind:disable="!viewmodel.email" v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
+        <q-btn
+          v-bind:disable="!viewmodel.email"
+          v-on:click="viewmodel.onLogin($event, to)"
+          >Anmelden</q-btn
+        >
         <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-        <q-btn icon="arrow_left" class="rounded" v-on:click="viewmodel.goback()">Zurück</q-btn>
+        <q-btn icon="arrow_left" class="rounded" v-on:click="viewmodel.goback()"
+          >Zurück</q-btn
+        >
       </q-card-section>
       <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
         <q-card-section class="row">
           <div class="col-8">
-            <q-input label="Verschlüsselungscode" v-model="viewmodel.encryptcode" id="PasswordencyprtBox"></q-input>
+            <q-input
+              label="Verschlüsselungscode"
+              v-model="viewmodel.encryptcode"
+              id="PasswordencyprtBox"
+            ></q-input>
           </div>
           <div class="col-4">
-            <q-btn :disabled="!viewmodel.CanSaveEnccryptCode()" v-on:click="viewmodel.onSaveEnccryptCode()">
+            <q-btn
+              :disabled="!viewmodel.CanSaveEnccryptCode()"
+              v-on:click="viewmodel.onSaveEnccryptCode()"
+            >
               Festlegen
             </q-btn>
           </div>
         </q-card-section>
       </div>
       <q-card-section>
-        <q-btn v-if="viewmodel.canDataSave()" class="" v-on:click="viewmodel.onDataSave()">
+        <q-btn
+          v-if="viewmodel.canDataSave()"
+          class=""
+          v-on:click="viewmodel.onDataSave()"
+        >
           Daten sichern
         </q-btn>
 
-        <q-btn v-if="viewmodel.canNeuStart()" class="" v-on:click="viewmodel.onNeuStart()">
+        <q-btn
+          v-if="viewmodel.canNeuStart()"
+          class=""
+          v-on:click="viewmodel.onNeuStart()"
+        >
           Server neu starten
         </q-btn>
       </q-card-section>
@@ -55,17 +90,15 @@ import { defineComponent, inject, reactive, ref } from 'vue';
 import LoginViewModel from '../Services/LoginViewModel';
 import Intro from './Intro.vue';
 import Titel from 'src/components/Titel.vue';
+import store from 'src/store/store';
 export default defineComponent({
-
   name: 'Login',
-  props: {
-
-  },
+  props: {},
   setup() {
     const viewmodel = ref(new LoginViewModel());
 
     return {
-      viewmodel
+      viewmodel,
     };
   },
   data() {
@@ -77,7 +110,6 @@ export default defineComponent({
     };
   },
   mounted(): void {
-
     this.viewmodel.title = 'Login';
     if (this.$route.query && this.$route.query.to) {
       this.to = this.$route.query.to.toString();
@@ -85,10 +117,10 @@ export default defineComponent({
     if (this.$route.query && this.$route.query.token) {
       this.token = this.$route.query.token.toString();
     }
-    if (!this.viewmodel.user || !this.viewmodel.user.base_id) return;
+    if (!store.getters.user.base_id || !store.getters.user.base_id) return;
     this.loading = true;
     dataService
-      .GetEncryptCode(this.viewmodel.user.base_id)
+      .GetEncryptCode(store.getters.user.base_id)
       .then((g) => {
         this.viewmodel.encryptcode = g.key;
         this.loading = false;
