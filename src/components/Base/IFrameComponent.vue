@@ -13,7 +13,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'IFrameComponent',
-
+  emits: ["onModelChanged"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },

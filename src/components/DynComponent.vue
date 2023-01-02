@@ -172,8 +172,14 @@ export default defineComponent({
     SelectComponent: defineAsyncComponent(
       () => import('src/components/Base/SelectComponent.vue')
     ),
-    MemoComponent,
-    ActionComponent,
+    MemoComponent: defineAsyncComponent(
+      () => import('src/components/Base/MemoComponent.vue')
+    ),
+
+    ActionComponent: defineAsyncComponent(
+      () => import('src/components/Base/ActionComponent.vue')
+    ),
+
     DeleteButton,
     CheckBoxComponent,
     EmailComponent,

@@ -57,6 +57,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
+  emits: ["onModelChanged"],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'

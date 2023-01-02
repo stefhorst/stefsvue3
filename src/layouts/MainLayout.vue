@@ -62,7 +62,7 @@
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
-          
+
           <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
@@ -106,7 +106,7 @@ import store from 'src/store/store';
 export default defineComponent({
   components: { Intro, Titel },
   name: 'MainLayout',
-
+  emits: ["onModelChanged"],
   setup() {
     const user = ref(<IUser>{});
     const routerList = ref(new Array<IFullText>());

@@ -258,6 +258,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 export default defineComponent({
   name: 'ActionComponent',
   components: { DeleteButton, ConfirmActionButton },
+  emits: ["onModelChanged","labelsize"],
   setup(props) {
     const cryptojs = inject('cryptojs') as any;
 

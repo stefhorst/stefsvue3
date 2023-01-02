@@ -68,6 +68,7 @@ import store from 'src/store/store';
 export default defineComponent({
   components: { ActionComponent },
   name: 'PictureComponent',
+  emits: ["onModelChanged"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },

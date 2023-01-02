@@ -40,6 +40,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'CheckBoxComponent',
+  emits: ["onModelChanged"],
   components: { ActionComponent, BaseSubComponentService },
   props: {
     model: { default: <IStrDetailValue>{} },

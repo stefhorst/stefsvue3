@@ -8,7 +8,7 @@
       v-if="thismedias != undefined && thismedias.length > 0"
       infinite
       v-model="currentPicture"
-
+      style="width: 100%; overflow: auto"
       transition-prev="scale"
       :thumbnails="thismedias.length > 4"
       center
@@ -22,15 +22,15 @@
         center
         :name="item"
         v-for="item in thismedias"
-        style="width: 100%; overflow: auto"
+
         :key="item"
 
         reverse-transition="fade"
         transition-show="jump-in"
       >
       <q-img
-      fit="scale-down"
-      :ratio="16/9"
+
+
       :src="item" ></q-img>
       </q-carousel-slide>
     </q-carousel>
