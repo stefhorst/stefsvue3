@@ -39,6 +39,7 @@
           v-bind:key="'action' + field.id.toString()"
           :showAction="canAction[field.id]"
           :model="field"
+          @onModelChanged="onModelChanged"
         />
       </div>
     </div>

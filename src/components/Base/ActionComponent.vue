@@ -43,13 +43,12 @@
         >
           <div class="row">
             <div class="col-6">
-            <q-input
-
-              v-model="valuedecryptcode"
-              :id="'secure' + thismodel.id.toString()"
-              type="password"
-            >
-            </q-input>
+              <q-input
+                v-model="valuedecryptcode"
+                :id="'secure' + thismodel.id.toString()"
+                type="password"
+              >
+              </q-input>
             </div>
             <div class="col-6">
               <q-btn class="q-ml-md text-amber-10" @click="decrypt()"
@@ -260,6 +259,8 @@ export default defineComponent({
   name: 'ActionComponent',
   components: { DeleteButton, ConfirmActionButton },
   setup(props) {
+    const cryptojs = inject('cryptojs') as any;
+
     const baseCompService = inject(
       'BaseSubComponentService'
     ) as BaseSubComponentService;
@@ -294,6 +295,7 @@ export default defineComponent({
       baseCompService,
       medias,
       fileloeschen: ref(''),
+      cryptojs,
     };
   },
   props: {
@@ -403,6 +405,7 @@ export default defineComponent({
       if (!this.encryptcode) return;
 
       var encryptedtext = dataService.Encrypt(
+        this.cryptojs,
         this.encryptcode.key,
         this.valuedecryptcode
       );
@@ -421,6 +424,7 @@ export default defineComponent({
             });
           } else {
             this.thismodel.strvalue = result.result;
+            this.$emit('onModelChanged', this.thismodel);
           }
         })
         .catch((e) => {

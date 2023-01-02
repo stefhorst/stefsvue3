@@ -92,9 +92,9 @@ export default class DataServices extends BaseService implements IDataServices {
   }
 
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
-  Encrypt(decpryptkey: string, strvalue: string): string {
+  Encrypt(cryptojs: any, decpryptkey: string, strvalue: string): string {
     try {
-      var cryptojs = inject('cryptojs') as any;
+     
       if (cryptojs == undefined) {
         throw Error('crypto konnte nicht gestartet werden');
       }

@@ -63,12 +63,19 @@ export default defineComponent({
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismodel = ref({ ...props.model });
+    const thismodel = reactive({ ...props.model });
+
     return {
       thismodel,
       baseCompService,
       isopen: ref(false),
     };
+  },
+
+  watch: {
+    model(changedModel, old) {
+      this.thismodel = changedModel;
+    },
   },
 
   methods: {
