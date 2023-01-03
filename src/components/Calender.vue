@@ -1,10 +1,10 @@
 <!-- eslint-disable quotes -->
 
 <template>
-  <div class="q-qa-xs">
-    <Titel :title="title" style="text-align: center"></Titel>
+  <div class="q-pa-xs">
+    <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
-    <div class="row q-qa-xs">
+    <div class="row ">
       <div class="col-10">
         <q-btn
           @click="go(-1)"
@@ -36,7 +36,7 @@
         >
       </div>
     </div>
-    <div class="row q-qa-xs ">
+    <div class="row q-qa-xs">
       <div class="col">
         <q-btn-group
           v-model="ansichttoggle"
@@ -75,7 +75,7 @@
 
     <div class="q-qa-xs">
       <q-virtual-scroll
-        style="height: 512px; overflow-y: auto"
+        style="height: 1024px; overflow-y: auto"
         :key="'id'"
         :items="Days"
       >

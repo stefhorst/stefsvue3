@@ -201,6 +201,7 @@ export default defineComponent({
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
+    const cryptojs = inject('cryptojs') as any;
 
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -245,6 +246,7 @@ export default defineComponent({
       childRefs,
       basemodel,
       value_id,
+      cryptojs
     };
   },
   computed: {},
@@ -756,7 +758,7 @@ export default defineComponent({
           .GetEncryptCode(user.base_id)
           .then((code) => {
             dataService.InitbyToken(store.getters.user.token);
-            var crypt = dataService.Encrypt(code.key, update.strvalue);
+            var crypt = dataService.Encrypt(this.cryptojs, code.key, update.strvalue);
             var ec = <ICryptData>{
               id: update.id,
               encryptedtext: crypt,

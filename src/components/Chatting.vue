@@ -1,8 +1,8 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-xs">
-    <Titel :title="'Chat'"></Titel>
+   <div class="q-pa-xs">
+    <!--    <Titel :title="'Chat'"></Titel> -->
     <div>
       <Message
         id="newmessage"

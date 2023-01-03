@@ -2,24 +2,59 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
-        <q-toolbar-title> Stefs </q-toolbar-title>
+        <q-btn
+          flat
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="toggleLeftDrawer"
+        >
+        </q-btn>
         <q-space />
-        <q-select class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input input-debounce="0"
-          :options="options" clearable @keyup.enter="searchEnter($event)" stack-label emit-value
-          option-disable="inaktiv ... " @filter="filterFn">
+
+        <q-icon
+          style="cursor: pointer"
+          round
+          color="teal-10"
+          size="2rem"
+          @click="gotoIch()"
+        >
+          <img :src="stefsIcon" />
+          <q-tooltip>{{ getAppInfo() }}</q-tooltip>
+        </q-icon>
+        <q-space />
+        <q-select
+          class="bg-grey-1"
+          label="Sprungbrett"
+          filled
+          v-model="model"
+          use-input
+          input-debounce="0"
+          :options="options"
+          clearable
+          @keyup.enter="searchEnter($event)"
+          stack-label
+          emit-value
+          option-disable="inaktiv ... "
+          @filter="filterFn"
+        >
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
+                <q-img
+                  :src="getImage(scope.opt.gif)"
+                  style="height: 40px; max-width: 30px"
+                />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
+                <q-item-label caption
+                  >{{ scope.opt.description }} &ensp;{{
                     scope.opt.typnames && scope.opt.typnames.length > 0
                       ? scope.opt.typnames[0]
                       : ''
-                }}</q-item-label>
+                  }}</q-item-label
+                >
               </q-item-section>
             </q-item>
           </template>
@@ -35,15 +70,42 @@
           </template>
         </q-select>
 
-        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
-          class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
-          <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
-            :icon="loggedin ? 'check' : 'login'" label-position="left"
-            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
-          <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
-            label="Service" label-position="left" />
-          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out "
-            label-position="left" />
+        <q-fab
+          glossy
+          external-label
+          vertical-actions-align="left"
+          :color="loggedin ? 'info' : 'warning'"
+          class="“q-btn–fab-mini”"
+          icon="keyboard_arrow_down"
+          label-position="left"
+          direction="down"
+        >
+          <q-fab-action
+            external-label
+            :color="loggedin ? 'info' : 'warning'"
+            @click="link('/login')"
+            :icon="loggedin ? 'check' : 'login'"
+            label-position="left"
+            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'"
+          />
+          <q-fab-action
+            v-if="loggedin"
+            external-label
+            color="secondary"
+            @click="link('/service')"
+            icon="settings"
+            label="Service"
+            label-position="left"
+          />
+          <q-fab-action
+            v-if="loggedin"
+            external-label
+            color="warning"
+            @click="logout"
+            icon="logout"
+            label="Log out "
+            label-position="left"
+          />
         </q-fab>
       </q-toolbar>
       <Intro></Intro>
@@ -56,14 +118,26 @@
 
     <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
+        <q-item-label
+          class="text-center text-black"
+          header
+          @click="toggleLeftDrawer"
+        >
           <q-item-section style="align-content: center">
-            <q-img width="6rem" :src="stefsIcon" />
+            <q-icon size="lg">
+              <img :src="logo" />
+            </q-icon>
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
-
-          <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
+          <q-btn
+            no-caps
+            class="full-width"
+            color="blue-8"
+            outline
+            @click="gotoLink(item)"
+            rounded
+          >
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -102,11 +176,12 @@ import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import { defineComponent, inject, reactive, ref, watch } from 'vue';
 import store from 'src/store/store';
+import getters from 'src/store/stefsstore/getters';
 
 export default defineComponent({
   components: { Intro, Titel },
   name: 'MainLayout',
-  emits: ["onModelChanged"],
+  emits: ['onModelChanged'],
   setup() {
     const user = ref(<IUser>{});
     const routerList = ref(new Array<IFullText>());
@@ -117,6 +192,7 @@ export default defineComponent({
     const picture = ref('');
     const typen = ref(new Array<string>());
     const showSearchMenue = ref(false);
+    const logo = new URL('../assets/logo.png', import.meta.url).href;
     const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const model = reactive(<IFullText>{});
@@ -142,6 +218,7 @@ export default defineComponent({
       naventries,
       stefsIcon,
       srchlist,
+      logo,
       user,
       options,
       loginViewModel,
@@ -285,6 +362,9 @@ export default defineComponent({
   },
 
   methods: {
+    getAppInfo(): string {
+      return store.getters.user?.name;
+    },
     filterFn(val: any, update: any, abort: any) {
       if (val == '') {
         update(() => {
@@ -343,9 +423,9 @@ export default defineComponent({
         ) {
           router.push(
             '/srch/*/' +
-            searchItem.typnames.join(';') +
-            '/' +
-            searchItem.searchtype
+              searchItem.typnames.join(';') +
+              '/' +
+              searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -362,9 +442,9 @@ export default defineComponent({
           if (searchItem.base_id && searchItem.base_id > 0) {
             router.push(
               '/dyn/' +
-              searchItem.base_id +
-              '/update/' +
-              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+                searchItem.base_id +
+                '/update/' +
+                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
             router.push('/srch/' + str + '/all/0');
@@ -415,17 +495,15 @@ export default defineComponent({
     goto(urlrel: string): void {
       router.push(urlrel);
       this.leftDrawerOpen = !this.leftDrawerOpen;
-      //var url = dataService.v_baseurl + urlrel;
-      //window.open(url, '_v', 'noreferrer');
-      // goto(dataService.baseurl + '/dyn/' + baseid + '/update/record');
     },
 
     link(link: string): void {
       router.push(link);
       this.leftDrawerOpen = false;
     },
+
     gotoIch(): void {
-      router.push('/dyn/' + this.user.base_id + '/update/Adresse');
+      router.push('/dyn/' + store.getters.user.base_id + '/update/Adresse');
     },
 
     loadInnerlinks(): void {
