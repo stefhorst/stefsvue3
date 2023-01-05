@@ -11,7 +11,6 @@
         >
         </q-btn>
         <q-space />
-
         <q-icon
           style="cursor: pointer"
           round
@@ -194,7 +193,7 @@ export default defineComponent({
     const typen = ref(new Array<string>());
     const showSearchMenue = ref(false);
     const logo = new URL('../assets/logo.png', import.meta.url).href;
-    const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
+    const stefsIcon = ref(new URL('../assets/logo.png', import.meta.url).href);
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const model = ref<IFullText | undefined>();
     const naventries = ref(new Array<INav>());

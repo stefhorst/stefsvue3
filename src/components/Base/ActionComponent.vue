@@ -94,14 +94,14 @@
           >{{ urllink.name }}</q-btn
         >
 
-        <q-btn
+  <!--       <q-btn
           class="q-ml-md"
           v-if="canGroesser()"
           @click="groesser()"
           color="blue-4"
           outline
           >Größer</q-btn
-        >
+        > -->
 
         <DeleteButton
           v-if="canDelete()"

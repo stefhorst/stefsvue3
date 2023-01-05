@@ -15,11 +15,20 @@
       class="inputfieldtextarea"
       type="textarea"
       autogrow
-      style="width: 100%"
-      size="50"
+      :style="'width: 100%; font-size: '  + fontsize + 'px;'"
+      :rows="textarearows"
       v-model="thismodel.memovalue"
-      :id="thismodel.id"
-    />
+      :key="thismodel.id"
+    >
+      <template v-slot:append>
+        <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
+          <q-icon name="expand_less"></q-icon>
+        </q-btn>
+        <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
+          <q-icon name="expand_more"></q-icon>
+        </q-btn>
+      </template>
+    </q-input>
   </div>
 </template>
 
@@ -27,7 +36,7 @@
 import { IStrDetailValue } from '../../Services/Interfaces';
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
-import { defineComponent, inject, reactive } from 'vue';
+import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -37,6 +46,7 @@ export default defineComponent({
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
     modus: { default: 'noedit' },
+    labelsize: {},
   },
   setup(props) {
     const baseCompService = inject(
@@ -45,16 +55,20 @@ export default defineComponent({
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
     return {
       thismodel,
       baseCompService,
       labelcols: 2,
-      textarearows: 2,
+      textarearows: ref(4),
+      fontsize: ref(14),
     };
   },
 
   methods: {
+    setfontsize(ratio: number) {
+      this.fontsize += ratio;
+    },
     setlabelsize(rowcols: any): void {
       if (!rowcols) return;
       this.labelcols = rowcols.cols;

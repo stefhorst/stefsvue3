@@ -34,20 +34,18 @@
           </component>
         </div>
       </div>
-      <div v-if="getcanAction(field)">
-        <ActionComponent
-          v-bind:key="'action' + field.id.toString()"
-          :showAction="canAction[field.id]"
-          :model="field"
-          @onModelChanged="onModelChanged"
-        />
-      </div>
+      <ActionComponent
+        v-bind:key="'action' + field.id.toString()"
+        :showAction="canAction[field.id]"
+        :model="field"
+        @onModelChanged="onModelChanged"
+      />
     </div>
 
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
-        class="bg-green-3 text-blue"
+        class="bg-green-1 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"
         >Speichern</q-btn
@@ -223,7 +221,7 @@ export default defineComponent({
     const value_id = ref(0);
     const selectedkategorie = ref('Kategorien');
 
-    const canAction = ref(<any>{});
+    const canAction = reactive(<any>{});
 
     return {
       baseCompService,
@@ -272,7 +270,8 @@ export default defineComponent({
         this.canAction[fld.id] = true;
         return;
       }
-      this.canAction[fld.id] = this.canAction[fld.id] == true ? false : true;
+      var res = this.canAction[fld.id] == true ? false : true;
+      this.canAction[fld.id] = res;
     },
     /**Impport dynamisches Laden */
     importBaseComponent(name: string) {
