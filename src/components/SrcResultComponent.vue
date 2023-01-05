@@ -3,7 +3,7 @@
     <Titel :title="getTitle"></Titel>
     <q-bar class="bg-green-1">
       <q-select
-        append-to-body
+        append
         v-model="selectedtypen"
         :options="typen"
         dense
@@ -14,6 +14,9 @@
         label="Kategorien"
         multiple
       ></q-select>
+
+
+
       <q-btn
         v-if="canBetterSearch"
         @click="bettersearch()"

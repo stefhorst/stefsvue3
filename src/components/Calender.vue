@@ -4,7 +4,7 @@
   <div class="q-pa-xs">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
-    <div class="row ">
+    <div class="row">
       <div class="col-10">
         <q-btn
           @click="go(-1)"
@@ -191,15 +191,15 @@ export default defineComponent({
 
     getWhatsupClass(item: IWhatsup) {
       var thisclass = '   ';
-      if (item.crud == 'update') return 'alert alert-info';
+      if (item.crud == 'update') return 'bg-blue-2';
       return thisclass;
     },
 
     getAppointmentClass(item: Iappointment) {
       var thisclass = '   ';
-      if (item.ergebnis == 'abgesagt') return 'alert alert-warning';
-      if (item.ergebnis == 'wunderbar') return 'alert alert-primary';
-      if (item.crud == 'update') return 'alert alert-info';
+      if (item.ergebnis == 'abgesagt') return 'bg-amber-3';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
+      if (item.crud == 'update') return 'bg-blue-2';
       return thisclass;
     },
 

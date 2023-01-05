@@ -41,6 +41,7 @@ import { InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
+import { resolve } from 'dns';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
@@ -334,7 +335,11 @@ export default class LoginViewModel extends BaseService {
     return false;
   }
 
-  getEmails(token: string): Promise<IEmail[]> {
+  getEmails(token: string, cache: boolean): Promise<IEmail[]> {
+    if (cache && store.getters.emails && store.getters.emails.length > 0)
+    {
+        return Promise.resolve(store.getters.emails);
+    }
     const url = 'Service/GetEmails';
     dataService.InitbyToken(token);
     const p = dataService.get<IEmail[]>(url);

@@ -147,7 +147,7 @@
             <div class="row">
               <div class="col">{{ info.msg }}</div>
               <div class="col">
-                <div v-if="info.error.length > 0" class="alert alert-info">
+                <div v-if="info.error.length > 0" class="bg-blue-2">
                   {{ info.error }}
                 </div>
               </div>
@@ -258,7 +258,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 export default defineComponent({
   name: 'ActionComponent',
   components: { DeleteButton, ConfirmActionButton },
-  emits: ["onModelChanged","labelsize"],
+  emits: ['onModelChanged', 'labelsize'],
   setup(props) {
     const cryptojs = inject('cryptojs') as any;
 

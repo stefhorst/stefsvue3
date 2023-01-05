@@ -246,7 +246,7 @@ export default defineComponent({
       childRefs,
       basemodel,
       value_id,
-      cryptojs
+      cryptojs,
     };
   },
   computed: {},
@@ -272,7 +272,7 @@ export default defineComponent({
         this.canAction[fld.id] = true;
         return;
       }
-      this.canAction[fld.id] = this.canAction[fld.id] ? false : true;
+      this.canAction[fld.id] = this.canAction[fld.id] == true ? false : true;
     },
     /**Impport dynamisches Laden */
     importBaseComponent(name: string) {
@@ -758,7 +758,11 @@ export default defineComponent({
           .GetEncryptCode(user.base_id)
           .then((code) => {
             dataService.InitbyToken(store.getters.user.token);
-            var crypt = dataService.Encrypt(this.cryptojs, code.key, update.strvalue);
+            var crypt = dataService.Encrypt(
+              this.cryptojs,
+              code.key,
+              update.strvalue
+            );
             var ec = <ICryptData>{
               id: update.id,
               encryptedtext: crypt,

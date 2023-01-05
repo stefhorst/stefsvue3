@@ -49,7 +49,7 @@
         </q-item>
 
         <q-item
-        v-bind:class="getAppointmentClass(apps)"
+          v-bind:class="getAppointmentClass(apps)"
           clickable
           @click="edit(apps.base_id)"
           v-for="apps in source.appointments"
@@ -66,8 +66,7 @@
               ></q-img>
             </q-avatar>
           </q-item-section>
-          <q-item-label
-            >
+          <q-item-label>
             <span
               >{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}</span
             ></q-item-label
@@ -193,7 +192,7 @@ export default defineComponent({
 
     getWhatsupClass(item: IWhatsup) {
       var thisclass = '   ';
-      if (item.crud == 'update') return 'alert alert-info';
+      if (item.crud == 'update') return 'bg-blue-2';
       return thisclass;
     },
 
@@ -202,8 +201,8 @@ export default defineComponent({
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
       if (item.ergebnis == 'abgesagt') return 'bg-warning';
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
-      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
-      if (item.crud == 'update') return 'alert alert-info';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
+      if (item.crud == 'update') return 'bg-blue-2';
       return thisclass;
     },
 

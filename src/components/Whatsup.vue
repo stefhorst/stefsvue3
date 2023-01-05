@@ -770,7 +770,7 @@ export default defineComponent({
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
       if (item.ergebnis == 'abgesagt') return 'bg-warning';
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
-      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
       return this.getTimeClass(item);
     },
 

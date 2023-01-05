@@ -31,9 +31,10 @@
           use-input
           input-debounce="0"
           :options="options"
-          clearable
+          @clear="clearSearch($event)"
           @keyup.enter="searchEnter($event)"
           stack-label
+          clearable
           emit-value
           option-disable="inaktiv ... "
           @filter="filterFn"
@@ -195,7 +196,7 @@ export default defineComponent({
     const logo = new URL('../assets/logo.png', import.meta.url).href;
     const stefsIcon = new URL('../assets/logo.png', import.meta.url).href;
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    const model = reactive(<IFullText>{});
+    const model = ref<IFullText | undefined>();
     const naventries = ref(new Array<INav>());
     var d = new Date();
 
@@ -389,23 +390,28 @@ export default defineComponent({
       return new URL(g, import.meta.url).href;
     },
 
+    clearSearch(e: any) {
+      this.searchInput = undefined;
+      this.model = undefined;
+    },
     searchEnter(e: any): void {
       if (e.target.value == undefined) return;
-      this.searchInput = e.target.value;
-
-      this.search(<IFullText>{
+      // this.searchInput = e.target.value;
+      var model = <IFullText>{
         search: e.target.value,
         keyword: e.target.value,
         searchtype: SearchType.FullText,
-      });
+      };
+      this.search(model);
     },
-    search(searchItem: IFullText): void {
-      var str = searchItem.search;
-      router.push('/#');
+    search(searchItem: IFullText | undefined): void {
+      if (searchItem == undefined) return;
+      this.searchInput = searchItem.search;
+
       try {
         this.isLoading = true;
-        var searchItem = this.srchlist.filter(
-          (t) => t.search != undefined && t.search == str
+        searchItem = this.srchlist.filter(
+          (t) => t.search != undefined && t.search == this.searchInput
         )[0];
         if (
           searchItem != undefined &&
@@ -447,7 +453,7 @@ export default defineComponent({
                 (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
-            router.push('/srch/' + str + '/all/0');
+            router.push('/srch/' + this.searchInput + '/all/0');
           }
         } else if (searchItem == undefined) {
           var srch = this.searchInput;

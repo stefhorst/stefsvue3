@@ -106,9 +106,7 @@ export default defineComponent({
       ) {
         if (model.crud == 'create') return true;
         if (this.emails == undefined) return false;
-        return (
-          this.emails.filter((t: any) => t.email == model.strvalue).length > 0
-        );
+        return this.modus != 'noedit';
       }
       return false;
     },
@@ -137,7 +135,7 @@ export default defineComponent({
 
       if (this.thismodel.id && this.thismodel.id > 0) {
         this.loginViewModel.GetUser().then((user) => {
-          this.loginViewModel.getEmails(user.token).then((e) => {
+          this.loginViewModel.getEmails(user.token, false).then((e) => {
             this.emails = e;
             this.options = [...this.emails];
           });
@@ -156,7 +154,7 @@ export default defineComponent({
   mounted() {
     try {
       this.loginViewModel.GetUser().then((user) => {
-        this.loginViewModel.getEmails(user.token).then((e) => {
+        this.loginViewModel.getEmails(user.token, true).then((e) => {
           this.emails = e;
           this.options = [...this.emails];
         });
