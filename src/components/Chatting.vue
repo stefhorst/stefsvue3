@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-   <div class="q-pa-xs">
+  <div class="q-pa-xs">
     <!--    <Titel :title="'Chat'"></Titel> -->
     <div>
       <Message
@@ -11,6 +11,12 @@
         :label="'Message'"
       ></Message>
       <div class="row">
+        <div class="col-9"></div>
+        <div class="col-2">
+          <q-checkbox v-model="fetchall" @update:model-value="loadData()"
+            >Alle</q-checkbox
+          >
+        </div>
         <div class="col">
           <q-btn class="float-right" pill @click="newWhatsup()">{{
             !canNew ? 'Neu' : 'Zurück'
@@ -45,12 +51,9 @@
 import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
-import {
-  globalUserService,
-  globalInfoService,
-} from '../Services/GlobalService';
+import { globalInfoService } from '../Services/GlobalService';
 
-import { defineComponent, inject, reactive, ref } from 'vue';
+import { defineComponent, inject, ref } from 'vue';
 import { InfoType } from '../Services/enums';
 
 import store from 'src/store/store';
@@ -66,32 +69,7 @@ export default defineComponent({
   mounted() {
     var user = store.getters.user;
     this.blankWhatsup.To = user.email;
-    globalInfoService.sendMessage(<IInfo>{
-      msg: '',
-      error: null,
-      type: InfoType.loading,
-    });
-    if (user.token) {
-      dataService.InitbyToken(user.token);
-      dataService
-        .get<IChatGroup[]>(
-          'Service/GetChatGroups?email=' + store.getters.user.email + '&read=0'
-        )
-        .then((d) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: '',
-            error: null,
-            type: InfoType.finished,
-          });
-          this.viewmodel = d;
-        })
-        .catch((ex) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Es gibt einen whatsup Fehler',
-            error: ex,
-          });
-        });
-    }
+    this.loadData();
   },
 
   setup() {
@@ -110,7 +88,7 @@ export default defineComponent({
       loginViewModel,
       canNew: ref(false),
       details: ref(new Array<IWhatsup>()),
-
+      fetchall: ref(false),
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
@@ -124,6 +102,32 @@ export default defineComponent({
     },
   },
   methods: {
+    loadData(): void {
+      if (store.getters.user.token) {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IChatGroup[]>(
+            'Service/GetChatGroups?email=' +
+              store.getters.user.email +
+              '&read=' +
+              (this.fetchall == true ? '0' : '-1')
+          )
+          .then((d) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: '',
+              error: null,
+              type: InfoType.finished,
+            });
+            this.viewmodel = d;
+          })
+          .catch((ex) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Es gibt einen chatting Fehler',
+              error: ex,
+            });
+          });
+      }
+    },
     setAnswer(i) {
       if (this.answer) {
         this.answer = null;

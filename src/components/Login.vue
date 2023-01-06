@@ -60,7 +60,7 @@
           </div>
         </q-card-section>
       </div>
-      <q-card-section>
+      <q-card-section class="q-qa-md" >
         <q-btn
           v-if="viewmodel.canDataSave()"
           class=""
@@ -69,9 +69,11 @@
           Daten sichern
         </q-btn>
 
+
+
         <q-btn
           v-if="viewmodel.canNeuStart()"
-          class=""
+          class="bg-amber-7"
           v-on:click="viewmodel.onNeuStart()"
         >
           Server neu starten
