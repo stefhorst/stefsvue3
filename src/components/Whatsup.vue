@@ -4,6 +4,26 @@
   <div class="q-pa-xs">
     <q-list bordered separator>
       <q-slide-item
+        @action="transitionEnd($event, item)"
+        v-for="item in topnews"
+        :key="item.Id"
+        v-model="actionTopnews"
+      >
+        <template v-slot:right>
+          <q-icon name="logout" />
+        </template>
+        <q-item clickable @click="goto(item)">
+          <q-item-section avatar>
+            <q-avatar>
+              <img async :src="getImage(item)" draggable="false" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label><span v-html="item.Titel"></span></q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-slide-item>
+      <q-slide-item
         v-for="item in termine"
         :key="item.Id"
         @action="transitionEnd($event, item)"
@@ -58,26 +78,7 @@
         </q-item>
       </q-slide-item>
 
-      <q-slide-item
-        @action="transitionEnd($event, item)"
-        v-for="item in topnews"
-        :key="item.Id"
-        v-model="actionTopnews"
-      >
-        <template v-slot:right>
-          <q-icon name="logout" />
-        </template>
-        <q-item clickable @click="goto(item)">
-          <q-item-section avatar>
-            <q-avatar>
-              <img async :src="getImage(item)" draggable="false" />
-            </q-avatar>
-          </q-item-section>
-          <q-item-section>
-            <q-item-label><span v-html="item.Titel"></span></q-item-label>
-          </q-item-section>
-        </q-item>
-      </q-slide-item>
+
     </q-list>
   </div>
 </template>

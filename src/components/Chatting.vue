@@ -110,7 +110,7 @@ export default defineComponent({
             'Service/GetChatGroups?email=' +
               store.getters.user.email +
               '&read=' +
-              (this.fetchall == true ? '0' : '-1')
+              (this.fetchall == true ? '1' : '0')
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{
