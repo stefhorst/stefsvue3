@@ -17,7 +17,7 @@
           >Gallery
         </q-btn>
         <q-btn
-          color="blue-4"
+          class="bg-white text-green-7 float-right"
           outline
           rounded
           :disabled="!canNew(thismodel)"
@@ -35,7 +35,12 @@
     </q-input>
     <ActionComponent :showAction="showAction" :model="thismodel" />
     <div>
-      <q-expansion-item label="Verknüpfungen" class="full-width" dense v-model="expand">
+      <q-expansion-item
+        label="Verknüpfungen"
+        class="full-width"
+        dense
+        v-model="expand"
+      >
         <div class="q-qa-xs">
           <div class="row col">
             <q-btn
@@ -78,7 +83,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ["onModelChanged"],
+  emits: ['onModelChanged'],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'

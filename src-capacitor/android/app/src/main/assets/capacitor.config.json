@@ -3,5 +3,8 @@
   "appName": "stefsquasar",
   "bundledWebRuntime": false,
   "npmClient": "npm",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "http://192.168.178.140:9004"
+  }
 }

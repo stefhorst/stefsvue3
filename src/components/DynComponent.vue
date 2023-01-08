@@ -100,6 +100,14 @@
         </q-menu>
       </q-btn>
       <q-space />
+      <q-btn
+        class="bg-white text-green-7 float-right"
+        outline
+        rounded
+        @click="newItem()"
+        >Neu</q-btn
+      >
+
       <DeleteButton
         v-if="canDelete()"
         :functionName="'deletebase'"
@@ -146,6 +154,7 @@ import {
 import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
+import router from 'src/router';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -249,6 +258,10 @@ export default defineComponent({
   },
   computed: {},
   methods: {
+    newItem(): void {
+      router.push('/dyn/0/create/' + this.typ);
+    },
+
     onModelChanged(data: IStrDetailValue): void {
       var id = this.fields.findIndex(
         (i) =>

@@ -70,8 +70,7 @@
         <q-btn
           v-if="isInnerLink()"
           @click="gotoInnerLink()"
-          color="green-4"
-          class="q-ml-md"
+          color="bg-white text-green-7"
           outline
           >Gehe zu ...</q-btn
         >
@@ -80,7 +79,7 @@
           class="q-ml-md"
           v-if="isValidEmail()"
           @click="gotoEmailLink()"
-          color="green-4"
+          color="bg-white text-green-7"
           outline
           >Gehe zu Adresse ...</q-btn
         >
@@ -94,7 +93,7 @@
           >{{ urllink.name }}</q-btn
         >
 
-  <!--       <q-btn
+        <!--       <q-btn
           class="q-ml-md"
           v-if="canGroesser()"
           @click="groesser()"

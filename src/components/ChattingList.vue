@@ -13,9 +13,13 @@
       ></Message>
       <div class="row">
         <div class="col">
-          <q-btn class="float-right" pill @click="newWhatsup()">{{
-            !canNew ? 'Neu' : 'Zurück'
-          }}</q-btn>
+          <q-btn
+            class="bg-white text-green-7 float-right"
+            outline
+            rounded
+            @click="newWhatsup()"
+            >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
+          >
         </div>
       </div>
     </div>

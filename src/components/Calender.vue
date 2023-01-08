@@ -27,8 +27,7 @@
 
       <div class="col-2">
         <q-btn
-          class="float-right"
-          color="green-4"
+          class="float-right bg-white text-green-7"
           outline
           rounded
           @click="newTermin()"

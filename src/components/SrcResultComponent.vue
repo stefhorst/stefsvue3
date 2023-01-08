@@ -34,10 +34,9 @@
 
       <q-btn
         :disabled="!canNeu()"
-        color="green-4"
+        class="bg-white text-green-7 float-right"
         outline
         rounded
-        class="mr-sm-1 float-right"
         @click="newItem()"
         >Neu
         <q-tooltip>Neu {{ selectedtypen[0] }}</q-tooltip>
@@ -131,8 +130,8 @@ export default defineComponent({
     const viewmodel = ref(new Array<IStrValue>());
     const msg = '';
 
-    const srchtext = '';
-    const typename = '';
+    const srchtext = ref('');
+    const typename = ref('');
 
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)

@@ -21,6 +21,9 @@ module.exports = configure(function (/* ctx */) {
       errors: true,
     },
 
+    bin: {
+      windowsAndroidStudio: 'C:\\Program Files\\Android\\Android Studio\\bin\\studio64.exe'
+    },
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
 
