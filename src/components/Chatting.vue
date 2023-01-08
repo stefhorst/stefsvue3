@@ -11,8 +11,8 @@
         :label="'Message'"
       ></Message>
       <div class="row">
-        <div class="col-9"></div>
-        <div class="col-2">
+        <div class="col-6"></div>
+        <div class="col-4">
           <q-checkbox v-model="fetchall" @update:model-value="loadData()"
             >Alle</q-checkbox
           >

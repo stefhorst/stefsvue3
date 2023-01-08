@@ -31,7 +31,7 @@
           input-debounce="0"
           :options="options"
           @clear="clearSearch($event)"
-          @keyup.enter="searchEnter($event)"
+          @keydown.enter="searchEnter($event)"
           stack-label
           clearable
           emit-value

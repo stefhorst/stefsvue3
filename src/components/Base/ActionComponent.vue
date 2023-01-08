@@ -159,6 +159,7 @@
         <q-expansion-item
           append
           style="width: 25rem"
+          label="Medien"
           v-model="expandMedias"
           v-if="medias && model && medias.length > 0"
           :id="'collapsepic-' + model.id.toString()"

@@ -35,7 +35,7 @@
     </q-input>
     <ActionComponent :showAction="showAction" :model="thismodel" />
     <div>
-      <q-expansion-item class="full-width" dense v-model="expand">
+      <q-expansion-item label="Verknüpfungen" class="full-width" dense v-model="expand">
         <div class="q-qa-xs">
           <div class="row col">
             <q-btn

@@ -77,9 +77,25 @@
           </q-item-section>
         </q-item>
       </q-slide-item>
-
-
     </q-list>
+
+
+    <q-expansion-item :label="typ.Typ" v-for="typ in kurstypen" :key="typ.Typ">
+      <q-list bordered separator>
+        <q-slide-item
+          @action="transitionEnd($event, item)"
+          v-for="item in getGuvs(typ)"
+          :key="item.base_id"
+          v-model="guv"
+        >
+          <q-item clickable @click="goto(item)">
+            <q-item-section>
+              <q-item-label><span v-html="item.HtmlText"></span></q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-slide-item>
+      </q-list>
+    </q-expansion-item>
   </div>
 </template>
 
@@ -288,7 +304,7 @@ export default defineComponent({
     const $q = useQuasar();
 
     const today = new Date();
-    const blankWhatsup = ref({});
+    const blankWhatsup = ref(<IWhatsup>{});
     const connection = ref(<HubConnection>{});
     const actionTopnews = ref({});
 
@@ -391,18 +407,13 @@ export default defineComponent({
       user,
       loginViewModel,
       connection,
-    };
-  },
-  data() {
-    return {
-      msg: 'Whatsup',
-      canNew: false,
+      guv: ref(null),
       kursprediction: store.getters.kursprediction,
-      kurstypen: store.getters.kurstypen,
-      toggledwhatsup: new Array<IWhatsup>(),
-      kursetoggled: new Array<KursTypObject>(),
+      canNew: ref(false),
+      kurstypen: ref(new Array<KursTypObject>()),
     };
   },
+
   computed: {
     topnews: {
       get() {
@@ -443,7 +454,7 @@ export default defineComponent({
     },
 
     onRight({ details }) {
-      this.transitionEnd(details , 1);
+      this.transitionEnd(details, 1);
     },
 
     formatDateToTime(date: Date): string {
@@ -767,9 +778,9 @@ export default defineComponent({
       if (!item) return '';
       if (item.crud == 'update') return 'bg-info';
       if (item.crud == 'create') return 'bg-success';
-      if (item.crud == 'delete') return 'bg-warning';
+      if (item.crud == 'delete') return 'bg-amber';
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
-      if (item.ergebnis == 'abgesagt') return 'bg-warning';
+      if (item.ergebnis == 'abgesagt') return 'bg-warning-6';
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
       return this.getTimeClass(item);

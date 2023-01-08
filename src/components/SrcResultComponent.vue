@@ -8,14 +8,18 @@
         :options="typen"
         dense
         attach
-        chips
+        use-chips
         deletable-chips
         @update:model-value="changeClick"
         label="Kategorien"
         multiple
-      ></q-select>
-
-
+      >
+        <template v-slot:no-option>
+          <q-item>
+            <q-item-section class="text-grey-3"> Nix </q-item-section>
+          </q-item>
+        </template>
+      </q-select>
 
       <q-btn
         v-if="canBetterSearch"
