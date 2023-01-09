@@ -6,7 +6,6 @@
         append
         v-model="selectedtypen"
         :options="typen"
-        dense
         attach
         use-chips
         deletable-chips
@@ -46,7 +45,6 @@
       <q-btn
         v-if="canReport()"
         :disabled="!selectedtypen || selectedtypen.length > 1"
-        dense
         rounded
         type="button"
         @click="report()"

@@ -20,7 +20,6 @@
       class="q-mb-xs"
     >
       <q-toolbar
-        dense
         style="width: 100%"
         class="bg-amber-2 q-ml-md row"
         outlined

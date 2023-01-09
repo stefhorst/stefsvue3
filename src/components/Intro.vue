@@ -1,34 +1,68 @@
 <template>
-  <div class="q-pa-md row  q-gutter-sm" v-if="viewmodel && viewmodel.msg">
-    <q-expansion-item class="full-width" dense
-          v-model="expand"
-        >
-    <q-card dense class="bg-amber-1 text-dark full-width" transition-show="fade" transition-hide="jump-up">
-      <q-card-section dense >
-        <div class="text-h7">
-          {{ viewmodel.msg }}
-          <q-btn class="float-right" v-if="viewmodel.link" to="viewmodel.link" label="Link" outline color="purple">
-          </q-btn>
-        </div>
-      </q-card-section>
-      <q-card-section dense v-if="viewmodel.error != undefined" >
-          <q-banner dense rounded v-if="viewmodel.error.length > 0" v-bind:class="warnclass">{{ viewmodel.error }}
+  <div class="q-pa-md row q-gutter-sm" v-if="viewmodel && viewmodel.msg">
+    <q-expansion-item class="full-width" v-model="expand">
+      <q-card
+        class="bg-amber-1 text-dark full-width"
+        transition-show="fade"
+        transition-hide="jump-up"
+      >
+        <q-card-section>
+          <div class="text-h7">
+            {{ viewmodel.msg }}
+            <q-btn
+              class="float-right"
+              v-if="viewmodel.link"
+              to="viewmodel.link"
+              label="Link"
+              outline
+              color="purple"
+            >
+            </q-btn>
+          </div>
+        </q-card-section>
+        <q-card-section v-if="viewmodel.error != undefined">
+          <q-banner
+            rounded
+            v-if="viewmodel.error.length > 0"
+            v-bind:class="warnclass"
+            >{{ viewmodel.error }}
           </q-banner>
-          <q-banner dense rounded v-if="viewmodel.error.statusText != undefined" v-bind:class="warnclass">
+          <q-banner
+            rounded
+            v-if="viewmodel.error.statusText != undefined"
+            v-bind:class="warnclass"
+          >
             {{ viewmodel.error.statusText }}
           </q-banner>
-          <q-banner dense rounded v-if="viewmodel.error.Message != undefined" class="text-white bg-red-4">
-            {{ viewmodel.error.Message }}</q-banner>
-          <q-banner dense rounded v-if="viewmodel.error.message != undefined" class="text-white bg-red-6">
-            {{ viewmodel.error.message }}</q-banner>
-          <q-banner dense rounded v-if="viewmodel.error.url != undefined" class="text-black bg-whitesmoke">
-            {{ viewmodel.error.url }}</q-banner>
-      </q-card-section>
-    </q-card>
+          <q-banner
+            rounded
+            v-if="viewmodel.error.Message != undefined"
+            class="text-white bg-red-4"
+          >
+            {{ viewmodel.error.Message }}</q-banner
+          >
+          <q-banner
+            rounded
+            v-if="viewmodel.error.message != undefined"
+            class="text-white bg-red-6"
+          >
+            {{ viewmodel.error.message }}</q-banner
+          >
+          <q-banner
+            rounded
+            v-if="viewmodel.error.url != undefined"
+            class="text-black bg-whitesmoke"
+          >
+            {{ viewmodel.error.url }}</q-banner
+          >
+        </q-card-section>
+      </q-card>
     </q-expansion-item>
   </div>
   <div v-if="loading">
-    <q-spinner class="absolute-center" color="white" size="2em" :thickness="4">loading</q-spinner>
+    <q-spinner class="absolute-center" color="white" size="2em" :thickness="4"
+      >loading</q-spinner
+    >
   </div>
 </template>
 
@@ -68,7 +102,7 @@ export default defineComponent({
       loading,
       viewmodel,
       warnclass,
-      expand: ref(true)
+      expand: ref(true),
     };
   },
 });

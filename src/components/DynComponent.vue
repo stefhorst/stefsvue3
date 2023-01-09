@@ -7,8 +7,8 @@
     <Titel :title="title"></Titel>
 
     <div v-for="field in fields">
-      <div class="row">
-        <div v-if="modus != 'noedit'" class="col-2">
+      <div class="row justify-end">
+        <div v-if="modus != 'noedit'" class="col">
           <q-avatar class="q-ma-xs" v-if="!modus || modus != 'noedit'">
             <q-img
               height="1.2rem"
@@ -21,7 +21,7 @@
             </q-tooltip>
           </q-avatar>
         </div>
-        <div class="col">
+        <div class="col-10">
           <component
             :key="field.id"
             :is="field.component"

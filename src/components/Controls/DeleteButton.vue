@@ -1,9 +1,12 @@
 <template>
   <div v-if="loeschen">
-      <q-btn class="text-primary bg-white" dense rounded @click="cancel()"
+    <q-btn
+      class="text-primary bg-white"
+      rounded
+      @click="cancel()"
       transition="fade"
-        >Abbrechen</q-btn
-      >
+      >Abbrechen</q-btn
+    >
   </div>
   <q-btn
     class="text-warning bg-white"

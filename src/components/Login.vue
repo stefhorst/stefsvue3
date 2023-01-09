@@ -32,12 +32,20 @@
         </form>
         <br />
         <q-btn
+          rounded
+          class="bg-green-7"
           v-bind:disable="!viewmodel.email"
           v-on:click="viewmodel.onLogin($event, to)"
           >Anmelden</q-btn
         >
-        <q-btn class="" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-        <q-btn icon="arrow_left" class="rounded" v-on:click="viewmodel.goback()"
+        <q-btn rounded
+          class="bg-amber-7"
+           v-on:click="viewmodel.onClose()">Abmelden</q-btn>
+        <q-btn icon="arrow_left"
+        rounded
+          class="bg-blue-7"
+
+        v-on:click="viewmodel.goback()"
           >Zurück</q-btn
         >
       </q-card-section>

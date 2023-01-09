@@ -45,7 +45,6 @@
         v-for="item in details"
         :key="item.Id"
         rounded
-        dense
         clickable
         v-bind:class="chattClass(item)"
         @click="edit(item.Id)"
@@ -58,7 +57,6 @@
               class="gt-xs float-right col"
               size="12px"
               flat
-              dense
               round
               icon="expand"
               @click="setExpand(item)"

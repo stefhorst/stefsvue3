@@ -15,16 +15,16 @@
       class="inputfieldtextarea"
       type="textarea"
       autogrow
-      :style="'width: 100%; font-size: '  + fontsize + 'px;'"
+      :style="'width: 100%; font-size: ' + fontsize + 'px;'"
       :rows="textarearows"
       v-model="thismodel.memovalue"
       :key="thismodel.id"
     >
       <template v-slot:append>
-        <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
+        <q-btn class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>
         </q-btn>
-        <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
+        <q-btn class="bg-amber-1" @click="setfontsize(-1)">
           <q-icon name="expand_more"></q-icon>
         </q-btn>
       </template>

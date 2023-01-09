@@ -38,7 +38,6 @@
       <q-expansion-item
         label="Verknüpfungen"
         class="full-width"
-        dense
         v-model="expand"
       >
         <div class="q-qa-xs">
@@ -75,8 +74,11 @@ import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
+import DeleteButton from '../Controls/DeleteButton.vue';
+import ActionComponent from '../Base/ActionComponent.vue';
 
 export default defineComponent({
+  components: {DeleteButton, ActionComponent},
   name: 'RelationComponent',
   props: {
     model: { default: <IStrDetailValue>{} },

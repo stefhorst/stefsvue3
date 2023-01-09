@@ -7,7 +7,7 @@
       append-to-body
       v-model="autovalue"
       :options="entries"
-      dense
+
       attach
       chips
       deletable-chips
@@ -39,7 +39,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ["onModelChanged"],
+  emits: ['onModelChanged'],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'

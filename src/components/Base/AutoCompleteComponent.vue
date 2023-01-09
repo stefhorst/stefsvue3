@@ -3,7 +3,6 @@
     <q-select
       filled
       :label="baseCompService.getLabelText(thismodel)"
-      dense
       color="blue-6 bg-grey-1"
       v-model="autovalue"
       use-input

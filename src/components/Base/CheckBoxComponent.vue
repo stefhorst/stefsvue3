@@ -9,6 +9,8 @@
       <q-checkbox
         :label="baseCompService.getLabelText(thismodel)"
         :id="'check' + thismodel.id"
+        class="float-left"
+        :style="'width: 100%; '"
         v-model="checked"
         @update:model-value="onCheckboxChange"
       ></q-checkbox>

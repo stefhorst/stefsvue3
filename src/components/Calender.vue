@@ -42,7 +42,6 @@
           class="float-left"
           color="text-green-1"
           inline
-          dense
         >
           <q-btn
             :color="ansichttoggle == 0 ? 'secondary' : 'primary'"

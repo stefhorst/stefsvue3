@@ -20,7 +20,6 @@
           append-to-body
           v-model="selectedemail"
           :options="options"
-          dense
           attach
           chips
           deletable-chips
