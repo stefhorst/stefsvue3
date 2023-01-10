@@ -59,7 +59,7 @@ export default defineComponent({
       dataService.InitbyToken(store.getters.user.token);
 
       var url =
-        'Service/GetDetailValues/' + baseid + '/' + store.getters.user.token;
+        'Service/GetDetailValuesFast/' + baseid ;
       dataService.InitbyToken(store.getters.user.token);
       dataService.get<IStrDetailValue[]>(url).then(
         (g) => {

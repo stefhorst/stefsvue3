@@ -174,6 +174,31 @@ export interface IPicture {
   titel: string;
 }
 
+export interface IStrBaseValue {
+  base_id: number;
+
+  typname: string;
+
+  fieldname: string;
+
+  id: number;
+
+  inputtype: string;
+
+  valuetyp: string;
+
+  strvalue: string;
+
+  memovalue: string;
+
+  base_identifier: string;
+
+  gif: string;
+  sort: number;
+
+  verdate: Date;
+}
+
 export interface IStrDetailValue extends IStrValue {
   component: string;
   // /filter too search

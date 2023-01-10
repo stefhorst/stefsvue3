@@ -399,11 +399,9 @@ export default defineComponent({
             this.setfocus(this.fields[0]);
           });
       } else {
-        var url =
-          'Service/GetDetailValues/' +
-          this.baseid +
-          '/' +
-          store.getters.user.token;
+        var url = 'Service/GetDetailValuesFast/' + this.baseid;
+
+        dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IStrDetailValue[]>(url)
           .then(
@@ -589,11 +587,15 @@ export default defineComponent({
         return 'AudioComponent';
       } else if (data.valuetyp.toLowerCase() == 'movie') {
         return 'MovieComponent';
-      } else if (data.inputtype.toLowerCase() == 'autocomplete') {
+      } else if (
+        data.inputtype &&
+        data.inputtype.toLowerCase() == 'autocomplete'
+      ) {
         return 'AutoCompleteComponent';
       } else if (
         data.valuetyp.toLowerCase() === 'checkbox' ||
-        (data.inputtype.toLowerCase() != 'email' &&
+        ((data.inputtype == undefined ||
+          data.inputtype.toLowerCase() != 'email') &&
           data.listvalues &&
           data.listvalues.length > 0)
       ) {
@@ -617,15 +619,17 @@ export default defineComponent({
         return 'AskaQuestionComponent';
       } else if (
         data.valuetyp.toLowerCase() === 'string' &&
+        data.inputtype &&
         data.inputtype.toLowerCase() === 'textarea'
       ) {
         return 'MemoComponent';
       } else if (data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
-      } else if (data.inputtype.toLowerCase() === 'select') {
+      } else if (data.inputtype && data.inputtype.toLowerCase() === 'select') {
         return 'SelectComponent';
       } else if (
         (data.valuetyp.toLowerCase() === 'string' &&
+          data.inputtype &&
           data.inputtype.toLowerCase() === 'email') ||
         data.fieldname.toLowerCase() == 'to' ||
         data.fieldname.toLowerCase() == 'from'
