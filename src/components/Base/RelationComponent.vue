@@ -5,7 +5,7 @@
       :id="'text' + thismodel.id.toString()"
       readonly
       class="font-weight-bold pt-0 center"
-      v-model="thismodel.relations.length"
+      v-model="relations.length"
     >
       <template v-slot:append>
         <q-btn
@@ -36,7 +36,7 @@
     <ActionComponent :showAction="showAction" :model="thismodel" />
     <div>
       <q-expansion-item
-        label="Verknüpfungen"
+        :label="thismodel.fieldname"
         class="full-width"
         v-model="expand"
       >
@@ -44,8 +44,9 @@
           <div class="row col">
             <q-btn
               rounded
+              class="bg-blue-1"
               @click="edit(field.child_base_id)"
-              v-for="field in thismodel.relations"
+              v-for="field in relations"
               :key="field.base_id"
             >
               [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
@@ -67,15 +68,18 @@
 </template>
 
 <script lang="ts">
-import { QInput, QBtn } from 'quasar';
+import { QInput, QBtn, QExpansionItem, QImg } from 'quasar';
 import router from 'src/router';
 import { CrudType } from 'src/Services/enums';
-import { globalUpdateDetailService } from 'src/Services/GlobalService';
-import { IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
+import { globalInfoService, globalUpdateDetailService } from 'src/Services/GlobalService';
+import { IInfo, IRelation, IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import DeleteButton from '../Controls/DeleteButton.vue';
 import ActionComponent from '../Base/ActionComponent.vue';
+import { expand } from 'rxjs';
+import { dataService } from 'src/Services/DataServices';
+import store from 'src/store/store';
 
 export default defineComponent({
   components: {DeleteButton, ActionComponent},
@@ -94,11 +98,13 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
+    const relations = ref(new Array<IRelationBaseValue>())
     return {
       thismodel,
       baseCompService,
       isopen: ref(false),
       expand: ref(false),
+      relations
     };
   },
 
@@ -125,7 +131,7 @@ export default defineComponent({
     canDelete(thismodel: IStrDetailValue): boolean {
       return (
         thismodel != undefined &&
-        (!thismodel.relations || thismodel.relations.length == 0)
+        (!this.relations || this.relations.length == 0)
       );
     },
 
@@ -145,6 +151,26 @@ export default defineComponent({
         globalUpdateDetailService.sendMessage(model);
       }
     },
-  },
+  },mounted()
+  {
+    var id =  this.model.id;
+      dataService.InitbyToken(store.getters.user.token);
+
+      var url =
+        'Service/GetRelatedBaseValuesbyValueid/' + id +"/10";
+      dataService.InitbyToken(store.getters.user.token);
+      dataService.get<IRelationBaseValue[]>(url).then(
+        (g) => {
+          this.relations = g;
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Getting details for feeds',
+            error: e,
+          });
+        }
+      );
+
+  }
 });
 </script>

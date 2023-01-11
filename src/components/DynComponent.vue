@@ -8,11 +8,19 @@
 
     <div v-for="field in fields">
       <div class="row justify-end">
-        <div v-if="modus != 'noedit'" class="col">
-          <q-avatar class="q-ma-xs" v-if="!modus || modus != 'noedit'">
+        <div v-if="modus != 'noedit'" class="col-2">
+          <q-avatar
+            v-bind:class="classAction[field.id]"
+            @mouseover="
+              classAction[field.id] = 'q-ma-xs float-right bg-amber-2'
+            "
+            @mouseleave="classAction[field.id] = defaultClassAction"
+            v-if="!modus || modus != 'noedit'"
+          >
             <q-img
               height="1.2rem"
               width="1.2rem"
+              rounded
               :src="baseCompService.loadActionImage()"
               @click="setcanAction(field)"
             />
@@ -21,10 +29,10 @@
             </q-tooltip>
           </q-avatar>
         </div>
-        <div class="col-10">
+        <div class="col">
           <component
             :key="field.id"
-            :is="field.component"
+            :is="getComponentType(field)"
             :model="field"
             :modus="modus"
             :showAction="canAction[field.id]"
@@ -216,7 +224,7 @@ export default defineComponent({
     const title = ref('....');
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
-    const medias = reactive(new Array<IMedia>());
+
     const fieldnames = ref(new Array<any>());
     const felder = ref(new Array<string>());
     const kategorien = ref(new Array<string>());
@@ -231,6 +239,7 @@ export default defineComponent({
     const selectedkategorie = ref('Kategorien');
 
     const canAction = reactive(<any>{});
+    const defaultClassAction = 'q-ma-xs float-right';
 
     return {
       baseCompService,
@@ -241,7 +250,7 @@ export default defineComponent({
       title,
       baseid,
       fields,
-      medias,
+      defaultClassAction,
       fieldnames,
       felder,
       kategorien,
@@ -254,6 +263,7 @@ export default defineComponent({
       basemodel,
       value_id,
       cryptojs,
+      classAction: ref<{ [key: number]: string }>({}),
     };
   },
   computed: {},
@@ -322,7 +332,6 @@ export default defineComponent({
 
             this.fields.forEach((f) => {
               f.crud = this.modus;
-              f.component = this.getComponentType(f);
             });
           },
           (e) => {
@@ -378,14 +387,15 @@ export default defineComponent({
                 g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
+              g.forEach((t) => {
+                this.classAction[t.id] = this.defaultClassAction;
+                t.crud = CrudType.create;
+              });
               this.fields = g;
               if (g.length > 0) {
                 this.basemodel = <IStrDetailValue>g[0];
               }
-              this.fields.forEach((f) => {
-                f.crud = CrudType.create;
-                f.component = this.getComponentType(f);
-              });
+
               this.felder = new Array<string>();
             },
             (e) => {
@@ -415,16 +425,17 @@ export default defineComponent({
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
+
+              g.forEach((t) => {
+                this.classAction[t.id] = this.defaultClassAction;
+                t.crud = CrudType.create;
+              });
+
               this.fields = g;
 
               if (g.length > 0) {
                 this.basemodel = <IStrDetailValue>g[0];
               }
-              var hasmedias = false;
-              this.fields.forEach((f) => {
-                f.crud = this.modus;
-                f.component = this.getComponentType(f);
-              });
 
               var typ = g.length > 0 ? g[0].typname : 'unbekannt';
               this.typ = typ;

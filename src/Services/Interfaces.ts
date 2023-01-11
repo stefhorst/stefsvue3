@@ -200,7 +200,6 @@ export interface IStrBaseValue {
 }
 
 export interface IStrDetailValue extends IStrValue {
-  component: string;
   // /filter too search
   filter: string;
   // Änderung
@@ -210,7 +209,7 @@ export interface IStrDetailValue extends IStrValue {
   page: number;
   pagesection: number;
   gif: string;
-  relations: IRelationBaseValue[];
+  // relations: IRelationBaseValue[];
 }
 
 export interface IRelation {

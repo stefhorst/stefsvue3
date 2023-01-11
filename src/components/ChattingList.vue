@@ -262,6 +262,11 @@ export default defineComponent({
             msg: 'Es gibt einen chatting list Fehler',
             error: ex,
           });
+        })
+        .finally(() => {
+          globalInfoService.sendMessage(<IInfo>{
+            type: InfoType.finished,
+          });
         });
     },
     edit(baseid: number): void {

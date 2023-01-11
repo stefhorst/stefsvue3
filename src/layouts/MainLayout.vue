@@ -395,7 +395,7 @@ export default defineComponent({
     },
     searchEnter(e: any): void {
       if (e.target.value == undefined) return;
-      // this.searchInput = e.target.value;
+
       var model = <IFullText>{
         search: e.target.value,
         keyword: e.target.value,

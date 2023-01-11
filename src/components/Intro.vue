@@ -60,7 +60,7 @@
     </q-expansion-item>
   </div>
   <div v-if="loading">
-    <q-spinner class="absolute-center" color="white" size="2em" :thickness="4"
+    <q-spinner class=" absolute-center" color="amber-2" size="10rem" :thickness="5"
       >loading</q-spinner
     >
   </div>
