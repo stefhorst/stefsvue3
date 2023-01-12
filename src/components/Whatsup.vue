@@ -63,7 +63,9 @@
           <q-icon name="done" />
         </template>
         <template v-slot:right>
-          <q-icon :name="item.Typ.toLowerCase() == 'whatsup' ? 'reply' : 'upgrade'" />
+          <q-icon
+            :name="item.Typ.toLowerCase() == 'whatsup' ? 'reply' : 'upgrade'"
+          />
         </template>
 
         <q-item
@@ -81,7 +83,11 @@
               ><span class="text-bold" v-html="item.Titel"></span>
             </q-item-label>
             <q-item-label
-              v-if="item.Text && item.Text.indexOf(item.Titel) == -1"
+              v-if="
+                item.Text &&
+                item.Typ.toLowerCase() != 'mail' &&
+                item.Text.indexOf(item.Titel) == -1
+              "
               ><span v-html="item.Text"></span
             ></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
@@ -100,7 +106,12 @@
         >
           <q-item clickable @click="goto(item)">
             <q-item-section>
-              <q-item-label><span v-html="item.HtmlText"></span></q-item-label>
+              <q-item-label
+                ><span>
+                  {{ item.Einstieg }} -> &ensp;
+                  {{ item.Wert_zu_Einstieg }}&ensp;{{ item.Differenz }}</span
+                ></q-item-label
+              >
             </q-item-section>
           </q-item>
         </q-slide-item>
@@ -455,28 +466,25 @@ export default defineComponent({
   },
 
   methods: {
-    setRead(item : IWhatsup)
-    {
+    setRead(item: IWhatsup) {
       dataService.InitbyToken(this.user.token);
-            dataService
-              .get<IBaseResult>(
-                'Service/UpdateFieldValue/' + item.Id + '/Read/-1'
-              )
-              .then((d) => {
-                if (d.error) {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: item.Titel + ' konnte nicht deaktiviert werden',
-                    error: d.error,
-                    type: InfoType.warning,
-                  });
-                }
-                var index = this.viewmodel.findIndex(
-                  (t: { Id: any }) => t.Id == item.Id
-                );
-                if (index > -1) {
-                  this.viewmodel.splice(index, 1);
-                }
-              });
+      dataService
+        .get<IBaseResult>('Service/UpdateFieldValue/' + item.Id + '/Read/-1')
+        .then((d) => {
+          if (d.error) {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: item.Titel + ' konnte nicht deaktiviert werden',
+              error: d.error,
+              type: InfoType.warning,
+            });
+          }
+          var index = this.viewmodel.findIndex(
+            (t: { Id: any }) => t.Id == item.Id
+          );
+          if (index > -1) {
+            this.viewmodel.splice(index, 1);
+          }
+        });
     },
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
@@ -486,7 +494,7 @@ export default defineComponent({
       var ts = t();
     },
 
-    onRight({ details : any}) {
+    onRight({ details: any }) {
       this.transitionEnd(details, 1);
     },
 
@@ -593,17 +601,17 @@ export default defineComponent({
           if (side == 0) {
             // wurde ganz nach rechts
             this.setRead(item);
-
           } else if (side == 2) {
             // nach links
             if (item.Typ && item.Typ.toLowerCase() == 'whatsup') {
-              router.push({
-                path: '/chatting/list/',
-                query: { email: item.To, reply: item.From },
-              }).then(f=>
-              {
-                this.setRead(item);
-              })
+              router
+                .push({
+                  path: '/chatting/list/',
+                  query: { email: item.To, reply: item.From },
+                })
+                .then((f) => {
+                  this.setRead(item);
+                });
             }
             var index = this.viewmodel.findIndex(
               (t: { Id: any }) => t.Id == item.Id
@@ -625,8 +633,7 @@ export default defineComponent({
               this.topnews.splice(index2), 1;
             }
           }
-           if (item.Typ && item.Typ.toLowerCase() == 'adresse') {
-
+          if (item.Typ && item.Typ.toLowerCase() == 'adresse') {
             router.push('/dyn/' + item.Id + '/update/record');
             var index = this.viewmodel.findIndex(
               (t: { Id: number }) => t.Id == item.Id
