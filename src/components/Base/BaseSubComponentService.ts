@@ -10,6 +10,15 @@ export default class BaseSubComponentService {
     }
   }
 
+  getLabelMemo(model: IStrDetailValue): string {
+    if (model.valuetyp == 'questionanswer') {
+      return 'Antwowrt';
+    } else if (model.valuetyp.toLowerCase() === 'link') {
+      return 'Link';
+    }
+    return 'Text';
+  }
+
   getLabelText(model: IStrDetailValue): string {
     return model ? model.fieldname : '';
   }

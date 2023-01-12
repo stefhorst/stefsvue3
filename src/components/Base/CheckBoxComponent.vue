@@ -9,6 +9,7 @@
       <q-checkbox
         :label="baseCompService.getLabelText(thismodel)"
         :id="'check' + thismodel.id"
+        :ref="'ref' + thismodel.id.toString()"
         class="float-left"
         :style="'width: 100%; '"
         v-model="checked"
@@ -42,7 +43,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'CheckBoxComponent',
-  emits: ["onModelChanged"],
+  emits: ["onModelChanged","childRefs"],
   components: { ActionComponent, BaseSubComponentService },
   props: {
     model: { default: <IStrDetailValue>{} },

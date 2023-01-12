@@ -1,34 +1,10 @@
 <template>
-  <MemoComponent
-    v-if="baseCompService && baseCompService.canShow(model)"
-    :showLabel="true"
-    :modus="modus"
-    :model="thismodel"
-  ></MemoComponent>
-  <q-carousel
-    :infinite="false"
-    :ref="'ref' + thismodel.id.toString()"
-    v-model="currentAudio"
-    transition-prev="scale"
-    transition-next="scale"
-    animated
-    autoplay
-    control-color="white"
-    left
-    height="5rem"
-    arrows
-  >
-    <q-carousel-slide
-      no-padding
-      :ratio="0"
-      :name="item.link"
-      v-for="item in medias"
-      :key="item.link"
-      left
-      :img-src="item.link"
-      reverse-transition="fade"
-      transition-show="jump-in"
-    >
+  <MemoComponent v-if="baseCompService && baseCompService.canShow(model)" :showLabel="true" :modus="modus"
+    :model="thismodel"></MemoComponent>
+  <q-carousel :infinite="false" :ref="'ref' + thismodel.id.toString()" v-model="currentAudio" transition-prev="scale"
+    transition-next="scale" animated autoplay control-color="white" left height="5rem" arrows>
+    <q-carousel-slide no-padding :ratio="0" :name="item.link" v-for="item in medias" :key="item.link" left
+      :img-src="item.link" reverse-transition="fade" transition-show="jump-in">
       <audio controls autoplay>
         <source :src="getAudio(item)" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -43,6 +19,7 @@ import {
   IMedia,
   IMediaDynamic,
   IInfo,
+  IRef,
 } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
@@ -58,6 +35,7 @@ import MemoComponent from './MemoComponent.vue';
 export default defineComponent({
   name: 'AudioComponent',
   components: { MemoComponent },
+  emits: ["childRefs", "onModelChanged"],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'
@@ -108,8 +86,8 @@ export default defineComponent({
         return (
           item.link +
           (this.linkadd != undefined &&
-          this.linkadd.id == item.id &&
-          this.linkadd.query != undefined
+            this.linkadd.id == item.id &&
+            this.linkadd.query != undefined
             ? this.linkadd.query
             : '')
         );
@@ -136,6 +114,7 @@ export default defineComponent({
   },
   mounted() {
     this.load();
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
   },
 });
 </script>

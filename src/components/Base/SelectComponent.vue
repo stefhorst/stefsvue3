@@ -1,13 +1,11 @@
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    sel
-    <!--   <q-select
+       <q-select
       style="width: 5rem"
       closable
       append-to-body
       v-model="autovalue"
       :options="entries"
-
       attach
       chips
       deletable-chips
@@ -16,7 +14,7 @@
       :label="thismodel.fieldname"
       :readonly="!baseCompService.canEdit(thismodel, modus)"
       single
-    ></q-select> -->
+    ></q-select>
   </div>
 </template>
 

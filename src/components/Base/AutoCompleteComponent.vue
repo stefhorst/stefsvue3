@@ -9,6 +9,7 @@
       fill-input
       input-debounce="0"
       hide-selected
+      :ref="'ref' + thismodel.id.toString()"
       :options="options"
       @filter="filterFn"
       @update:model-value="setModel"
@@ -31,6 +32,7 @@ import {
   IFullText,
   IInfo,
   IUser,
+IRef,
 } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
@@ -45,6 +47,7 @@ import store from 'src/store/store';
 
 export default defineComponent({
   name: 'AutoCompleteComponent',
+  emits: ["childRefs","onModelChanged"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -184,6 +187,7 @@ export default defineComponent({
 
   mounted() {
     this.isactivated = true;
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
   },
 });
 </script>

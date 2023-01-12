@@ -1,45 +1,33 @@
 <template>
   <div v-if="baseCompService.canShow(thismodel)">
-    <q-input
-      style="width: 100%"
-      type="email"
-      @change="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)"
-      class="inputfield"
-      :readonly="!CanEmailEdit(thismodel)"
-      v-model="thismodel.strvalue"
-      :id="thismodel.id"
-    >
+    <q-input style="width: 100%" type="email" @change="onUpdate(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
+      :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
-        <q-select
-          use-input
-          @filter="filterFn"
-          style="width: 10rem"
-          closable
-          v-if="CanEmailSelect(thismodel)"
-          append-to-body
-          v-model="selectedemail"
-          :options="options"
-          attach
-          chips
-          deletable-chips
-          option-label="name"
-          @update:model-value="changeEmail"
-          label="Emails"
-          single
-          map-options
-        >
-          <template v-slot:selected>
-            {{ selectedemail.name }}
-          </template>
-        </q-select>
+        <q-btn class="cursor-pointer bg-grey-2 text-blue-10" :disabled="!CanEmailSelect(thismodel)">
+          <q-icon name="email"></q-icon>
+          <q-menu transition-show="scale" transition-hide="scale" :key="model.id">
+            <q-select use-input @filter="filterFn" style="width: 100%" closable append-to-body v-model="selectedemail"
+              :options="options" attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
+              label="Emails" single map-options>
+              <template v-slot:selected>
+                {{ selectedemail.name }}
+              </template>
+            </q-select>
+
+          </q-menu>
+        </q-btn>
+
+
+
+
       </template>
     </q-input>
   </div>
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
+import { IStrDetailValue, IEmail, IRef } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalUserService,
@@ -58,6 +46,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
+  emits: ["childRefs"],
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -84,6 +73,10 @@ export default defineComponent({
   methods: {
     filterFn(val: any, update: any, abort: any) {
       update(() => {
+        if (!val) {
+          this.options = this.emails;
+          return;
+        }
         const needle = val.toString().toLowerCase();
         this.options = this.emails.filter(
           (v: IEmail) => v.name.toString().toLowerCase().indexOf(needle) > -1
@@ -158,6 +151,7 @@ export default defineComponent({
           this.options = [...this.emails];
         });
       });
+      this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
     } catch (e) {
       console.debug(e);
     }
