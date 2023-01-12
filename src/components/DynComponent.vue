@@ -575,13 +575,13 @@ export default defineComponent({
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'link') {
         return 'UriComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'questionanswer') {
-        return 'MemoComponent';
+        return 'TextComponent';
       } else if (
         data.valuetyp && data.valuetyp.toLowerCase() === 'string' &&
         data.inputtype &&
         data.inputtype.toLowerCase() === 'textarea'
       ) {
-        return 'TextComponent';
+        return 'MemoComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
       } else if (data.inputtype && data.inputtype.toLowerCase() === 'select') {
