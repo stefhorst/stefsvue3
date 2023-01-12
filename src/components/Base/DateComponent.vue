@@ -37,7 +37,7 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IInfo } from '../../Services/Interfaces';
+import { IStrDetailValue, IInfo, IRef } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService,
@@ -45,10 +45,11 @@ import {
 import { CrudType } from '../../Services/enums';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
+import { QInput, QIcon, QDate, QBtn } from 'quasar';
 
 export default defineComponent({
   name: 'DateComponent',
-  emits: ["onModelChanged"],
+  emits: ["onModelChanged","childRefs"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -160,6 +161,9 @@ export default defineComponent({
     computedDateFormatted() {
       return this.formatDate(new Date(this.isodate));
     },
-  },
+  }, mounted()
+  {
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+  }
 });
 </script>

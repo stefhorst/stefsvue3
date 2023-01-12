@@ -21,8 +21,7 @@
         </div>
         <div class="col">
           <component :key="field.id" :is="getComponentType(field)" :model="field" :modus="modus"
-            :showAction="canAction[field.id]" @onModelChanged="onModelChanged">
-            <!-- @childRefs="addRefs" -->
+            :showAction="canAction[field.id]" @onModelChanged="onModelChanged" @childRefs="addRefs">
           </component>
         </div>
       </div>
@@ -52,8 +51,8 @@
         {{ selectedkategorie }}
         <q-menu v-if="canKategorien()" transition-show="scale" transition-hide="scale">
           <q-list bordered separator style="width: 100%">
-            <q-item class="text-secondary" clickable v-close-popup>
-              <q-item-section>Schließen</q-item-section>
+            <q-item class="text-secondary" clickable v-close-popup @click="load('')">
+              <q-item-section>Zurück</q-item-section>
             </q-item>
             <q-separator />
             <q-item :active="active" v-for="kategorie in kategorien" clickable v-close-popup
@@ -88,6 +87,7 @@ import {
   IBaseResult,
   IUpdateValueModel,
   ICryptData,
+  IRef,
 } from '../Services/Interfaces';
 import {
   globalInfoActionService,
@@ -109,6 +109,8 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
+import { title } from 'process';
+import { QAvatar, QImg, QTooltip, QBar, QBtn, QIcon, QMenu, QList, QItem, QItemSection, QSeparator, QSpace } from 'quasar';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -179,7 +181,7 @@ export default defineComponent({
     const typ = ref('');
     const modus = ref('noedit');
     const cansave = ref(true);
-    const childRefs = ref(new Array<any>());
+    const childRefs = ref(new Array<IRef>());
     const basemodel = ref(<IStrDetailValue>{});
     const value_id = ref(0);
     const selectedkategorie = ref('Kategorien');
@@ -271,7 +273,7 @@ export default defineComponent({
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
-            this.fields = g.filter((f) => f.valuetyp == 'string');
+            this.fields = g;
             if (g.length > 0) {
               this.basemodel = <IStrDetailValue>g[0];
             }
@@ -297,15 +299,15 @@ export default defineComponent({
         if (!thismodel) return;
         var fd = false;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        this.childRefs.forEach((element: any) => {
-          var c = element['ref' + thismodel.id.toString()] as any;
-          if (c != undefined && c.$el) {
+        this.childRefs.forEach((element: IRef) => {
+
+          if (element.id == thismodel.id && element.ref.$el) {
             if (!fd) {
               this.$nextTick(() => {
-                if (thismodel.strvalue && thismodel.strvalue.length > 0) {
-                  c.$el.scrollIntoView(false);
+                if ((thismodel.valuetyp.toLowerCase() != 'string' && thismodel.valuetyp.toLowerCase() != 'textarea')) {
+                  element.ref.$el.scrollIntoView(false);
                 } else {
-                  c.focus();
+                  element.ref.focus();
                 }
               });
               fd = true;
@@ -441,7 +443,7 @@ export default defineComponent({
       return 'first';
     },
 
-    addRefs(ref: any): void {
+    addRefs(ref: IRef): void {
       if (ref != undefined) {
         this.childRefs.push(ref);
       }
@@ -538,11 +540,11 @@ export default defineComponent({
     },
 
     getComponentType(data: IStrDetailValue): string {
-      if (data.valuetyp.toLowerCase() == 'relation') {
+      if (data.valuetyp && data.valuetyp.toLowerCase() == 'relation') {
         return 'RelationComponent';
-      } else if (data.valuetyp.toLowerCase() == 'audio') {
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() == 'audio') {
         return 'AudioComponent';
-      } else if (data.valuetyp.toLowerCase() == 'movie') {
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() == 'movie') {
         return 'MovieComponent';
       } else if (
         data.inputtype &&
@@ -550,7 +552,7 @@ export default defineComponent({
       ) {
         return 'AutoCompleteComponent';
       } else if (
-        data.valuetyp.toLowerCase() === 'checkbox' ||
+        data.valuetyp && data.valuetyp.toLowerCase() === 'checkbox' ||
         ((data.inputtype == undefined ||
           data.inputtype.toLowerCase() != 'email') &&
           data.listvalues &&
@@ -558,34 +560,34 @@ export default defineComponent({
       ) {
         return 'CheckBoxComponent';
       } else if (
-        data.valuetyp.toLowerCase() === 'link' &&
-        data.memovalue.indexOf('iframe') > -1
+        data.valuetyp && data.valuetyp.toLowerCase() === 'link' &&
+        data.memovalue && data.memovalue.indexOf('iframe') > -1
       ) {
-        if (data.crud.toLowerCase() == 'update') {
+        if (data.crud && data.crud.toLowerCase() == 'update') {
           return 'UriComponent';
         } else {
           return 'IFrameComponent';
         }
-      } else if (data.valuetyp.toLowerCase() === 'date') {
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'date') {
         return 'DateComponent';
-      } else if (data.valuetyp.toLowerCase() === 'picture') {
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'picture') {
         return 'PictureComponent';
-      } else if (data.valuetyp.toLowerCase() === 'link') {
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'link') {
         return 'UriComponent';
-      } else if (data.valuetyp.toLowerCase() === 'questionanswer') {
-        return 'AskaQuestionComponent';
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'questionanswer') {
+        return 'MemoComponent';
       } else if (
-        data.valuetyp.toLowerCase() === 'string' &&
+        data.valuetyp && data.valuetyp.toLowerCase() === 'string' &&
         data.inputtype &&
         data.inputtype.toLowerCase() === 'textarea'
       ) {
-        return 'MemoComponent';
-      } else if (data.valuetyp.toLowerCase() === 'feed') {
+        return 'TextComponent';
+      } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
       } else if (data.inputtype && data.inputtype.toLowerCase() === 'select') {
         return 'SelectComponent';
       } else if (
-        (data.valuetyp.toLowerCase() === 'string' &&
+        (data.valuetyp && data.valuetyp.toLowerCase() === 'string' &&
           data.inputtype &&
           data.inputtype.toLowerCase() === 'email') ||
         data.fieldname.toLowerCase() == 'to' ||

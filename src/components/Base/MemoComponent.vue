@@ -3,23 +3,12 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div v-if="baseCompService.canShow(thismodel)">
-    <span
-      v-if="modus == undefined || modus == 'noedit'"
-      v-html="thismodel.memovalue"
-    >
+    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.memovalue">
     </span>
-    <q-input
-      v-else
-      @change="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)"
-      class="inputfieldtextarea"
-      type="textarea"
-      autogrow
-      :style="'width: 100%; font-size: ' + fontsize + 'px;'"
-      :rows="textarearows"
-      v-model="thismodel.memovalue"
-      :key="thismodel.id"
-    >
+    <q-input v-else @change="onUpdate(thismodel)" :label="baseCompService.getLabelText(thismodel)"
+      class="inputfieldtextarea" type="textarea" :ref="'ref' + thismodel.id.toString()" autogrow
+      :style="'width: 100%; font-size: ' + fontsize + 'px;'" :rows="textarearows" v-model="thismodel.memovalue"
+      :key="thismodel.id">
       <template v-slot:append>
         <q-btn class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>
@@ -33,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue } from '../../Services/Interfaces';
+import { IRef, IStrDetailValue } from '../../Services/Interfaces';
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { defineComponent, inject, reactive, ref } from 'vue';
@@ -41,7 +30,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'MemoComponent',
-
+  emits: ["childRefs"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -64,7 +53,9 @@ export default defineComponent({
       fontsize: ref(14),
     };
   },
-
+  mounted() {
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+  },
   methods: {
     setfontsize(ratio: number) {
       this.fontsize += ratio;

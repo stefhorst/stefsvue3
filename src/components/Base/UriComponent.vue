@@ -1,47 +1,28 @@
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <q-input
-      :id="'url' + thismodel.id"
-      type="text"
-      :readonly="modus == 'noedit'"
+    <q-input :id="'url' + thismodel.id" type="text" :readonly="modus == 'noedit'" :ref="'ref' + thismodel.id.toString()"
       :model-value="
         thismodel.strvalue == undefined || thismodel.strvalue.length == 0
           ? thismodel.memovalue
           : thismodel.strvalue
-      "
-      style="width: 100%"
-    >
+      " style="width: 100%">
       <template v-slot:append>
-        <q-btn
-          v-if="thismodel.memovalue && modus != 'noedit'"
-          @click="memomodus = !memomodus"
-        >
+        <q-btn v-if="thismodel.memovalue && modus != 'noedit'" @click="memomodus = !memomodus">
           <q-icon color="green" name="arrow_circle_down"></q-icon>
         </q-btn>
-        <q-btn
-          class="q-ml-md"
-          v-if="thismodel.memovalue"
-          @click="goto(thismodel.memovalue)"
-        >
+        <q-btn class="q-ml-md" v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)">
           <q-icon color="secondary" name="forward"></q-icon>
         </q-btn>
       </template>
     </q-input>
-    <div
-      v-if="baseCompService.canEdit(thismodel, modus) && memomodus"
-      style="width: 100%"
-    >
-      <MemoComponent
-        :modus="modus"
-        :showLabel="false"
-        :model="thismodel"
-      ></MemoComponent>
+    <div v-if="baseCompService.canEdit(thismodel, modus) && memomodus" style="width: 100%">
+      <MemoComponent :modus="modus" :showLabel="false" :model="thismodel"></MemoComponent>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { IStrDetailValue } from '../../Services/Interfaces';
+import { IRef, IStrDetailValue } from '../../Services/Interfaces';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { CrudType } from '../../Services/enums';
 
@@ -57,7 +38,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ["onModelChanged"],
+  emits: ["onModelChanged", "childRefs"],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'
@@ -75,7 +56,7 @@ export default defineComponent({
   },
 
   methods: {
-    goto(uri) {
+    goto(uri: string) {
       window.open(uri, '_new');
     },
     hasUrlTitel(model: IStrDetailValue) {
@@ -96,9 +77,10 @@ export default defineComponent({
   },
 
   mounted() {
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
     this.thismodel.memovalue =
       this.thismodel.memovalue == undefined ||
-      this.thismodel.memovalue.length == 0
+        this.thismodel.memovalue.length == 0
         ? this.thismodel.strvalue
         : this.thismodel.memovalue;
   },

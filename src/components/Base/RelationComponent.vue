@@ -5,6 +5,7 @@
       :id="'text' + thismodel.id.toString()"
       readonly
       class="font-weight-bold pt-0 center"
+      :ref="'ref' + thismodel.id.toString()"
       v-model="relations.length"
     >
       <template v-slot:append>
@@ -72,7 +73,7 @@ import { QInput, QBtn, QExpansionItem, QImg } from 'quasar';
 import router from 'src/router';
 import { CrudType } from 'src/Services/enums';
 import { globalInfoService, globalUpdateDetailService } from 'src/Services/GlobalService';
-import { IInfo, IRelation, IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
+import { IInfo, IRef, IRelation, IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import DeleteButton from '../Controls/DeleteButton.vue';
@@ -89,7 +90,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ['onModelChanged'],
+  emits: ['onModelChanged',"childRefs"],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'
@@ -153,6 +154,7 @@ export default defineComponent({
     },
   },mounted()
   {
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
     var id =  this.model.id;
       dataService.InitbyToken(store.getters.user.token);
 

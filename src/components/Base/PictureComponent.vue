@@ -50,6 +50,7 @@ import {
   IMedia,
   IMediaDynamic,
   IInfo,
+IRef,
 } from '../../Services/Interfaces';
 import {
   globalUpdateMediaService,
@@ -68,7 +69,7 @@ import store from 'src/store/store';
 export default defineComponent({
   components: { ActionComponent },
   name: 'PictureComponent',
-  emits: ["onModelChanged"],
+  emits: ["onModelChanged","childRefs"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -107,6 +108,7 @@ export default defineComponent({
   },
   mounted() {
     this.load();
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
   },
 
   methods: {

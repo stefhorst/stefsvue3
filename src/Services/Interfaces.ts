@@ -199,6 +199,12 @@ export interface IStrBaseValue {
   verdate: Date;
 }
 
+export interface IRef 
+{
+    id: number;
+    ref: any;
+}
+
 export interface IStrDetailValue extends IStrValue {
   // /filter too search
   filter: string;

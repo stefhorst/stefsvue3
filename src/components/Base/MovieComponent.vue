@@ -2,6 +2,7 @@
   <div class="row" style="height: 10rem">
     <q-carousel
       v-if="getMedias().length > 1"
+      :ref="'ref' + thismodel.id.toString()"
       style="height: 20rem"
       animated
       v-model="currentmovie"
@@ -24,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IMedia } from '../../Services/Interfaces';
+import { IStrDetailValue, IMedia, IInfo, IRef } from '../../Services/Interfaces';
 import {
   globalInfoService,
   globalUpdateDetailService,
@@ -36,7 +37,7 @@ import store from 'src/store/store';
 
 export default defineComponent({
   name: 'MovieComponent',
-
+  emits:["childRefs"],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -67,6 +68,7 @@ export default defineComponent({
 
   mounted() {
     this.load();
+    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
   },
 
   methods: {

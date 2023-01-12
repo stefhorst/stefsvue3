@@ -2,7 +2,7 @@
   <div v-if="baseCompService.canShow(thismodel)">
     <q-input style="width: 100%" type="email" @change="onUpdate(thismodel)"
       :label="baseCompService.getLabelText(thismodel)" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
-      v-model="thismodel.strvalue" :id="thismodel.id">
+      :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" :disabled="!CanEmailSelect(thismodel)">
           <q-icon name="email"></q-icon>
@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IEmail } from '../../Services/Interfaces';
+import { IStrDetailValue, IEmail, IRef } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalUserService,
@@ -46,6 +46,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
+  emits: ["childRefs"],
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -150,6 +151,7 @@ export default defineComponent({
           this.options = [...this.emails];
         });
       });
+      this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
     } catch (e) {
       console.debug(e);
     }
