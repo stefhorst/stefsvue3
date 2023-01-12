@@ -11,8 +11,9 @@
         <div class="col-4">Einstellungen</div>
         <div class="col">
           <q-btn
+          rounded
             :disabled="!viewmodel.canEinstellungen()"
-            class="form-control bg-blue-4"
+            class="form-control bg-blue-2"
             v-on:click="viewmodel.onEinstellungen()"
             >Bearbeiten</q-btn
           >
@@ -23,7 +24,8 @@
         <div class="col-4">Daten sichern</div>
         <div class="col">
           <q-btn
-            class="form-control bg-amber-7"
+          rounded
+            class="form-control bg-amber-2"
             v-on:click="viewmodel.onDataSave()"
             >Daten sichern</q-btn
           >
@@ -34,7 +36,8 @@
         <div class="col-4">Neustart</div>
         <div class="col">
           <q-btn
-            class="form-control bg-amber-7"
+          rounded
+            class="form-control bg-amber-2"
             v-on:click="viewmodel.onNeuStart()"
             >Server neu starten</q-btn
           >
@@ -45,7 +48,8 @@
         <div class="col-4" sm="3">Log</div>
         <div class="col" sm="9">
           <q-btn
-            class="form-control bg-green-4"
+            rounded
+            class="form-control bg-green-2"
             v-on:click="viewmodel.ongetLog()"
             >Log</q-btn
           >

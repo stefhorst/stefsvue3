@@ -33,19 +33,19 @@
         <br />
         <q-btn
           rounded
-          class="bg-green-7"
+          class="bg-green-4 q-ml-xl"
           v-bind:disable="!viewmodel.email"
           v-on:click="viewmodel.onLogin($event, to)"
           >Anmelden</q-btn
         >
-        <q-btn rounded
-          class="bg-amber-7"
-           v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-        <q-btn icon="arrow_left"
-        rounded
-          class="bg-blue-7"
-
-        v-on:click="viewmodel.goback()"
+        <q-btn rounded class="bg-amber-2 q-ml-xl" v-on:click="viewmodel.onClose()"
+          >Abmelden</q-btn
+        >
+        <q-btn
+          icon="arrow_left"
+          rounded
+          class="bg-blue-2 q-ml-xl"
+          v-on:click="viewmodel.goback()"
           >Zurück</q-btn
         >
       </q-card-section>
@@ -60,6 +60,7 @@
           </div>
           <div class="col-4">
             <q-btn
+            class=" q-ml-xl"
               :disabled="!viewmodel.CanSaveEnccryptCode()"
               v-on:click="viewmodel.onSaveEnccryptCode()"
             >
@@ -68,8 +69,9 @@
           </div>
         </q-card-section>
       </div>
-      <q-card-section class="q-qa-md" >
+      <q-card-section class="q-qa-md">
         <q-btn
+          rounded
           v-if="viewmodel.canDataSave()"
           class=""
           v-on:click="viewmodel.onDataSave()"
@@ -77,11 +79,10 @@
           Daten sichern
         </q-btn>
 
-
-
         <q-btn
+          rounded
           v-if="viewmodel.canNeuStart()"
-          class="bg-amber-7"
+          class="bg-amber-2  q-ml-xl"
           v-on:click="viewmodel.onNeuStart()"
         >
           Server neu starten
