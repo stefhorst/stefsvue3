@@ -90,10 +90,14 @@ export default defineComponent({
     simple: { default: false },
     toemail: { default: '' },
   },
-
+  watch: {
+    model(changedModel, old) {
+      this.strmodel.strvalue = changedModel.To;
+    },
+  },
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    const newmodel = reactive({ ...props.model });
+    const newmodel = ref({ ...props.model });
     const thismodel = ref(<IWhatsup>{});
 
     const email = ref('');

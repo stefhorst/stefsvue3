@@ -33,7 +33,7 @@
     <Message
       :simple="true"
       id="newmessage"
-      :showMessage="true"
+      :showMessage="canAnswer"
       v-bind:model="thisanswer"
       @onSent="onSent"
       :toemail="toemail"
@@ -98,14 +98,24 @@ export default defineComponent({
   props: {},
   mounted() {
     var user = store.getters.user;
-    this.answer = <IWhatsup>{
-      From: user.email,
-      To: this.$route.query.email,
-      Text: '',
-      Titel: '',
-    };
 
-    if (this.$route.query.email) {
+    if (this.$route.query.reply) {
+      this.canNew = true;
+      this.blankWhatsup = <IWhatsup>{
+        From: this.$route.query.reply,
+        To: this.$route.query.reply,
+        Text: '',
+        Titel: '',
+      };
+      this.toemail = this.$route.query.reply.toString();
+    } else if (this.$route.query.email) {
+      this.answer = <IWhatsup>{
+        From: user.email,
+        To: this.$route.query.email,
+        Text: '',
+        Titel: '',
+      };
+      this.canAnswer = true;
       this.toemail = this.$route.query.email.toString();
       this.load(this.$route.query.email.toString());
     }
@@ -115,7 +125,7 @@ export default defineComponent({
     const $q = useQuasar();
 
     const today = new Date();
-    const blankWhatsup = ref(<IWhatsup>{});
+    const blankWhatsup = reactive(<IWhatsup>{});
     const viewmodel = ref(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -126,6 +136,7 @@ export default defineComponent({
       blankWhatsup,
       loginViewModel,
       canNew: ref(false),
+      canAnswer: ref(false),
       details: ref(new Array<IWhatsup>()),
 
       viewmodel,
