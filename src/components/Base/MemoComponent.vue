@@ -3,12 +3,24 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div v-if="baseCompService.canShow(thismodel)">
-    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.memovalue">
+    <span
+      v-if="modus == undefined || modus == 'noedit'"
+      v-html="thismodel.memovalue"
+    >
     </span>
-    <q-input v-else @change="onUpdate(thismodel)" :label="baseCompService.getLabelText(thismodel)"
-      class="inputfieldtextarea" type="textarea" :ref="'ref' + thismodel.id.toString()" autogrow
-      :style="'width: 100%; font-size: ' + fontsize + 'px;'" :rows="textarearows" v-model="thismodel.memovalue"
-      :key="thismodel.id">
+    <q-input
+      v-else
+      @change="onUpdate(thismodel)"
+      :label="showLabel ? baseCompService.getLabelText(thismodel) : ''"
+      class="inputfieldtextarea"
+      type="textarea"
+      :ref="'ref' + thismodel.id.toString()"
+      autogrow
+      :style="'width: 100%; font-size: ' + fontsize + 'px;'"
+      :rows="textarearows"
+      v-model="thismodel.memovalue"
+      :key="thismodel.id"
+    >
       <template v-slot:append>
         <q-btn class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>
@@ -30,11 +42,12 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'MemoComponent',
-  emits: ["childRefs"],
+  emits: ['childRefs'],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
     modus: { default: 'noedit' },
+    showLabel: { default: true },
     labelsize: {},
   },
   setup(props) {
@@ -54,7 +67,10 @@ export default defineComponent({
     };
   },
   mounted() {
-    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+    this.$emit('childRefs', <IRef>{
+      ref: this.$refs['ref' + this.model.id.toString()],
+      id: this.model.id,
+    });
   },
   methods: {
     setfontsize(ratio: number) {

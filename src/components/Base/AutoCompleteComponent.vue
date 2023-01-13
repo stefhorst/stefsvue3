@@ -4,18 +4,15 @@
       filled
       :label="baseCompService.getLabelText(thismodel)"
       color="blue-6 bg-grey-1"
-      v-model="autovalue"
+      v-model="thismodel.strvalue"
+      clearable
       use-input
-      fill-input
       input-debounce="0"
-      hide-selected
       :ref="'ref' + thismodel.id.toString()"
+      @update:model-value="setModel"
       :options="options"
       @filter="filterFn"
-      @update:model-value="setModel"
       style="width: 100%"
-      emit-value
-      map-options
     >
       <template v-slot:no-option>
         <q-item>
@@ -32,7 +29,7 @@ import {
   IFullText,
   IInfo,
   IUser,
-IRef,
+  IRef,
 } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
@@ -47,7 +44,7 @@ import store from 'src/store/store';
 
 export default defineComponent({
   name: 'AutoCompleteComponent',
-  emits: ["childRefs","onModelChanged"],
+  emits: ['childRefs', 'onModelChanged'],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -62,8 +59,8 @@ export default defineComponent({
 
     const canAction = ref(false);
 
-    const thismodel = reactive({ ...props.model });
-    const autovalue = ref(props.model.strvalue);
+    const thismodel = ref({ ...props.model });
+
     const isLoading = ref(false);
     const options = ref(new Array<string>());
     const entries = ref(new Array<IFullText>());
@@ -72,7 +69,7 @@ export default defineComponent({
       isactivated,
       canAction,
       thismodel,
-      autovalue,
+
       isLoading,
       options,
       baseCompService,
@@ -90,7 +87,6 @@ export default defineComponent({
   methods: {
     filterFn(val: string, update: any, abort: any) {
       val = val && val.length > 0 ? val.trim() : '';
-      val = val || this.autovalue;
       if (!val) return;
       if (val.trimEnd() == '') return;
 
@@ -171,7 +167,7 @@ export default defineComponent({
         .post<IStrDetailValue, IFullText[]>(url, this.thismodel)
         .then((res) => {
           this.entries = res;
-          this.options = [...this.entries.map((f) => f.search)];
+          this.options = [...new Set(this.entries.map((f) => f.search))];
           this.isLoading = false;
         })
         .catch((err) => {
@@ -187,7 +183,10 @@ export default defineComponent({
 
   mounted() {
     this.isactivated = true;
-    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+    this.$emit('childRefs', <IRef>{
+      ref: this.$refs['ref' + this.model.id.toString()],
+      id: this.model.id,
+    });
   },
 });
 </script>
