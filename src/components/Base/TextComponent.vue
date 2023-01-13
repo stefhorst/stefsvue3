@@ -10,13 +10,13 @@
       :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
       :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
       <template v-slot:append>
-        <q-expansion-item v-if="baseCompService.canShowMemo(thismodel)" expand-separator
+        <q-expansion-item  v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded dense-toggle
           :label="baseCompService.getLabelMemo(thismodel)" icon="down" v-model="isopen">
         </q-expansion-item>
       </template>
     </q-input>
     <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
-      <MemoComponent v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
+      <MemoComponent :modus="modus" v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
     </div>
   </div>
 </template>

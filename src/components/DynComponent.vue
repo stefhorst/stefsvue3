@@ -83,7 +83,10 @@
         </q-menu>
       </q-btn>
 
-      <q-btn class="cursor-pointer bg-grey-2 text-green-10">
+      <q-btn
+        class="cursor-pointer bg-grey-2 text-green-10"
+        v-if="kategorien && kategorien.length > 1"
+      >
         {{ selectedkategorie }}
         <q-menu
           v-if="canKategorien()"
@@ -92,6 +95,7 @@
         >
           <q-list bordered separator style="width: 100%">
             <q-item
+              append
               class="text-secondary"
               clickable
               v-close-popup
@@ -376,7 +380,7 @@ export default defineComponent({
           if (element.id == thismodel.id && element.ref) {
             if (!fd) {
               this.$nextTick(() => {
-                if ((this.modus == 'noedit') && element.ref.$el) {
+                if (this.modus == 'noedit' && element.ref.$el) {
                   element.ref.$el.scrollIntoView(false);
                 } else if (!thismodel.strvalue) {
                   element.ref.focus();

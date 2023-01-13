@@ -10,7 +10,7 @@
         use-chips
         deletable-chips
         @update:model-value="changeClick"
-        label="Kategorien"
+        label="Typen"
         multiple
       >
         <template v-slot:no-option>

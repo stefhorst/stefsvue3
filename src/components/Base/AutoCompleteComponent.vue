@@ -92,7 +92,7 @@ export default defineComponent({
 
       this.strsearch(val);
       update(() => {
-        console.debug('update');
+        this.thismodel.strvalue = val;
       });
     },
 
@@ -160,11 +160,11 @@ export default defineComponent({
       this.isLoading = true;
       var url = 'Service/GetAutoCompleteValues';
 
-      dataService.InitbyToken(store.getters.user?.token);
-
-      this.thismodel.filter = !value ? '' : value;
+      dataService.InitbyToken(store.getters.user.token);
+      var p = { ...this.thismodel };
+      p.filter = !value ? '' : value;
       dataService
-        .post<IStrDetailValue, IFullText[]>(url, this.thismodel)
+        .post<IStrDetailValue, IFullText[]>(url, p)
         .then((res) => {
           this.entries = res;
           this.options = [...new Set(this.entries.map((f) => f.search))];

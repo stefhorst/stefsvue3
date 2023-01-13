@@ -22,10 +22,10 @@
       :key="thismodel.id"
     >
       <template v-slot:append>
-        <q-btn class="bg-blue-1" @click="setfontsize(1)">
+        <q-btn dense  class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>
         </q-btn>
-        <q-btn class="bg-amber-1" @click="setfontsize(-1)">
+        <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
           <q-icon name="expand_more"></q-icon>
         </q-btn>
       </template>
