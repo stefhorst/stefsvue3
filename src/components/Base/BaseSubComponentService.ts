@@ -77,6 +77,7 @@ export default class BaseSubComponentService {
   }
 
   canShowMemo(field: IStrDetailValue): boolean {
+    if ( field && field.valuetyp && field.valuetyp.toLowerCase() == 'secure' ) return false;
     if (
       field.memovalue &&
       field.memovalue.length > 0 &&
@@ -88,6 +89,7 @@ export default class BaseSubComponentService {
   }
 
   canEditMemo(field: IStrDetailValue): boolean {
+    if ( field &&  field.valuetyp && field.valuetyp.toLowerCase() == 'secure' ) return false;
     if (
       (field.memovalue && field.memovalue.length == 0) ||
       (field.memovalue &&

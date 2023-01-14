@@ -4,19 +4,41 @@
 
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <span v-if="modus == undefined || modus == 'noedit'" v-html="thismodel.strvalue">
+    <span
+      v-if="modus == undefined || modus == 'noedit'"
+      v-html="thismodel.strvalue"
+    >
     </span>
-    <q-input v-else size="50" style="width: 100%" @change="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
-      :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
+    <q-input
+      v-else
+
+      style="width: 100%"
+      @change="onUpdate(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)"
+      class="inputfield"
+      v-model="thismodel.strvalue"
+      :ref="'ref' + thismodel.id.toString()"
+      :id="thismodel.id"
+    >
       <template v-slot:append>
-        <q-expansion-item  v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded dense-toggle
-          :label="baseCompService.getLabelMemo(thismodel)" icon="down" v-model="isopen">
-        </q-expansion-item>
+        <q-btn
+          v-if="baseCompService.canShowMemo(thismodel)"
+          class="bg-blue-1"
+          rounded
+          @click="isopen = !isopen"
+          v-model="isopen"
+        >
+          <q-icon :name="!isopen ? 'menu' : 'close'"></q-icon>
+        </q-btn>
       </template>
     </q-input>
     <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
-      <MemoComponent :modus="modus" v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
+      <MemoComponent
+        :modus="modus"
+        v-if="isopen"
+        :showLabel="false"
+        :model="thismodel"
+      ></MemoComponent>
     </div>
   </div>
 </template>
@@ -38,7 +60,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ["onModelChanged", "childRefs"],
+  emits: ['onModelChanged', 'childRefs'],
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'
@@ -55,7 +77,10 @@ export default defineComponent({
     };
   },
   mounted() {
-    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+    this.$emit('childRefs', <IRef>{
+      ref: this.$refs['ref' + this.model.id.toString()],
+      id: this.model.id,
+    });
   },
   watch: {
     model(changedModel, old) {
