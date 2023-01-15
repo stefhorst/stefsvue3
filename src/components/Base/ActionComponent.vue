@@ -30,13 +30,12 @@
         </q-btn>
 
         <div
-          class="bg-amber-1 q-ml-xs"
+          class="bg-amber-1 q-ml-xs text-blue-8"
           v-if="IsSecureText() && encryptcode.key != undefined"
           :id="'labelsecure' + thismodel.id.toString()"
           label-cols-sm="4"
           label-cols-lg="4"
           label="Kennung eingeben"
-          style="color: darkblue"
           :label-for="'secure' + thismodel.id.toString()"
           title="Kennung"
         >
@@ -50,7 +49,7 @@
               </q-input>
             </div>
             <div class="col-6">
-              <q-btn class="q-ml-md text-amber-10" @click="decrypt()"
+              <q-btn class="q-ml-md text-amber-10" @click="decrypt()" rounded
                 >Entschlüsseln</q-btn
               >
             </div>
@@ -60,8 +59,8 @@
         <q-btn
           v-if="isLocation()"
           @click="getLocation(thismodel)"
-          color="blue-4"
-          class="q-ml-md"
+          class="blue-4 bg-white"
+           rounded
           outline
           >Hier sind wir ...</q-btn
         >
@@ -69,26 +68,26 @@
         <q-btn
           v-if="isInnerLink()"
           @click="gotoInnerLink()"
-          color="bg-white text-green-7"
-          outline
+          class="bg-white text-green-7"
+          outline rounded
           >Gehe zu ...</q-btn
         >
 
         <q-btn
-          class="q-ml-md"
+
           v-if="isValidEmail()"
           @click="gotoEmailLink()"
-          color="bg-white text-green-7"
-          outline
+          class="bg-white text-green-7"
+          outline rounded
           >Gehe zu Adresse ...</q-btn
         >
 
         <q-btn
-          class="q-ml-md"
+
           v-if="urllink && urllink.name"
           @click="gotoUrllink()"
-          color="blue-3"
-          outline
+          class="text-blue-3 bg-white"
+          outline rounded
           >{{ urllink.name }}</q-btn
         >
 
@@ -178,7 +177,7 @@
               ></q-img>
             </div>
             <div class="col-2">
-              <q-btn class="bg-green-2" @click="convert(file, 'drehen')"
+              <q-btn class="bg-green-2 text-black" @click="convert(file, 'drehen')" rounded
                 >&curarr;</q-btn
               >
             </div>
@@ -194,14 +193,14 @@
                 <div class="col-8">
                   <q-btn
                     @click="fileloeschen = ''"
-                    class="bg-blue-7"
+                    class="bg-blue-7" rounded
                     transition="fade"
                     >Abbrechen
                   </q-btn>
                 </div>
                 <div class="col">
                   <q-btn
-                    style="margin-left: 6px"
+                    style="margin-left: 6px" rounded
                     @click="
                       convert(file, 'löschen');
                       loeschen = '';
