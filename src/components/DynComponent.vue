@@ -305,7 +305,7 @@ export default defineComponent({
       );
       if (id > -1) {
         this.fields[id] = data;
-        
+
       }
     },
     getcanAction(fld: IStrDetailValue): boolean {
@@ -640,7 +640,7 @@ export default defineComponent({
       } else if (
         data.valuetyp &&
         data.valuetyp.toLowerCase() === 'link' &&
-        data.memovalue &&
+        data.memovalue &&  data.memovalue.length > 0 &&
         data.memovalue.indexOf('iframe') > -1
       ) {
         if (data.crud && data.crud.toLowerCase() == 'update') {

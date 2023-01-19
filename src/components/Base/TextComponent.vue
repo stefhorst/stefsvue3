@@ -11,9 +11,8 @@
     </span>
     <q-input
       v-else
-
       style="width: 100%"
-      @change="onUpdate(thismodel)"
+      @blur="onUpdate(thismodel)"
       :label="baseCompService.getLabelText(thismodel)"
       class="inputfield"
       v-model="thismodel.strvalue"
@@ -89,6 +88,10 @@ export default defineComponent({
   },
 
   methods: {
+    change(e: string) {
+      this.thismodel.strvalue = e;
+      this.onUpdate(this.thismodel);
+    },
     onScroll(position: any) {
       console.debug(position);
     },

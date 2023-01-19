@@ -669,8 +669,9 @@ export default defineComponent({
               this.isLoading = false;
             });
             this.srchlist = [...this.srchlist, ...coming];
-            this.options = this.srchlist.filter((t) =>
-              t.search.toLowerCase().startsWith(srch.toLowerCase())
+            this.options = this.srchlist.filter(
+              (t) =>
+                srch && t.search.toLowerCase().startsWith(srch.toLowerCase())
             );
           })
           .catch((err) => {

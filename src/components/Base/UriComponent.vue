@@ -6,6 +6,7 @@
       type="text"
       :readonly="modus == 'noedit'"
       :ref="'ref' + thismodel.id.toString()"
+      @update:model-value="change($event)"
       :model-value="
         thismodel.strvalue == undefined || thismodel.strvalue.length == 0
           ? thismodel.memovalue
@@ -87,7 +88,11 @@ export default defineComponent({
         model.strvalue.indexOf('//') == -1
       );
     },
-
+    change(e: any) {
+      this.thismodel.memovalue = e;
+      this.onUpdate(this.thismodel);
+      console.debug(e);
+    },
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);
       if (this.baseCompService.canUpdate(model)) {

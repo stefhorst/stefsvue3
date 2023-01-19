@@ -10,7 +10,7 @@
     </span>
     <q-input
       v-else
-      @change="onUpdate(thismodel)"
+      @blur="onUpdate(thismodel)"
       :label="showLabel ? baseCompService.getLabelText(thismodel) : ''"
       class="inputfieldtextarea"
       type="textarea"
@@ -22,7 +22,7 @@
       :key="thismodel.id"
     >
       <template v-slot:append>
-        <q-btn dense  class="bg-blue-1" @click="setfontsize(1)">
+        <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>
         </q-btn>
         <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
@@ -73,6 +73,10 @@ export default defineComponent({
     });
   },
   methods: {
+    change(e: string) {
+      this.thismodel.memovalue = e;
+      this.onUpdate(this.thismodel);
+    },
     setfontsize(ratio: number) {
       this.fontsize += ratio;
     },
