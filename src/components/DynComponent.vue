@@ -305,6 +305,7 @@ export default defineComponent({
       );
       if (id > -1) {
         this.fields[id] = data;
+        
       }
     },
     getcanAction(fld: IStrDetailValue): boolean {

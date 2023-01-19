@@ -20,7 +20,7 @@ import { defineComponent, reactive, ref } from 'vue';
 
 export default defineComponent({
   name: 'ConfirmActionButton',
-  emits: ["onModelChanged"],
+  emits: ["onModelChanged","doAction"],
   setup(props) {
     const jetzdoAction = ref(false);
     const thismodel = reactive({ ...props.model });

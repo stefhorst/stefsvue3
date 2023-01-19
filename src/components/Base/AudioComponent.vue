@@ -36,6 +36,12 @@ export default defineComponent({
   name: 'AudioComponent',
   components: { MemoComponent },
   emits: ["childRefs", "onModelChanged"],
+  
+  watch: {
+    model(changedModel, old) {
+      this.load();
+    },
+  },
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'

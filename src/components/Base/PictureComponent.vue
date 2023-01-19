@@ -75,6 +75,11 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
+  watch: {
+    model(changedModel, old) {
+      this.load();
+    },
+  },
   setup(props) {
     const baseCompService = inject(
       'BaseSubComponentService'

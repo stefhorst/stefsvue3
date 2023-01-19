@@ -35,9 +35,9 @@
       <div class="row q-qa-md" v-if="viewmodel.canNeuStart()">
         <div class="col-4">Neustart</div>
         <div class="col">
-          <q-btn
+            <q-btn
           rounded
-            class="form-control bg-amber-2"
+            class="bg-amber-2"
             v-on:click="viewmodel.onNeuStart()"
             >Server neu starten</q-btn
           >
