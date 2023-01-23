@@ -88,7 +88,8 @@ export default class BaseSubComponentService {
     return false;
   }
 
-  canEditMemo(field: IStrDetailValue): boolean {
+  canEditMemo(field: IStrDetailValue, modus: string): boolean {
+    if (modus == 'noedit') return false;
     if ( field &&  field.valuetyp && field.valuetyp.toLowerCase() == 'secure' ) return false;
     if (
       (field.memovalue && field.memovalue.length == 0) ||

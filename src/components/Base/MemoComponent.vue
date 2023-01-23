@@ -4,7 +4,7 @@
 <template>
   <div v-if="baseCompService.canShow(thismodel)">
     <span
-      v-if="modus == undefined || modus == 'noedit'"
+      v-if="!baseCompService.canEditMemo(thismodel, modus)"
       v-html="thismodel.memovalue"
     >
     </span>

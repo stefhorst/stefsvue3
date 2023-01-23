@@ -7,7 +7,7 @@
       :options="entries"
       attach
       chips
-      style="height: 50%"
+      style="height: 65%"
       deletable-chips
       option-label="name"
       @update:model-value="onPropertyChanged"

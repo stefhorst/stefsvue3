@@ -701,7 +701,8 @@ export default defineComponent({
     this.modus = this.$route.params.modus.toString();
     this.typ = this.$route.params.typ.toString();
     this.value_id = Number(this.$route.params.value_id);
-    this.loginViewModel.GetUser().then(() => {
+    this.loginViewModel.GetUser().then((us) => {
+      store.dispatch("user", us);
       this.load('');
     });
   },

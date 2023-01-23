@@ -23,10 +23,10 @@
             :key="model.id"
           >
             <q-select
-              style="height: 50%"
+              style="height: 65%"
               use-input
               @filter="filterFn"
-              
+              hide-bottom-space
               closable
               append-to-body
               v-model="selectedemail"

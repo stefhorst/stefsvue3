@@ -336,9 +336,8 @@ export default class LoginViewModel extends BaseService {
   }
 
   getEmails(token: string, cache: boolean): Promise<IEmail[]> {
-    if (cache && store.getters.emails && store.getters.emails.length > 0)
-    {
-        return Promise.resolve(store.getters.emails);
+    if (cache && store.getters.emails && store.getters.emails.length > 0) {
+      return Promise.resolve(store.getters.emails);
     }
     const url = 'Service/GetEmails';
     dataService.InitbyToken(token);
@@ -505,7 +504,7 @@ export default class LoginViewModel extends BaseService {
                 store.dispatch('user', user);
                 d.close();
 
-                  resolve(user);
+                resolve(user);
               } else {
                 users.forEach((u) => {
                   d.delete('Login', u.base_id);

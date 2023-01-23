@@ -23,7 +23,7 @@
         </q-icon>
         <q-space />
         <q-select
-          style="max-height: 65%"
+          style="height: 65%"
           class="bg-grey-1"
           label="Sprungbrett"
           filled
@@ -288,6 +288,7 @@ export default defineComponent({
 
     this.loginViewModel.GetUser().then((user) => {
       this.user = user;
+      store.dispatch('user', user);
       if (this.naventries.length == 0) {
         this.loginViewModel.createNaventries(user).then((navs) => {
           this.naventries = navs;

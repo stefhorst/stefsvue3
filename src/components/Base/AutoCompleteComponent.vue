@@ -5,16 +5,31 @@
       color="blue-6 bg-grey-1"
       v-model="thismodel.strvalue"
       clearable
-      style="height: 50%; width: 100%"
+      hide-bottom-space
+      style="width: 100%"
+      :menu-offset="[8, 8]"
       use-input
       hide-selected
+      map-options
+      option-label="search"
       fill-input
-      input-debounce="0"
+      input-debounce="200"
       :ref="'ref' + thismodel.id.toString()"
       @update:model-value="setModel"
       :options="options"
       @filter="filterFn"
     >
+      <template v-slot:option="scope">
+        <q-item v-bind="scope.itemProps" @click="setModel(scope.opt)">
+          <q-item-section>
+            <q-item-label>{{ scope.opt.search }}</q-item-label>
+            <q-item-label caption
+              >{{ scope.opt.typnames.join(';') }}
+            </q-item-label>
+          </q-item-section>
+        </q-item>
+      </template>
+
       <template v-slot:no-option>
         <q-item>
           <q-item-section class="text-grey-3"> Nix </q-item-section>
@@ -63,7 +78,7 @@ export default defineComponent({
     const thismodel = ref({ ...props.model });
 
     const isLoading = ref(false);
-    const options = ref(new Array<string>());
+    const options = ref(new Array<IFullText>());
     const entries = ref(new Array<IFullText>());
 
     return {
@@ -93,18 +108,23 @@ export default defineComponent({
 
       this.strsearch(val);
       update(() => {
-        this.thismodel.strvalue = val;
+        this.setModel(val);
       });
     },
 
-    setModel(val: any) {
+    setModel(val: IFullText | string) {
       if (!val) return;
-      if (this.entries.length == 0) return;
-      var fulltext = this.entries.filter((f) => f.search == val)[0];
-      if (fulltext == undefined) {
+      var fulltext =
+        val.search && this.entries.filter((f) => f.search == val.search)[0];
+      if (
+        fulltext == undefined &&
+        this.thismodel.valuetyp?.toLowerCase() != 'innerlink'
+      ) {
         fulltext = <IFullText>{ search: val };
       }
-      this.onUpdate(fulltext);
+      if (fulltext) {
+        this.onUpdate(fulltext);
+      }
     },
 
     onUpdate(model: IFullText) {
@@ -140,7 +160,7 @@ export default defineComponent({
       }
     },
 
-    items(): string[] {
+    items(): IFullText[] {
       return this.options;
     },
 
@@ -151,8 +171,9 @@ export default defineComponent({
       if (
         this.options != undefined &&
         value &&
-        this.options.filter((t) => t && t.startsWith(value.toLowerCase()))
-          .length > 0
+        this.options.filter(
+          (t) => t && t.search.startsWith(value.toLowerCase())
+        ).length > 0
       ) {
         return;
       }
@@ -170,7 +191,7 @@ export default defineComponent({
         .post<IStrDetailValue, IFullText[]>(url, p)
         .then((res) => {
           this.entries = res;
-          this.options = [...new Set(this.entries.map((f) => f.search))];
+          this.options = [...new Set(this.entries)];
           this.isLoading = false;
         })
         .catch((err) => {
