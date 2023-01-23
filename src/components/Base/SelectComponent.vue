@@ -1,13 +1,13 @@
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-       <q-select
-      style="width: 5rem"
+    <q-select
       closable
       append-to-body
       v-model="autovalue"
       :options="entries"
       attach
       chips
+      style="height: 50%"
       deletable-chips
       option-label="name"
       @update:model-value="onPropertyChanged"

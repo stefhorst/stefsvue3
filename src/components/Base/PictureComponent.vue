@@ -128,7 +128,7 @@ export default defineComponent({
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
+            msg: 'Bilder oder Videos laden ging nicht...',
             error: e,
           });
         }

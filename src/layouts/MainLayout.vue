@@ -23,16 +23,16 @@
         </q-icon>
         <q-space />
         <q-select
+          style="max-height: 65%"
           class="bg-grey-1"
           label="Sprungbrett"
           filled
           v-model="model"
           use-input
-          input-debounce="0"
+          input-debounce="100"
           :options="options"
           @clear="clearSearch($event)"
           @keydown.enter="searchEnter($event)"
-          stack-label
           clearable
           emit-value
           option-disable="inaktiv ... "

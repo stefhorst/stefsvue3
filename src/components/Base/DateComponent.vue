@@ -12,28 +12,32 @@
     >
       <template v-slot:append>
         <q-icon @click="vis = !vis" name="menu"></q-icon>
-        <q-date
-          body
-          v-if="vis"
-          v-bind:key="thismodel.id"
-          minimal
-          :locale="myLocale"
-          v-model="isodate"
-          @update:model-value="onPropertyChanged"
-          no-title
-        >
-          <div class="row items-center justify-end q-gutter-sm">
-            <q-btn
-              label="...schließen"
-              color="primary"
-              flat
-              @click="vis = false"
-            />
-          </div>
-        </q-date>
+
       </template>
     </q-input>
   </div>
+  <div class="bg-white q-gutter-md float-right">
+          <q-date
+            v-if="vis"
+            today-btn
+            v-bind:key="thismodel.id"
+            :locale="myLocale"
+            minimal
+            append-to-body
+            v-model="isodate"
+            @update:model-value="onPropertyChanged"
+            no-title
+          >
+            <div class="row items-center justify-end q-gutter-sm">
+              <q-btn
+                label="...schließen"
+                color="primary"
+                flat
+                @click="vis = false"
+              />
+            </div>
+          </q-date>
+        </div>
 </template>
 
 <script lang="ts">
@@ -49,7 +53,7 @@ import { QInput, QIcon, QDate, QBtn } from 'quasar';
 
 export default defineComponent({
   name: 'DateComponent',
-  emits: ["onModelChanged","childRefs"],
+  emits: ['onModelChanged', 'childRefs'],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -161,9 +165,12 @@ export default defineComponent({
     computedDateFormatted() {
       return this.formatDate(new Date(this.isodate));
     },
-  }, mounted()
-  {
-    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
-  }
+  },
+  mounted() {
+    this.$emit('childRefs', <IRef>{
+      ref: this.$refs['ref' + this.model.id.toString()],
+      id: this.model.id,
+    });
+  },
 });
 </script>

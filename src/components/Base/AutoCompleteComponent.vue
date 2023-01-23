@@ -1,18 +1,19 @@
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
     <q-select
-      filled
       :label="baseCompService.getLabelText(thismodel)"
       color="blue-6 bg-grey-1"
       v-model="thismodel.strvalue"
       clearable
+      style="height: 50%; width: 100%"
       use-input
+      hide-selected
+      fill-input
       input-debounce="0"
       :ref="'ref' + thismodel.id.toString()"
       @update:model-value="setModel"
       :options="options"
       @filter="filterFn"
-      style="width: 100%"
     >
       <template v-slot:no-option>
         <q-item>
@@ -100,7 +101,9 @@ export default defineComponent({
       if (!val) return;
       if (this.entries.length == 0) return;
       var fulltext = this.entries.filter((f) => f.search == val)[0];
-
+      if (fulltext == undefined) {
+        fulltext = <IFullText>{ search: val };
+      }
       this.onUpdate(fulltext);
     },
 
@@ -130,7 +133,7 @@ export default defineComponent({
         } else {
           this.thismodel.crud = CrudType.updatestrvalue;
           this.thismodel.strvalue =
-            model.base_id != undefined ? model.search : model;
+            model.base_id != undefined ? model.search : model.search;
         }
 
         globalUpdateDetailService.sendMessage(this.thismodel);

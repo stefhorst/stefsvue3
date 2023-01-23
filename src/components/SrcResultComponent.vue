@@ -4,6 +4,7 @@
     <q-bar class="bg-green-1">
       <q-select
         append
+        style="height: 50%"
         v-model="selectedtypen"
         :options="typen"
         attach
