@@ -4,47 +4,28 @@
 <!--showMessage-->
 <template>
   <div>
-    <transition
-      name="fade"
-      enter-active-class="animated pulse"
-      leave-active-class="animated bounceOutRight"
-    >
-      <div v-if="showMessage == true">
-        <q-card color="#E1F5FE" class="alert-info full-width">
+    <transition name="fade" enter-active-class="animated pulse" leave-active-class="animated bounceOutRight">
+      <div v-if="thisshowMessage == true">
+        <q-card color="#E1F5FE" class="alert-info full-width" :title="label">
           <q-card-section>
-            <div v-if="(!simple && !thismodel.Id) || thismodel.Id < 1">
+            <div v-if="(!simple && !thisoldmodel.Id) || thisoldmodel.Id < 1">
               <EmailComponent :model="strmodel"></EmailComponent>
             </div>
-            <div class="row full-width" v-if="!simple && newmodel != undefined">
-              <q-input
-                class="full-width"
-                label="Titel"
-                v-model="newmodel.Titel"
-              ></q-input>
+            <div class="row full-width" v-if="thisnewmodel != undefined && (sendmail || !simple)">
+              <q-input :rules="[val => (cansendMail(thisoldmodel) && !!val) || 'Titel/Betreff für Email']"
+                class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
-            <div class="row full-width">
-              <q-input
-                type="textarea"
-                class="full-width"
-                v-if="newmodel != undefined"
-                v-model="newmodel.Text"
-                clearable
-                :label="label"
-                auto-grow
-              >
-                <template v-slot:append>
-                  <q-btn
-                    v-if="newmodel != undefined"
-                    outlined
-                    color="primary"
-                    :disabled="!canSave()"
-                    icon="send"
-                    @click="send"
-                  ></q-btn>
-                </template>
-              </q-input>
 
-              <!--   <vue-record-audio
+            <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
+              :label="label" auto-grow>
+              <template v-slot:append>
+                <q-checkbox class="q-pa-lg" dense v-model="sendmail">...Email</q-checkbox>
+                <q-btn v-if="thisnewmodel != undefined" outlined color="primary" :disabled="!canSave()" icon="send"
+                  @click="send"></q-btn>
+              </template>
+            </q-input>
+
+            <!--   <vue-record-audio
                   :mode="recMode"
                   style="float: right"
                   @result="onResult($event)"
@@ -56,7 +37,7 @@
                   <template v-slot:isRecording> Stop </template>
                   <template v-slot:isCreating> Aufnahme... </template>
                 </vue-record-audio> -->
-            </div>
+
           </q-card-section>
         </q-card>
       </div>
@@ -84,21 +65,32 @@ export default defineComponent({
   name: 'Message',
   components: { EmailComponent },
   props: {
-    model: { default: <IWhatsup>{} },
+    id: { default: '' },
+    oldmodel: { default: <IWhatsup>{} },
+    newmodel: { default: <IWhatsup>{} },
     showMessage: { default: false },
     label: { default: '' },
     simple: { default: false },
-    toemail: { default: '' },
+
   },
   watch: {
-    model(changedModel, old) {
+    newmodel(changedModel, old) {
       this.strmodel.strvalue = changedModel.To;
+      this.thisnewmodel.From = changedModel.From;
+      this.thisnewmodel.To = changedModel.To;
     },
+    oldmodel(changedModel, old) {
+      this.thisoldmodel = changedModel;
+    },
+    showMessage(show, old) {
+      this.thisshowMessage = show;
+    }
+
   },
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    const newmodel = ref({ ...props.model });
-    const thismodel = ref(<IWhatsup>{});
+    const thisnewmodel = ref({ ...props.newmodel });
+    const thisoldmodel = ref({ ...props.oldmodel });
 
     const email = ref('');
     const strmodel = ref(<IStrDetailValue>{
@@ -106,7 +98,7 @@ export default defineComponent({
       fieldname: 'To',
       typname: 'Whatsup',
       crud: 'create',
-      strvalue: props.model.From,
+      strvalue: props.newmodel.To,
       inputtype: 'email',
       valuetyp: 'string',
     });
@@ -115,28 +107,33 @@ export default defineComponent({
     const thisshowMessage = ref(props.showMessage);
 
     return {
-      newmodel,
-      thismodel,
+      thisnewmodel,
+      thisoldmodel,
       email,
       strmodel,
       cansaveit,
       recMode,
       loginViewModel,
       thisshowMessage,
+      sendmail: ref(false)
     };
   },
   methods: {
+
+    cansendMail(model: IWhatsup): boolean {
+      return model.Typ == 'mail' || this.thisnewmodel != undefined && store.getters.user?.email?.toLowerCase() == 'stefhorst@hotmail.com';
+    },
     /**Send audio Data */
     onResult(data: any): void {
       try {
-        if (!this.thismodel) return;
+        if (!this.thisoldmodel) return;
         var formData = new FormData();
 
         let file = new File(
           [data],
           '_' +
-            (new Date().getMilliseconds() + new Date().getSeconds()) +
-            '_record.mp3'
+          (new Date().getMilliseconds() + new Date().getSeconds()) +
+          '_record.mp3'
         );
 
         formData.append('files', file);
@@ -158,11 +155,11 @@ export default defineComponent({
         _headers.append('from', store.getters.user.email);
         _headers.append(
           'title',
-          this.newmodel.Titel == undefined ? '' : this.newmodel.Titel
+          this.thisnewmodel.Titel == undefined ? '' : this.thisnewmodel.Titel
         );
         _headers.append(
           'text',
-          this.newmodel.Text == undefined ? '' : this.newmodel.Text
+          this.thisnewmodel.Text == undefined ? '' : this.thisnewmodel.Text
         );
 
         dataService
@@ -191,22 +188,44 @@ export default defineComponent({
     },
 
     canSave(): boolean {
-      if (!this.newmodel.Text && !this.newmodel.Titel) return false;
+      if (this.thisnewmodel.Text == undefined && this.thisnewmodel.Titel == undefined) return false;
       return this.cansaveit;
     },
 
     send(e: any): void {
-      if (this.newmodel == undefined) return;
+
+      if (this.thisnewmodel == undefined) return;
+
+      if (this.sendmail == true && this.newmodel.Titel == undefined) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Betreff bitte ...',
+          type: InfoType.warning,
+        });
+        return;
+      }
+
+      if (this.newmodel.To == undefined) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Empfänger unbekannt ...',
+          type: InfoType.error,
+        });
+        return;
+      }
+
+
+
       if (
-        this.newmodel.Titel == undefined &&
-        this.newmodel.Text &&
-        this.newmodel.Text.length > 1
+        this.thisnewmodel.Titel == undefined &&
+        this.thisnewmodel.Text &&
+        this.thisnewmodel.Text.length > 1
       ) {
-        this.newmodel.Titel = this.newmodel.Text.substring(
+        this.thisnewmodel.Titel = this.thisnewmodel.Text.substring(
           0,
-          this.newmodel.Text.length > 30 ? 30 : this.newmodel.Text.length
+          this.thisnewmodel.Text.length > 30 ? 30 : this.thisnewmodel.Text.length
         );
       }
+
+
       if (store.getters.user && store.getters.user.token) {
         this.cansaveit = false;
         globalInfoService.sendMessage(<IInfo>{
@@ -214,27 +233,20 @@ export default defineComponent({
           type: InfoType.loading,
         });
         dataService.InitbyToken(store.getters.user.token);
-        if (
-          (this.toemail == undefined && !this.thismodel.Id) ||
-          (this.thismodel.Id < 1 && this.strmodel.strvalue)
-        ) {
-          this.newmodel.To = this.strmodel.strvalue;
-        } else if (this.toemail) {
-          this.newmodel.To = this.toemail;
-        }
+
 
         dataService
           .post<ISendWhatsup, IBaseResult>('Service/sendwhatsup', <
-            ISendWhatsup
-          >{
-            oldWhatsup: this.thismodel,
-            newWhatsup: this.newmodel,
-          })
+            ISendWhatsup>{
+              oldWhatsup: this.thisoldmodel,
+              newWhatsup: this.thisnewmodel,
+              trysendemail: this.sendmail
+            })
           .then((d) => {
-            this.$emit('onSent', { ...this.newmodel });
+            this.$emit('onSent', { ...this.thisnewmodel });
 
-            this.newmodel.Titel = '';
-            this.newmodel.Text = '';
+            this.thisnewmodel.Titel = '';
+            this.thisnewmodel.Text = '';
             this.cansaveit = true;
             this.thisshowMessage = false;
             this.$emit('showMessage', false);
@@ -269,12 +281,12 @@ export default defineComponent({
     },
 
     dynRows(): number {
-      if (this.newmodel == undefined) return 2;
-      if (this.newmodel.Text == undefined) return 3;
-      if (this.newmodel.Text.length < 50) return 4;
-      if (this.newmodel.Text.length < 100) return 5;
-      if (this.newmodel.Text.length < 1000) return 10;
-      if (this.newmodel.Text.length < 3000) return 20;
+      if (this.thisnewmodel == undefined) return 2;
+      if (this.thisnewmodel.Text == undefined) return 3;
+      if (this.thisnewmodel.Text.length < 50) return 4;
+      if (this.thisnewmodel.Text.length < 100) return 5;
+      if (this.thisnewmodel.Text.length < 1000) return 10;
+      if (this.thisnewmodel.Text.length < 3000) return 20;
       return 30;
     },
   },

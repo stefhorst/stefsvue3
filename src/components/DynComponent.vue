@@ -56,6 +56,7 @@
         class="bg-green-1 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"
+        rounded
         >Speichern</q-btn
       >
       <q-btn class="cursor-pointer bg-grey-2 text-blue-10">

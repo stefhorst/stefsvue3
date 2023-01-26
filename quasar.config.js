@@ -88,8 +88,12 @@ module.exports = configure(function (/* ctx */) {
       port: 9004,
       proxy: {
         '/api': {
-          target: 'https://v.stefhorst.de/core',
+          //target: 'https://v.stefhorst.de/core',
+          target: 'https://localhost:44371',
+          secure: false,
+          ws: false,
           changeOrigin: false,
+
           pathRewrite: {
             '^/api': '',
           },
@@ -99,6 +103,8 @@ module.exports = configure(function (/* ctx */) {
           changeOrigin: false,
         },
       },
+      host: "localhost"
+
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#framework

@@ -4,39 +4,24 @@
   <div class="q-pa-xs">
     <!--    <Titel :title="'Chat'"></Titel> -->
     <div>
-      <Message
-        id="newmessage"
-        :showMessage="canNew"
-        :model="blankWhatsup"
-        :label="'Message'"
-      ></Message>
+      <Message id="newmessage" :showMessage="canNew"
+      :newmodel="blankWhatsup"
+      :oldmodel="oldmodel"
+      :label="'Message'"></Message>
       <div class="row">
         <div class="col-6"></div>
         <div class="col-4">
-          <q-checkbox v-model="fetchall" @update:model-value="loadData()"
-            >Alle</q-checkbox
-          >
+          <q-checkbox v-model="fetchall" @update:model-value="loadData()">Alle</q-checkbox>
         </div>
         <div class="col">
-          <q-btn
-            class="bg-white text-green-7 float-right"
-            outline
-            rounded
-            @click="newWhatsup()"
-            >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
-          >
+          <q-btn class="bg-white text-green-7 float-right" outline rounded @click="newWhatsup()">{{ !canNew ? 'Neu' :
+          'Zurück' }}</q-btn>
         </div>
       </div>
     </div>
 
     <q-list style="justify-content: initial">
-      <q-item
-        clickable
-        :key="tab.base_id"
-        v-for="tab in viewmodel"
-        v-bind:class="whatsupClass(tab)"
-        @click="load(tab)"
-      >
+      <q-item clickable :key="tab.base_id" v-for="tab in viewmodel" v-bind:class="whatsupClass(tab)" @click="load(tab)">
         <q-item-section avatar>
           <q-avatar>
             <img async :src="tab.gif" draggable="false" />
@@ -86,6 +71,14 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
+
+      const oldmodel = ref(<IWhatsup>{
+      Id: -1,
+      Typ: 'Whatsup',
+      To: store.getters.user.email, // anm ich ging das
+      From: '',
+    });
+
     return {
       today,
       blankWhatsup,
@@ -97,6 +90,7 @@ export default defineComponent({
       selectedTab: ref(null),
       splitter: ref(20),
       answer: ref(<any>{}),
+      oldmodel
     };
   },
 
@@ -112,9 +106,9 @@ export default defineComponent({
         dataService
           .get<IChatGroup[]>(
             'Service/GetChatGroups?email=' +
-              store.getters.user.email +
-              '&read=' +
-              (this.fetchall == true ? '1' : '0')
+            store.getters.user.email +
+            '&read=' +
+            (this.fetchall == true ? '1' : '0')
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{

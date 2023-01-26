@@ -199,7 +199,7 @@ export interface IStrBaseValue {
   verdate: Date;
 }
 
-export interface IRef 
+export interface IRef
 {
     id: number;
     ref: any;
@@ -397,6 +397,7 @@ export interface IInfo {
 export interface ISendWhatsup {
   oldWhatsup: IWhatsup;
   newWhatsup: IWhatsup;
+  trysendemail: boolean,
 }
 
 export interface IKursPrediction {

@@ -4,25 +4,18 @@
   <div class="q-pa-xs">
     <Titel :title="'Chat - Liste'"></Titel>
 
-    <div>
-      <Message
-        id="newmessage"
-        :showMessage="canNew"
-        :model="blankWhatsup"
-        :label="'Message'"
-      ></Message>
-      <div class="row">
-        <div class="col">
-          <q-btn
-            class="bg-white text-green-7 float-right"
-            outline
-            rounded
-            @click="newWhatsup()"
-            >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
-          >
-        </div>
+    <div class="row">
+      <div class="col">
+        <q-btn v-bind:class="canNew ? 'bg-white text-amber-10 float-right' : 'bg-white text-green-7 float-right'"
+          outline rounded @click="newWhatsup()">{{ canNew == false ?
+          'Neu' : 'Zurück' }}</q-btn>
       </div>
     </div>
+    <Message id="newmessage0" :showMessage="canNew" :oldmodel="thisoldmodel()" :newmodel="gettoWhatsup()"
+      :label="'Neue Message'">
+    </Message>
+
+
     <div class="row">
       <div class="col-6 text-left">
         <span> {{ fromWhatsUp.FromName }}</span>
@@ -30,42 +23,24 @@
       <div class="col-6">&ensp;</div>
     </div>
 
-    <Message
-      :simple="true"
-      id="newmessage"
-      :showMessage="canAnswer"
-      v-bind:model="thisanswer"
-      @onSent="onSent"
-      :toemail="toemail"
-      :label="'Message'"
-    ></Message>
+    <Message :simple="true" id="newmessage1" :showMessage="canAnswer && !canNew" :newmodel="thisanswer()"
+      :oldmodel="thisfromWhatsUp()" @onSent="onSent" :label="'Message'"></Message>
 
     <q-list>
-      <q-card
-        v-for="item in details"
-        :key="item.Id"
-        rounded
-        clickable
-        v-bind:class="chattClass(item)"
-        @click="edit(item.Id)"
-      >
+      <q-card v-for="item in details" :key="item.Id" rounded clickable v-bind:class="chattClass(item)"
+        @click="edit(item.Id)">
         <q-card-section>
           <div class="row">
             <div class="col-10 rounded-borders" v-html="item.Titel"></div>
-            <q-btn
-              v-if="canExpand(item)"
-              class="gt-xs float-right col"
-              size="12px"
-              flat
-              round
-              icon="expand"
-              @click="setExpand(item)"
-            />
+            <div class="col-2"><q-checkbox class="gt-xs float-right" :model-value="isRead(item)" readonly></q-checkbox>
+              <q-btn v-if="canExpand(item)" class="gt-xs float-right " size="12px" flat round icon="expand"
+                @click="setExpand($event, item)" />
+            </div>
+          </div>
+          <div class=" row" v-if="expand && expand == item.Id && item.Text">
+            <span class="col" v-html="item.Text"></span>
           </div>
 
-          <div class="row" v-if="expand && expand == item.Id && item.Text">
-            <div class="col-10" v-html="item.Text"></div>
-          </div>
         </q-card-section>
       </q-card>
     </q-list>
@@ -98,81 +73,97 @@ export default defineComponent({
   props: {},
   mounted() {
     var user = store.getters.user;
+    this.toemail = this.$route.query.email ? this.$route.query.email.toString() : '';
 
-    if (this.$route.query.reply) {
-      this.canNew = true;
-      this.blankWhatsup = <IWhatsup>{
-        From: this.$route.query.reply,
-        To: this.$route.query.reply,
-        Text: '',
-        Titel: '',
-      };
-      this.toemail = this.$route.query.reply.toString();
-    } else if (this.$route.query.email) {
-      this.answer = <IWhatsup>{
-        From: user.email,
-        To: this.$route.query.email,
-        Text: '',
-        Titel: '',
-      };
-      this.canAnswer = true;
-      this.toemail = this.$route.query.email.toString();
-      this.load(this.$route.query.email.toString());
-    }
+    this.answer = <IWhatsup>{
+      From: user.email,
+      To: this.toemail,
+      Text: '',
+      Titel: '',
+    };
+
+    this.toWhatsup = <IWhatsup>{
+      From: user.email,
+      To: this.toemail,
+      Text: '',
+      Titel: '',
+    };
+
+
+
+
+    this.canAnswer = true;
+    this.load(this.toemail);
+
   },
 
+  computed: {
+
+
+  },
   setup() {
     const $q = useQuasar();
 
     const today = new Date();
-    const blankWhatsup = reactive(<IWhatsup>{});
+    const toWhatsup = reactive(<IWhatsup>{});
     const viewmodel = ref(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
+    const oldmodel = ref(<IWhatsup>{
+      From: '',
+      To: store.getters.user.email,
+      Text: '',
+      Titel: '',
+    });
+
+
+
     return {
       today,
-      blankWhatsup,
+      toWhatsup,
       loginViewModel,
       canNew: ref(false),
       canAnswer: ref(false),
       details: ref(new Array<IWhatsup>()),
-
+      oldmodel,
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: reactive(<IWhatsup>{}),
+      answer: ref(<IWhatsup>{}),
       expand: ref(-1),
       toemail: ref(''),
       fromWhatsUp: ref(<IWhatsup>{}),
+
     };
   },
 
-  computed: {
-    thisanswer() {
-      return this.answer;
-    },
-  },
+
   created() {
     globalWhatsUpService.getMessage().subscribe((ws) => {
       try {
         if (ws == undefined) return;
         let viewmodel = this.details;
         ws.forEach((w) => {
-          var index = viewmodel.findIndex((g) => g.Id == w.Id);
-
-          if (index > -1) {
-            if (w.crud === 'delete') {
-              viewmodel.splice(index, 1);
-            } else if (w.crud === 'truncate') {
-              viewmodel.splice(index, 1);
+          if (
+            this.toemail &&
+            w.From.toLowerCase() == this.toemail.toLowerCase()
+            || w.To.toLowerCase() == this.toemail.toLowerCase()
+          ) {
+            var index = viewmodel.findIndex((g) => g.Id == w.Id);
+            if (index > -1) {
+              if (w.crud === 'delete') {
+                viewmodel.splice(index, 1);
+              } else if (w.crud === 'truncate') {
+                viewmodel.splice(index, 1);
+              } else {
+                viewmodel[index] = w;
+              }
             } else {
-              viewmodel[index] = w;
+              w.crud = 'create';
+              viewmodel.unshift(w);
             }
-          } else {
-            w.crud = 'create';
-            viewmodel.unshift(w);
           }
         });
       } catch (e) {
@@ -184,6 +175,23 @@ export default defineComponent({
     });
   },
   methods: {
+
+    isRead(item: IWhatsup): boolean {
+      return item.crud == 'delete';
+    },
+
+    thisoldmodel() {
+      return { ...this.oldmodel };
+    },
+    thisfromWhatsUp() {
+      return { ...this.fromWhatsUp };
+    },
+    thisanswer() {
+      return { ...this.answer };
+    },
+    gettoWhatsup(): IWhatsup {
+      return { ...this.toWhatsup };
+    },
     onSent(d: IWhatsup): void {
       d.crud = 'create';
       this.details.unshift(d);
@@ -194,7 +202,8 @@ export default defineComponent({
       }
       return false;
     },
-    setExpand(item: IWhatsup): void {
+    setExpand(e, item: IWhatsup): void {
+      e.preventDefault();
       if (this.expand < 1) {
         this.expand = item.Id;
       } else {
@@ -210,11 +219,11 @@ export default defineComponent({
       var cl = 'right ';
       cl =
         store.getters.user.email == item.To
-          ? 'bg-blue-2 left '
-          : 'bg-green-2 right';
+          ? 'bg-blue-3 left '
+          : 'bg-green-3 right';
 
       return (
-        cl + (item.crud == 'create' ? ' text-blue-10 ' : ' text-black-10 ')
+        cl + (item.crud == 'create' ? ' bg-green-1 text-bold ' : ' text-black-10 ')
       );
     },
 
@@ -254,16 +263,15 @@ export default defineComponent({
       return item.crud != 'delete';
     },
     load(email: string) {
-      var user = store.getters.user;
-      this.blankWhatsup.To = user.email;
+
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
         error: null,
         type: InfoType.loading,
       });
-      dataService.InitbyToken(user.token);
+      dataService.InitbyToken(store.getters.user.token);
       dataService
-        .get<IWhatsup[]>('Service/GetChatObjects?email=' + email + '&read=1')
+        .get<IWhatsup[]>('Service/GetChatObjects?email=' + email + '&read=1&top=100')
         .then((d) => {
           this.details = d;
           this.fromWhatsUp = d.filter((f) => f.From == this.toemail)[0];
@@ -298,6 +306,7 @@ export default defineComponent({
   float: left;
   width: 60%;
 }
+
 .right {
   float: right;
   width: 60%;
