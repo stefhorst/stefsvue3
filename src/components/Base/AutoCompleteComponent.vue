@@ -6,7 +6,7 @@
       v-model="thismodel.strvalue"
       clearable
       hide-bottom-space
-      style="width: 100%"
+      
       :menu-offset="[8, 8]"
       use-input
       hide-selected

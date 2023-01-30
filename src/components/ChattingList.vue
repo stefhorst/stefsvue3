@@ -245,7 +245,7 @@ export default defineComponent({
         (item.Typ.toLowerCase() == 'whatsup' ||
           item.Typ.toLowerCase() == 'mail') &&
         this.thisanswer &&
-        this.thisanswer.Id == item.Id
+        this.thisanswer().Id == item.Id
       );
     },
 

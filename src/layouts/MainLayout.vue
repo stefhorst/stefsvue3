@@ -38,6 +38,9 @@
           option-disable="inaktiv ... "
           @filter="filterFn"
         >
+        <template v-slot:after>
+          
+        </template>
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
