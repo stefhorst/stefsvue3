@@ -148,8 +148,8 @@ export default defineComponent({
         ws.forEach((w) => {
           if (
             this.toemail &&
-            w.From.toLowerCase() == this.toemail.toLowerCase()
-            || w.To.toLowerCase() == this.toemail.toLowerCase()
+            (w.From &&  w.From.toLowerCase() == this.toemail.toLowerCase())
+            || (w.To.toLowerCase() == this.toemail.toLowerCase())
           ) {
             var index = viewmodel.findIndex((g) => g.Id == w.Id);
             if (index > -1) {
@@ -202,8 +202,9 @@ export default defineComponent({
       }
       return false;
     },
-    setExpand(e, item: IWhatsup): void {
+    setExpand(e: any, item: IWhatsup): void {
       e.preventDefault();
+      e.stopPropagation();
       if (this.expand < 1) {
         this.expand = item.Id;
       } else {
@@ -274,7 +275,7 @@ export default defineComponent({
         .get<IWhatsup[]>('Service/GetChatObjects?email=' + email + '&read=1&top=100')
         .then((d) => {
           this.details = d;
-          this.fromWhatsUp = d.filter((f) => f.From == this.toemail)[0];
+          this.fromWhatsUp = d.filter((f) => f.From && f.From == this.toemail)[0];
         })
         .catch((ex) => {
           globalInfoService.sendMessage(<IInfo>{

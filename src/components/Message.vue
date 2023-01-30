@@ -50,6 +50,7 @@ import { dataService } from 'src/Services/DataServices';
 import { InfoType } from 'src/Services/enums';
 import { globalInfoService } from 'src/Services/GlobalService';
 import {
+IBaseObjectResult,
   IBaseResult,
   IInfo,
   ISendWhatsup,
@@ -236,13 +237,17 @@ export default defineComponent({
 
 
         dataService
-          .post<ISendWhatsup, IBaseResult>('Service/sendwhatsup', <
+          .post<ISendWhatsup, IBaseObjectResult>('Service/sendwhatsup', <
             ISendWhatsup>{
               oldWhatsup: this.thisoldmodel,
               newWhatsup: this.thisnewmodel,
               trysendemail: this.sendmail
             })
           .then((d) => {
+            if (Number(d.result))
+            {
+              this.thisnewmodel.Id = Number(d.result);
+            }
             this.$emit('onSent', { ...this.thisnewmodel });
 
             this.thisnewmodel.Titel = '';
