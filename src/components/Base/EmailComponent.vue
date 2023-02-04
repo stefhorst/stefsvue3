@@ -23,7 +23,7 @@
             :key="model.id"
           >
             <q-select
-              style="height: 65%"
+              
               use-input
               @filter="filterFn"
               hide-bottom-space
@@ -41,7 +41,7 @@
               map-options
             >
               <template v-slot:selected>
-                {{ selectedemail.name }}
+                {{ selectedemail?.name }}
               </template>
             </q-select>
           </q-menu>

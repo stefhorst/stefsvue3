@@ -73,6 +73,7 @@ export default defineComponent({
       handler(newValue, oldValue) {
         this.$emit('onModelChanged', newValue);
       },
+      deep: true
     },
   },
 

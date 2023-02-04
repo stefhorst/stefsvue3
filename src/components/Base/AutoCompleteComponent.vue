@@ -1,12 +1,48 @@
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
+    <q-input
+      v-model="strvalue"
+      debounce="300"
+      :ref="'ref' + thismodel.id.toString()"
+      :label="baseCompService.getLabelText(thismodel)"
+    >
+      <template v-slot:append>
+        <q-btn
+          v-if="options != undefined && options.length > 0"
+          dense
+          class="bg-blue-1"
+          @click="Open = !Open"
+        >
+          <q-icon
+            :name="Open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
+          ></q-icon>
+        </q-btn>
+      </template>
+    </q-input>
+    <transition name="fade">
+      <div v-if="Open">
+        <q-item
+          clickable
+          v-for="scope in options"
+          :key="scope.base_id"
+          @click="setModel(scope)"
+        >
+          <q-item-section>
+            <q-item-label>{{ scope.search }}</q-item-label>
+            <q-item-label caption>{{ scope.typnames.join(';') }} </q-item-label>
+          </q-item-section>
+        </q-item>
+      </div>
+    </transition>
+
+    <!--
     <q-select
       :label="baseCompService.getLabelText(thismodel)"
       color="blue-6 bg-grey-1"
-      v-model="thismodel.strvalue"
+
       clearable
       hide-bottom-space
-      
+      closable
       :menu-offset="[8, 8]"
       use-input
       hide-selected
@@ -35,7 +71,7 @@
           <q-item-section class="text-grey-3"> Nix </q-item-section>
         </q-item>
       </template>
-    </q-select>
+    </q-select> -->
   </div>
 </template>
 
@@ -76,6 +112,7 @@ export default defineComponent({
     const canAction = ref(false);
 
     const thismodel = ref({ ...props.model });
+    const strvalue = ref(props.model.strvalue);
 
     const isLoading = ref(false);
     const options = ref(new Array<IFullText>());
@@ -85,31 +122,39 @@ export default defineComponent({
       isactivated,
       canAction,
       thismodel,
-
+      strvalue,
       isLoading,
       options,
       baseCompService,
       entries,
+      Open: ref(false),
     };
   },
   watch: {
+    strvalue: {
+      handler(newValue, oldValue) {
+        this.filterFn(newValue);
+        this.thismodel.strvalue = newValue;
+       
+      },
+    },
     thismodel: {
       handler(newValue, oldValue) {
         this.$emit('onModelChanged', newValue);
+
       },
+      deep: true
     },
   },
 
   methods: {
-    filterFn(val: string, update: any, abort: any) {
+    filterFn(val: string) {
+      this.Open = false;
       val = val && val.length > 0 ? val.trim() : '';
       if (!val) return;
       if (val.trimEnd() == '') return;
 
       this.strsearch(val);
-      update(() => {
-        this.setModel(val);
-      });
     },
 
     setModel(val: IFullText | string) {
@@ -149,11 +194,13 @@ export default defineComponent({
             this.thismodel.crud = CrudType.updatechildbaseid;
             this.thismodel.child_base_id = model.base_id;
             this.thismodel.strvalue = model.search;
+            this.Open = false;
           }
         } else {
           this.thismodel.crud = CrudType.updatestrvalue;
           this.thismodel.strvalue =
             model.base_id != undefined ? model.search : model.search;
+          this.Open = false;
         }
 
         globalUpdateDetailService.sendMessage(this.thismodel);
@@ -193,6 +240,7 @@ export default defineComponent({
           this.entries = res;
           this.options = [...new Set(this.entries)];
           this.isLoading = false;
+          this.Open = true;
         })
         .catch((err) => {
           globalInfoService.sendMessage(<IInfo>{

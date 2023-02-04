@@ -66,8 +66,8 @@
           transition-show="scale"
           transition-hide="scale"
         >
-          <q-list bordered separator style="width: 100%">
-            <q-item class="text-secondary" clickable v-close-popup>
+          <q-list  bordered separator style="width: 100%">
+            <q-item  class="text-secondary" clickable v-close-popup>
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
