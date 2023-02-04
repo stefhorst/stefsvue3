@@ -6,7 +6,7 @@
   <div class="q-pa-xs">
     <Titel :title="title"></Titel>
 
-    <div v-for="field in fields">
+    <div v-for="field in fields" :key="field.id" >
       <div class="row justify-end">
         <div v-if="modus != 'noedit'" class="col-2">
           <q-avatar
@@ -66,12 +66,13 @@
           transition-show="scale"
           transition-hide="scale"
         >
-          <q-list  bordered separator style="width: 100%">
-            <q-item  class="text-secondary" clickable v-close-popup>
+          <q-list bordered separator style="width: 100%">
+            <q-item class="text-secondary" clickable v-close-popup>
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
             <q-item
+            :key="feld"
               v-ripple
               v-for="feld in felder"
               clickable
@@ -107,6 +108,7 @@
             <q-separator />
             <q-item
               :active="active"
+              :key="kategorie"
               v-for="kategorie in kategorien"
               clickable
               v-close-popup
@@ -174,21 +176,7 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
-import { title } from 'process';
-import {
-  QAvatar,
-  QImg,
-  QTooltip,
-  QBar,
-  QBtn,
-  QIcon,
-  QMenu,
-  QList,
-  QItem,
-  QItemSection,
-  QSeparator,
-  QSpace,
-} from 'quasar';
+
 
 export default defineComponent({
   name: 'DynComponent',
@@ -669,7 +657,7 @@ export default defineComponent({
         return 'MemoComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
-      } else if (data.inputtype && data.inputtype.toLowerCase() === 'select') {
+      } else if ( (data.valuetyp && data.valuetyp == 'innerlink') || (data.inputtype && data.inputtype.toLowerCase() === 'select') ) {
         return 'SelectComponent';
       } else if (
         (data.valuetyp &&

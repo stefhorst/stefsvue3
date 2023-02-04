@@ -269,7 +269,7 @@ export interface IStrValue {
 
   parent: IParentValue;
 
-  child_base_id: number;
+  child_base_id?: number;
 
   fieldname: string;
   // / <summary>

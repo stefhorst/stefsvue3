@@ -19,9 +19,10 @@
         </q-btn>
       </template>
     </q-input>
-    <transition name="fade">
+
       <div v-if="Open">
         <q-item
+
           clickable
           v-for="scope in options"
           :key="scope.base_id"
@@ -33,7 +34,7 @@
           </q-item-section>
         </q-item>
       </div>
-    </transition>
+
 
     <!--
     <q-select
@@ -93,6 +94,7 @@ import { dataService } from '../../Services/DataServices';
 import { defineComponent, inject, ref, reactive } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import store from 'src/store/store';
+import { thisExpression } from '@babel/types';
 
 export default defineComponent({
   name: 'AutoCompleteComponent',
@@ -134,16 +136,18 @@ export default defineComponent({
     strvalue: {
       handler(newValue, oldValue) {
         this.filterFn(newValue);
-        this.thismodel.strvalue = newValue;
-       
+        if (this.thismodel.valuetyp.toLowerCase() != 'innerlink') {
+          this.thismodel.strvalue = newValue;
+          this.thismodel.child_base_id = undefined;
+          this.setModel(newValue);
+        }
       },
     },
     thismodel: {
       handler(newValue, oldValue) {
         this.$emit('onModelChanged', newValue);
-
       },
-      deep: true
+      deep: true,
     },
   },
 
@@ -161,15 +165,10 @@ export default defineComponent({
       if (!val) return;
       var fulltext =
         val.search && this.entries.filter((f) => f.search == val.search)[0];
-      if (
-        fulltext == undefined &&
-        this.thismodel.valuetyp?.toLowerCase() != 'innerlink'
-      ) {
+      if (fulltext == undefined) {
         fulltext = <IFullText>{ search: val };
       }
-      if (fulltext) {
         this.onUpdate(fulltext);
-      }
     },
 
     onUpdate(model: IFullText) {
@@ -194,12 +193,14 @@ export default defineComponent({
             this.thismodel.crud = CrudType.updatechildbaseid;
             this.thismodel.child_base_id = model.base_id;
             this.thismodel.strvalue = model.search;
+            this.strvalue = model.search;
             this.Open = false;
           }
         } else {
           this.thismodel.crud = CrudType.updatestrvalue;
           this.thismodel.strvalue =
             model.base_id != undefined ? model.search : model.search;
+            this.strvalue = this.thismodel.strvalue;
           this.Open = false;
         }
 
