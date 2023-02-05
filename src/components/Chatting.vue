@@ -4,24 +4,40 @@
   <div class="q-pa-xs">
     <!--    <Titel :title="'Chat'"></Titel> -->
     <div>
-      <Message id="newmessage" :showMessage="canNew"
-      :newmodel="blankWhatsup"
-      :oldmodel="oldmodel"
-      :label="'Message'"></Message>
-      <div class="row">
-        <div class="col-6"></div>
+      <Message
+        id="newmessage"
+        :showMessage="canNew"
+        :newmodel="blankWhatsup"
+        @onSent="onSent"
+        :oldmodel="oldmodel"
+        :label="'Message'"
+      ></Message>
+      <div class="row q-pa-md">
         <div class="col-4">
-          <q-checkbox v-model="fetchall" @update:model-value="loadData()">Alle</q-checkbox>
+          <q-checkbox v-model="fetchall" @update:model-value="loadData()"
+            >Alle</q-checkbox
+          >
         </div>
         <div class="col">
-          <q-btn class="bg-white text-green-7 float-right" outline rounded @click="newWhatsup()">{{ !canNew ? 'Neu' :
-          'Zurück' }}</q-btn>
+          <q-btn
+            class="bg-white text-green-7 float-right"
+            outline
+            rounded
+            @click="newWhatsup()"
+            >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
+          >
         </div>
       </div>
     </div>
 
     <q-list style="justify-content: initial">
-      <q-item clickable :key="tab.base_id" v-for="tab in viewmodel" v-bind:class="whatsupClass(tab)" @click="load(tab)">
+      <q-item
+        clickable
+        :key="tab.base_id"
+        v-for="tab in viewmodel"
+        v-bind:class="whatsupClass(tab)"
+        @click="load(tab)"
+      >
         <q-item-section avatar>
           <q-avatar>
             <img async :src="tab.gif" draggable="false" />
@@ -51,6 +67,7 @@ import { useQuasar } from 'quasar';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Titel from 'src/components/Titel.vue';
 import Message from 'src/components/Message.vue';
+import { route } from 'quasar/wrappers';
 
 export default defineComponent({
   name: 'Chatting',
@@ -71,8 +88,7 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-
-      const oldmodel = ref(<IWhatsup>{
+    const oldmodel = ref(<IWhatsup>{
       Id: -1,
       Typ: 'Whatsup',
       To: store.getters.user.email, // anm ich ging das
@@ -89,26 +105,31 @@ export default defineComponent({
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: ref(<any>{}),
-      oldmodel
+      answer: ref(<IWhatsup>{}),
+      oldmodel,
     };
   },
 
-  computed: {
+  methods: {
     thisanswer() {
       return this.answer;
     },
-  },
-  methods: {
+    onSent(e: IWhatsup): void {
+      if (e.From == store.getters.user.email) {
+        router.push('/');
+      } else {
+        this.loadData();
+      }
+    },
     loadData(): void {
       if (store.getters.user.token) {
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IChatGroup[]>(
             'Service/GetChatGroups?email=' +
-            store.getters.user.email +
-            '&read=' +
-            (this.fetchall == true ? '1' : '0')
+              store.getters.user.email +
+              '&read=' +
+              (this.fetchall == true ? '1' : '0')
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -126,9 +147,10 @@ export default defineComponent({
           });
       }
     },
+
     setAnswer(i: any) {
       if (this.answer) {
-        this.answer = null;
+        this.answer = undefined;
       } else {
         this.answer = i;
       }
@@ -162,7 +184,7 @@ export default defineComponent({
         (item.Typ.toLowerCase() == 'whatsup' ||
           item.Typ.toLowerCase() == 'mail') &&
         this.thisanswer &&
-        this.thisanswer.Id == item.Id
+        this.thisanswer().Id == item.Id
       );
     },
 

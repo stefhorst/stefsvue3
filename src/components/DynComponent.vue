@@ -121,7 +121,7 @@
       </q-btn>
       <q-space />
       <q-btn
-        class="bg-white text-green-7 float-right"
+        class="bg-white text-green-8 float-right"
         outline
         rounded
         @click="newItem()"
@@ -720,14 +720,14 @@ export default defineComponent({
             });
           });
       } else if (update.crud.toLowerCase() == CrudType.updatechildbaseid) {
-        if (update.id < 1) return;
+        if (update.id < 1 || update.child_base_id == undefined) return;
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IBaseResult>(
             'Service/UpdateChildRelation/' +
               update.id +
               '/' +
-              +update.child_base_id +
+              + update.child_base_id +
               '/' +
               update.strvalue
           )

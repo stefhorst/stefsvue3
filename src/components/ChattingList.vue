@@ -7,11 +7,13 @@
     <div class="row">
       <div class="col">
         <q-btn v-bind:class="canNew ? 'bg-white text-amber-10 float-right' : 'bg-white text-green-7 float-right'"
+
           outline rounded @click="newWhatsup()">{{ canNew == false ?
           'Neu' : 'Zurück' }}</q-btn>
       </div>
     </div>
     <Message id="newmessage0" :showMessage="canNew" :oldmodel="thisoldmodel()" :newmodel="gettoWhatsup()"
+      @onSent="onSent"
       :label="'Neue Message'">
     </Message>
 
@@ -84,7 +86,7 @@ export default defineComponent({
 
     this.toWhatsup = <IWhatsup>{
       From: user.email,
-      To: this.toemail,
+      To: this.toemail ?? user.email,
       Text: '',
       Titel: '',
     };

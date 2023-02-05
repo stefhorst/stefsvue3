@@ -38,9 +38,18 @@
           option-disable="inaktiv ... "
           @filter="filterFn"
         >
-        <template v-slot:after>
-          
-        </template>
+          <!--
+        <template v-slot:before >
+          <q-select v-if="canselectTypen()"   multiple   v-model="selectedtypen" :options="typen" clearable >
+            <template v-slot:selected >
+             <q-btn  disable class="bg-green-1">
+              {{   (selectedtypen && selectedtypen.length > 0 ? selectedtypen.length : '-')  }}
+             </q-btn>
+            </template>
+
+          </q-select>
+
+        </template> -->
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
@@ -213,10 +222,6 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-    watch(model, (m) => {
-      // alert('ädernung ');
-    });
-
     return {
       naventries,
       stefsIcon,
@@ -234,15 +239,25 @@ export default defineComponent({
       typen,
       isLoading: false,
       startcalendar,
-
+      selectedtypen: ref(store.getters.favoritetypen),
       searchInput: undefined,
       timeoutId: undefined,
+      moresearch: ref(false),
 
       clickFn(e: any) {
         alert('from');
       },
     };
   },
+  watch: {
+    selectedttypen: {
+      handler(newValue, oldValue) {
+        store.dispatch('favoritetypen', newValue);
+      },
+      deep: true,
+    },
+  },
+
   created() {
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
@@ -366,6 +381,9 @@ export default defineComponent({
   },
 
   methods: {
+    canselectTypen(): boolean {
+      return this.typen && this.typen.length > 0;
+    },
     getAppInfo(): string {
       return store.getters.user?.name;
     },
@@ -431,10 +449,9 @@ export default defineComponent({
           searchItem.searchtype == SearchType.NachTypname
         ) {
           router.push(
-            '/srch/*/' +
-              searchItem.typnames.join(';') +
-              '/' +
-              searchItem.searchtype
+            '/srch/*/' + searchItem.typnames && searchItem.typnames.length > 0
+              ? searchItem.typnames.join(';')
+              : 'all' + '/' + searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -456,20 +473,28 @@ export default defineComponent({
                 (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
             );
           } else {
-            router.push('/srch/' + this.searchInput + '/all/0');
+            router.push(
+              '/srch/' +
+                this.searchInput +
+                '/' +
+                ( store.getters.favoritetypen  == undefined ||  store.getters.favoritetypen.length == 0
+                  ? 'all'
+                  : store.getters.favoritetypen.join(';')) +
+                '/0'
+            );
           }
         } else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
-            store.state.favoritetypen.length > 0
-              ? store.state.favoritetypen
+          store.getters.favoritetypen &&  store.getters.favoritetypen.length > 0
+              ? store.getters.favoritetypen.join(';')
               : 'Adresse';
           router.push('/srch/' + srch + '/' + typ + '/all');
         } else {
           var srch = this.searchInput;
           var typ =
-            store.state.favoritetypen.length > 0
-              ? store.state.favoritetypen
+          store.getters.favoritetypen &&   store.getters.favoritetypen.length > 0
+              ? store.getters.favoritetypen.join(';')
               : 'Adresse';
           router.push(
             '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype

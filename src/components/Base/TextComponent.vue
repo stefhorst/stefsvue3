@@ -84,7 +84,7 @@ export default defineComponent({
   watch: {
     model(changedModel, old) {
       this.thismodel = changedModel;
-    },
+    }
   },
 
   methods: {

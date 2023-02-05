@@ -80,7 +80,7 @@
           </q-item-section>
           <q-item-section>
             <q-item-label
-              ><span class="text-bold" v-html="item.Titel"></span>
+              ><span class="" v-html="item.Titel"></span>
             </q-item-label>
             <q-item-label
               v-if="
@@ -432,6 +432,8 @@ export default defineComponent({
       kursprediction: store.getters.kursprediction,
       canNew: ref(false),
       kurstypen: ref(new Array<KursTypObject>()),
+        kursetoggled: ref(new Array<KursTypObject>()),
+        toggledwhatsup: ref(new Array<IWhatsup>())
     };
   },
 
@@ -494,7 +496,7 @@ export default defineComponent({
       var ts = t();
     },
 
-    onRight({ details: any }) {
+    onRight({ details }) {
       this.transitionEnd(details, 1);
     },
 

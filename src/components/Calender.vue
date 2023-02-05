@@ -4,13 +4,13 @@
   <div class="q-pa-xs">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
-    <div class="row">
+    <div class="row q-pa-md">
       <div class="col-10">
         <q-btn
           @click="go(-1)"
           class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
         >
-          <q-avatar size="30px">
+          <q-avatar size="32px">
             <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
@@ -19,7 +19,7 @@
           @click="go(1)"
           class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
         >
-          <q-avatar size="30px">
+          <q-avatar size="32px">
             <img :src="getVorImage()" />
           </q-avatar>
         </q-btn>

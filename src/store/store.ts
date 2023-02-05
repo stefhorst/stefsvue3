@@ -1,16 +1,24 @@
 /* eslint-disable no-var */
 
 import { KursTypObject } from 'src/Services/enums';
-import { Iappointment, IBaseObjectResult, IDay, IEmail, IFullText, IKurs, IKursPrediction, ITopNew, IUser, IWhatsup } from 'src/Services/Interfaces';
+import {
+  Iappointment,
+  IBaseObjectResult,
+  IDay,
+  IEmail,
+  IFullText,
+  IKurs,
+  IKursPrediction,
+  ITopNew,
+  IUser,
+  IWhatsup,
+} from 'src/Services/Interfaces';
 import Vue from 'vue';
 import Vuex from 'vuex';
 
 // https://codeburst.io/vuex-and-typescript-3427ba78cfa8
 
-
-
 export default new Vuex.Store({
-
   // initial state
 
   state: {
@@ -18,7 +26,7 @@ export default new Vuex.Store({
     emails: new Array<IEmail>(),
     user: <IUser>{},
     typen: <string[]>{},
-    favoritetypen: <string[]>{},
+    favoritetypen: <string[]>[],
     srchtxt: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),
@@ -34,35 +42,31 @@ export default new Vuex.Store({
     srchlist: new Array<IFullText>(),
   },
   getters: {
-
-    array: state => state.array,
-    columns: state => state.array,
-    srchlist: state => state.srchlist,
-    whatsups: state => state.whatsups,
-    topnews: state => state.topnews,
-    termine: state => state.termine,
+    array: (state) => state.array,
+    columns: (state) => state.array,
+    srchlist: (state) => state.srchlist,
+    whatsups: (state) => state.whatsups,
+    topnews: (state) => state.topnews,
+    termine: (state) => state.termine,
     //days: (state) => () => { state.days },
-    days: state => state.days,
-    kurse: state => state.kurse,
-    kursprediction: state => state.kursprediction,
-    kurstypen: state => state.kurstypen,
-    srchtext: state => state.srchtxt,
+    days: (state) => state.days,
+    kurse: (state) => state.kurse,
+    kursprediction: (state) => state.kursprediction,
+    kurstypen: (state) => state.kurstypen,
+    srchtext: (state) => state.srchtxt,
 
-    typen: state => state.typen,
-    emails: state => state.emails,
-    user: state => state.user,
-
+    typen: (state) => state.typen,
+    emails: (state) => state.emails,
+    user: (state) => state.user,
   },
 
   actions: {
-    clear(context)
-    {
+    clear(context) {
       context.commit('user', <IUser>{});
       context.commit('days', new Array<IDay>());
       context.commit('emails', new Array<IEmail>());
       context.commit('whatsups', []);
       context.commit('termine', []);
-
     },
     // SET_NAME : async (context, name) => {
 
@@ -83,7 +87,9 @@ export default new Vuex.Store({
     },
 
     favoritetypen(context, typen: Array<string>) {
-      context.commit('favoritetypen', typen);
+      if (typen instanceof Array) {
+        context.commit('favoritetypen', typen);
+      }
     },
     whatsups(context, whs: Array<IWhatsup>) {
       context.commit('whatsups', whs);
@@ -104,42 +110,37 @@ export default new Vuex.Store({
     days(context, ds: Array<IDay>) {
       context.commit('days', ds);
       console.debug('commit days');
-    }
-    ,
+    },
     day(context, w: Iappointment) {
-        var days = context.state.days;
-        for (let indexday = 0; indexday < days.length; indexday++) {
-            const day = days[indexday];
+      var days = context.state.days;
+      for (let indexday = 0; indexday < days.length; indexday++) {
+        const day = days[indexday];
 
-            var index = day.appointments.findIndex(
-              (g : Iappointment)  => g.base_id == w.base_id
-            );
+        var index = day.appointments.findIndex(
+          (g: Iappointment) => g.base_id == w.base_id
+        );
 
-            if (index > -1) {
-              // days[indexday].appointments, 0, w);
-              if (w.crud == 'delete') {
-                days[indexday].appointments.splice(index, 1);
-                return;
-
-              } else {
-                days[indexday].appointments[index] = w;
-                // days[indexday].appointments[index] = w;
-                 console.debug('update Termin im Kalender' + JSON.stringify(w) );
-                 return;
-              }
-
-            } else {
-              if ( new Date(day.date) == new Date(w.date)) {
-              if ( !w.crud ||  w.crud == 'create' ) {
-                days[indexday].appointments.unshift(w);
-                return;
-              }
+        if (index > -1) {
+          // days[indexday].appointments, 0, w);
+          if (w.crud == 'delete') {
+            days[indexday].appointments.splice(index, 1);
+            return;
+          } else {
+            days[indexday].appointments[index] = w;
+            // days[indexday].appointments[index] = w;
+            console.debug('update Termin im Kalender' + JSON.stringify(w));
+            return;
+          }
+        } else {
+          if (new Date(day.date) == new Date(w.date)) {
+            if (!w.crud || w.crud == 'create') {
+              days[indexday].appointments.unshift(w);
+              return;
             }
           }
         }
-
-    }
-    ,
+      }
+    },
     termine(context, whs: Array<Iappointment>) {
       context.commit('termine', whs);
     },
@@ -154,19 +155,16 @@ export default new Vuex.Store({
     srchtext(context, s) {
       context.commit('srchtext', s);
     },
-
-
   },
   mutations: {
-
     deletewhatsup(state, w: IWhatsup) {
-      const index = state.whatsups.findIndex(g => g.Id === Number(w.Id));
+      const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
       if (index > -1) {
         state.whatsups.splice(index, 0);
       }
     },
     changewhatsup(state, w: IWhatsup) {
-      const index = state.whatsups.findIndex(g => g.Id === Number(w.Id));
+      const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
       let deleted = false;
       if (index > -1) {
         const clientwhatsup = state.whatsups[index];
@@ -208,7 +206,6 @@ export default new Vuex.Store({
       state.kursprediction = k;
     },
 
-
     kurstypen(state, k) {
       state.kurstypen = k;
     },
@@ -236,7 +233,5 @@ export default new Vuex.Store({
     favoritetypen(state, typen: []) {
       state.favoritetypen = typen;
     },
-
-
   },
 });

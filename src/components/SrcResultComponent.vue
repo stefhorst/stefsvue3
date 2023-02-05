@@ -3,12 +3,10 @@
     <Titel :title="getTitle"></Titel>
     <q-bar class="bg-green-1">
       <q-select
-        append
-        style="height: 65%"
         v-model="selectedtypen"
         :options="typen"
-        attach
         use-chips
+        clearable
         deletable-chips
         @update:model-value="changeClick"
         label="Typen"
@@ -161,7 +159,7 @@ export default defineComponent({
       typen,
       loginViewModel,
       selectedtypen,
-      typ,
+      typenasString: typ,
       user,
       searchtype,
       viewmodel,
@@ -353,6 +351,7 @@ export default defineComponent({
     },
 
     changeClick(e: any): void {
+      if ( this.selectedtypen == undefined || this.selectedtypen.length == 0) return;
       if (e && e.length == 0) return;
       this.search(e, 0);
     },
@@ -438,7 +437,7 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
-          store.state.favoritetypen = this.selectedtypen;
+          store.dispatch('favoritetypen',  this.selectedtypen);
           store.dispatch('srchtext', this.srchtext);
 
           if (this.srchtext.length > 1 && d.length > 0) {
@@ -489,7 +488,7 @@ export default defineComponent({
         ) {
           this.srchtext = '*' + routparams.srchtext + '*';
         }
-        this.typ = routparams.typ ?? 'Adresse';
+        this.typenasString = routparams.typ ?? 'Adresse';
         this.msg = '';
         if (
           this.typen &&
@@ -505,8 +504,8 @@ export default defineComponent({
             this.loginViewModel.getTypen(user.token).then((t) => {
               this.typen = t;
               this.selectedtypen =
-                this.typ != undefined && this.typ.length > 2
-                  ? this.typ.split(';')
+                this.typenasString != undefined && this.typenasString.length > 2
+                  ? this.typenasString.split(';')
                   : store.getters.favoritetypen &&
                     store.getters.favoritetypen.length > 0
                   ? store.getters.favoritetypen
