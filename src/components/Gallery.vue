@@ -29,8 +29,7 @@
         transition-show="jump-in"
       >
       <q-img
-
-
+       :ratio="16/9"
       :src="item" ></q-img>
       </q-carousel-slide>
     </q-carousel>
