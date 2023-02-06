@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Whatsup.vue'),
   },
 
-  { path: '/wasistlos', name: 'Was ist los', redirect: '/whatsup' },
+  { path: '/wasistlos', name: 'Was ist los', redirect: '/' },
   {
     path: '/grid/:typ',
     name: 'grid',
@@ -66,15 +66,13 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Gallery.vue'),
   },
 
-
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
     component: () => import('src/components/DynComponent.vue'),
     props: true,
   },
 
-
-/*
+  /*
   { path: '/webrtc', component: () => import('components/WebRtc.vue') },
 
  */

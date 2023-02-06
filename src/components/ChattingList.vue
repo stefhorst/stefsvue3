@@ -7,15 +7,17 @@
     <div class="row">
       <div class="col">
         <q-btn v-bind:class="canNew ? 'bg-white text-amber-10 float-right' : 'bg-white text-green-7 float-right'"
-
           outline rounded @click="newWhatsup()">{{ canNew == false ?
           'Neu' : 'Zurück' }}</q-btn>
       </div>
     </div>
+
+    <div class="q-pa-xs">
     <Message id="newmessage0" :showMessage="canNew" :oldmodel="thisoldmodel()" :newmodel="gettoWhatsup()"
       @onSent="onSent"
       :label="'Neue Message'">
     </Message>
+    </div>
 
 
     <div class="row">

@@ -505,7 +505,7 @@ export default defineComponent({
               this.typen = t;
               this.selectedtypen =
                 this.typenasString != undefined && this.typenasString.length > 2
-                  ? this.typenasString.split(';')
+                  ? this.typenasString.split('_')
                   : store.getters.favoritetypen &&
                     store.getters.favoritetypen.length > 0
                   ? store.getters.favoritetypen

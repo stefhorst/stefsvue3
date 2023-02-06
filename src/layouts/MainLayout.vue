@@ -449,9 +449,9 @@ export default defineComponent({
           searchItem.searchtype == SearchType.NachTypname
         ) {
           router.push(
-            '/srch/*/' + searchItem.typnames && searchItem.typnames.length > 0
-              ? searchItem.typnames.join(';')
-              : 'all' + '/' + searchItem.searchtype
+            '/srch/*/' + ((searchItem.typnames && searchItem.typnames.length > 0)
+              ? searchItem.typnames.join('_')
+              : 'all') + '/' + searchItem.searchtype
           );
         } else if (
           searchItem != undefined &&
@@ -479,7 +479,7 @@ export default defineComponent({
                 '/' +
                 ( store.getters.favoritetypen  == undefined ||  store.getters.favoritetypen.length == 0
                   ? 'all'
-                  : store.getters.favoritetypen.join(';')) +
+                  : store.getters.favoritetypen.join('_')) +
                 '/0'
             );
           }
@@ -487,14 +487,14 @@ export default defineComponent({
           var srch = this.searchInput;
           var typ =
           store.getters.favoritetypen &&  store.getters.favoritetypen.length > 0
-              ? store.getters.favoritetypen.join(';')
+              ? store.getters.favoritetypen.join('_')
               : 'Adresse';
           router.push('/srch/' + srch + '/' + typ + '/all');
         } else {
           var srch = this.searchInput;
           var typ =
           store.getters.favoritetypen &&   store.getters.favoritetypen.length > 0
-              ? store.getters.favoritetypen.join(';')
+              ? store.getters.favoritetypen.join('_')
               : 'Adresse';
           router.push(
             '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype

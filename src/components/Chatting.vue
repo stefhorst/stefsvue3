@@ -3,15 +3,7 @@
 <template>
   <div class="q-pa-xs">
     <!--    <Titel :title="'Chat'"></Titel> -->
-    <div>
-      <Message
-        id="newmessage"
-        :showMessage="canNew"
-        :newmodel="blankWhatsup"
-        @onSent="onSent"
-        :oldmodel="oldmodel"
-        :label="'Message'"
-      ></Message>
+
       <div class="row q-pa-md">
         <div class="col-4">
           <q-checkbox v-model="fetchall" @update:model-value="loadData()"
@@ -28,7 +20,16 @@
           >
         </div>
       </div>
-    </div>
+
+      <Message
+      id="newmessage"
+      :showMessage="canNew"
+      :newmodel="blankWhatsup"
+      @onSent="onSent"
+      :oldmodel="oldmodel"
+      :label="'Message'"
+    ></Message>
+
 
     <q-list style="justify-content: initial">
       <q-item
@@ -105,7 +106,7 @@ export default defineComponent({
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: ref(<IWhatsup>{}),
+      answer: ref<IWhatsup | undefined>(<IWhatsup>{}),
       oldmodel,
     };
   },
@@ -150,7 +151,7 @@ export default defineComponent({
 
     setAnswer(i: any) {
       if (this.answer) {
-        this.answer = undefined;
+        this.answer = null;
       } else {
         this.answer = i;
       }
