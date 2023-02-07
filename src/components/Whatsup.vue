@@ -102,16 +102,14 @@
           @action="transitionEnd($event, item)"
           v-for="item in getGuvs(typ)"
           :key="item.base_id"
-          v-model="guv"
-        >
+          v-model="guv"        >
           <q-item clickable @click="goto(item)">
             <q-item-section>
-              <q-item-label
-                ><span>
-                  {{ item.Einstieg }} -> &ensp;
-                  {{ item.Wert_zu_Einstieg }}&ensp;{{ item.Differenz }}</span
-                ></q-item-label
-              >
+              <q-item-label>
+                <div v-html="item.HtmlText" ></div>
+                <div >{{item.Wert}}</div>
+                <div v-if="item.KursPrediction" > -> {{item.KursPrediction}}</div>
+                </q-item-label           >
             </q-item-section>
           </q-item>
         </q-slide-item>
@@ -431,7 +429,7 @@ export default defineComponent({
       guv: ref(null),
       kursprediction: store.getters.kursprediction,
       canNew: ref(false),
-      kurstypen: ref(new Array<KursTypObject>()),
+      kurstypen: ref(store.getters.kurstypen),
         kursetoggled: ref(new Array<KursTypObject>()),
         toggledwhatsup: ref(new Array<IWhatsup>())
     };

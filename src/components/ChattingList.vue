@@ -283,7 +283,7 @@ export default defineComponent({
         })
         .catch((ex) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Es gibt einen chatting list Fehler',
+            msg: 'Es gibt einen Nachrichten list Fehler',
             error: ex,
           });
         })

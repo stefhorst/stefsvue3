@@ -123,7 +123,7 @@
       <Intro></Intro>
       <q-tabs>
         <q-route-tab to="/" label="Was ist los" />
-        <q-route-tab to="/chatting" label="Chatting" />
+        <q-route-tab to="/chatting" label="Nachrichten" />
         <q-route-tab :to="startcalendar" label="Kalender" />
       </q-tabs>
     </q-header>
