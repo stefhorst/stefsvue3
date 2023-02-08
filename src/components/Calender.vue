@@ -5,26 +5,28 @@
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
     <div class="row q-pa-md">
-      <div class="col-10">
+      <div class="col-4">
         <q-btn
           @click="go(-1)"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
+          class="cursor-pointer q-px-xs q-py-xs bg-green-1^"
         >
-          <q-avatar size="32px">
+          <q-avatar size="30px">
             <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
 
         <q-btn
           @click="go(1)"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-2^"
+          class="cursor-pointer q-ma-lg q-px-xs q-py-xs bg-green-1^"
         >
-          <q-avatar size="32px">
+          <q-avatar size="30px">
             <img :src="getVorImage()" />
           </q-avatar>
         </q-btn>
       </div>
-
+      <div class="col">
+        <!-- <Titel :title="'Kalender'"></Titel> -->
+      </div>
       <div class="col-2">
         <q-btn
           class="float-right bg-white text-green-7"

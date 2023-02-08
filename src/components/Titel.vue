@@ -8,7 +8,7 @@
         <img :src="zurueckicon" />
       </q-avatar>
     </q-btn>
-    <span v-if="title" class="text-weight-4 q-ml-lg">{{ title }} </span>
+    <span v-if="title" class=" text-blue-9 text-weight-5 q-ml-lg">{{ title }} </span>
   </q-toolbar>
 </template>
 
