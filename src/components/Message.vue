@@ -294,23 +294,7 @@ export default defineComponent({
             this.thisshowMessage = false;
             this.$emit('showMessage', false);
 
-            this.loginViewModel
-              .refreshonServer(store.getters.user)
-              .then((g) => {
-                if (g.error && g.error.length > 0) {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: g.message,
-                    error: g.error,
-                    type: InfoType.warning,
-                  });
-                } else {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: '',
-                    error: '',
-                    type: InfoType.finished,
-                  });
-                }
-              });
+          
           })
           .catch((ex) => {
             this.cansaveit = true;

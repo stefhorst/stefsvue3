@@ -1,8 +1,8 @@
 echo call npm installquasar
 
- call npm update
- call quasar update
- call npm install
+ REM call npm update
+ REM call quasar update
+ REM call npm install
 Call quasar build -m pwa
 xcopy /E /Y \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\quasar\* \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\savequasar\*
 del  /Q /F /S   \\DESKTOP-USLQMND\stefans\Web\stefhorst.de\quasar\*

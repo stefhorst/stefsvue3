@@ -334,7 +334,7 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-    const user = reactive(store.getters.user);
+    const user = ref(store.getters.user);
 
     function reload(user: IUser) {
       if (user == undefined || user.token == undefined) return;

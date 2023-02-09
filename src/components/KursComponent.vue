@@ -5,47 +5,65 @@
   <div class="q-ma-md">
     <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse'"></Titel>
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
+      <q-card-section>
+        <q-linear-progress v-if="isLoading" :value="progress" color="secondary" class="q-mt-sm" />
+      </q-card-section>
+
       <q-card-section class="bg-blue-9">
         <div class="row items-center no-wrap">
           <div class="col">
-            <div class="text-h7 text-white text-center">Chart</div>
+            <div class="text-h7 text-white text-center">Aktien Charts</div>
           </div>
         </div>
       </q-card-section>
-      <q-card-section v-for="kurs in kurse">
+      
+      <q-card-section v-if="guv">
+        <div v-html="guv.HtmlText"></div>
+      </q-card-section>
+
+      <q-card-section v-for="kurs in kurse" v-bind:key="kurs.base_id">
         <canvas :id="'line-chart' + kurs.base_id"></canvas>
+        <q-card-section label v-if="kurs.HtmlText">
+          <div v-html="kurs.HtmlText"></div>
+        </q-card-section>
       </q-card-section>
     </q-card>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, reactive, ref } from 'vue';
+import { defineComponent, inject, reactive, ref } from 'vue';
 
-import { IChartData, IChartDataSet, IEntwicklung, IKurs, KursEntwicklungsType } from '../Services/Interfaces';
+import { IChartData, IEntwicklung, IKurs, KursEntwicklungsType } from '../Services/Interfaces';
 import Titel from 'src/components/Titel.vue';
 import { Chart } from 'chart.js/auto'
 import store from 'src/store/store';
 import { QCard, QCardSection } from 'quasar';
+import { KursType } from 'src/Services/enums';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   field: 'KursComponent',
   components: { Titel, Chart },
   setup() {
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    if (loginViewModel == undefined)
+      throw new Error('inject Error loginViewModel');
+
     return {
       isLoading: ref(false),
-      stefCharts: reactive({})
+      stefCharts: reactive({}),
+      progress: ref(0.5),
+      guv: ref(<IKurs>{}),
+      loginViewModel
     };
   },
 
   watch: {
     kurse: {
       handler(changedModel: IKurs[], oldValue) {
-        if (changedModel) {
-          changedModel.forEach(k => {
-            this.createChart(k);
-          })
-        }
+
+        this.load(changedModel.filter(f=> this.canCreateChart(f)));
       },
       deep: true,
     },
@@ -60,41 +78,65 @@ export default defineComponent({
   },
 
   methods: {
+    load(kurse: IKurs[]) {
+
+      if (kurse) {
+        this.guv = kurse.filter(f => f.KursType == KursType.Guv)[0];
+
+        kurse = kurse.filter(f => f.KursType == KursType.Kurse);
+        this.isLoading = true;
+        this.progress = 0;
+        var i = 1;
+        kurse.forEach(k => {
+          this.createChart(k);
+          this.progress += i / store.getters.kurse.length;
+          i++;
+        })
+
+        this.isLoading = false;
+
+      }
+    },
+
+    canCreateChart(k: IKurs) : boolean{
+      return (k != undefined && k.Name && k.KursType == KursType.Kurse && k.Liste && k.Liste.length > 0);
+    },
     createChart(k: IKurs) {
 
-      if (kurs == undefined) return;
-      if (this.stefCharts && this.stefCharts[kurse.base_id].destroy) {
-        this.stefCharts[kurs.base_id].destroy();
+      if (k == undefined) return;
+      if (this.stefCharts && this.stefCharts[k.base_id] && this.stefCharts[k.base_id].destroy) {
+        this.stefCharts[k.base_id].destroy();
       }
-      const ctx = document.getElementById('line-chart'+ k.base_id);
+      const ctx = document.getElementById('line-chart' + k.base_id);
 
       this.isLoading = true;
 
       var datasets = new Array<IChartData>();
+      if (k.Liste == undefined ||k.Liste.length == 0) return;
       var labels = k.Liste.map(f => f.toString()); //TODO:
 
 
 
-        var ki = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
-        var kurs = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
+      var ki = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
+      var kurs = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
 
-        var bordercolor = (ki != undefined ? ki.GradientColor : (kurs && kurs.GradientColor != undefined ? kurs?.GradientColor : 'rgba(179,181,198,1)'))?.toString();
-        datasets.push(<IChartData>{
+      var bordercolor = (ki != undefined ? ki.GradientColor : (kurs && kurs.GradientColor != undefined ? kurs?.GradientColor : 'rgba(179,181,198,1)'))?.toString();
+      var name = k.Name;
+      datasets.push(<IChartData>{
+        label: name,
+        fill: false,
+        // backgroundColor: 'rgba(179,181,198,0.2)',
+        // borderColor: 'rgba(179,181,198,1)',
+        borderColor: bordercolor,
+        pointBackgroundColor: 'rgba(179,181,198,1)',
+        data: k.Liste,
+        borderWidth: 2,
+        tension: 0.2
 
-          label: k.Name,
-          fill: false,
-          // backgroundColor: 'rgba(179,181,198,0.2)',
-          // borderColor: 'rgba(179,181,198,1)',
-          borderColor: bordercolor,
-          pointBackgroundColor: 'rgba(179,181,198,1)',
-          data: k.Liste,
-          borderWidth: 2,
-          tension: 0.2
-
-        })
+      })
 
 
-        this.isLoading = false;
+      this.isLoading = false;
 
 
       const fulldata = {
@@ -114,34 +156,38 @@ export default defineComponent({
   },
 
   mounted() {
-    store.dispatch('kurse', [<IKurs>{
-      Name: 'test kurs',
-      Liste: [65, 59, 80, 81, 56, 55, 40],
-      Entwicklung: [<IEntwicklung>{
-        EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
-      },
+    this.loginViewModel
+      .GetUser()
+      .then((user) => {
+        this.loginViewModel.refreshonServer(user);
+      })
 
-      ]
-    },
+    /*     store.dispatch('kurse', [<IKurs>{
+          Name: 'test kurs',
+          base_id: -1,
+          Liste: [65, 59, 80, 81, 56, 55, 40],
+          Entwicklung: [<IEntwicklung>{
+            EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
+          },
 
-    <IKurs>{
-      Name: 'test kurdddds',
-      Liste: [165, 59, 80, 81, 56, 55, 140],
-      Entwicklung: [<IEntwicklung>{
-        EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
-      },
+          ]
+        },
 
-      ]
-    }
+        <IKurs>{
+          Name: 'test kurdddds',
+          base_id: 0,
+          Liste: [165, 59, 80, 81, 56, 55, 140],
+          Entwicklung: [<IEntwicklung>{
+            EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
+          },
 
-    ])
-
-    if (store && store.getters.kurse) {
-      store.getters.kurse.forEach(k => {
-            this.createChart(k);
-          })
+          ]
         }
 
+        ]) */
+
+
+     this.load(store.getters.kurse);
   },
 });
 </script>
