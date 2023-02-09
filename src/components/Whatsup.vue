@@ -108,7 +108,7 @@
               <q-item-label>
                 <div v-html="item.HtmlText" ></div>
                 <div >{{item.Wert}}</div>
-                <div v-if="item.KursPrediction" > -> {{item.KursPrediction}}</div>
+                <div v-if="item.KursPrediction" >->{{item.KursPrediction}}</div>
                 </q-item-label           >
             </q-item-section>
           </q-item>
@@ -233,7 +233,7 @@ export default defineComponent({
         var k = store.getters.kurse as IKurs[];
 
         kurse.forEach((r) => {
-          var index = k.findIndex((g: IKurs) => g.base_id === r.base_id);
+          var index = k.findIndex((g: IKurs) => g.base_id && r.base_id && g.base_id === r.base_id);
           if (index > -1) {
             k[index] = r;
           } else {
@@ -241,6 +241,7 @@ export default defineComponent({
           }
         });
         store.dispatch('kurse', kurse);
+        console.debug(kurse.length + " Kurse fetched");
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Es gibt einen Aktualisierungsfehler ->  Kurse',

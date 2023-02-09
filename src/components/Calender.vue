@@ -17,7 +17,7 @@
 
         <q-btn
           @click="go(1)"
-          class="cursor-pointer q-ma-lg q-px-xs q-py-xs bg-green-1^"
+          class="cursor-pointer q-ma-xs q-px-xs q-py-xs bg-green-1^"
         >
           <q-avatar size="30px">
             <img :src="getVorImage()" />

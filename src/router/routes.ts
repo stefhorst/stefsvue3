@@ -43,6 +43,11 @@ const routes: RouteRecordRaw[] = [
         name: 'list',
         component: () => import('components/ChattingList.vue'),
       },
+      {
+        path: '/kurse',
+        component: () => import('components/KursComponent.vue'),
+      },
+
     ],
   },
   {
@@ -65,6 +70,9 @@ const routes: RouteRecordRaw[] = [
     path: '/gallery/:base_id',
     component: () => import('components/Gallery.vue'),
   },
+
+
+
 
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',

@@ -122,9 +122,18 @@
       </q-toolbar>
       <Intro></Intro>
       <q-tabs>
-        <q-route-tab to="/" label="Was ist los" />
-        <q-route-tab to="/chatting" label="Nachrichten" />
-        <q-route-tab :to="startcalendar" label="Kalender" />
+        <q-route-tab to="/" label="Was ist los?" class="text-blue-10 bg-white" icon="home" >
+          <q-tooltip>Was ist los ?</q-tooltip>
+        </q-route-tab>
+        <q-route-tab to="/chatting" class="text-green-10 bg-white" label="Nachrichten" icon="message" >
+          <q-tooltip>Nachrichten </q-tooltip>
+        </q-route-tab>
+        <q-route-tab :to="startcalendar" class="text-red-9 bg-white" label="Kalender" icon="schedule" >
+          <q-tooltip>Kalender</q-tooltip>
+        </q-route-tab>
+        <q-route-tab v-if="canKurse()" to="/kurse" label="Aktien" icon="money" class="text-brown-10 bg-white" >
+          <q-tooltip>Kurse</q-tooltip>
+        </q-route-tab>
       </q-tabs>
     </q-header>
 
@@ -381,6 +390,10 @@ export default defineComponent({
   },
 
   methods: {
+    canKurse() : boolean
+    {
+        return store.getters.user && store.getters.user.email &&  store.getters.user.email.toLowerCase() == "stefhorst@hotmail.com";
+    },
     canselectTypen(): boolean {
       return this.typen && this.typen.length > 0;
     },

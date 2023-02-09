@@ -6,15 +6,29 @@ export interface IStefsLinkModel {
   ServerUrl: string;
 }
 
-export enum EntwicklungsType {
+export enum KursEntwicklungsType {
   Kurs = 0,
   Ki = 1,
 }
 
 export interface IEntwicklung {
-  EntwicklungsTyp: EntwicklungsType;
+  EntwicklungsTyp: KursEntwicklungsType;
   Kurs: number;
   GradientColor: string;
+}
+
+
+export interface IChartData
+{
+  label: string;
+  fill: boolean;
+  backgroundColor: string;
+  borderColor: string;
+  pointBorderColor: string;
+  pointBackgroundColor: string;
+  data: any[];
+  borderWidth: number;
+  tension: number;
 }
 
 export interface IKurs {
@@ -376,7 +390,7 @@ export interface IUser {
 }
 
 export class ErrorReponse {
-  constructor() {}
+
   public status: any;
   public statusText: any;
 }
