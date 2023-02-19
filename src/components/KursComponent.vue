@@ -4,10 +4,8 @@
 <template>
   <div class="q-ma-md">
     <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse'"></Titel>
+    <q-linear-progress v-if="isLoading" :value="progress" color="secondary" class="q-mt-sm" />
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
-      <q-card-section>
-        <q-linear-progress v-if="isLoading" :value="progress" color="secondary" class="q-mt-sm" />
-      </q-card-section>
 
       <q-card-section class="bg-blue-9">
         <div class="row items-center no-wrap">
@@ -16,12 +14,12 @@
           </div>
         </div>
       </q-card-section>
-      
+
       <q-card-section v-if="guv">
         <div v-html="guv.HtmlText"></div>
       </q-card-section>
 
-      <q-card-section v-for="kurs in kurse" v-bind:key="kurs.base_id">
+      <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
         <canvas :id="'line-chart' + kurs.base_id"></canvas>
         <q-card-section label v-if="kurs.HtmlText">
           <div v-html="kurs.HtmlText"></div>
@@ -39,7 +37,7 @@ import Titel from 'src/components/Titel.vue';
 import { Chart } from 'chart.js/auto'
 import store from 'src/store/store';
 import { QCard, QCardSection } from 'quasar';
-import { KursType } from 'src/Services/enums';
+import { KursType, KursTypObject } from 'src/Services/enums';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
@@ -63,7 +61,8 @@ export default defineComponent({
     kurse: {
       handler(changedModel: IKurs[], oldValue) {
 
-        this.load(changedModel.filter(f=> this.canCreateChart(f)));
+        this.load(changedModel.filter(f => this.canCreateChart(f)));
+        
       },
       deep: true,
     },
@@ -74,7 +73,10 @@ export default defineComponent({
   computed: {
     kurse(): IKurs[] {
       return store.getters.kurse;
-    }
+    },
+    chartKurse(): IKurs[] {
+      return this.kurse == undefined ? [] : this.kurse.filter(f => f.KursType == KursType.Kurse && f.Liste && f.Liste.length > 0);
+    },
   },
 
   methods: {
@@ -98,8 +100,27 @@ export default defineComponent({
       }
     },
 
-    canCreateChart(k: IKurs) : boolean{
-      return (k != undefined && k.Name && k.KursType == KursType.Kurse && k.Liste && k.Liste.length > 0);
+    GetPositivDiffStatus(item: IKurs): any {
+      if (item.Wert_zu_Einstieg <= 1 || item.Wert_zu_Einstieg == 0) {
+        return null;
+      }
+      return Math.abs(1 - Math.abs(item.Wert_zu_Einstieg)) * 100;
+    },
+
+    GetNegativDiffStatus(item: IKurs): any {
+      if (item.Wert_zu_Einstieg > 1 || item.Wert_zu_Einstieg == 0) {
+        return null;
+      }
+      return Math.abs(1 - Math.abs(item.Wert_zu_Einstieg)) * 100;
+    },
+
+    showEntwicklung(kurstype: KursTypObject): boolean {
+      return kurstype.KursType == KursType.Kurse;
+    },
+
+
+    canCreateChart(k: IKurs): boolean {
+      return (k != undefined && k.Name != undefined && k.KursType == KursType.Kurse && k.Liste != undefined && k.Liste.length > 0);
     },
     createChart(k: IKurs) {
 
@@ -109,31 +130,85 @@ export default defineComponent({
       }
       const ctx = document.getElementById('line-chart' + k.base_id);
 
-      this.isLoading = true;
+
 
       var datasets = new Array<IChartData>();
-      if (k.Liste == undefined ||k.Liste.length == 0) return;
+      if (k.Liste == undefined || k.Liste.length == 0) return;
       var labels = k.Liste.map(f => f.toString()); //TODO:
 
-
-
-      var ki = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
-      var kurs = k.Entwicklung.find(g => g.EntwicklungsTyp == KursEntwicklungsType.Ki);
-
-      var bordercolor = (ki != undefined ? ki.GradientColor : (kurs && kurs.GradientColor != undefined ? kurs?.GradientColor : 'rgba(179,181,198,1)'))?.toString();
+      var bordercolor =  'rgba(179,181,198,1)';
       var name = k.Name;
+      var liste = k.Liste;
+
+
+
       datasets.push(<IChartData>{
+        type:'line',
         label: name,
         fill: false,
         // backgroundColor: 'rgba(179,181,198,0.2)',
         // borderColor: 'rgba(179,181,198,1)',
         borderColor: bordercolor,
         pointBackgroundColor: 'rgba(179,181,198,1)',
-        data: k.Liste,
+        data: liste,
         borderWidth: 2,
         tension: 0.2
 
       })
+
+
+      if (k.Entwicklung && k.Entwicklung.length > 0) {
+
+
+        k.Entwicklung.forEach(e => {
+          var first = k.Liste[0];
+          var newliste = k.Liste.map(f=> first);
+          newliste[newliste.length-1] = e.Kurs;
+          var predictliste = newliste;
+          datasets.push(<IChartData>{
+            type:'line',
+            label: k.Name + " -> " + KursEntwicklungsType[e.EntwicklungsTyp],
+            fill: false,
+            borderColor: e.GradientColor,
+            pointBackgroundColor: 'rgba(179,181,198,1)',
+            data: predictliste,
+            borderWidth: 2,
+            tension: 0.2
+          })
+        })
+
+      }
+
+
+      if (k.KursPrediction && Number(k.KursPrediction)) {
+
+        var liste = k.Liste;
+        var iskbvandkcv = false;
+        if (k.KBV && k.KCV &&  (k.KBV.length == k.KCV.length) &&  k.KCV.length == k.Liste.length )
+        {
+          for (let index = 0; index < k.KBV.length; index++) {
+            liste[index] = k.KBV[index] * k.KCV[index] /2;
+            iskbvandkcv = true;
+          }
+        }
+        k.Entwicklung.forEach(e => {
+          var first = liste[0];
+          var newliste = liste.map(f=> first);
+          newliste[newliste.length-1] =  Number(k.KursPrediction);
+          var predictliste = newliste;
+          datasets.push(<IChartData>{
+            type:'line',
+            label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste':' Kurse' ) +  " -> Predict " ,
+            fill: false,
+            borderColor: e.GradientColor,
+            pointBackgroundColor: 'rgba(179,181,198,1)',
+            data: predictliste,
+            borderWidth: 2,
+            tension: 0.2
+          })
+        })
+
+      }
 
 
       this.isLoading = false;
@@ -187,7 +262,7 @@ export default defineComponent({
         ]) */
 
 
-     this.load(store.getters.kurse);
+    this.load(store.getters.kurse);
   },
 });
 </script>

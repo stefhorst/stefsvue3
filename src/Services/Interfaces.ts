@@ -20,6 +20,7 @@ export interface IEntwicklung {
 
 export interface IChartData
 {
+  type: string;
   label: string;
   fill: boolean;
   backgroundColor: string;
@@ -34,7 +35,7 @@ export interface IChartData
 export interface IKurs {
   KursPrediction?: number;
   Wert: string;
-  Differenz: number; // eientlich string
+  Differenz: number; // eigentlich string
   Wert_zu_Einstieg: number;
   Entwicklung: IEntwicklung[];
   Symbol: string;

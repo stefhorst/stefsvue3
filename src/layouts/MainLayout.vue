@@ -131,7 +131,7 @@
         <q-route-tab :to="startcalendar" class="text-red-9 bg-white"  icon="schedule" >
           <q-tooltip>Kalender</q-tooltip>
         </q-route-tab>
-        <q-route-tab  v-if="canKurse()" to="/kurse" icon="money" class="text-brown-7 bg-white" >
+        <q-route-tab  v-if="canKurse()" to="/kurse" icon="money" class="text-amber-7 bg-white" >
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>

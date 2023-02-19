@@ -96,25 +96,6 @@
       </q-slide-item>
     </q-list>
 
-    <q-expansion-item :label="typ.Typ" v-for="typ in kurstypen" :key="typ.Typ">
-      <q-list bordered separator>
-        <q-slide-item
-          @action="transitionEnd($event, item)"
-          v-for="item in getGuvs(typ)"
-          :key="item.base_id"
-          v-model="guv"        >
-          <q-item clickable @click="goto(item)">
-            <q-item-section>
-              <q-item-label>
-                <div v-html="item.HtmlText" ></div>
-                <div >{{item.Wert}}</div>
-                <div v-if="item.KursPrediction" >->{{item.KursPrediction}}</div>
-                </q-item-label           >
-            </q-item-section>
-          </q-item>
-        </q-slide-item>
-      </q-list>
-    </q-expansion-item>
   </div>
 </template>
 
@@ -736,31 +717,8 @@ export default defineComponent({
       return item.crud != 'delete';
     },
 
-    GetPositivDiffStatus(item: IKurs): any {
-      if (item.Wert_zu_Einstieg <= 1 || item.Wert_zu_Einstieg == 0) {
-        return null;
-      }
-      return Math.abs(1 - Math.abs(item.Wert_zu_Einstieg)) * 100;
-    },
+    
 
-    GetNegativDiffStatus(item: IKurs): any {
-      if (item.Wert_zu_Einstieg > 1 || item.Wert_zu_Einstieg == 0) {
-        return null;
-      }
-      return Math.abs(1 - Math.abs(item.Wert_zu_Einstieg)) * 100;
-    },
-
-    showEntwicklung(kurstype: KursTypObject): boolean {
-      return kurstype.KursType == KursType.Kurse;
-    },
-
-    getGuvs(kurstype: KursTypObject): IKurs[] {
-      if (!store.getters.kurse) return new Array<IKurs>();
-      var k = store.getters.kurse as IKurs[];
-      var kurse = k.filter((z: IKurs) => z.KursType == kurstype.KursType);
-
-      return kurse;
-    },
 
     edit(baseid: number): void {
       router.push('/dyn/' + baseid + '/update/record');
