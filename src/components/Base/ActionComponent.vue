@@ -86,10 +86,20 @@
 
           v-if="urllink && urllink.name"
           @click="gotoUrllink()"
-          class="text-blue-3 bg-white"
+          class="text-blue-5 bg-white"
           outline rounded
           >{{ urllink.name }}</q-btn
         >
+
+        <q-btn
+
+        v-if="canSendtoOutlook()"
+        @click="sendinvitaion()"
+        class="text-blue-7 bg-white"
+        outline rounded
+        >an Outlook..</q-btn
+      >
+
 
         <!--       <q-btn
           class="q-ml-md"
@@ -665,6 +675,11 @@ export default defineComponent({
       );
     },
 
+    canSendtoOutlook() : boolean
+    {
+      if (store.getters.user.email?.toLowerCase() != "stefhorst@hotmail.com") return false;
+      return this.thismodel.fieldname.toLowerCase() == 'titel' && this.thismodel.typname.toLowerCase() == "termine";
+    },
     isValidEmail(): boolean {
       if (
         this.thismodel.strvalue &&
@@ -690,6 +705,37 @@ export default defineComponent({
       return (
         this.thismodel.valuetyp != undefined &&
         this.thismodel.inputtype.toLowerCase() == 'tel'
+      );
+    },
+    sendinvitaion()
+    {
+      dataService.InitbyToken(store.getters.user.token);
+      var url = 'Service/sendinvitation/' + this.model.base_id;
+      dataService.get<IBaseResult>(url).then(
+        (g) => {
+          if (g.error)
+          {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Termn als Mail  senden...',
+            error: g.error,
+          });
+        } else
+        {
+          globalInfoService.sendMessage(<IInfo>{
+
+           type: InfoType.success
+          });
+          this.showthisAction = false;
+        }
+
+
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Termn als Mail  senden...',
+            error: e,
+          });
+        }
       );
     },
     loadMedias(): void {

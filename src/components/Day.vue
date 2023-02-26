@@ -208,7 +208,7 @@ export default defineComponent({
 
     getClass(item: IDay): string {
       var thisclass = ' rounded small  ';
-      if (item.istoday) return thisclass + 'bg-green-2';
+      if (item.istoday) return thisclass + 'bg-light-green-13';
       if (item.holiday) return thisclass + ' holiday ';
       if (item.weekend) return thisclass + ' weekend ';
 

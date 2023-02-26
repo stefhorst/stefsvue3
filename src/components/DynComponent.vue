@@ -304,6 +304,11 @@ export default defineComponent({
       return this.canAction[fld.id];
     },
     setcanAction(fld: IStrDetailValue): void {
+      if (this.modus =='create')
+      {
+        this.canAction[fld.id] = false;
+        return;
+      }
       if (this.canAction[fld.id] == undefined) {
         this.canAction[fld.id] = true;
         return;
