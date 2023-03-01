@@ -6,133 +6,66 @@
   <div class="q-pa-xs">
     <Titel :title="title"></Titel>
 
-    <div v-for="field in fields" :key="field.id" >
+    <div v-for="field in fields" :key="field.id">
       <div class="row justify-end">
-        <div v-if="modus != 'noedit'" class="col-2">
-          <q-avatar
-            v-bind:class="classAction[field.id]"
-            @mouseover="
-              classAction[field.id] = 'q-ma-xs float-right bg-amber-2'
-            "
-            @mouseleave="classAction[field.id] = defaultClassAction"
-            v-if="!modus || modus != 'noedit'"
-          >
-            <q-img
-              height="1.2rem"
-              width="1.2rem"
-              rounded
-              :src="baseCompService.loadActionImage()"
-              @click="setcanAction(field)"
-            />
+        <div class="col-2">
+          <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="
+            classAction[field.id] = 'q-ma-xs float-right bg-amber-2'
+          " @mouseleave="classAction[field.id] = defaultClassAction">
+            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
+              :src="baseCompService.loadActionImage()" @click="setcanAction(field)" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
             </q-tooltip>
           </q-avatar>
         </div>
         <div class="col">
-          <component
-            :key="field.id"
-            :is="getComponentType(field)"
-            :model="field"
-            :modus="modus"
-            :showAction="canAction[field.id]"
-            @onModelChanged="onModelChanged"
-            @childRefs="addRefs"
-          >
+          <component :key="field.id" :is="getComponentType(field)" :model="field" :modus="modus"
+            :showAction="canAction[field.id]" @onModelChanged="onModelChanged" @childRefs="addRefs">
           </component>
         </div>
       </div>
-      <ActionComponent
-        v-bind:key="'action' + field.id.toString()"
-        :showAction="canAction[field.id]"
-        :model="field"
-        @onModelChanged="onModelChanged"
-      />
+      <ActionComponent v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
+        @onModelChanged="onModelChanged" />
     </div>
 
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
-      <q-btn
-        v-if="modus && modus.toLowerCase() === 'create'"
-        class="bg-green-1 text-blue"
-        :disabled="!canSave()"
-        v-on:click="save()"
-        rounded
-        >Speichern</q-btn
-      >
+      <q-btn v-if="modus && modus.toLowerCase() === 'create'" class="bg-green-1 text-blue" :disabled="!canSave()"
+        v-on:click="save()" rounded>Speichern</q-btn>
       <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
         <q-icon name="add"></q-icon>
-        <q-menu
-          v-if="canField()"
-          transition-show="scale"
-          transition-hide="scale"
-        >
+        <q-menu v-if="canField()" transition-show="scale" transition-hide="scale">
           <q-list bordered separator style="width: 100%">
             <q-item class="text-secondary" clickable v-close-popup>
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
-            <q-item
-            :key="feld"
-              v-ripple
-              v-for="feld in felder"
-              clickable
-              v-close-popup
-              @click="newField(feld)"
-            >
+            <q-item :key="feld" v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
               <q-item-section>{{ feld }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
 
-      <q-btn
-        class="cursor-pointer bg-grey-2 text-green-10"
-        v-if="kategorien && kategorien.length > 1"
-      >
+      <q-btn class="cursor-pointer bg-grey-2 text-green-10" v-if="kategorien && kategorien.length > 1">
         {{ selectedkategorie }}
-        <q-menu
-          v-if="canKategorien()"
-          transition-show="scale"
-          transition-hide="scale"
-        >
+        <q-menu v-if="canKategorien()" transition-show="scale" transition-hide="scale">
           <q-list bordered separator style="width: 100%">
-            <q-item
-              append
-              class="text-secondary"
-              clickable
-              v-close-popup
-              @click="load('')"
-            >
+            <q-item append class="text-secondary" clickable v-close-popup @click="load('')">
               <q-item-section>Zurück</q-item-section>
             </q-item>
             <q-separator />
-            <q-item
-              :active="active"
-              :key="kategorie"
-              v-for="kategorie in kategorien"
-              clickable
-              v-close-popup
-              @click="loadbyKategorie(kategorie)"
-            >
+            <q-item :active="active" :key="kategorie" v-for="kategorie in kategorien" clickable v-close-popup
+              @click="loadbyKategorie(kategorie)">
               <q-item-section>{{ kategorie }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
       <q-space />
-      <q-btn
-        class="bg-white text-green-8 float-right"
-        outline
-        rounded
-        @click="newItem()"
-        >Neu</q-btn
-      >
+      <q-btn class="bg-white text-green-8 float-right" outline rounded @click="newItem()">Neu</q-btn>
 
-      <DeleteButton
-        v-if="canDelete()"
-        :functionName="'deletebase'"
-        :model="basemodel"
-      ></DeleteButton>
+      <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton>
     </q-bar>
   </div>
 </template>
@@ -304,8 +237,7 @@ export default defineComponent({
       return this.canAction[fld.id];
     },
     setcanAction(fld: IStrDetailValue): void {
-      if (this.modus =='create')
-      {
+      if (this.modus == 'create') {
         this.canAction[fld.id] = false;
         return;
       }
@@ -340,8 +272,8 @@ export default defineComponent({
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                g[0].parent.base_identifier != undefined &&
-                g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -402,8 +334,8 @@ export default defineComponent({
               this.title =
                 this.typ +
                 (g[0].parent != undefined &&
-                g[0].parent.base_identifier != undefined &&
-                g[0].parent.base_identifier.length > 0
+                  g[0].parent.base_identifier != undefined &&
+                  g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
               g.forEach((t) => {
@@ -439,8 +371,8 @@ export default defineComponent({
                 this.title =
                   g[0].typname +
                   (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                    g[0].parent.base_identifier != undefined &&
+                    g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
               }
@@ -494,7 +426,7 @@ export default defineComponent({
                       ? all[all.length - 1]
                       : this.fields[0];
                   this.setfocus(focusfld);
-                } catch (e) {}
+                } catch (e) { }
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -634,7 +566,7 @@ export default defineComponent({
       } else if (
         data.valuetyp &&
         data.valuetyp.toLowerCase() === 'link' &&
-        data.memovalue &&  data.memovalue.length > 0 &&
+        data.memovalue && data.memovalue.length > 0 &&
         data.memovalue.indexOf('iframe') > -1
       ) {
         if (data.crud && data.crud.toLowerCase() == 'update') {
@@ -662,7 +594,7 @@ export default defineComponent({
         return 'MemoComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
-      } else if ( (data.valuetyp && data.valuetyp == 'innerlink') || (data.inputtype && data.inputtype.toLowerCase() === 'select') ) {
+      } else if ((data.valuetyp && data.valuetyp == 'innerlink') || (data.inputtype && data.inputtype.toLowerCase() === 'select')) {
         return 'SelectComponent';
       } else if (
         (data.valuetyp &&
@@ -730,11 +662,11 @@ export default defineComponent({
         dataService
           .get<IBaseResult>(
             'Service/UpdateChildRelation/' +
-              update.id +
-              '/' +
-              + update.child_base_id +
-              '/' +
-              update.strvalue
+            update.id +
+            '/' +
+            + update.child_base_id +
+            '/' +
+            update.strvalue
           )
           .then((r) => {
             // ok
@@ -793,10 +725,10 @@ export default defineComponent({
         dataService
           .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
             IUpdateValueModel
-          >{
-            value_id: update.id,
-            txtvalue: update.memovalue,
-          })
+            >{
+              value_id: update.id,
+              txtvalue: update.memovalue,
+            })
           .catch((e) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Could not update memo,... ',
@@ -846,9 +778,9 @@ export default defineComponent({
         dataService
           .get<any>(
             'Service/UpdateStrValue?valueid=' +
-              update.id +
-              '&strvalue=' +
-              update.strvalue
+            update.id +
+            '&strvalue=' +
+            update.strvalue
           )
           .then((t) => {
             let idx = this.fields.findIndex((g) => g.id == update.id);

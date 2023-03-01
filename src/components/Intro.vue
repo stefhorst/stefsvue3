@@ -81,7 +81,13 @@ export default defineComponent({
         return;
       }
       this.expand = true;
+      if (i.error  && i.error.message &&  i.error.message.toLowerCase() == 'failed to fetch')
+      {
+        i.msg = "Netzwerkfehler, Server momentan nicht erreichbar...";
+        i.error = undefined;
+      }
       this.viewmodel = i;
+
       this.loading = i.type == InfoType.loading ? true : false;
       if (i.type && i.type === InfoType.warning) {
         this.warnclass = 'text-white bg-purple';

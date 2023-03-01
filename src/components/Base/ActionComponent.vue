@@ -678,7 +678,7 @@ export default defineComponent({
     canSendtoOutlook() : boolean
     {
       if (store.getters.user.email?.toLowerCase() != "stefhorst@hotmail.com") return false;
-      return this.thismodel.fieldname.toLowerCase() == 'titel' && this.thismodel.typname.toLowerCase() == "termine";
+      return this.thismodel.inputtype != undefined && this.thismodel.inputtype.toLowerCase() == 'email' && this.thismodel.typname.toLowerCase() == "termine";
     },
     isValidEmail(): boolean {
       if (
@@ -710,13 +710,13 @@ export default defineComponent({
     sendinvitaion()
     {
       dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/sendinvitation/' + this.model.base_id;
+      var url = 'Service/sendinvitation/' + this.thismodel.base_id + "/" + this.thismodel.strvalue;
       dataService.get<IBaseResult>(url).then(
         (g) => {
           if (g.error)
           {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Termn als Mail  senden...',
+            msg: 'Termin als Mail  senden...',
             error: g.error,
           });
         } else

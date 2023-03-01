@@ -23,7 +23,7 @@
             :key="model.id"
           >
             <q-select
-              
+
               use-input
               @filter="filterFn"
               hide-bottom-space
@@ -129,6 +129,7 @@ export default defineComponent({
     },
 
     CanEmailSelect(model: IStrDetailValue): boolean {
+      if (this.modus == 'noedit') return false;
       if (model == undefined) return false;
       if (model.fieldname.toLowerCase() == 'to') {
         return true;
