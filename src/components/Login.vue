@@ -9,85 +9,45 @@
       <q-card-section>
         <form>
           <div class="row">
-            <q-input
-              label="Email"
-              v-model="viewmodel.email"
-              style="width: 100%"
-              class=""
-              id="Email"
-              type="email"
-            />
+            <q-input label="Email" v-model="viewmodel.email" style="width: 100%"  id="Email" type="email" />
           </div>
           <div class="row">
-            <q-input
-              aria-label="Passwort"
-              v-model="viewmodel.psw"
-              style="width: 100%"
-              v-on:keyup.enter="viewmodel.onLogin($event, to)"
-              class=""
-              id="PasswordBox"
-              type="password"
-            />
+            <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%" autocomplete="stefpasswort"
+              v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
           </div>
         </form>
         <br />
-        <q-btn
-          rounded
-          class="bg-green-4 q-ml-xl"
-          v-bind:disable="!viewmodel.email"
-          v-on:click="viewmodel.onLogin($event, to)"
-          >Anmelden</q-btn
-        >
-        <q-btn rounded class="bg-amber-2 q-ml-xl" v-on:click="viewmodel.onClose()"
-          >Abmelden</q-btn
-        >
-        <q-btn
-          icon="arrow_left"
-          rounded
-          class="bg-blue-2 q-ml-xl"
-          v-on:click="viewmodel.goback()"
-          >Zurück</q-btn
-        >
+        <q-btn rounded class="bg-green-4 q-ma-xs" v-bind:disable="!viewmodel.email"
+          v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
+        <q-btn rounded class="bg-amber-2 q-ma-xs" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
+        <!-- <q-btn icon="arrow_left" rounded class="bg-blue-2 q-ma-xs" v-on:click="viewmodel.goback()">Zurück</q-btn> -->
       </q-card-section>
-      <div class="row" v-if="viewmodel.AllowSaveEnccryptCode()">
-        <q-card-section class="row">
-          <div class="col-8">
-            <q-input
-              label="Verschlüsselungscode"
-              v-model="viewmodel.encryptcode"
-              id="PasswordencyprtBox"
-            ></q-input>
+        <div v-if="viewmodel.AllowSaveEnccryptCode()" >
+        <hr>
+        <q-card-section class="row"  >
+          <div class="col">
+            <q-input label="Verschlüsselungscode" v-model="viewmodel.encryptcode" id="PasswordencyprtBox"></q-input>
           </div>
           <div class="col-4">
-            <q-btn
-            class=" q-ml-xl"
-              :disabled="!viewmodel.CanSaveEnccryptCode()"
-              v-on:click="viewmodel.onSaveEnccryptCode()"
-            >
+            <q-btn class=" q-ma-x2 bg-green-4 " rounded :disabled="!viewmodel.CanSaveEnccryptCode()"
+              v-on:click="viewmodel.onSaveEnccryptCode()">
               Festlegen
             </q-btn>
           </div>
         </q-card-section>
-      </div>
-      <q-card-section class="q-qa-md">
-        <q-btn
-          rounded
-          v-if="viewmodel.canDataSave()"
-          class=""
-          v-on:click="viewmodel.onDataSave()"
-        >
+        </div>
+
+    <!--   <q-card-section class="q-ma-xs ">
+        <q-btn rounded v-if="viewmodel.canDataSave()" class="bg-light-green-12" v-on:click="viewmodel.onDataSave()">
           Daten sichern
         </q-btn>
-
-        <q-btn
-          rounded
-          v-if="viewmodel.canNeuStart()"
-          class="bg-amber-2  q-ml-xl"
-          v-on:click="viewmodel.onNeuStart()"
-        >
-          Server neu starten
-        </q-btn>
-      </q-card-section>
+        <ConfirmActionButton
+        v-if="viewmodel.canNeuStart()"
+          @doAction="viewmodel.onNeuStart"
+          :actionLabel="'Serverneustart'"
+          :model="undefined"
+        > </ConfirmActionButton>
+      </q-card-section> -->
     </q-card>
   </div>
 </template>
@@ -102,8 +62,13 @@ import LoginViewModel from '../Services/LoginViewModel';
 import Intro from './Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import store from 'src/store/store';
+
+
+
+
 export default defineComponent({
   name: 'Login',
+  components: { Intro, Titel },
   props: {},
   setup() {
     const viewmodel = ref(new LoginViewModel());
@@ -145,6 +110,6 @@ export default defineComponent({
         });
       });
   },
-  components: { Intro, Titel },
+
 });
 </script>

@@ -3,7 +3,7 @@
     <q-input
       style="width: 100%"
       type="email"
-      @blur="onUpdate(thismodel)"
+      @update:modelValue="onUpdate(thismodel)"
       :label="baseCompService.getLabelText(thismodel)"
       class="inputfield"
       :readonly="!CanEmailEdit(thismodel)"

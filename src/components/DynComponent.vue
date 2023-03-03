@@ -10,7 +10,7 @@
       <div class="row justify-end">
         <div class="col-2">
           <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="
-            classAction[field.id] = 'q-ma-xs float-right bg-amber-2'
+            classAction[field.id] = 'q-pa-xs float-right bg-amber-2'
           " @mouseleave="classAction[field.id] = defaultClassAction">
             <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
               :src="baseCompService.loadActionImage()" @click="setcanAction(field)" />
@@ -109,6 +109,7 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
+import { debounce, debounceTime } from 'rxjs/operators';
 
 
 export default defineComponent({
@@ -186,7 +187,7 @@ export default defineComponent({
     const selectedkategorie = ref('Kategorien');
 
     const canAction = reactive(<any>{});
-    const defaultClassAction = 'q-ma-xs float-right';
+    const defaultClassAction = 'q-pa-xs float-right';
 
     return {
       baseCompService,
@@ -634,7 +635,7 @@ export default defineComponent({
   },
 
   created() {
-    globalUpdateDetailService.getMessage().subscribe((update) => {
+    globalUpdateDetailService.getMessage().pipe(debounceTime(400)).subscribe((update) => {
       this.onModelChanged(update);
       if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
         dataService.InitbyToken(store.getters.user.token);
@@ -739,7 +740,13 @@ export default defineComponent({
         update.valuetyp.toLowerCase() == 'secure' &&
         update.crud.toLowerCase() == CrudType.updatestrvalue
       ) {
-        var token = store.getters.user.token;
+        if (update.strvalue) return;
+        if ((<any>update.strvalue) instanceof Date) {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Update des Wertes geht leider nicht ...',
+            error: new Error("Es kann kein Datum gespeichert werden")
+          });
+        }
         var user = store.getters.user;
         dataService
           .GetEncryptCode(user.base_id)

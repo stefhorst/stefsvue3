@@ -1,16 +1,15 @@
 <template>
-  <div>
-    <div v-if="doAction()">
-      <transition name="fade">
-        <q-btn class="sm" rounded @click="cancel()" variant="outline-secondary"
+    <div v-if="canAction()">
+      <transition name="slide">
+        <q-btn class="col bg-amber-4" rounded @click="cancel()"
           >Abbrechen</q-btn
         >
       </transition>
     </div>
-    <q-btn class="sm" rounded @click="actionitem()" variant="outline-primary">{{
-      doAction() ? 'Jetzt aber... ' + actionLabel : actionLabel
+    <q-btn class="col-2 bg-red-3" rounded @click="actionitem()" >{{
+      canAction() ? 'Jetzt aber... ' + actionLabel : actionLabel
     }}</q-btn>
-  </div>
+
 </template>
 
 <script lang="ts">
@@ -32,9 +31,7 @@ export default defineComponent({
 
   props: {
     actionLabel: { default: '' },
-    model: { default: <IStrDetailValue>{} },
-    canaction: { default: false },
-    functionName: { default: '' },
+    model: { default: <any>{} },
   },
 
   methods: {
@@ -42,15 +39,18 @@ export default defineComponent({
       this.jetzdoAction = false;
     },
 
-    doAction(): boolean {
+    canAction(): boolean {
       return this.jetzdoAction;
     },
 
     actionitem(): void {
-      if (this.doAction() && this.doAction() === true) {
+      if (this.canAction() && this.canAction() === true) {
         if (this.model != undefined) {
           this.thismodel = this.model;
           this.$emit('doAction', { ...this.thismodel });
+        } else
+        {
+          this.$emit('doAction');
         }
       }
 

@@ -10,7 +10,7 @@
     </span>
     <q-input
       v-else
-      @blur="onUpdate(thismodel)"
+      @update:modelValue="onUpdate(thismodel)"
       :label="showLabel ? baseCompService.getLabelText(thismodel) : ''"
       class="inputfieldtextarea"
       type="textarea"

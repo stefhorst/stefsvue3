@@ -50,7 +50,7 @@ export default defineComponent({
 
     return {
       isLoading: ref(false),
-      stefCharts: reactive({}),
+      stefCharts: ref<{ [key: number]: Chart }>( {}),
       progress: ref(0.5),
       guv: ref(<IKurs>{}),
       loginViewModel
@@ -62,7 +62,7 @@ export default defineComponent({
       handler(changedModel: IKurs[], oldValue) {
 
         this.load(changedModel.filter(f => this.canCreateChart(f)));
-        
+
       },
       deep: true,
     },
@@ -125,12 +125,10 @@ export default defineComponent({
     createChart(k: IKurs) {
 
       if (k == undefined) return;
-      if (this.stefCharts && this.stefCharts[k.base_id] && this.stefCharts[k.base_id].destroy) {
+      if (this.stefCharts != undefined &&  this.stefCharts[k.base_id] != undefined) {
         this.stefCharts[k.base_id].destroy();
       }
       const ctx = document.getElementById('line-chart' + k.base_id);
-
-
 
       var datasets = new Array<IChartData>();
       if (k.Liste == undefined || k.Liste.length == 0) return;

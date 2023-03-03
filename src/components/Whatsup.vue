@@ -26,10 +26,10 @@
       <q-slide-item
         v-for="item in termine"
         :key="item.Id"
-        @action="transitionEnd($event, item)"
+        @action="transitionnextDay($event, item)"
       >
         <template v-slot:left>
-          <q-icon name="done" />
+          <q-icon name="arrow_right" />
         </template>
 
         <q-item
@@ -63,9 +63,7 @@
           <q-icon name="done" />
         </template>
         <template v-slot:right>
-          <q-icon
-            :name="item.Typ.toLowerCase() == 'whatsup' ? 'reply' : 'upgrade'"
-          />
+          <q-icon  :name="( item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail'   ) ? 'reply' : 'upgrade'"          />
         </template>
 
         <q-item
@@ -198,7 +196,8 @@ export default defineComponent({
     globalKurseUpService.getMessage().subscribe((kurse) => {
       try {
         if (kurse.length == 0) return;
-        var kurstypen = new Array<KursTypObject>();
+        var kurstypen = store.getters.kurstypen as KursTypObject[];
+
         kurse.forEach((r) => {
           if (kurstypen.filter((t) => t.KursType == r.KursType).length == 0) {
             kurstypen.push(<KursTypObject>{
@@ -210,9 +209,8 @@ export default defineComponent({
           }
         });
         store.dispatch('kurstypen', kurstypen);
-        this.kurstypen = kurstypen;
-        var k = store.getters.kurse as IKurs[];
 
+        var k = store.getters.kurse as IKurs[];
         kurse.forEach((r) => {
           var index = k.findIndex((g: IKurs) => g.base_id && r.base_id && g.base_id === r.base_id);
           if (index > -1) {
@@ -471,14 +469,6 @@ export default defineComponent({
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
-    onLeft({ details }) {
-      var t = details;
-      var ts = t();
-    },
-
-    onRight({ details }) {
-      this.transitionEnd(details, 1);
-    },
 
     formatDateToTime(date: Date): string {
       try {
@@ -510,9 +500,9 @@ export default defineComponent({
       );
     },
 
-    transitionOK(item: any, side: number, val: any): void {
+    transitionnextDay(event: any, item: any): void {
       if (item.hasOwnProperty('zeit') && item.hasOwnProperty('date')) {
-        if (side != 0 /* weg */) {
+          let val = 1; // eins weiter
           var nextday = new Date(item.date);
           nextday.setDate(nextday.getDate() + Number(val));
           globalInfoService.sendMessage(<IInfo>{
@@ -567,7 +557,7 @@ export default defineComponent({
                 this.termine.splice(index, 1);
               }
             });
-        }
+
       }
     },
 
@@ -585,22 +575,28 @@ export default defineComponent({
             this.setRead(item);
           } else if (side == 2) {
             // nach links
-            if (item.Typ && item.Typ.toLowerCase() == 'whatsup') {
+            if (item.Typ && ( item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email ) ) {
               router
                 .push({
                   path: '/chatting/list/',
-                  query: { email: item.To, reply: item.From },
+                  query: { email: item.From },
                 })
                 .then((f) => {
                   this.setRead(item);
                 });
-            }
-            var index = this.viewmodel.findIndex(
+                var index = this.viewmodel.findIndex(
               (t: { Id: any }) => t.Id == item.Id
             );
             if (index > -1) {
               this.viewmodel.splice(index, 1);
             }
+            } else {
+              globalInfoService.sendMessage(<IInfo>{
+          msg: 'Kann nicht weitergeleitet werden....',
+          type: InfoType.info,
+        });
+            }
+
           }
         } else {
           if (
@@ -717,7 +713,7 @@ export default defineComponent({
       return item.crud != 'delete';
     },
 
-    
+
 
 
     edit(baseid: number): void {

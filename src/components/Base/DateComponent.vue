@@ -8,7 +8,7 @@
       :readonly="!baseCompService.canEdit(thismodel, modus)"
       v-model="thismodel.strvalue"
       :label="baseCompService.getLabelText(thismodel)"
-      @blur="onblurUpdate(thismodel)"
+      @update:modelValue="onblurUpdate(thismodel)"
     >
       <template v-slot:append>
         <q-icon @click="vis = !vis" name="menu"></q-icon>

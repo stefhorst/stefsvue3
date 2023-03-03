@@ -4,13 +4,12 @@
 
 <template>
   <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <span   v-if="modus == undefined || modus == 'noedit'"
-      v-html="thismodel.strvalue"    >
-    </span>
+    <div class="q-pt-md"  v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue"    >
+    </div>
     <q-input
       v-else
       style="width: 100%"
-      @blur="onUpdate(thismodel)"
+      @update:modelValue="onUpdate(thismodel)"
       :label="baseCompService.getLabelText(thismodel)"
       class="inputfield"
       v-model="thismodel.strvalue"

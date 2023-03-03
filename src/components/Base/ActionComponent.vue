@@ -30,7 +30,7 @@
         </q-btn>
 
         <div
-          class="bg-amber-1 q-ml-xs text-blue-8"
+          class="bg-amber-1 q-pa-xs text-blue-8"
           v-if="IsSecureText() && encryptcode.key != undefined"
           :id="'labelsecure' + thismodel.id.toString()"
           label-cols-sm="4"
@@ -49,7 +49,7 @@
               </q-input>
             </div>
             <div class="col-6">
-              <q-btn class="q-ml-md text-amber-10" @click="decrypt()" rounded
+              <q-btn class="q-ma-md text-amber-10" @click="decrypt()" rounded
                 >Entschlüsseln</q-btn
               >
             </div>
@@ -722,13 +722,11 @@ export default defineComponent({
         } else
         {
           globalInfoService.sendMessage(<IInfo>{
-
-           type: InfoType.success
+          msg: g.message,
+          type: InfoType.info
           });
           this.showthisAction = false;
         }
-
-
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{

@@ -4,7 +4,7 @@
       :id="'url' + thismodel.id"
       :label="baseCompService.getLabelText(thismodel)"
       type="text"
-      :readonly="modus == 'noedit'"
+      :readonly="!baseCompService.canEdit(thismodel, modus)"
       :ref="'ref' + thismodel.id.toString()"
       @update:model-value="change($event)"
       :model-value="
@@ -16,7 +16,7 @@
     >
       <template v-slot:append>
         <q-btn
-          v-if="thismodel.memovalue && modus != 'noedit'"
+          v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)"
           @click="memomodus = !memomodus"
         >
           <q-icon color="green" name="arrow_circle_down"></q-icon>

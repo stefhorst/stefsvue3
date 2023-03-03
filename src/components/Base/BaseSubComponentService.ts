@@ -103,7 +103,13 @@ export default class BaseSubComponentService {
   }
 
   canEdit(field: IStrDetailValue, modus: string): boolean {
+
     if (modus == 'noedit') return false;
+    if ( field &&  field.valuetyp && field.valuetyp.toLowerCase() == 'secure' && field.strvalue.startsWith("Sicheres Feld") )
+    {
+      return false;
+    }
+
     if (field == undefined) return false;
     if (field.crud == undefined) return false;
 

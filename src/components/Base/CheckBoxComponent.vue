@@ -13,7 +13,7 @@
         class="float-left"
         :style="'width: 100%; '"
         v-model="checked"
-        :disable="modus == 'noedit'"
+        :disable="!baseCompService.canEdit(thismodel, modus)"
         @update:model-value="onCheckboxChange"
       ></q-checkbox>
     </div>

@@ -33,7 +33,7 @@ export default class DataServices extends BaseService implements IDataServices {
     if (this.gettoken() == undefined) {
       console.debug('Token unbekannt hub starten geht nicht ');
     }
-    console.debug('env node_env' + process.env.NODE_ENV);
+    console.debug('env node_env ' + process.env.NODE_ENV);
     const url =
       process.env.NODE_ENV === 'production'
         ? 'https://m.stefhorst.de/core/stefshub'
@@ -86,7 +86,7 @@ export default class DataServices extends BaseService implements IDataServices {
     this.v_baseurl = 'https://v.stefhorst.de/#/';
     this.baseurl = process.env.DEV
      //  ? 'https://m.stefhorst.de/core/'
-       ? 'https://localhost:44371/'
+       ? 'http://localhost:44371/'
       : 'https://m.stefhorst.de/core/';
     console.debug('Vue Baseurl ' + process.env.BASE_URL);
     console.debug('Baseurl ' + this.baseurl);
