@@ -17,6 +17,13 @@
             <q-item-section class="text-grey-3"> Nix </q-item-section>
           </q-item>
         </template>
+        <template v-slot:after-options>
+          <q-item class="text-secondary" clickable v-close-popup>
+            <q-item-section>Schließen</q-item-section>
+          </q-item>
+          <q-separator />
+        </template>
+
       </q-select>
 
       <q-btn
@@ -437,7 +444,7 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
-          store.dispatch('favoritetypen',  this.selectedtypen);
+
           store.dispatch('srchtext', this.srchtext);
 
           if (this.srchtext.length > 1 && d.length > 0) {
@@ -496,7 +503,7 @@ export default defineComponent({
           store.getters.favoritetypen &&
           store.getters.favoritetypen.length > 0
         ) {
-          this.selectedtypen = store.getters.favoritetypen;
+          this.selectedtypen = this.typenasString.split("_");
           this.search(this.selectedtypen, 0);
         } else {
           this.loginViewModel.GetUser().then((user) => {
@@ -526,6 +533,14 @@ export default defineComponent({
   beforeRouteUpdate(to, from, next) {
     this.loadbyParam(to.params);
     next();
+  },
+  watch: {
+    selectedtypen: {
+      handler(newValue, oldValue) {
+        store.dispatch('favoritetypen', newValue);
+      },
+      deep: true,
+    },
   },
 
   mounted() {

@@ -51,6 +51,8 @@ export default new Vuex.Store({
     //days: (state) => () => { state.days },
     days: (state) => state.days,
     kurse: (state) => state.kurse,
+    favoritetypen: (state) => state.favoritetypen,
+
     kursprediction: (state) => state.kursprediction,
     kurstypen: (state) => state.kurstypen,
     srchtext: (state) => state.srchtxt,

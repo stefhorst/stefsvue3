@@ -3,16 +3,12 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div class="q-ma-md">
-    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse'"></Titel>
-    <q-linear-progress v-if="isLoading" :value="progress" color="secondary" class="q-mt-sm" />
+    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse und Charts'"></Titel>
+
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
 
       <q-card-section class="bg-blue-9">
-        <div class="row items-center no-wrap">
-          <div class="col">
-            <div class="text-h7 text-white text-center">Aktien Charts</div>
-          </div>
-        </div>
+        <q-linear-progress v-if="isLoading" :value="progress"  class="q-mt-sm" />
       </q-card-section>
 
       <q-card-section v-if="guv">
@@ -32,12 +28,13 @@
 <script lang="ts">
 import { defineComponent, inject, reactive, ref } from 'vue';
 
-import { IChartData, IEntwicklung, IKurs, KursEntwicklungsType } from '../Services/Interfaces';
+import { IChartData, IEntwicklung, IInfo, IKurs, KursEntwicklungsType } from '../Services/Interfaces';
 import Titel from 'src/components/Titel.vue';
 import { Chart } from 'chart.js/auto'
 import store from 'src/store/store';
 import { QCard, QCardSection } from 'quasar';
-import { KursType, KursTypObject } from 'src/Services/enums';
+import { InfoType, KursType, KursTypObject } from 'src/Services/enums';
+import { globalInfoService } from '../Services/GlobalService';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
@@ -82,19 +79,22 @@ export default defineComponent({
   methods: {
     load(kurse: IKurs[]) {
 
+
       if (kurse) {
+        this.isLoading = true;
+        this.progress = 0.1;
         this.guv = kurse.filter(f => f.KursType == KursType.Guv)[0];
 
         kurse = kurse.filter(f => f.KursType == KursType.Kurse);
-        this.isLoading = true;
-        this.progress = 0;
+
         var i = 1;
         kurse.forEach(k => {
           this.createChart(k);
-          this.progress += i / store.getters.kurse.length;
+          this.progress += i / kurse.length;
           i++;
         })
 
+        this.progress = 1;
         this.isLoading = false;
 
       }
@@ -209,7 +209,6 @@ export default defineComponent({
       }
 
 
-      this.isLoading = false;
 
 
       const fulldata = {
@@ -228,38 +227,8 @@ export default defineComponent({
     }
   },
 
-  mounted() {
-    this.loginViewModel
-      .GetUser()
-      .then((user) => {
-        this.loginViewModel.refreshonServer(user);
-      })
-
-    /*     store.dispatch('kurse', [<IKurs>{
-          Name: 'test kurs',
-          base_id: -1,
-          Liste: [65, 59, 80, 81, 56, 55, 40],
-          Entwicklung: [<IEntwicklung>{
-            EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
-          },
-
-          ]
-        },
-
-        <IKurs>{
-          Name: 'test kurdddds',
-          base_id: 0,
-          Liste: [165, 59, 80, 81, 56, 55, 140],
-          Entwicklung: [<IEntwicklung>{
-            EntwicklungsTyp: KursEntwicklungsType.Ki, Kurs: 1
-          },
-
-          ]
-        }
-
-        ]) */
-
-
+  activatted() {
+    
     this.load(store.getters.kurse);
   },
 });

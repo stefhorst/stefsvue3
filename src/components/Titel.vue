@@ -1,10 +1,10 @@
 <template>
   <q-toolbar class="bg-blue-1 q-pa-md">
-    <q-btn
+    <q-btn rounded
       @click="viewmodel.goback()"
-      class="cursor-pointer q-px-xs q-py-xs bg-light-green-3"
+      class="cursor-pointer q-px-xs q-py-xs bg-light-green-11"
     > <q-tooltip>Zurück</q-tooltip>
-      <q-avatar size="30px">
+      <q-avatar size="25px">
         <img :src="zurueckicon" />
       </q-avatar>
     </q-btn>

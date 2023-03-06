@@ -740,7 +740,7 @@ export default defineComponent({
         update.valuetyp.toLowerCase() == 'secure' &&
         update.crud.toLowerCase() == CrudType.updatestrvalue
       ) {
-        if (update.strvalue) return;
+        if (!update.strvalue) return;
         if ((<any>update.strvalue) instanceof Date) {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Update des Wertes geht leider nicht ...',

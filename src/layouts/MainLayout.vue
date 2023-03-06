@@ -2,71 +2,40 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn
-          flat
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        >
+        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
         </q-btn>
         <q-space />
-        <q-icon
-          style="cursor: pointer"
-          round
-          color="teal-10"
-          size="2rem"
-          @click="gotoIch()"
-        >
+        <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">
           <img :src="stefsIcon" />
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select
-          style="height: 65%"
-          class="bg-grey-1"
-          label="Sprungbrett"
-          filled
-          v-model="model"
-          use-input
-          input-debounce="100"
-          :options="options"
-          @clear="clearSearch($event)"
-          @keydown.enter="searchEnter($event)"
-          clearable
-          emit-value
-          option-disable="inaktiv ... "
-          @filter="filterFn"
-        >
-          <!--
-        <template v-slot:before >
-          <q-select v-if="canselectTypen()"   multiple   v-model="selectedtypen" :options="typen" clearable >
-            <template v-slot:selected >
-             <q-btn  disable class="bg-green-1">
-              {{   (selectedtypen && selectedtypen.length > 0 ? selectedtypen.length : '-')  }}
-             </q-btn>
-            </template>
+        <q-select style="height: 65%" class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input
+          input-debounce="100" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
+          clearable emit-value option-disable="inaktiv ... " @filter="filterFn">
 
-          </q-select>
+          <template v-slot:after-options>
+            <q-item class="text-secondary" clickable v-close-popup>
+              <q-item-section>Schließen</q-item-section>
+            </q-item>
+            <q-separator />
+          </template>
 
-        </template> -->
           <template v-slot:option="scope">
+
             <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img
-                  :src="getImage(scope.opt.gif)"
-                  style="height: 40px; max-width: 30px"
-                />
+                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
+
               </q-item-section>
               <q-item-section>
+
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption
-                  >{{ scope.opt.description }} &ensp;{{
-                    scope.opt.typnames && scope.opt.typnames.length > 0
-                      ? scope.opt.typnames[0]
-                      : ''
-                  }}</q-item-label
-                >
+                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
+                  scope.opt.typnames && scope.opt.typnames.length > 0
+                  ? scope.opt.typnames[0]
+                  : ''
+                }}</q-item-label>
               </q-item-section>
             </q-item>
           </template>
@@ -82,56 +51,29 @@
           </template>
         </q-select>
 
-        <q-fab
-          glossy
-          external-label
-          vertical-actions-align="left"
-          :color="loggedin ? 'info' : 'warning'"
-          class="“q-btn–fab-mini”"
-          icon="keyboard_arrow_down"
-          label-position="left"
-          direction="down"
-        >
-          <q-fab-action
-            external-label
-            :color="loggedin ? 'info' : 'warning'"
-            @click="link('/login')"
-            :icon="loggedin ? 'check' : 'login'"
-            label-position="left"
-            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'"
-          />
-          <q-fab-action
-            v-if="loggedin"
-            external-label
-            color="secondary"
-            @click="link('/service')"
-            icon="settings"
-            label="Service"
-            label-position="left"
-          />
-          <q-fab-action
-            v-if="loggedin"
-            external-label
-            color="warning"
-            @click="logout"
-            icon="logout"
-            label="Log out "
-            label-position="left"
-          />
+        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
+          class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
+          <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
+            :icon="loggedin ? 'check' : 'login'" label-position="left"
+            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
+          <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
+            label="Service" label-position="left" />
+          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out "
+            label-position="left" />
         </q-fab>
       </q-toolbar>
       <Intro></Intro>
       <q-tabs>
-        <q-route-tab to="/"  class="text-blue-10 bg-white" icon="home" >
+        <q-route-tab to="/" class="text-blue-10 bg-white" icon="home">
           <q-tooltip>Was ist los ?</q-tooltip>
         </q-route-tab>
-        <q-route-tab to="/chatting" class="text-green-10 bg-white"  icon="message" >
-          <q-tooltip>Nachrichten </q-tooltip>
-        </q-route-tab>
-        <q-route-tab :to="startcalendar" class="text-red-9 bg-white"  icon="schedule" >
+        <q-route-tab :to="startcalendar" class="text-red-13 bg-white" icon="schedule">
           <q-tooltip>Kalender</q-tooltip>
         </q-route-tab>
-        <q-route-tab  v-if="canKurse()" to="/kurse" icon="money" class="text-amber-7 bg-white" >
+        <q-route-tab to="/chatting" class="text-green-10 bg-white" icon="message">
+          <q-tooltip>Nachrichten </q-tooltip>
+        </q-route-tab>
+        <q-route-tab v-if="canKurse()" to="/kurse" icon="money" class="text-amber-7 bg-white">
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>
@@ -139,11 +81,7 @@
 
     <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label
-          class="text-center text-black"
-          header
-          @click="toggleLeftDrawer"
-        >
+        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
             <q-icon size="lg">
               <img :src="logo" />
@@ -151,14 +89,7 @@
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
-          <q-btn
-            no-caps
-            class="full-width"
-            color="blue-8"
-            outline
-            @click="gotoLink(item)"
-            rounded
-          >
+          <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -208,6 +139,7 @@ export default defineComponent({
     const routerList = ref(new Array<IFullText>());
     const srchlist = ref(new Array<IFullText>());
     const options = ref(new Array<IFullText>());
+
     const toggleMenu = ref(true);
     const leftDrawerOpen = ref(false);
     const picture = ref('');
@@ -248,7 +180,7 @@ export default defineComponent({
       typen,
       isLoading: false,
       startcalendar,
-      selectedtypen: ref(store.getters.favoritetypen),
+      
       searchInput: undefined,
       timeoutId: undefined,
       moresearch: ref(false),
@@ -257,14 +189,6 @@ export default defineComponent({
         alert('from');
       },
     };
-  },
-  watch: {
-    selectedttypen: {
-      handler(newValue, oldValue) {
-        store.dispatch('favoritetypen', newValue);
-      },
-      deep: true,
-    },
   },
 
   created() {
@@ -346,6 +270,7 @@ export default defineComponent({
             (t) => t.searchtype != SearchType.NachTypname
           );
           this.typen.map((g) => {
+            this.selTypenCheckbox[g] = false;
             this.srchlist.push(<IFullText>{
               search: g,
               typnames: <string[]>[g],
@@ -391,11 +316,10 @@ export default defineComponent({
 
   methods: {
     //sind welche da ??
-    canKurse() : boolean
-    {
-        return store.getters.user && store.getters.user.email &&
+    canKurse(): boolean {
+      return store.getters.user && store.getters.user.email &&
         store.getters.user.email.toLowerCase() == "stefhorst@hotmail.com"
-        && store.getters.kurse && store.getters.kurse.length > 0        ;
+        && store.getters.kurse && store.getters.kurse.length > 0;
     },
     canselectTypen(): boolean {
       return this.typen && this.typen.length > 0;
@@ -444,7 +368,7 @@ export default defineComponent({
     search(searchItem: IFullText | undefined): void {
       if (searchItem == undefined) return;
       this.searchInput = searchItem.search;
-
+      var routdas = "";
       try {
         this.isLoading = true;
         searchItem = this.srchlist.filter(
@@ -454,68 +378,74 @@ export default defineComponent({
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
         ) {
-          router.push(searchItem.keyword);
+
+          routdas = searchItem.keyword;
         } else if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.OuterLink
         ) {
           window.open(searchItem.search, searchItem.description, 'noreferrer');
+          return;
         } else if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.NachTypname
         ) {
-          router.push(
+          routdas =
             '/srch/*/' + ((searchItem.typnames && searchItem.typnames.length > 0)
               ? searchItem.typnames.join('_')
               : 'all') + '/' + searchItem.searchtype
-          );
+            ;
         } else if (
           searchItem != undefined &&
           (searchItem.searchtype == SearchType.FullText ||
             searchItem.searchtype == SearchType.LastSearch)
         ) {
-          router.push(
-            '/srch/' + searchItem.keyword + '/Adresse/' + searchItem.searchtype
-          );
+          routdas =
+            '/srch/' + searchItem.keyword +
+            (store.getters.favoritetypen != undefined && store.getters.favoritetypen.length > 0 ?
+              "/" + store.getters.favoritetypen.join('_') + "/"
+              : '/Adresse/') + searchItem.searchtype
+            ;
         } else if (
           searchItem != undefined &&
           searchItem.searchtype != SearchType.NachTypname
         ) {
           if (searchItem.base_id && searchItem.base_id > 0) {
-            router.push(
+            routdas =
               '/dyn/' +
-                searchItem.base_id +
-                '/update/' +
-                (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
-            );
+              searchItem.base_id +
+              '/update/' +
+              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+              ;
           } else {
-            router.push(
+            routdas =
               '/srch/' +
-                this.searchInput +
-                '/' +
-                ( store.getters.favoritetypen  == undefined ||  store.getters.favoritetypen.length == 0
-                  ? 'all'
-                  : store.getters.favoritetypen.join('_')) +
-                '/0'
-            );
+              this.searchInput +
+              '/' +
+              (store.getters.favoritetypen == undefined || store.getters.favoritetypen.length == 0
+                ? 'all'
+                : store.getters.favoritetypen.join('_')) +
+              '/0'
+              ;
           }
         } else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
-          store.getters.favoritetypen &&  store.getters.favoritetypen.length > 0
+            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'Adresse';
-          router.push('/srch/' + srch + '/' + typ + '/all');
+          routdas = '/srch/' + srch + '/' + typ + '/all';
         } else {
           var srch = this.searchInput;
           var typ =
-          store.getters.favoritetypen &&   store.getters.favoritetypen.length > 0
+            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'Adresse';
-          router.push(
+          routdas =
             '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype
-          );
+            ;
         }
+        router.push(routdas);
         store.dispatch('srchtext', srch);
         store.dispatch('srchlist', this.srchlist);
 

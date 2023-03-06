@@ -43,6 +43,13 @@
               <template v-slot:selected>
                 {{ selectedemail?.name }}
               </template>
+              <template v-slot:after-options>
+                <q-item class="text-secondary" clickable v-close-popup>
+                  <q-item-section>Schließen</q-item-section>
+                </q-item>
+                <q-separator />
+              </template>
+
             </q-select>
           </q-menu>
         </q-btn>
