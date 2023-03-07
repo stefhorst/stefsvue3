@@ -18,7 +18,7 @@
           </q-item>
         </template>
         <template v-slot:after-options>
-          <q-item class="text-secondary" clickable v-close-popup>
+          <q-item class="text-secondary" clickable v-close-popup @click="selectedtypen=[];">
             <q-item-section>Schließen</q-item-section>
           </q-item>
           <q-separator />

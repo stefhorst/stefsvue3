@@ -180,7 +180,7 @@ export default defineComponent({
       typen,
       isLoading: false,
       startcalendar,
-      
+
       searchInput: undefined,
       timeoutId: undefined,
       moresearch: ref(false),
@@ -270,7 +270,7 @@ export default defineComponent({
             (t) => t.searchtype != SearchType.NachTypname
           );
           this.typen.map((g) => {
-            this.selTypenCheckbox[g] = false;
+          
             this.srchlist.push(<IFullText>{
               search: g,
               typnames: <string[]>[g],
