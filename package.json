@@ -15,7 +15,7 @@
     "buildandroid": "quasar build -m capacitor -T android"
   },
   "dependencies": {
-    "@microsoft/signalr": "^7.0.3",
+    "@microsoft/signalr": "^7.0.4",
     "@quasar/cli": "^2.0.0",
     "@quasar/extras": "^1.15.11",
     "crypto-js": "^4.1.1",
@@ -30,11 +30,11 @@
   },
   "devDependencies": {
     "@quasar/app-vite": "^1.2.1",
-    "@types/node": "^18.14.6",
-    "@typescript-eslint/eslint-plugin": "^5.54.1",
-    "@typescript-eslint/parser": "^5.54.1",
-    "autoprefixer": "^10.4.13",
-    "eslint": "^8.35.0",
+    "@types/node": "^18.15.3",
+    "@typescript-eslint/eslint-plugin": "^5.55.0",
+    "@typescript-eslint/parser": "^5.55.0",
+    "autoprefixer": "^10.4.14",
+    "eslint": "^8.36.0",
     "eslint-config-prettier": "^8.7.0",
     "eslint-plugin-vue": "^9.9.0",
     "prettier": "^2.8.4",

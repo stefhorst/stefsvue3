@@ -110,7 +110,7 @@ export default defineComponent({
 
     const today = new Date();
     const toWhatsup = reactive(<IWhatsup>{});
-    const viewmodel = ref(new Array<IChatGroup>());
+    const viewmodel = reactive(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
