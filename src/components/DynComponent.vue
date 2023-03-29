@@ -233,6 +233,7 @@ export default defineComponent({
     },
     getcanAction(fld: IStrDetailValue): boolean {
       if (this.canAction[fld.id] == undefined) {
+        this.setcanAction(fld);
         return true;
       }
       return this.canAction[fld.id];
