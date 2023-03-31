@@ -8,7 +8,7 @@
 
     <div v-for="field in fields" :key="field.id">
       <div class="row justify-end">
-        <div class="col-2">
+        <div class="col-2" v-if="hasAction(field)">
           <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="
             classAction[field.id] = 'q-pa-xs float-right bg-amber-2'
           " @mouseleave="classAction[field.id] = defaultClassAction">
@@ -219,7 +219,12 @@ export default defineComponent({
     newItem(): void {
       router.push('/dyn/0/create/' + this.typ);
     },
-
+    hasAction(data: IStrDetailValue)
+    {
+      if ( data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
+      if ( data.typname && data.typname.toLowerCase() === 'links') return false;
+      return true;
+    },
     onModelChanged(data: IStrDetailValue): void {
       var id = this.fields.findIndex(
         (i) =>

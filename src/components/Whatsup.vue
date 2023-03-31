@@ -54,6 +54,7 @@
         </q-item>
       </q-slide-item>
 
+      
       <q-slide-item
         v-for="item in viewmodel"
         :key="item.Id"
@@ -272,7 +273,7 @@ export default defineComponent({
         if (ws == undefined) return;
         let viewmodel = store.getters.whatsups;
         ws.forEach((w) => {
-          var index = viewmodel.findIndex((g) => g.Id == w.Id);
+          var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
 
           if (index > -1) {
             if (w.crud === 'delete') {
