@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-xs">
+  <div class="q-pa-md">
     <!--    <Titel :title="'Chat'"></Titel> -->
 
       <div class="row q-pa-md">

@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-xs">
+  <div class="q-pa-md">
     <q-list bordered separator>
       <q-slide-item
         @action="transitionEnd($event, item)"
@@ -54,7 +54,7 @@
         </q-item>
       </q-slide-item>
 
-      
+
       <q-slide-item
         v-for="item in viewmodel"
         :key="item.Id"

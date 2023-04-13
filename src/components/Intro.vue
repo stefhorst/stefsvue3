@@ -89,7 +89,13 @@ export default defineComponent({
       this.viewmodel = i;
 
       this.loading = i.type == InfoType.loading ? true : false;
-      if (i.type && i.type === InfoType.warning) {
+
+      if (i.type && i.type === InfoType.finished) {
+          this.loading = false;
+          setTimeout(() => {
+            this.viewmodel.msg = "";
+        }, 2000);
+      } else if (i.type && i.type === InfoType.warning) {
         this.warnclass = 'text-white bg-purple';
       } else if (i.type && i.error) {
         this.warnclass = 'text-white bg-red-5';

@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-xs">
+  <div class="q-pa-md">
     <Titel :title="'Chat - Liste'"></Titel>
 
     <div class="row">
@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <div class="q-pa-xs">
+    <div class="q-pa-md">
     <Message id="newmessage0" :showMessage="canNew" :oldmodel="thisoldmodel()" :newmodel="gettoWhatsup()"
       @onSent="onSent"
       :label="'Neue Message'">

@@ -1,6 +1,6 @@
 <template>
     <div v-for="item in Feeds" v-bind:key="item.title">
-      <q-card class="q-pa-xs overflow-hidden">
+      <q-card class="q-pa-md overflow-hidden">
         <q-item>
           <q-item-section avatar>
             <q-avatar>

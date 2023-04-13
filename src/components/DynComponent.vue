@@ -5,12 +5,11 @@
 <template>
   <div class="q-pa-xs">
     <Titel :title="title"></Titel>
-
     <div v-for="field in fields" :key="field.id">
       <div class="row justify-end">
         <div class="col-2" v-if="hasAction(field)">
           <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="
-            classAction[field.id] = 'q-pa-xs float-right bg-amber-2'
+            classAction[field.id] = 'q-mt-md q-mr-md float-right bg-amber-2'
           " @mouseleave="classAction[field.id] = defaultClassAction">
             <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
               :src="baseCompService.loadActionImage()" @click="setcanAction(field)" />
@@ -187,7 +186,7 @@ export default defineComponent({
     const selectedkategorie = ref('Kategorien');
 
     const canAction = reactive(<any>{});
-    const defaultClassAction = 'q-pa-xs float-right';
+    const defaultClassAction = 'q-mt-md q-mr-md float-right';
 
     return {
       baseCompService,
@@ -219,10 +218,9 @@ export default defineComponent({
     newItem(): void {
       router.push('/dyn/0/create/' + this.typ);
     },
-    hasAction(data: IStrDetailValue)
-    {
-      if ( data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
-      if ( data.typname && data.typname.toLowerCase() === 'links') return false;
+    hasAction(data: IStrDetailValue) {
+      if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
+      if (data.typname && data.typname.toLowerCase() === 'links') return false;
       return true;
     },
     onModelChanged(data: IStrDetailValue): void {

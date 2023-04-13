@@ -4,57 +4,42 @@
 <!--showMessage-->
 <template>
   <div>
-    <transition
-      name="fade"
-      enter-active-class="animated pulse"
-      leave-active-class="animated bounceOutRight"
-    >
+    <transition name="fade" enter-active-class="animated pulse" leave-active-class="animated bounceOutRight">
       <div v-if="thisshowMessage == true">
         <q-card color="#E1F5FE" class="alert-info full-width" :title="label">
           <q-card-section>
             <div v-if="(!simple && !thisoldmodel.Id) || thisoldmodel.Id < 1">
               <EmailComponent :model="strmodel"></EmailComponent>
             </div>
-            <div
-              class="row full-width"
-              v-if="thisnewmodel != undefined && (sendmail || !simple)"
-            >
-              <q-input
-                :rules="[
-                  (val) =>
-                    (cansendMail(thisoldmodel) && !!val) ||
-                    'Titel/Betreff für Email',
-                ]"
-                class="full-width"
-                label="Titel"
-                v-model="thisnewmodel.Titel"
-              ></q-input>
+            <div class="row full-width" v-if="thisnewmodel != undefined && (sendmail || !simple)">
+              <q-input :rules="[
+                (val) =>
+                  (cansendMail(thisoldmodel) && !!val) ||
+                  'Titel/Betreff für Email',
+              ]" class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
 
-            <q-input
-              type="textarea"
-              class="full-width"
-              v-if="thisnewmodel != undefined"
-              v-model="thisnewmodel.Text"
+            <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
               :label="label"
-              auto-grow
-            >
-              <template v-slot:append>
-                <q-checkbox class="q-pa-lg" dense v-model="sendmail"
-                  >...Email</q-checkbox
-                >
-                <q-btn
-                  v-if="thisnewmodel != undefined"
-                  outlined
-                  color="primary"
-                  :disabled="!canSave()"
-                  icon="send"
-                  @click="send"
-                ></q-btn>
-              </template>
-            </q-input>
+              auto-grow>
+              <template v-slot:after>
+                <div class="row">
+                  <div class="col-12"> &ensp;
+                    <q-checkbox left-label class="q-pa-qs q-mb-lg" dense v-model="sendmail"
+                      style="float: right;">an Email</q-checkbox>
+                  </div>
+                  <div class="col-12"> &ensp;
+                    <q-btn v-if="thisnewmodel != undefined" outlined style="float: right;" color="primary" dense
+                      :disabled="!canSave()" icon="send" @click="send">
+                      <q-tooltip>Senden</q-tooltip>
+                    </q-btn>
+                  </div>
+                </div>
 
-            <!--   <vue-record-audio
+            </template>
+          </q-input>
+
+          <!--   <vue-record-audio
                   :mode="recMode"
                   style="float: right"
                   @result="onResult($event)"
@@ -62,10 +47,10 @@
                   Record
                   <template v-slot:isInitiating>
                     Grant microphone permissions
-                  </template>
-                  <template v-slot:isRecording> Stop </template>
-                  <template v-slot:isCreating> Aufnahme... </template>
-                </vue-record-audio> -->
+                    </template>
+                    <template v-slot:isRecording> Stop </template>
+                    <template v-slot:isCreating> Aufnahme... </template>
+                  </vue-record-audio> -->
           </q-card-section>
         </q-card>
       </div>
@@ -170,8 +155,8 @@ export default defineComponent({
         let file = new File(
           [data],
           '_' +
-            (new Date().getMilliseconds() + new Date().getSeconds()) +
-            '_record.mp3'
+          (new Date().getMilliseconds() + new Date().getSeconds()) +
+          '_record.mp3'
         );
 
         formData.append('files', file);
@@ -277,11 +262,11 @@ export default defineComponent({
         dataService
           .post<ISendWhatsup, IBaseObjectResult>('Service/sendwhatsup', <
             ISendWhatsup
-          >{
-            oldWhatsup: this.thisoldmodel,
-            newWhatsup: this.thisnewmodel,
-            trysendemail: this.sendmail,
-          })
+            >{
+              oldWhatsup: this.thisoldmodel,
+              newWhatsup: this.thisnewmodel,
+              trysendemail: this.sendmail,
+            })
           .then((d) => {
             if (Number(d.result)) {
               this.thisnewmodel.Id = Number(d.result);
@@ -294,7 +279,11 @@ export default defineComponent({
             this.thisshowMessage = false;
             this.$emit('showMessage', false);
 
-          
+            globalInfoService.sendMessage(<IInfo>{
+              msg: d.message,
+              type: InfoType.finished,
+            });
+
           })
           .catch((ex) => {
             this.cansaveit = true;

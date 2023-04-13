@@ -1,7 +1,7 @@
 <!-- eslint-disable quotes -->
 
 <template>
-  <div class="q-pa-xs">
+  <div class="q-pa-md">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
     <div class="row q-pa-md">

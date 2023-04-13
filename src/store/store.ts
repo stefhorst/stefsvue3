@@ -13,7 +13,7 @@ import {
   IUser,
   IWhatsup,
 } from 'src/Services/Interfaces';
-import Vue from 'vue';
+
 import Vuex from 'vuex';
 
 // https://codeburst.io/vuex-and-typescript-3427ba78cfa8
@@ -167,7 +167,7 @@ export default new Vuex.Store({
     },
     changewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
-      let deleted = false;
+      
       if (index > -1) {
         const clientwhatsup = state.whatsups[index];
         if (w.crud == undefined) {
@@ -176,7 +176,7 @@ export default new Vuex.Store({
         } else if (w.crud === 'delete') {
           state.whatsups.splice(index, 0);
           // state.whatsups[index] = w;
-          deleted = true;
+
         } else {
           w.crud = 'update';
           state.whatsups[index] = w;
