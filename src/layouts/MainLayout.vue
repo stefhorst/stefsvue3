@@ -10,13 +10,12 @@
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select style="height: 65%" class="bg-grey-1" label="Sprungbrett" filled v-model="model" use-input
+        <q-select style="height: 65%" class="bg-green-1" label="Sprungbrett" filled v-model="model" use-input clearable
           input-debounce="300" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
-          clearable emit-value option-disable="inaktiv ... " @filter="filterFn">
-
+          emit-value option-disable="inaktiv ... " @filter="filterFn">
           <template v-slot:after-options>
             <q-item class="text-secondary" clickable v-close-popup>
-              <q-item-section>Schließen</q-item-section>
+              <q-item-section @click="clearSearch">Schließen</q-item-section>
             </q-item>
             <q-separator />
           </template>
@@ -354,6 +353,7 @@ export default defineComponent({
     clearSearch(e: any) {
       this.searchInput = undefined;
       this.model = undefined;
+      this.options = [...this.srchlist];
     },
     searchEnter(e: any): void {
       if (e.target.value == undefined) return;
@@ -643,73 +643,73 @@ export default defineComponent({
               });
               this.isLoading = false;
             });
-            this.srchlist = [...this.srchlist.filter(f => f.search.indexOf(srch) > -1), ...coming];
+            this.srchlist = [...this.srchlist, ...coming];
             this.options =
-            this.srchlist.filter(              (t) =>            srch && t.search.toLowerCase().indexOf(srch) > -1 );
-      })
-  .catch((err) => {
-    globalInfoService.sendMessage(<IInfo>{
-      msg: 'Fehler bei der Vorauswahl ',
-      error: err,
-    });
-  })
-  .finally(() => (this.isLoading = false));
+              this.srchlist.filter((t) => srch && t.search.toLowerCase().indexOf(srch.toLowerCase()) > -1);
+          })
+          .catch((err) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Fehler bei der Vorauswahl ',
+              error: err,
+            });
+          })
+          .finally(() => (this.isLoading = false));
       } catch (ee) {
-  globalInfoService.sendMessage(<IInfo>{
-    msg: 'Fehler bei der Vorauswahl ',
-    error: ee,
-  });
-}
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Fehler bei der Vorauswahl ',
+          error: ee,
+        });
+      }
     },
 
-getRouterLinks(): Array < IFullText > {
-  const list = router.getRoutes();
+    getRouterLinks(): Array<IFullText> {
+      const list = router.getRoutes();
 
-  var routerlist = new Array<IFullText>();
-  list.forEach((route) => {
-    if (route.redirect != undefined) {
-      routerlist.push(<IFullText>{
-        search: route.name,
-        keyword: route.path,
-        searchtype: SearchType.Router,
-        description: 'Wechseln zu..',
-        gif: this.getRouterIcon(),
-      });
-    }
-  });
-
-  return routerlist;
-},
-
-  fillinnerLinks(d: IRelation[]): void {
-    var wasemptyy =
-      !this.srchlist ||
-      this.srchlist.filter((f) => f.searchtype == SearchType.InnerLink)
-        .length == 0;
-    d.forEach((g) => {
-      let fulltext = <IFullText>{
-        search: g.name,
-        keyword: g.name,
-        typnames: [g.typname],
-        base_id: g.baseid,
-        gif: this.getHistoryIcon(),
-        searchtype: SearchType.InnerLink,
-        description: 'Kürzlich aufgerufen',
-      };
-      let idx = this.srchlist.findIndex(
-        (t) => t.searchtype == SearchType.InnerLink && t.base_id == g.baseid
-      );
-      if (idx > -1) {
-        this.srchlist[idx] = fulltext;
-      } else {
-        if (wasemptyy) {
-          this.srchlist.push(fulltext);
-        } else {
-          this.srchlist.unshift(fulltext);
+      var routerlist = new Array<IFullText>();
+      list.forEach((route) => {
+        if (route.redirect != undefined) {
+          routerlist.push(<IFullText>{
+            search: route.name,
+            keyword: route.path,
+            searchtype: SearchType.Router,
+            description: 'Wechseln zu..',
+            gif: this.getRouterIcon(),
+          });
         }
-      }
-    });
-  },
+      });
+
+      return routerlist;
+    },
+
+    fillinnerLinks(d: IRelation[]): void {
+      var wasemptyy =
+        !this.srchlist ||
+        this.srchlist.filter((f) => f.searchtype == SearchType.InnerLink)
+          .length == 0;
+      d.forEach((g) => {
+        let fulltext = <IFullText>{
+          search: g.name,
+          keyword: g.name,
+          typnames: [g.typname],
+          base_id: g.baseid,
+          gif: this.getHistoryIcon(),
+          searchtype: SearchType.InnerLink,
+          description: 'Kürzlich aufgerufen',
+        };
+        let idx = this.srchlist.findIndex(
+          (t) => t.searchtype == SearchType.InnerLink && t.base_id == g.baseid
+        );
+        if (idx > -1) {
+          this.srchlist[idx] = fulltext;
+        } else {
+          if (wasemptyy) {
+            this.srchlist.push(fulltext);
+          } else {
+            this.srchlist.unshift(fulltext);
+          }
+        }
+      });
+    },
   },
 });
 </script>
