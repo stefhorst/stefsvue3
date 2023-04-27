@@ -1,33 +1,17 @@
 <template>
-  <div v-if="baseCompService.canShow(thismodel)">
-    <div
-      v-if="    thismodel.valuetyp.toLowerCase() === 'checkbox' &&
-        (!thismodel.listvalues || thismodel.listvalues.length == 0)
-      "
-    >
-      <q-checkbox
-        :label="baseCompService.getLabelText(thismodel)"
-        :id="'check' + thismodel.id"
-        :ref="'ref' + thismodel.id.toString()"
-
-        class="float-left"
-        :style="'width: 100%; '"
-        v-model="checked"
-        :disable="!baseCompService.canEdit(thismodel, modus)"
-        @update:model-value="onCheckboxChange"
-      ></q-checkbox>
+  <div>
+    <div v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' &&
+      (!thismodel.listvalues || thismodel.listvalues.length == 0)
+      ">
+      <q-checkbox :label="baseCompService.getLabelText(thismodel)" :id="'check' + thismodel.id"
+        :ref="'ref' + thismodel.id.toString()" class="float-left" :style="'width: 100%; '" v-model="checked"
+        :disable="!baseCompService.canEdit(thismodel, modus)" @update:model-value="onCheckboxChange"></q-checkbox>
     </div>
     <div v-else>
       <div class="bg-grey-1 rounded-borders">
         <span class="">{{ baseCompService.getLabelText(thismodel) }}</span>
-        <q-option-group
-          :disable="modus == 'noedit'"
-          v-model="thismodel.strvalue"
-          @update:model-value="onOptionChange"
-          :options="getList(thismodel)"
-          color="primary"
-          inline
-        />
+        <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
+          :options="getList(thismodel)" color="primary" inline />
       </div>
     </div>
   </div>

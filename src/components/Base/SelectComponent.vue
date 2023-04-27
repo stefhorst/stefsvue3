@@ -1,20 +1,8 @@
 <template>
-  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <q-select
-      closable
-      append-to-body
-      v-model="autovalue"
-      :options="entries"
-      attach
-      chips
-      style="height: 65%"
-      deletable-chips
-      option-label="name"
-      @update:model-value="onPropertyChanged"
-      :label="thismodel.fieldname"
-      :readonly="!baseCompService.canEdit(thismodel, modus)"
-      single
-    ></q-select>
+  <div>
+    <q-select closable append-to-body v-model="autovalue" :options="entries" attach chips style="height: 65%"
+      deletable-chips option-label="name" @update:model-value="onPropertyChanged" :label="thismodel.fieldname"
+      :readonly="!baseCompService.canEdit(thismodel, modus)" single></q-select>
   </div>
 </template>
 

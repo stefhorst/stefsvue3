@@ -6,11 +6,10 @@
   <div class="q-pa-xs">
     <Titel :title="title"></Titel>
     <div v-for="field in fields" :key="field.id">
-      <div class="row justify-end">
+      <div class="row justify-end" v-if="baseCompService.canShow(field)">
         <div class="col-2" v-if="hasAction(field)">
-          <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="
-            classAction[field.id] = 'q-mt-md q-mr-md float-right bg-amber-2'
-          " @mouseleave="classAction[field.id] = defaultClassAction">
+          <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="classAction[field.id] = 'q-mr-md float-right bg-amber-2'
+            " @mouseleave="classAction[field.id] = defaultClassAction">
             <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
               :src="baseCompService.loadActionImage()" @click="setcanAction(field)" />
             <q-tooltip v-if="field.tooltip">
@@ -186,7 +185,7 @@ export default defineComponent({
     const selectedkategorie = ref('Kategorien');
 
     const canAction = reactive(<any>{});
-    const defaultClassAction = 'q-mt-md q-mr-md float-right';
+    const defaultClassAction = ' q-mr-md float-right';
 
     return {
       baseCompService,

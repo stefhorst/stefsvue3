@@ -751,7 +751,7 @@ export default defineComponent({
             datatime.getTime() > todaytimevor15min.getTime() &&
             todaytimenach15min.getTime() > datatime.getTime()
           ) {
-            return 'bg-success ';
+            return 'bg-blue-2 ';
           }
         }
       } catch (e) {
@@ -768,8 +768,9 @@ export default defineComponent({
       if (!item) return '';
 
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
-      if (item.ergebnis == 'abgesagt') return 'bg-warning-6';
+      if (item.ergebnis == 'abgesagt') return 'bg-red-1';
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
+
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
       if (item.crud == 'update') return 'bg-info';
       if (item.crud == 'create') return 'bg-success';

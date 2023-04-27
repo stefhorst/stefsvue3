@@ -390,6 +390,7 @@ export default defineComponent({
           searchItem != undefined &&
           searchItem.searchtype == SearchType.NachTypname
         ) {
+          store.dispatch('favoritetypen', searchItem.typnames);
           routdas =
             '/srch/*/' + ((searchItem.typnames && searchItem.typnames.length > 0)
               ? searchItem.typnames.join('_')
@@ -402,9 +403,9 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' + searchItem.keyword +
-            (store.getters.favoritetypen != undefined && store.getters.favoritetypen.length > 0 ?
+            (store.getters.favoritetypen != undefined ?
               "/" + store.getters.favoritetypen.join('_') + "/"
-              : '/Adresse/') + searchItem.searchtype
+              : '//') + searchItem.searchtype
             ;
         } else if (
           searchItem != undefined &&
@@ -415,7 +416,7 @@ export default defineComponent({
               '/dyn/' +
               searchItem.base_id +
               '/update/' +
-              (searchItem.typnames ? searchItem.typnames[0] : 'Adresse')
+              (searchItem.typnames ? searchItem.typnames[0] : '')
               ;
           } else {
             routdas =
@@ -431,16 +432,16 @@ export default defineComponent({
         } else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
-            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
+            store.getters.favoritetypen
               ? store.getters.favoritetypen.join('_')
-              : 'Adresse';
+              : '';
           routdas = '/srch/' + srch + '/' + typ + '/all';
         } else {
           var srch = this.searchInput;
           var typ =
-            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
+            store.getters.favoritetypen
               ? store.getters.favoritetypen.join('_')
-              : 'Adresse';
+              : '';
           routdas =
             '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype
             ;

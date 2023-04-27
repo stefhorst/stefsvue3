@@ -3,38 +3,21 @@
 <!-- eslint-disable vue/no-unused-components -->
 
 <template>
-  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <div class="q-pt-md"  v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue"    >
+  <div>
+    <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
-    <q-input
-      v-else
-      style="width: 100%"
-      @update:modelValue="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)"
-      class="inputfield"
-      v-model="thismodel.strvalue"
-      :ref="'ref' + thismodel.id.toString()"
-      :id="thismodel.id"
-    >
+    <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
+      :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn
-          v-if="baseCompService.canShowMemo(thismodel)"
-          class="bg-blue-1"
-          rounded
-          @click="isopen = !isopen"
-          v-model="isopen"
-        >
+        <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded @click="isopen = !isopen"
+          v-model="isopen">
           <q-icon :name="!isopen ? 'menu' : 'close'"></q-icon>
         </q-btn>
       </template>
     </q-input>
     <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
-      <MemoComponent
-        :modus="modus"
-        v-if="isopen"
-        :showLabel="false"
-        :model="thismodel"
-      ></MemoComponent>
+      <MemoComponent :modus="modus" v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
     </div>
   </div>
 </template>

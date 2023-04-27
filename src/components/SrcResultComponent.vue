@@ -495,13 +495,12 @@ export default defineComponent({
         ) {
           this.srchtext = '*' + routparams.srchtext + '*';
         }
-        this.typenasString = routparams.typ ?? 'Adresse';
+        this.typenasString = routparams.typ;
         this.msg = '';
         if (
           this.typen &&
           this.typen.length > 0 &&
-          store.getters.favoritetypen &&
-          store.getters.favoritetypen.length > 0
+          this.typenasString
         ) {
           this.selectedtypen = this.typenasString.split("_");
           this.search(this.selectedtypen, 0);
@@ -535,12 +534,12 @@ export default defineComponent({
     next();
   },
   watch: {
-    selectedtypen: {
+   /*  selectedtypen: {
       handler(newValue, oldValue) {
         store.dispatch('favoritetypen', newValue);
       },
       deep: true,
-    },
+    }, */
   },
 
   mounted() {

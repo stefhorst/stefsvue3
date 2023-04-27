@@ -43,9 +43,7 @@
               ></q-img>
             </q-avatar>
           </q-item-section>
-          <q-item-label v-bind:class="getWhatsupClass(whatsup)"
-            ><span v-html="whatsup.Titel"></span
-          ></q-item-label>
+          <q-item-label v-bind:class="getWhatsupClass(whatsup)" ><span v-html="whatsup.Titel"></span  ></q-item-label>
         </q-item>
 
         <q-item
@@ -178,7 +176,7 @@ export default defineComponent({
       router.push('/dyn/0/create/Termine');
     },
 
-    goto(day: string, ansicht: number, direction: number): void {
+    goto(day: IDay, ansicht: number, direction: number): void {
       router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
     },
     go(step: number): void {
@@ -192,23 +190,23 @@ export default defineComponent({
 
     getWhatsupClass(item: IWhatsup) {
       var thisclass = '   ';
-      if (item.crud == 'update') return 'bg-blue-2';
+      if (item.crud == 'update') return 'full-width bg-blue-2';
       return thisclass;
     },
 
     getAppointmentClass(item: Iappointment) {
       var thisclass = '   ';
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
-      if (item.ergebnis == 'abgesagt') return 'bg-warning';
+      if (item.ergebnis == 'abgesagt') return 'bg-red-1';
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
-      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
-      if (item.crud == 'update') return 'bg-blue-2';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
+      if (item.crud == 'update') return 'bg-blue-1';
       return thisclass;
     },
 
     getClass(item: IDay): string {
       var thisclass = ' rounded small  ';
-      if (item.istoday) return thisclass + 'bg-light-green-13';
+      if (item.istoday) return thisclass + 'bg-light-green-12';
       if (item.holiday) return thisclass + ' holiday ';
       if (item.weekend) return thisclass + ' weekend ';
 

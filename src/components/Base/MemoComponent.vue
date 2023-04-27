@@ -2,25 +2,13 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div v-if="baseCompService.canShow(thismodel)">
-    <span
-      v-if="!baseCompService.canEditMemo(thismodel, modus)"
-      v-html="thismodel.memovalue"
-    >
+  <div>
+    <span v-if="!baseCompService.canEditMemo(thismodel, modus)" v-html="thismodel.memovalue">
     </span>
-    <q-input
-      v-else
-      @update:modelValue="onUpdate(thismodel)"
-      :label="showLabel ? baseCompService.getLabelText(thismodel) : ''"
-      class="inputfieldtextarea"
-      type="textarea"
-      :ref="'ref' + thismodel.id.toString()"
-      autogrow
-      :style="'width: 100%; font-size: ' + fontsize + 'px;'"
-      :rows="textarearows"
-      v-model="thismodel.memovalue"
-      :key="thismodel.id"
-    >
+    <q-input v-else @update:modelValue="onUpdate(thismodel)"
+      :label="showLabel ? baseCompService.getLabelText(thismodel) : ''" class="inputfieldtextarea" type="textarea"
+      :ref="'ref' + thismodel.id.toString()" autogrow :style="'width: 100%; font-size: ' + fontsize + 'px;'"
+      :rows="textarearows" v-model="thismodel.memovalue" :key="thismodel.id">
       <template v-slot:append>
         <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
           <q-icon name="expand_less"></q-icon>

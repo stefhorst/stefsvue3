@@ -1,58 +1,29 @@
 <template>
-  <div v-if="baseCompService.canShow(thismodel)">
-    <q-input
-      style="width: 100%"
-      type="email"
-      @update:modelValue="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)"
-      class="inputfield"
-      :readonly="!CanEmailEdit(thismodel)"
-      :ref="'ref' + thismodel.id.toString()"
-      v-model="thismodel.strvalue"
-      :id="thismodel.id"
-    >
+  <div>
+    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
+      :label="baseCompService.getLabelText(thismodel)" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
+      :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn
-          class="cursor-pointer bg-grey-2 text-blue-10"
-          v-if="CanEmailSelect(thismodel)"
-        >
-          <q-icon name="email"></q-icon>
-          <q-menu
-            transition-show="scale"
-            transition-hide="scale"
-            :key="model.id"
-          >
-            <q-select
+        <div>
 
-              use-input
-              @filter="filterFn"
-              hide-bottom-space
-              closable
-              append-to-body
-              v-model="selectedemail"
-              :options="options"
-              attach
-              chips
-              deletable-chips
-              option-label="name"
-              @update:model-value="changeEmail"
-              label="Emails"
-              single
-              map-options
-            >
-              <template v-slot:selected>
-                {{ selectedemail?.name }}
-              </template>
-              <template v-slot:after-options>
-                <q-item class="text-secondary" clickable v-close-popup>
-                  <q-item-section>Schließen</q-item-section>
-                </q-item>
-                <q-separator />
-              </template>
+          <q-select v-if="CanEmailSelect(thismodel)" autofocus use-input @filter="filterFn" hide-bottom-space closable
+            append-to-body v-model="selectedemail" ref="selectemail" :options="options" attach chips deletable-chips
+            option-label="name" @update:model-value="changeEmail" label="Emails" single map-options>
+            <template v-slot:after>
+              <q-icon class="cursor-pointer bg-grey-2 text-blue-10" @click="openemails()" name="email"></q-icon>
+            </template>
+            <template v-slot:selected>
+              {{ selectedemail?.name }}
+            </template>
+            <template v-slot:after-options>
+              <q-item class="text-secondary" clickable v-close-popup>
+                <q-item-section>Schließen</q-item-section>
+              </q-item>
+              <q-separator />
+            </template>
 
-            </q-select>
-          </q-menu>
-        </q-btn>
+          </q-select>
+        </div>
       </template>
     </q-input>
   </div>
@@ -70,6 +41,7 @@ import { CrudType } from '../../Services/enums';
 import { inject, defineComponent, ref, reactive } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import LoginViewModel from 'src/Services/LoginViewModel';
+import { QSelect } from 'quasar';
 
 export default defineComponent({
   name: 'EmailComponent',
@@ -103,6 +75,9 @@ export default defineComponent({
   },
 
   methods: {
+    openemails() {
+      this.$refs.selectemail.showPopup();
+    },
     filterFn(val: any, update: any, abort: any) {
       update(() => {
         if (!val) {

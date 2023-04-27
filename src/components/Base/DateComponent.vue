@@ -1,15 +1,8 @@
 <template>
-  <div v-if="baseCompService.canShow(thismodel)">
-    <q-input
-      :ref="'ref' + thismodel.id.toString()"
-      :id="'date' + thismodel.id.toString()"
-      type="text"
-      style="width: 100%"
-      :readonly="!baseCompService.canEdit(thismodel, modus)"
-      v-model="thismodel.strvalue"
-      :label="baseCompService.getLabelText(thismodel)"
-      @update:modelValue="onblurUpdate(thismodel)"
-    >
+  <div>
+    <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text" style="width: 100%"
+      :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
+      :label="baseCompService.getLabelText(thismodel)" @update:modelValue="onblurUpdate(thismodel)">
       <template v-slot:append>
         <q-icon @click="vis = !vis" name="menu"></q-icon>
 
@@ -17,27 +10,13 @@
     </q-input>
   </div>
   <div class="bg-white q-gutter-md float-right">
-          <q-date
-            v-if="vis"
-            today-btn
-            v-bind:key="thismodel.id"
-            :locale="myLocale"
-            minimal
-            append-to-body
-            v-model="isodate"
-            @update:model-value="onPropertyChanged"
-            no-title
-          >
-            <div class="row items-center justify-end q-gutter-sm">
-              <q-btn
-                label="...schließen"
-                color="primary"
-                flat
-                @click="vis = false"
-              />
-            </div>
-          </q-date>
-        </div>
+    <q-date v-if="vis" today-btn v-bind:key="thismodel.id" :locale="myLocale" minimal append-to-body v-model="isodate"
+      @update:model-value="onPropertyChanged" no-title>
+      <div class="row items-center justify-end q-gutter-sm">
+        <q-btn label="...schließen" color="primary" flat @click="vis = false" />
+      </div>
+    </q-date>
+  </div>
 </template>
 
 <script lang="ts">

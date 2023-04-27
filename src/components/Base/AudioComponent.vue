@@ -1,5 +1,5 @@
 <template>
-  <MemoComponent v-if="baseCompService && baseCompService.canShow(model)" :showLabel="true" :modus="modus"
+  <MemoComponent  :showLabel="true" :modus="modus"
     :model="thismodel"></MemoComponent>
   <q-carousel :infinite="false" :ref="'ref' + thismodel.id.toString()" v-model="currentAudio" transition-prev="scale"
     transition-next="scale" animated autoplay control-color="white" left height="5rem" arrows>
@@ -36,7 +36,7 @@ export default defineComponent({
   name: 'AudioComponent',
   components: { MemoComponent },
   emits: ["childRefs", "onModelChanged"],
-  
+
   watch: {
     model(changedModel, old) {
       this.load();

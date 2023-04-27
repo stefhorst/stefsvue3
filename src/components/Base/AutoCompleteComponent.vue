@@ -1,39 +1,22 @@
 <template>
-  <div v-if="baseCompService && baseCompService.canShow(thismodel)">
-    <q-input
-      v-model="strvalue"
-      debounce="300"
-      :ref="'ref' + thismodel.id.toString()"
-      :label="baseCompService.getLabelText(thismodel)"
-    >
+  <div>
+    <q-input v-model="strvalue" debounce="300" :ref="'ref' + thismodel.id.toString()"
+      :label="baseCompService.getLabelText(thismodel)">
       <template v-slot:append>
-        <q-btn
-          v-if="options != undefined && options.length > 0"
-          dense
-          class="bg-blue-1"
-          @click="Open = !Open"
-        >
-          <q-icon
-            :name="Open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
-          ></q-icon>
+        <q-btn v-if="options != undefined && options.length > 0" dense class="bg-blue-1" @click="Open = !Open">
+          <q-icon :name="Open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"></q-icon>
         </q-btn>
       </template>
     </q-input>
 
-      <div v-if="Open">
-        <q-item
-
-          clickable
-          v-for="scope in options"
-          :key="scope.base_id"
-          @click="setModel(scope)"
-        >
-          <q-item-section>
-            <q-item-label>{{ scope.search }}</q-item-label>
-            <q-item-label caption>{{ scope.typnames.join(';') }} </q-item-label>
-          </q-item-section>
-        </q-item>
-      </div>
+    <div v-if="Open">
+      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setModel(scope)">
+        <q-item-section>
+          <q-item-label>{{ scope.search }}</q-item-label>
+          <q-item-label caption>{{ scope.typnames.join(';') }} </q-item-label>
+        </q-item-section>
+      </q-item>
+    </div>
 
 
     <!--
@@ -168,7 +151,7 @@ export default defineComponent({
       if (fulltext == undefined) {
         fulltext = <IFullText>{ search: val };
       }
-        this.onUpdate(fulltext);
+      this.onUpdate(fulltext);
     },
 
     onUpdate(model: IFullText) {
@@ -200,7 +183,7 @@ export default defineComponent({
           this.thismodel.crud = CrudType.updatestrvalue;
           this.thismodel.strvalue =
             model.base_id != undefined ? model.search : model.search;
-            this.strvalue = this.thismodel.strvalue;
+          this.strvalue = this.thismodel.strvalue;
           this.Open = false;
         }
 
