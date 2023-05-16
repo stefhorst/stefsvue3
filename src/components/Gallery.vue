@@ -4,38 +4,51 @@
 <template>
   <div>
     <Titel title="Gallery"></Titel>
-    <q-carousel fullscreen
-      v-if="thismedias != undefined && thismedias.length > 0"
-      infinite
+    <div class="q-pa-qs">
+    <q-carousel    v-if="thismedias != undefined && thismedias.length > 0"
       v-model="currentPicture"
-      style="width: 100%; overflow: auto"
-      transition-prev="scale"
-      :thumbnails="thismedias.length > 4"
+      :style="fullscreen ? '' : 'overflow: auto;height: 90vH;'"
+      :navigation="!fullscreen"
       center
       swipeable
       animated
-      autoplay
-      padding
-      arrows
-    >
+      v-model:fullscreen="fullscreen"
+      autoplay    >
       <q-carousel-slide
-        center
         :name="item"
         v-for="item in thismedias"
-
         :key="item"
-
-        reverse-transition="fade"
-        transition-show="jump-in"
+        reverse-transition="jump-out"
+        transition-show="fade"
       >
       <q-img
-       :ratio="16/9"
       :src="item" ></q-img>
       </q-carousel-slide>
+    <!--   <template v-slot:navigation-icon="{ active, btnProp, onClick, index }">
+        <q-btn @click="onClick"   >
+          <q-avatar size="56px" square>
+            <img :src="thismedias[index]" />
+          </q-avatar>
+        </q-btn>
+      </template> -->
+
+      <template v-slot:control>
+        <q-carousel-control
+          position="bottom-right"
+          :offset="[18, 18]"
+        >
+          <q-btn
+            push round dense color="white" text-color="primary"
+            :icon="fullscreen ? 'fullscreen_exit' : 'fullscreen'"
+            @click="fullscreen = !fullscreen"
+          />
+        </q-carousel-control>
+      </template>
     </q-carousel>
     <div v-if="thismedias == undefined || thismedias.length == 0">
-      Kein Bild
+      Kein Bild, schade...
     </div>
+  </div>
   </div>
 </template>
 
@@ -60,6 +73,7 @@ export default defineComponent({
       pictures,
       thiscarousel: ref(null),
       currentPicture: ref(null),
+      fullscreen: ref(false)
     };
   },
   computed: {

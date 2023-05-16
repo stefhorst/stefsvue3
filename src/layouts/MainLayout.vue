@@ -10,7 +10,7 @@
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select style="height: 65%" class="bg-green-1" label="Sprungbrett" filled v-model="model" use-input clearable
+        <q-select style="height: 65%" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
           input-debounce="300" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
           emit-value option-disable="inaktiv ... " @filter="filterFn">
           <template v-slot:after-options>
@@ -365,15 +365,14 @@ export default defineComponent({
       };
       this.search(model);
     },
+    //  '/srch/:srchtext/:typ/:searchtype',
     search(searchItem: IFullText | undefined): void {
       if (searchItem == undefined) return;
       this.searchInput = searchItem.search;
       var routdas = "";
       try {
         this.isLoading = true;
-        searchItem = this.srchlist.filter(
-          (t) => t.search != undefined && t.search == this.searchInput
-        )[0];
+        searchItem = this.srchlist.find((t) => t.search != undefined && t.search == this.searchInput);
         if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
@@ -403,9 +402,9 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' + searchItem.keyword +
-            (store.getters.favoritetypen != undefined ?
+            (store.getters.favoritetypen != undefined && store.getters.favoritetypen.length > 0 ?
               "/" + store.getters.favoritetypen.join('_') + "/"
-              : '//') + searchItem.searchtype
+              : '/all/') + searchItem.searchtype
             ;
         } else if (
           searchItem != undefined &&
@@ -422,26 +421,23 @@ export default defineComponent({
             routdas =
               '/srch/' +
               this.searchInput +
-              '/' +
-              (store.getters.favoritetypen == undefined || store.getters.favoritetypen.length == 0
-                ? 'all'
-                : store.getters.favoritetypen.join('_')) +
-              '/0'
+              '/' + (store.getters.favoritetypen == undefined && store.getters.favoritetypen.length > 0
+                ? store.getters.favoritetypen.join('_') : 'all') + '/6'
               ;
           }
         } else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
-            store.getters.favoritetypen
+            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
-              : '';
-          routdas = '/srch/' + srch + '/' + typ + '/all';
+              : 'all';
+          routdas = '/srch/' + srch + '/' + typ + '/6';
         } else {
           var srch = this.searchInput;
           var typ =
-            store.getters.favoritetypen
+            store.getters.favoritetypen && store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
-              : '';
+              : 'all';
           routdas =
             '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype
             ;

@@ -3,12 +3,7 @@
 <template>
   <div class="q-pa-md">
     <q-list bordered separator>
-      <q-slide-item
-        @action="transitionEnd($event, item)"
-        v-for="item in topnews"
-        :key="item.Id"
-        v-model="actionTopnews"
-      >
+      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id" v-model="actionTopnews">
         <template v-slot:right>
           <q-icon name="arrow_right_olt" />
         </template>
@@ -20,23 +15,16 @@
           </q-item-section>
           <q-item-section>
             <q-item-label><span v-html="item.Titel"></span></q-item-label>
+            <q-item-label v-if="item.Text"><span v-html="item.Text"></span></q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
-      <q-slide-item
-        v-for="item in termine"
-        :key="item.Id"
-        @action="transitionnextDay($event, item)"
-      >
+      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionnextDay($event, item)">
         <template v-slot:left>
           <q-icon name="arrow_right" />
         </template>
 
-        <q-item
-          @click="edit(item.base_id)"
-          clickable
-          v-bind:class="termineClass(item)"
-        >
+        <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
           <q-item-section avatar>
             <q-avatar>
               <img :src="item.gif" async draggable="false" />
@@ -48,47 +36,34 @@
             <q-item-label caption>
               {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
                 item.zeit
-              }}</q-item-label
-            >
+              }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
 
 
-      <q-slide-item
-        v-for="item in viewmodel"
-        :key="item.Id"
-        @action="transitionEnd($event, item)"
-      >
+      <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
         <template v-slot:left>
           <q-icon name="done" />
         </template>
         <template v-slot:right>
-          <q-icon  :name="( item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail'   ) ? 'reply' : 'upgrade'"          />
+          <q-icon
+            :name="(item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
         </template>
 
-        <q-item
-          clickable
-          v-bind:class="whatsupClass(item)"
-          @click="edit(item.Id)"
-        >
+        <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
           <q-item-section avatar>
             <q-avatar>
               <img async :src="getImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label
-              ><span class="" v-html="item.Titel"></span>
+            <q-item-label><span class="" v-html="item.Titel"></span>
             </q-item-label>
-            <q-item-label
-              v-if="
-                item.Text &&
+            <q-item-label v-if="item.Text &&
                 item.Typ.toLowerCase() != 'mail' &&
                 item.Text.indexOf(item.Titel) == -1
-              "
-              ><span v-html="item.Text"></span
-            ></q-item-label>
+                "><span v-html="item.Text"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>
@@ -411,8 +386,8 @@ export default defineComponent({
       kursprediction: store.getters.kursprediction,
       canNew: ref(false),
       kurstypen: ref(store.getters.kurstypen),
-        kursetoggled: ref(new Array<KursTypObject>()),
-        toggledwhatsup: ref(new Array<IWhatsup>())
+      kursetoggled: ref(new Array<KursTypObject>()),
+      toggledwhatsup: ref(new Array<IWhatsup>())
     };
   },
 
@@ -503,61 +478,61 @@ export default defineComponent({
 
     transitionnextDay(event: any, item: any): void {
       if (item.hasOwnProperty('zeit') && item.hasOwnProperty('date')) {
-          let val = 1; // eins weiter
-          var nextday = new Date(item.date);
-          nextday.setDate(nextday.getDate() + Number(val));
-          globalInfoService.sendMessage(<IInfo>{
-            msg:
-              item.titel +
-              ' wurde auf den ' +
-              nextday.toLocaleDateString() +
-              ' gelegt....',
-            type: InfoType.warning,
-          });
-          dataService.InitbyToken(this.user.token);
-          dataService
-            .get<IBaseResult>(
-              'Service/UpdateFieldValuebyBaseId/' +
-                item.base_id +
-                '/Datum/' +
-                nextday.toLocaleDateString('de-DE')
-            )
-            .then((d) => {
-              if (d.error) {
-                globalInfoService.sendMessage(<IInfo>{
-                  msg: item.Titel + ' konnte nicht aktualisiert werden',
-                  error: d.error,
-                  type: InfoType.warning,
+        let val = 1; // eins weiter
+        var nextday = new Date(item.date);
+        nextday.setDate(nextday.getDate() + Number(val));
+        globalInfoService.sendMessage(<IInfo>{
+          msg:
+            item.titel +
+            ' wurde auf den ' +
+            nextday.toLocaleDateString() +
+            ' gelegt....',
+          type: InfoType.warning,
+        });
+        dataService.InitbyToken(this.user.token);
+        dataService
+          .get<IBaseResult>(
+            'Service/UpdateFieldValuebyBaseId/' +
+            item.base_id +
+            '/Datum/' +
+            nextday.toLocaleDateString('de-DE')
+          )
+          .then((d) => {
+            if (d.error) {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: item.Titel + ' konnte nicht aktualisiert werden',
+                error: d.error,
+                type: InfoType.warning,
+              });
+            }
+            var index = this.termine.findIndex(
+              (t: { base_id: any }) => t.base_id == item.base_id
+            );
+
+            var bis = this.termine[index].bis;
+            if (bis != undefined) {
+              var nextbis = new Date(item.bis);
+
+              nextbis.setDate(nextbis.getDate() + Number(val));
+              dataService
+                .get<IBaseResult>(
+                  'Service/UpdateFieldValuebyBaseId/' +
+                  item.base_id +
+                  '/BisDatum/' +
+                  nextbis.toLocaleDateString('de-DE')
+                )
+                .then((er) => {
+                  //ok bis auch geändert
+                  if (er.error) {
+                    console.debug(er.error);
+                  }
                 });
-              }
-              var index = this.termine.findIndex(
-                (t: { base_id: any }) => t.base_id == item.base_id
-              );
+            }
 
-              var bis = this.termine[index].bis;
-              if (bis != undefined) {
-                var nextbis = new Date(item.bis);
-
-                nextbis.setDate(nextbis.getDate() + Number(val));
-                dataService
-                  .get<IBaseResult>(
-                    'Service/UpdateFieldValuebyBaseId/' +
-                      item.base_id +
-                      '/BisDatum/' +
-                      nextbis.toLocaleDateString('de-DE')
-                  )
-                  .then((er) => {
-                    //ok bis auch geändert
-                    if (er.error) {
-                      console.debug(er.error);
-                    }
-                  });
-              }
-
-              if (index > -1) {
-                this.termine.splice(index, 1);
-              }
-            });
+            if (index > -1) {
+              this.termine.splice(index, 1);
+            }
+          });
 
       }
     },
@@ -576,7 +551,7 @@ export default defineComponent({
             this.setRead(item);
           } else if (side == 2) {
             // nach links
-            if (item.Typ && ( item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email ) ) {
+            if (item.Typ && (item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email)) {
               router
                 .push({
                   path: '/chatting/list/',
@@ -585,17 +560,17 @@ export default defineComponent({
                 .then((f) => {
                   this.setRead(item);
                 });
-                var index = this.viewmodel.findIndex(
-              (t: { Id: any }) => t.Id == item.Id
-            );
-            if (index > -1) {
-              this.viewmodel.splice(index, 1);
-            }
+              var index = this.viewmodel.findIndex(
+                (t: { Id: any }) => t.Id == item.Id
+              );
+              if (index > -1) {
+                this.viewmodel.splice(index, 1);
+              }
             } else {
               globalInfoService.sendMessage(<IInfo>{
-          msg: 'Kann nicht weitergeleitet werden....',
-          type: InfoType.info,
-        });
+                msg: 'Kann nicht weitergeleitet werden....',
+                type: InfoType.info,
+              });
             }
 
           }
@@ -686,6 +661,9 @@ export default defineComponent({
       var url = item.Url;
       if (url) {
         window.open(url, '_v', 'noreferrer');
+      } else if (item.Id)
+      {
+        this.edit(item.Id)
       }
     },
 
