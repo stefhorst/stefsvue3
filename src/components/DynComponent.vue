@@ -218,8 +218,8 @@ export default defineComponent({
       router.push('/dyn/0/create/' + this.typ);
     },
     hasAction(data: IStrDetailValue) {
-      if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
-      if (data.typname && data.typname.toLowerCase() === 'links') return false;
+      if (this.modus.toLowerCase() == 'noedit' && data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
+      if (this.modus.toLowerCase() == 'noedit' && data.typname && data.typname.toLowerCase() === 'links') return false;
       return true;
     },
     onModelChanged(data: IStrDetailValue): void {

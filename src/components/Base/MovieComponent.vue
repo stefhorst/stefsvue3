@@ -10,7 +10,7 @@
       <q-carousel-slide
         :name="item.name"
         v-for="item in getMedias()"
-        :key="item.link"
+        :key="getMovie(item)"
       >
         <q-video class="absolute-full" :src="item.link" />
       </q-carousel-slide>
@@ -19,7 +19,7 @@
       class="fit"
       style="height: 15rem"
       v-if="getMedias().length == 1"
-      :src="getMedias()[0].link"
+      :src="getMovie(getMedias()[0])"
     />
   </div>
 </template>
