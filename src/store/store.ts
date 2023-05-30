@@ -25,8 +25,8 @@ export default new Vuex.Store({
     version: '1.0.0', // a simple property.
     emails: new Array<IEmail>(),
     user: <IUser>{},
-    typen: <string[]>{},
     favoritetypen: <string[]>[],
+    typen:  <string[]>[],
     srchtxt: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),
@@ -69,6 +69,7 @@ export default new Vuex.Store({
       context.commit('emails', new Array<IEmail>());
       context.commit('whatsups', []);
       context.commit('termine', []);
+      context.commit('typen', []);
     },
     // SET_NAME : async (context, name) => {
 
@@ -167,7 +168,7 @@ export default new Vuex.Store({
     },
     changewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
-      
+
       if (index > -1) {
         const clientwhatsup = state.whatsups[index];
         if (w.crud == undefined) {

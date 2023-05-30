@@ -363,24 +363,29 @@ export default class LoginViewModel extends BaseService {
     return p;
   }
 
-  getTypen(token: string): Promise<any> {
+  getTypen(token: string): Promise<string[]> {
+    if ( store.getters.typen &&
+      store.getters.typen.length > 0 ) return Promise.resolve(store.getters.typen);
+      return new Promise<string[]>((resolve, reject) => {
+
     this.typen = Array<string>();
     const url = 'Service/getTypen';
     dataService.InitbyToken(token);
-    const p = dataService
+    dataService
       .get<string[]>(url)
       .then((g) => {
         this.typen = g;
         store.dispatch('typen', g);
-        return g;
+        resolve( g);
       })
       .catch((e) => {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Load Typen fails...',
           error: e,
         });
+        reject([]);
       });
-    return p;
+    })
   }
 
   createNaventries(user: IUser): Promise<INav[]> {

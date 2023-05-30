@@ -392,8 +392,8 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
-          if (d.length == 0) {
-            store.dispatch('favoritetypen', this.typen);
+          if (d && d.length == 0) {
+            store.dispatch('favoritetypen', this.selectedtypen);
           }
           store.dispatch('srchtext', this.srchtext);
 
@@ -452,7 +452,7 @@ export default defineComponent({
         ) {
           this.selectedtypen = this.typenasString.split("_");
           this.search(this.selectedtypen, 0);
-        } else {
+        }
 
           this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
             this.typen = t;
@@ -466,7 +466,7 @@ export default defineComponent({
             this.search(this.selectedtypen, 0);
 
           });
-        }
+
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Sorry, Fehler beim Starten der Suche ... ',

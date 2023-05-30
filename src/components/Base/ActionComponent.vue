@@ -48,7 +48,7 @@
 
 
 
-      <!--       <q-btn
+        <!--       <q-btn
           class="q-ml-md"
           v-if="canGroesser()"
           @click="groesser()"
@@ -87,36 +87,41 @@
             </div>
           </div>
         </div>
+        <div class="row" v-if="medias && model && medias.length > 0">
+        <q-expansion-item  style="width: 100%" append  label="Medien" v-model="expandMedias"
+          :id="'collapsepic-' + model.id.toString()">
 
-        <q-expansion-item append style="width: 25rem" label="Medien" v-model="expandMedias"
-          v-if="medias && model && medias.length > 0" :id="'collapsepic-' + model.id.toString()">
+
           <div class="q-pa-xs row" v-bind:key="file.link" v-for="file in medias.filter(
-            (t) => t.typ && t.typ.toLowerCase() == 'picture'
-          )">
+              (t) => t.typ && t.typ.toLowerCase() == 'picture'
+            )">
             <div class="col-4">
               <q-img aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
             </div>
-            <div class="col-2">
+            <div class="col-4">
               <q-btn class="bg-green-2 text-black" @click="convert(file, 'drehen')" rounded>&curarr;</q-btn>
             </div>
-            <div class="col">
-              <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.name">Löschen
+            <div class="col-4">
+
+              <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
               </q-btn>
-              <div class="row" v-if="fileloeschen === file.name">
-                <div class="col-8">
+              <div class="row" v-if="fileloeschen && fileloeschen === file.link">
+                <div class="row">
                   <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
                   </q-btn>
                 </div>
-                <div class="col">
+                <div class="row">
                   <q-btn style="margin-left: 6px" rounded @click="
                     convert(file, 'löschen');
                   loeschen = '';
-                                                            " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn>
+                  " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen'
+}}</q-btn>
                 </div>
               </div>
             </div>
           </div>
         </q-expansion-item>
+        </div>
       </q-toolbar>
     </div>
   </transition>
@@ -207,7 +212,7 @@ export default defineComponent({
   },
   methods: {
     uploaded(info: any) {
-      this.loadMedias();
+      this.$emit('onModelChanged', this.thismodel);
     },
     onRejected(rejectedEntries: any) {
       globalInfoService.sendMessage(<IInfo>{
@@ -544,6 +549,8 @@ export default defineComponent({
       );
     },
 
+
+
     getLocation(model: IStrDetailValue): void {
       if (!model) return;
       if (navigator.geolocation) {
@@ -659,6 +666,7 @@ export default defineComponent({
         }
       );
     },
+
   },
 
   mounted() {
@@ -679,11 +687,18 @@ export default defineComponent({
           });
         });
     } else if (this.isFile()) {
-      this.loadMedias();
+      this.$emit('onModelChanged', this.thismodel);
     }
   },
 
   watch: {
+    expandMedias(value) {
+      if (value == true && (this.medias == undefined || this.medias.length == 0)) {
+        this.loadMedias();
+      }
+
+    },
+
     showAction(value) {
       if (value == undefined) return;
       this.showthisAction = value;

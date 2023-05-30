@@ -50,14 +50,14 @@
           </template>
         </q-select>
 
-        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
+        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'" :label="getMenueLabel()"
           class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'bitte anmelden...'" />
           <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
             label="Service" label-position="left" />
-          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out "
+          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out... "
             label-position="left" />
         </q-fab>
       </q-toolbar>
@@ -180,7 +180,7 @@ export default defineComponent({
       isLoading: false,
       startcalendar,
 
-      searchInput: undefined,
+      searchInput: ref(""),
       timeoutId: undefined,
       moresearch: ref(false),
 
@@ -314,6 +314,21 @@ export default defineComponent({
   },
 
   methods: {
+    /**Netzinformationen*/
+    getBandBreite() : string
+    {
+      if (navigator == undefined) return "";
+      var connection = (<any>navigator)["connection"] as any;
+      if (connection && connection.downlink) {
+            return connection.effectiveType + ", " + connection.downlink + " mbit/sec";
+      }
+      return "";
+    },
+    getMenueLabel() : string
+    {
+        if (this.getBandBreite()) return "Netz " + this.getBandBreite();
+        return "";
+    },
     //sind welche da ??
     canKurse(): boolean {
       return store.getters.user && store.getters.user.email &&
@@ -339,7 +354,7 @@ export default defineComponent({
       this.options = [...this.srchlist];
       this.filter(val);
       update(() => {
-        const needle = val.toLowerCase();
+        const needle = val.toLowerCase().trim();
 
         this.options = this.srchlist.filter(
           (v) => v.search.toLowerCase().indexOf(needle) > -1
@@ -351,7 +366,7 @@ export default defineComponent({
     },
 
     clearSearch(e: any) {
-      this.searchInput = undefined;
+      this.searchInput = "";
       this.model = undefined;
       this.options = [...this.srchlist];
     },
@@ -368,11 +383,13 @@ export default defineComponent({
     //  '/srch/:srchtext/:typ/:searchtype',
     search(searchItem: IFullText | undefined): void {
       if (searchItem == undefined) return;
-      this.searchInput = searchItem.search;
+      if (searchItem && searchItem.search == undefined) return;
+
+      this.searchInput = searchItem.search.trim();
       var routdas = "";
       try {
         this.isLoading = true;
-        searchItem = this.srchlist.find((t) => t.search != undefined && t.search == this.searchInput);
+        searchItem = this.srchlist.find((t) => t.search != undefined && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
         if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
@@ -443,7 +460,7 @@ export default defineComponent({
             ;
         }
         router.push(routdas);
-        store.dispatch('srchtext', srch);
+        store.dispatch('srchtext', this.searchInput);
         store.dispatch('srchlist', this.srchlist);
 
         this.isLoading = false;
@@ -583,6 +600,7 @@ export default defineComponent({
     /**Filter ausführen bei search änderung */
     filter(srch: string) {
       try {
+        srch = srch?.trim();
         var type = this.srchlist.filter(
           (t) =>
             t.typnames &&

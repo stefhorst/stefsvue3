@@ -228,10 +228,10 @@ export default defineComponent({
           (Number(data.id) > 0 && Number(i.id) > 0 && i.id == data.id) ||
           (i.base_id == data.base_id && i.fieldname == data.fieldname)
       );
-      if (id > -1) {
+      if (id > 0 || this.modus == 'create') {
         this.fields[id] = data;
-
       }
+
     },
     getcanAction(fld: IStrDetailValue): boolean {
       if (this.canAction[fld.id] == undefined) {
@@ -478,6 +478,14 @@ export default defineComponent({
     save(): void {
       this.cansave = false;
       dataService.InitbyToken(store.getters.user.token);
+      if (!this.typ)
+      {
+        globalInfoService.sendMessage(<IInfo>{
+            msg: 'Typ für Sichern fehlt...',
+            error: null,
+          });
+        return;
+      }
       var urlfieldnames = 'Service/InsertValues';
       this.fields.forEach((f) => {
         f.typname = this.typ;
