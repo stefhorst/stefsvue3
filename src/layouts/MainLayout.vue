@@ -389,7 +389,7 @@ export default defineComponent({
       var routdas = "";
       try {
         this.isLoading = true;
-        searchItem = this.srchlist.find((t) => t.search != undefined && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
+        searchItem = this.srchlist.find((t) => t.search != undefined && t.searchtype !=  SearchType.InnerLink && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
         if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router

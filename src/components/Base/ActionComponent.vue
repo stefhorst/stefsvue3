@@ -87,7 +87,7 @@
             </div>
           </div>
         </div>
-        <div class="row" v-if="medias && model && medias.length > 0">
+        <div class="row" v-if="medias && model && medias.filter(      (t) => t.typ && t.typ.toLowerCase() == 'picture' ).length > 0">
         <q-expansion-item  style="width: 100%" append  label="Medien" v-model="expandMedias"
           :id="'collapsepic-' + model.id.toString()">
 
