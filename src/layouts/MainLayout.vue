@@ -389,7 +389,10 @@ export default defineComponent({
       var routdas = "";
       try {
         this.isLoading = true;
-        searchItem = this.srchlist.find((t) => t.search != undefined && t.searchtype !=  SearchType.InnerLink && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
+        if (searchItem.searchtype && searchItem.searchtype !=  SearchType.InnerLink)
+        {
+            searchItem = this.srchlist.find((t) => t.search != undefined   && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
+        }
         if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
@@ -413,7 +416,7 @@ export default defineComponent({
               : 'all') + '/' + searchItem.searchtype
             ;
         } else if (
-          searchItem != undefined &&
+          searchItem != undefined && searchItem.keyword &&
           (searchItem.searchtype == SearchType.FullText ||
             searchItem.searchtype == SearchType.LastSearch)
         ) {

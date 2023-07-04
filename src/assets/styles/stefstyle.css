@@ -1,5 +1,6 @@
 body {
     font-family:  "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-size: 1rem;
 }
 
 
@@ -33,7 +34,7 @@ body {
 }
 
 
-.actionbutton 
+.actionbutton
 {
     color: rgb(204, 32, 46);
 }
