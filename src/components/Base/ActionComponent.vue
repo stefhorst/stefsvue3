@@ -388,8 +388,8 @@ export default defineComponent({
     sendNachricht(): void {
       router
         .push({
-          path: '/chatting/list/',
-          query: { email: this.thismodel.strvalue },
+          path: '/chatting/',
+          query: { email: this.thismodel.strvalue, fetchmodus: 0 },
         })
         .then((f) => {
           //

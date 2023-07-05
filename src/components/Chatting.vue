@@ -2,15 +2,6 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
-    <!--    <Titel :title="'Chat'"></Titel> -->
-
-      <div class="row q-pa-md">
-        <div class="col-4">
-          <q-checkbox v-model="fetchall" @update:model-value="loadData()"
-            >Alle</q-checkbox
-          >
-        </div>
-        <div class="col">
           <q-btn
             class="bg-white text-green-7 float-right"
             outline
@@ -19,7 +10,7 @@
             >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
           >
         </div>
-      </div>
+
 
       <Message
       id="newmessage"
@@ -30,7 +21,18 @@
       :label="'Message'"
     ></Message>
 
-
+    <div class="row q-pa-md">
+        <div class="col-4">
+          <q-btn-group  class="float-left">
+      <q-btn :outline="fetchmodus == 0"  color="smokewhite" glossy text-color="black"  dense   label="Keine" icon="visibility_off" @click="loadData(0)" />
+      <q-btn :outline="fetchmodus == 1"  color="yellow" glossy text-color="black"  dense  label="Offene" icon="visibility" @click="loadData(1)" />
+      <q-btn  :outline="fetchmodus == 2" color="green" glossy text-color="black"  dense  label="Alle" icon="article" @click="loadData(2)" />
+     </q-btn-group>
+     </div>
+     <div class="col">
+          <span class="float-center q-mt-lg"  style="font-weight: bolder;" >Nachrichten</span>
+        </div>
+    </div>
     <q-list style="justify-content: initial">
       <q-item
         clickable
@@ -50,7 +52,7 @@
         </q-item-section>
       </q-item>
     </q-list>
-  </div>
+
 </template>
 
 <script lang="ts">
@@ -74,9 +76,11 @@ export default defineComponent({
   name: 'Chatting',
   components: { Titel, Message },
   mounted() {
+    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1 ;
+    this.canNew = this.fetchmodus == 0;
     var user = store.getters.user;
-    this.blankWhatsup.To = user.email;
-    this.loadData();
+    this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email :  user.email;
+    this.loadData(this.fetchmodus);
   },
 
   setup() {
@@ -102,7 +106,7 @@ export default defineComponent({
       loginViewModel,
       canNew: ref(false),
       details: ref(new Array<IWhatsup>()),
-      fetchall: ref(false),
+      fetchmodus: ref(0),
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
@@ -119,18 +123,29 @@ export default defineComponent({
       if (e.From == store.getters.user.email) {
         router.push('/');
       } else {
-        this.loadData();
+        this.loadData(this.fetchmodus);
       }
     },
-    loadData(): void {
+    loadData(fetchmodus : number): void {
+      this.fetchmodus = fetchmodus;
+      if (fetchmodus == 0)
+      {
+        this.viewmodel = [];
+        return;
+      }
       if (store.getters.user.token) {
+        globalInfoService.sendMessage(<IInfo>{
+              msg: (fetchmodus == 1 ? 'Ungelesene ' : ' ') +  'Nachrichten laden',
+              error: null,
+              type: InfoType.loading,
+            });
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IChatGroup[]>(
             'Service/GetChatGroups?email=' +
               store.getters.user.email +
               '&read=' +
-              (this.fetchall == true ? '1' : '0')
+              (this.fetchmodus == 2 ? '1' : '0')
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{
