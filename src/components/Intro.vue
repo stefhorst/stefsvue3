@@ -1,9 +1,13 @@
 <template>
   <div class="q-pa-md row q-gutter-sm" v-if="viewmodel && viewmodel.msg">
     <q-expansion-item class="full-width" v-model="expand">
+      <q-intersection
+        key="trans"
+        transition="scale"
+      >
       <q-card
-        class="bg-amber-1 text-dark full-width"
-        transition-show="fade"
+        class="bg-amber-2 text-dark full-width"
+        transition-show="fade-in"
         transition-hide="jump-up"
       >
         <q-card-section>
@@ -57,6 +61,7 @@
           >
         </q-card-section>
       </q-card>
+      </q-intersection>
     </q-expansion-item>
   </div>
   <div v-if="loading">

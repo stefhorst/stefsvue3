@@ -8,10 +8,10 @@
     <div v-for="field in fields" :key="field.id">
       <div class="row justify-end" v-if="baseCompService.canShow(field)">
         <div class="col-2" v-if="hasAction(field)">
-          <q-avatar v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="classAction[field.id] = 'q-mr-md float-right bg-amber-2'
+          <q-avatar @click="setcanAction(field)"  v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="classAction[field.id] = 'q-mr-md float-right bg-amber-3'
             " @mouseleave="classAction[field.id] = defaultClassAction">
             <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
-              :src="baseCompService.loadActionImage()" @click="setcanAction(field)" />
+              :src="baseCompService.loadActionImage()" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
             </q-tooltip>

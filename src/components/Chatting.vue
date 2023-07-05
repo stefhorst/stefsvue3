@@ -199,7 +199,7 @@ export default defineComponent({
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||
           item.Typ.toLowerCase() == 'mail') &&
-        this.thisanswer &&
+        this.thisanswer() != undefined &&
         this.thisanswer().Id == item.Id
       );
     },
