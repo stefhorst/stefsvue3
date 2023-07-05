@@ -135,7 +135,7 @@ export default defineComponent({
       }
       if (store.getters.user.token) {
         globalInfoService.sendMessage(<IInfo>{
-              msg: (fetchmodus == 1 ? 'Ungelesene ' : ' ') +  'Nachrichten laden',
+              msg: (fetchmodus == 1 ? '' : 'Nachrichten laden ') ,
               error: null,
               type: InfoType.loading,
             });

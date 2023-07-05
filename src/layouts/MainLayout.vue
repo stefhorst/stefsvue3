@@ -384,20 +384,23 @@ export default defineComponent({
     search(searchItem: IFullText | undefined): void {
       if (searchItem == undefined) return;
       if (searchItem && searchItem.search == undefined) return;
-
+      let searchagainItem = null;
       this.searchInput = searchItem.search.trim();
       var routdas = "";
       try {
         this.isLoading = true;
         if (searchItem.searchtype && searchItem.searchtype !=  SearchType.InnerLink)
         {
-            searchItem = this.srchlist.find((t) => t.search != undefined   && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
+          searchagainItem = this.srchlist.find((t) => t.search != undefined   && this.searchInput && t.search.toLowerCase() == this.searchInput.toString().toLowerCase());
+          if (searchagainItem && searchagainItem.searchtype &&  searchagainItem.searchtype != SearchType.FullText)
+          {
+              searchItem = searchagainItem;
+          }
         }
         if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
         ) {
-
           routdas = searchItem.keyword;
         } else if (
           searchItem != undefined &&
