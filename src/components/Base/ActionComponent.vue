@@ -2,51 +2,110 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div class="row text-amber-9" v-if="model.error != undefined && model.error.length > 0">
+  <div
+    class="row text-amber-9"
+    v-if="model.error != undefined && model.error.length > 0"
+  >
     {{ model.error }}
   </div>
 
-  <transition name="fade" enter-active-class="animated bounceInLeft" leave-active-class="animated bounceOutRight">
+  <transition
+    name="fade"
+    enter-active-class="animated bounceInLeft"
+    leave-active-class="animated bounceOutRight"
+  >
     <div @keydown.esc="showthisAction = false" v-if="showthisAction">
-      <q-toolbar style="width: 100%" class="bg-amber-2 q-ma-xs row" outlined id="securecontrl">
-        <q-btn class="q-pa-xs q-mr-md " @click="showthisAction = false">
+      <q-toolbar
+        style="width: 100%"
+        class="bg-amber-2 q-ma-xs row"
+        outlined
+        id="securecontrl"
+      >
+        <q-btn class="q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
 
-        <div class="bg-amber-1 q-pa-xs text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"
-          :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
-          :label-for="'secure' + thismodel.id.toString()" title="Kennung">
+        <div
+          class="bg-amber-1 q-pa-xs text-blue-8"
+          v-if="IsSecureText() && encryptcode.key != undefined"
+          :id="'labelsecure' + thismodel.id.toString()"
+          label-cols-sm="4"
+          label-cols-lg="4"
+          label="Kennung eingeben"
+          :label-for="'secure' + thismodel.id.toString()"
+          title="Kennung"
+        >
           <div class="row">
             <div class="col-6">
-              <q-input class="q-pa-xs" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
-                type="password">
+              <q-input
+                class="q-pa-xs"
+                v-model="valuedecryptcode"
+                :id="'secure' + thismodel.id.toString()"
+                type="password"
+              >
               </q-input>
             </div>
             <div class="col-6">
-              <q-btn class="q-ma-xs text-amber-10" @click="decrypt()" rounded>Entschlüsseln</q-btn>
+              <q-btn class="q-ma-xs text-amber-10" @click="decrypt()" rounded
+                >Entschlüsseln</q-btn
+              >
             </div>
           </div>
         </div>
 
-        <q-btn v-if="isLocation()" @click="getLocation(thismodel)" class="blue-4 bg-white" rounded outline>Hier sind wir
-          ...</q-btn>
+        <q-btn
+          v-if="isLocation()"
+          @click="getLocation(thismodel)"
+          class="blue-4 bg-white"
+          rounded
+          outline
+          >Hier sind wir ...</q-btn
+        >
 
-        <q-btn v-if="isInnerLink()" @click="gotoInnerLink()" class="bg-white text-green-7" outline rounded>Gehe zu
-          ...</q-btn>
+        <q-btn
+          v-if="isInnerLink()"
+          @click="gotoInnerLink()"
+          class="bg-white text-green-7"
+          outline
+          rounded
+          >Gehe zu ...</q-btn
+        >
 
-        <q-btn v-if="isValidEmail()" @click="gotoEmailLink()" class="bg-white text-green-7" outline rounded>Gehe zu
-          Adresse ...</q-btn>
+        <q-btn
+          v-if="isValidEmail()"
+          @click="gotoEmailLink()"
+          class="bg-white text-green-7"
+          outline
+          rounded
+          >Gehe zu Adresse ...</q-btn
+        >
 
-        <q-btn v-if="urllink && urllink.name" @click="gotoUrllink()" class="text-blue-5 bg-white" outline rounded>{{
-          urllink.name }}</q-btn>
+        <q-btn
+          v-if="urllink && urllink.name"
+          @click="gotoUrllink()"
+          class="text-blue-5 bg-white"
+          outline
+          rounded
+          >{{ urllink.name }}</q-btn
+        >
 
-        <q-btn v-if="canSendtoOutlook()" @click="sendinvitaion()" class="text-blue-7 bg-white" outline rounded>an
-          Outlook-Kalender..</q-btn>
+        <q-btn
+          v-if="canSendtoOutlook()"
+          @click="sendinvitaion()"
+          class="text-blue-7 bg-white"
+          outline
+          rounded
+          >an Outlook-Kalender..</q-btn
+        >
 
-        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="text-blue-7 bg-white" outline
-          rounded>Nachricht..</q-btn>
-
-
+        <q-btn
+          v-if="canSendNachricht()"
+          @click="sendNachricht()"
+          class="text-blue-7 bg-white"
+          outline
+          rounded
+          >Nachricht..</q-btn
+        >
 
         <!--       <q-btn
           class="q-ml-md"
@@ -57,21 +116,43 @@
               >Größer</q-btn
             > -->
 
-        <DeleteButton v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
+        <DeleteButton
+          v-if="canDelete()"
+          functionName="deletevalue"
+          :model="model"
+        ></DeleteButton>
 
-        <q-uploader v-if="isFile()" left @uploaded="uploaded" style="width: 15rem" :url="uploadaction()"
-          @rejected="onRejected" :accept="acceptable()" :headers="[
+        <q-uploader
+          v-if="isFile()"
+          left
+          @uploaded="uploaded"
+          style="width: 15rem"
+          :url="uploadaction()"
+          @rejected="onRejected"
+          :accept="acceptable()"
+          :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
             {
               name: 'token',
               value: token,
             },
-          ]" v-model="files" label="Dateien auswählen..." filled multiple append>
+          ]"
+          v-model="files"
+          label="Dateien auswählen..."
+          filled
+          multiple
+          append
+        >
         </q-uploader>
 
-        <ConfirmActionButton v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
-          :actionLabel="'Link auf StefApp schicken '" :functionName="'sendLink'" :model="thismodel">
+        <ConfirmActionButton
+          v-if="isValidEmail() == true && canSendLink() == true"
+          @doAction="doLinkAction"
+          :actionLabel="'Link auf StefApp schicken '"
+          :functionName="'sendLink'"
+          :model="thismodel"
+        >
         </ConfirmActionButton>
 
         <div v-if="info && info.msg" class="bg-grey-2">
@@ -87,40 +168,88 @@
             </div>
           </div>
         </div>
-        <div class="row" v-if="medias && model && medias.filter(      (t) => t.typ && t.typ.toLowerCase() == 'picture' ).length > 0">
-        <q-expansion-item  style="width: 100%" append  label="Medien" v-model="expandMedias"
-          :id="'collapsepic-' + model.id.toString()">
-
-
-          <div class="q-pa-xs row" v-bind:key="file.link" v-for="file in medias.filter(
-              (t) => t.typ && t.typ.toLowerCase() == 'picture'
-            )">
-            <div class="col-4">
-              <q-img aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
-            </div>
-            <div class="col-4">
-              <q-btn class="bg-green-2 text-black" @click="convert(file, 'drehen')" rounded>&curarr;</q-btn>
-            </div>
-            <div class="col-4">
-
-              <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
-              </q-btn>
-              <div class="row" v-if="fileloeschen && fileloeschen === file.link">
-                <div class="row">
-                  <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
-                  </q-btn>
-                </div>
-                <div class="row">
-                  <q-btn style="margin-left: 6px" rounded @click="
-                    convert(file, 'löschen');
-                  loeschen = '';
-                  " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen'
-}}</q-btn>
+        <div
+          class="row"
+          v-if="
+            medias &&
+            model &&
+            medias.filter((t) => t.typ && t.typ.toLowerCase() == 'picture')
+              .length > 0
+          "
+        >
+          <q-expansion-item
+            style="width: 100%"
+            append
+            label="Medien"
+            v-model="expandMedias"
+            :id="'collapsepic-' + model.id.toString()"
+          >
+            <div
+              class="q-pa-xs row"
+              v-bind:key="file.link"
+              v-for="file in medias.filter(
+                (t) => t.typ && t.typ.toLowerCase() == 'picture',
+              )"
+            >
+              <div class="col-4">
+                <q-img
+                  aspect-ratio="1.7"
+                  max-width="100"
+                  contain
+                  :src="getPicture(file)"
+                ></q-img>
+              </div>
+              <div class="col-4">
+                <q-btn
+                  class="bg-green-2 text-black"
+                  @click="
+                    mediaservice.convert(thismodel.base_id, file, 'drehen')
+                  "
+                  rounded
+                  >&curarr;</q-btn
+                >
+              </div>
+              <div class="col-4">
+                <q-btn
+                  class="bg-amber-6"
+                  rounded
+                  outline
+                  @click="fileloeschen = file.link"
+                  >Löschen
+                </q-btn>
+                <div
+                  class="row"
+                  v-if="fileloeschen && fileloeschen === file.link"
+                >
+                  <div class="row">
+                    <q-btn
+                      @click="fileloeschen = ''"
+                      class="bg-blue-7"
+                      rounded
+                      transition="fade"
+                      >Abbrechen
+                    </q-btn>
+                  </div>
+                  <div class="row">
+                    <q-btn
+                      style="margin-left: 6px"
+                      rounded
+                      @click="
+                        mediaservice.convert(
+                          thismodel.base_id,
+                          file,
+                          'löschen',
+                        );
+                        loeschen = '';
+                      "
+                      outline
+                      >{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn
+                    >
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </q-expansion-item>
+          </q-expansion-item>
         </div>
       </q-toolbar>
     </div>
@@ -161,6 +290,7 @@ import { defineComponent, inject, ref, reactive } from 'vue';
 import { isFile } from '@babel/types';
 import { info } from 'console';
 import BaseSubComponentService from './BaseSubComponentService';
+import MediaService from 'src/Services/MediaService';
 
 export default defineComponent({
   name: 'ActionComponent',
@@ -168,11 +298,11 @@ export default defineComponent({
   emits: ['onModelChanged', 'labelsize'],
   setup(props) {
     const cryptojs = inject('cryptojs') as any;
-
+    const mediaservice = inject('MediaService') as MediaService;
     const baseCompService = inject(
-      'BaseSubComponentService'
+      'BaseSubComponentService',
     ) as BaseSubComponentService;
-    const medias = ref(new Array<IMedia>());
+
     const thismodel = reactive({ ...props.model });
 
     const showthisAction = ref(false);
@@ -190,6 +320,7 @@ export default defineComponent({
 
     return {
       expandMedias: ref(false),
+      mediaservice,
       thismodel,
       showthisAction,
       linkadd,
@@ -201,7 +332,7 @@ export default defineComponent({
       files,
       loeschen,
       baseCompService,
-      medias,
+      medias: store.getters.medias,
       fileloeschen: ref(''),
       cryptojs,
     };
@@ -212,6 +343,8 @@ export default defineComponent({
   },
   methods: {
     uploaded(info: any) {
+      this.thismodel.verdate = new Date().toISOString();
+      this.mediaservice.loadMedias(this.model.base_id);
       this.$emit('onModelChanged', this.thismodel);
     },
     onRejected(rejectedEntries: any) {
@@ -226,41 +359,14 @@ export default defineComponent({
         return (
           item.link +
           (this.linkadd != undefined &&
-            this.linkadd.id == item.id &&
-            this.linkadd.query != undefined
+          this.linkadd.id == item.id &&
+          this.linkadd.query != undefined
             ? this.linkadd.query
             : '')
         );
       } catch (e) {
         return item.link;
       }
-    },
-
-    convert(media: IMedia, typ: string): void {
-      var p = <IMediaConvert>{
-        typ: typ,
-        media: media,
-        base_id: this.thismodel.base_id,
-      };
-      dataService.InitbyToken(this.token);
-      dataService
-        .post<IMediaConvert, IMediaConvert>('Service/mediaConvert', p)
-        .then((d: IMediaConvert) => {
-          media = d.media;
-          globalUpdateMediaService.sendMessage(p);
-          this.loadMedias();
-          this.loeschen = '';
-          var add = d.media as IMediaDynamic;
-          add.query = '?' + new Date().getMilliseconds().toString();
-          this.linkadd = add;
-        })
-        .catch((ex: any) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: media.name + ' ' + typ,
-            type: InfoType.error,
-            error: ex,
-          });
-        });
     },
 
     doLinkAction(): void {
@@ -301,7 +407,7 @@ export default defineComponent({
             msg: 'Fehler beim  Senden eines  Stef Links',
             error: e,
           });
-        }
+        },
       );
     },
     uploadaction(): string {
@@ -315,7 +421,7 @@ export default defineComponent({
       var encryptedtext = dataService.Encrypt(
         this.cryptojs,
         this.encryptcode.key,
-        this.valuedecryptcode
+        this.valuedecryptcode,
       );
 
       var url = 'Service/GetSecureValue';
@@ -381,7 +487,11 @@ export default defineComponent({
     canSendNachricht(): boolean {
       if (!this.thismodel.strvalue) return false;
       if (this.thismodel.inputtype == undefined) return false;
-      if (this.thismodel.inputtype == undefined || this.thismodel.inputtype.toLowerCase() != 'email') return false;
+      if (
+        this.thismodel.inputtype == undefined ||
+        this.thismodel.inputtype.toLowerCase() != 'email'
+      )
+        return false;
       return true;
     },
 
@@ -485,7 +595,7 @@ export default defineComponent({
           window.open(
             this.urllink.href,
             this.urllink.self ? '_self' : '_blank',
-            'noreferrer'
+            'noreferrer',
           );
         }
       }
@@ -543,13 +653,11 @@ export default defineComponent({
     gotoInnerLink(): void {
       router.push(
         '/dyn/' +
-        this.thismodel.child_base_id +
-        '/update/' +
-        this.thismodel.typname
+          this.thismodel.child_base_id +
+          '/update/' +
+          this.thismodel.typname,
       );
     },
-
-
 
     getLocation(model: IStrDetailValue): void {
       if (!model) return;
@@ -570,7 +678,7 @@ export default defineComponent({
               error: `${e.toString()}`,
               type: InfoType.debug,
             });
-          }
+          },
         );
       } else {
         globalInfoService.sendMessage(<IInfo>{
@@ -595,15 +703,20 @@ export default defineComponent({
     },
 
     canSendtoOutlook(): boolean {
-      if (store.getters.user.email?.toLowerCase() != "stefhorst@hotmail.com") return false;
-      return this.thismodel.inputtype != undefined && this.thismodel.inputtype.toLowerCase() == 'email' && this.thismodel.typname.toLowerCase() == "termine";
+      if (store.getters.user.email?.toLowerCase() != 'stefhorst@hotmail.com')
+        return false;
+      return (
+        this.thismodel.inputtype != undefined &&
+        this.thismodel.inputtype.toLowerCase() == 'email' &&
+        this.thismodel.typname.toLowerCase() == 'termine'
+      );
     },
     isValidEmail(): boolean {
       if (
         this.thismodel.strvalue &&
         this.thismodel.strvalue.length > 0 &&
         this.thismodel.strvalue.toLowerCase() ==
-        store.getters.user.email.toLowerCase()
+          store.getters.user.email.toLowerCase()
       )
         return false;
       return (
@@ -627,7 +740,11 @@ export default defineComponent({
     },
     sendinvitaion() {
       dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/sendinvitation/' + this.thismodel.base_id + "/" + this.thismodel.strvalue;
+      var url =
+        'Service/sendinvitation/' +
+        this.thismodel.base_id +
+        '/' +
+        this.thismodel.strvalue;
       dataService.get<IBaseResult>(url).then(
         (g) => {
           if (g.error) {
@@ -638,7 +755,7 @@ export default defineComponent({
           } else {
             globalInfoService.sendMessage(<IInfo>{
               msg: g.message,
-              type: InfoType.info
+              type: InfoType.info,
             });
             this.showthisAction = false;
           }
@@ -648,25 +765,12 @@ export default defineComponent({
             msg: 'Termn als Mail  senden...',
             error: e,
           });
-        }
+        },
       );
     },
     loadMedias(): void {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.model.base_id;
-      dataService.get<IMedia[]>(url).then(
-        (g) => {
-          this.medias = g;
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
+      this.mediaservice.loadMedias(this.thismodel.base_id);
     },
-
   },
 
   mounted() {
@@ -693,10 +797,12 @@ export default defineComponent({
 
   watch: {
     expandMedias(value) {
-      if (value == true && (this.medias == undefined || this.medias.length == 0)) {
+      if (
+        value == true &&
+        (this.medias == undefined || this.medias.length == 0)
+      ) {
         this.loadMedias();
       }
-
     },
 
     showAction(value) {

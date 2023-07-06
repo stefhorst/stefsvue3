@@ -25,7 +25,12 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IMedia, IInfo, IRef } from '../../Services/Interfaces';
+import {
+  IStrDetailValue,
+  IMedia,
+  IInfo,
+  IRef,
+} from '../../Services/Interfaces';
 import {
   globalInfoService,
   globalUpdateDetailService,
@@ -34,23 +39,25 @@ import { defineComponent, inject, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
+import MediaService from 'src/Services/MediaService';
 
 export default defineComponent({
   name: 'MovieComponent',
-  emits:["childRefs"],
+  emits: ['childRefs'],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  watch: {
-    model(changedModel, old) {
-      this.load();
+  computed: {
+    medias() {
+      return store.getters.medias;
     },
   },
   setup(props) {
+    const mediaservice = inject('MediaService') as MediaService;
     const baseCompService = inject(
-      'BaseSubComponentService'
+      'BaseSubComponentService',
     ) as BaseSubComponentService;
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
@@ -59,41 +66,25 @@ export default defineComponent({
     const thismodel = ref({ ...props.model });
 
     const canAction = ref(false);
-    const medias = ref(new Array<IMedia>());
 
     return {
       thismodel,
       currentmovie: ref(null),
       canAction,
       baseCompService,
-
-      medias,
+      mediaservice,
     };
   },
 
   mounted() {
-    this.load();
-    this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
+    this.mediaservice.loadMedias(this.model.base_id);
+    this.$emit('childRefs', <IRef>{
+      ref: this.$refs['ref' + this.model.id.toString()],
+      id: this.model.id,
+    });
   },
 
   methods: {
-    load() {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.model.base_id;
-      dataService.get<IMedia[]>(url).then(
-        (g) => {
-          this.medias = g.filter(
-            (t) => t.typ && t.typ.toLowerCase() == 'movie'
-          );
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
-    },
     getMovieHTML(item: IMedia): string {
       return (
         " <iframe style='margin-left: 70px;' height='200' src=" +
@@ -112,7 +103,7 @@ export default defineComponent({
     getMedias(): IMedia[] {
       if (!this.medias) return [];
       var medias = this.medias.filter(
-        (t) => t.typ && t.typ.toLowerCase() == 'movie'
+        (t: IMedia) => t.typ && t.typ.toLowerCase() == 'movie',
       );
       return medias;
     },

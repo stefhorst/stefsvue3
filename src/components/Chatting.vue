@@ -2,6 +2,7 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
+  <div class="q-qa-md">
           <q-btn
             class="bg-white text-green-7 float-right"
             outline
@@ -11,15 +12,17 @@
           >
         </div>
 
-
+        <div class="q-qa-md">
       <Message
       id="newmessage"
       :showMessage="canNew"
       :newmodel="blankWhatsup"
+      :simple="simpleEmail"
       @onSent="onSent"
       :oldmodel="oldmodel"
       :label="'Message'"
     ></Message>
+        </div>
 
     <div class="row q-pa-md">
         <div class="col-4">
@@ -52,7 +55,7 @@
         </q-item-section>
       </q-item>
     </q-list>
-
+  </div>
 </template>
 
 <script lang="ts">
@@ -78,8 +81,10 @@ export default defineComponent({
   mounted() {
     this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1 ;
     this.canNew = this.fetchmodus == 0;
+
     var user = store.getters.user;
     this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email :  user.email;
+    this.simpleEmail =  this.blankWhatsup.To != undefined;
     this.loadData(this.fetchmodus);
   },
 
@@ -87,7 +92,13 @@ export default defineComponent({
     const $q = useQuasar();
 
     const today = new Date();
-    const blankWhatsup = ref(<IWhatsup>{});
+    const blankWhatsup = ref(<IWhatsup>{
+      Id: -1,
+      Typ: 'Whatsup',
+      To: '',
+      From: store.getters.user.email,
+
+    });
     const viewmodel = ref(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -103,6 +114,7 @@ export default defineComponent({
     return {
       today,
       blankWhatsup,
+      simpleEmail: ref(false),
       loginViewModel,
       canNew: ref(false),
       details: ref(new Array<IWhatsup>()),

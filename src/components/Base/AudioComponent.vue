@@ -31,30 +31,35 @@ import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
 import MemoComponent from './MemoComponent.vue';
+import MediaService from 'src/Services/MediaService';
 
 export default defineComponent({
   name: 'AudioComponent',
   components: { MemoComponent },
   emits: ["childRefs", "onModelChanged"],
 
-  watch: {
-    model(changedModel, old) {
-      this.load();
+  computed: {
+    medias() {
+      return store.getters.medias.filter(
+            (t: IMedia) => t.typ && t.typ.toLowerCase() == 'audio'
+          );
     },
   },
   setup(props) {
+    const mediaservice = inject('MediaService') as MediaService;
     const baseCompService = inject(
       'BaseSubComponentService'
     ) as BaseSubComponentService;
 
     const linkadd = ref(<IMediaDynamic>{});
-    const medias = ref(new Array<IMedia>());
+
     const thismodel = reactive({ ...props.model });
 
     return {
       thismodel,
+      mediaservice,
       baseCompService,
-      medias,
+
       linkadd,
       currentAudio: ref({}),
     };
@@ -66,21 +71,7 @@ export default defineComponent({
   },
   methods: {
     load() {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.model.base_id;
-      dataService.get<IMedia[]>(url).then(
-        (g: IMedia[]) => {
-          this.medias = g.filter(
-            (t) => t.typ && t.typ.toLowerCase() == 'audio'
-          );
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder und Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
+    this.mediaservice.loadMedias(this.model.base_id );
     },
 
     IsMultiAudios(): boolean {

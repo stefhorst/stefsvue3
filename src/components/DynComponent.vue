@@ -229,7 +229,7 @@ export default defineComponent({
           (i.base_id == data.base_id && i.fieldname == data.fieldname)
       );
       if (id > 0 || this.modus == 'create') {
-        this.fields[id] = data;
+        this. fields[id] = data;
       }
 
     },
