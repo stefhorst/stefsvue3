@@ -173,7 +173,7 @@
           v-if="
             medias &&
             model &&
-            medias.filter((t) => t.typ && t.typ.toLowerCase() == 'picture')
+            medias.filter((t: IMedia) => t.typ && t.typ.toLowerCase() == 'picture')
               .length > 0
           "
         >
@@ -188,8 +188,7 @@
               class="q-pa-xs row"
               v-bind:key="file.link"
               v-for="file in medias.filter(
-                (t) => t.typ && t.typ.toLowerCase() == 'picture',
-              )"
+                (t) => t.typ && t.typ.toLowerCase() == 'picture')"
             >
               <div class="col-4">
                 <q-img
@@ -202,9 +201,7 @@
               <div class="col-4">
                 <q-btn
                   class="bg-green-2 text-black"
-                  @click="
-                    mediaservice.convert(thismodel.base_id, file, 'drehen')
-                  "
+                  @click="convert(thismodel.base_id, file, 'drehen')"
                   rounded
                   >&curarr;</q-btn
                 >
@@ -235,11 +232,7 @@
                       style="margin-left: 6px"
                       rounded
                       @click="
-                        mediaservice.convert(
-                          thismodel.base_id,
-                          file,
-                          'löschen',
-                        );
+                        convert(thismodel.base_id, file, 'löschen');
                         loeschen = '';
                       "
                       outline
@@ -337,14 +330,26 @@ export default defineComponent({
       cryptojs,
     };
   },
-  computed:{
-    medias() { return  store.getters.medias;}
+  computed: {
+    medias() {
+      return store.getters.medias;
+    },
   },
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
   },
   methods: {
+    convert(base_id: number, media: IMedia, typ: string) {
+      this.mediaservice.convert(base_id, media, typ).then((f) => {
+        if (f != undefined) {
+          store.dispatch('medias', []);
+          this.mediaservice.loadMedias(base_id);
+
+        }
+        this.loeschen = '';
+      });
+    },
     uploaded(info: any) {
       this.mediaservice.loadMedias(this.model.base_id);
       this.$emit('onModelChanged', this.thismodel);

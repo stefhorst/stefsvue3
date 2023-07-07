@@ -22,7 +22,7 @@ export default class MediaService extends BaseService {
         media = d.media;
         globalUpdateMediaService.sendMessage(p);
         this.loadMedias(base_id);
-       // this.loeschen = '';
+       
         const add = d.media as IMediaDynamic;
         add.query = '?' + new Date().getMilliseconds().toString();
       //  this.linkadd = add;
@@ -40,7 +40,7 @@ export default class MediaService extends BaseService {
   }
 
   loadMedias(baseid: number): void {
-    
+
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/GetMedias/' + baseid;
     dataService.get<IMedia[]>(url).then(
