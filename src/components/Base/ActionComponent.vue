@@ -332,10 +332,13 @@ export default defineComponent({
       files,
       loeschen,
       baseCompService,
-      medias: store.getters.medias,
+
       fileloeschen: ref(''),
       cryptojs,
     };
+  },
+  computed:{
+    medias() { return  store.getters.medias;}
   },
   props: {
     model: { default: <IStrDetailValue>{} },
@@ -343,7 +346,6 @@ export default defineComponent({
   },
   methods: {
     uploaded(info: any) {
-      this.thismodel.verdate = new Date().toISOString();
       this.mediaservice.loadMedias(this.model.base_id);
       this.$emit('onModelChanged', this.thismodel);
     },

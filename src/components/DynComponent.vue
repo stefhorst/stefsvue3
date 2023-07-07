@@ -8,62 +8,130 @@
     <div v-for="field in fields" :key="field.id">
       <div class="row justify-end" v-if="baseCompService.canShow(field)">
         <div class="col-2" v-if="hasAction(field)">
-          <q-avatar @click="setcanAction(field)"  v-if="modus != 'noedit'" v-bind:class="classAction[field.id]" @mouseover="classAction[field.id] = 'q-mr-md float-right bg-amber-3'
-            " @mouseleave="classAction[field.id] = defaultClassAction">
-            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
-              :src="baseCompService.loadActionImage()" />
+          <q-avatar
+            @click="setcanAction(field)"
+            v-if="modus != 'noedit'"
+            v-bind:class="classAction[field.id]"
+            @mouseover="
+              classAction[field.id] = 'q-mr-md float-right bg-amber-3'
+            "
+            @mouseleave="classAction[field.id] = defaultClassAction"
+          >
+            <q-img
+              v-if="modus != 'noedit'"
+              height="1.2rem"
+              width="1.2rem"
+              rounded
+              :src="baseCompService.loadActionImage()"
+            />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
             </q-tooltip>
           </q-avatar>
         </div>
         <div class="col">
-          <component :key="field.id" :is="getComponentType(field)" :model="field" :modus="modus"
-            :showAction="canAction[field.id]" @onModelChanged="onModelChanged" @childRefs="addRefs">
+          <component
+            :key="field.id"
+            :is="getComponentType(field)"
+            :model="field"
+            :modus="modus"
+            :showAction="canAction[field.id]"
+            @onModelChanged="onModelChanged"
+            @childRefs="addRefs"
+          >
           </component>
         </div>
       </div>
-      <ActionComponent v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
-        @onModelChanged="onModelChanged" />
+      <ActionComponent
+        v-bind:key="'action' + field.id.toString()"
+        :showAction="canAction[field.id]"
+        :model="field"
+        @onModelChanged="onModelChanged"
+      />
     </div>
 
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
-      <q-btn v-if="modus && modus.toLowerCase() === 'create'" class="bg-green-1 text-blue" :disabled="!canSave()"
-        v-on:click="save()" rounded>Speichern</q-btn>
-      <q-btn class="cursor-pointer bg-grey-2 text-blue-10">
+      <q-btn
+        v-if="modus && modus.toLowerCase() === 'create'"
+        class="bg-green-1 text-blue"
+        :disabled="!canSave()"
+        v-on:click="save()"
+        rounded
+        >Speichern</q-btn
+      >
+      <q-btn
+        :disabled="!canField()"
+        class="cursor-pointer bg-grey-2 text-blue-10"
+      >
         <q-icon name="add"></q-icon>
-        <q-menu v-if="canField()" transition-show="scale" transition-hide="scale">
+        <q-menu transition-show="fade" transition-hide="fade">
           <q-list bordered separator style="width: 100%">
             <q-item class="text-secondary" clickable v-close-popup>
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
-            <q-item :key="feld" v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
+            <q-item
+              :key="feld"
+              v-ripple
+              v-for="feld in felder"
+              clickable
+              v-close-popup
+              @click="newField(feld)"
+            >
               <q-item-section>{{ feld }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
 
-      <q-btn class="cursor-pointer bg-grey-2 text-green-10" v-if="kategorien && kategorien.length > 1">
+      <q-btn
+        class="cursor-pointer bg-grey-2 text-green-10"
+        v-if="kategorien && kategorien.length > 1"
+      >
         {{ selectedkategorie }}
-        <q-menu v-if="canKategorien()" transition-show="scale" transition-hide="scale">
+        <q-menu
+          v-if="canKategorien()"
+          transition-show="scale"
+          transition-hide="scale"
+        >
           <q-list bordered separator style="width: 100%">
-            <q-item append class="text-secondary" clickable v-close-popup @click="load('')">
+            <q-item
+              append
+              class="text-secondary"
+              clickable
+              v-close-popup
+              @click="load('')"
+            >
               <q-item-section>Zurück</q-item-section>
             </q-item>
             <q-separator />
-            <q-item :active="active" :key="kategorie" v-for="kategorie in kategorien" clickable v-close-popup
-              @click="loadbyKategorie(kategorie)">
+            <q-item
+              :active="active"
+              :key="kategorie"
+              v-for="kategorie in kategorien"
+              clickable
+              v-close-popup
+              @click="loadbyKategorie(kategorie)"
+            >
               <q-item-section>{{ kategorie }}</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
       </q-btn>
       <q-space />
-      <q-btn class="bg-white text-green-8 float-right" outline rounded @click="newItem()">Neu</q-btn>
+      <q-btn
+        class="bg-white text-green-8 float-right"
+        outline
+        rounded
+        @click="newItem()"
+        >Neu</q-btn
+      >
 
-      <DeleteButton v-if="canDelete()" :functionName="'deletebase'" :model="basemodel"></DeleteButton>
+      <DeleteButton
+        v-if="canDelete()"
+        :functionName="'deletebase'"
+        :model="basemodel"
+      ></DeleteButton>
     </q-bar>
   </div>
 </template>
@@ -109,55 +177,54 @@ import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
 import { debounce, debounceTime } from 'rxjs/operators';
 
-
 export default defineComponent({
   name: 'DynComponent',
   components: {
     Titel,
     TextComponent,
     PictureComponent: defineAsyncComponent(
-      () => import('src/components/Base/PictureComponent.vue')
+      () => import('src/components/Base/PictureComponent.vue'),
     ),
     DateComponent: defineAsyncComponent(
-      () => import('src/components/Base/DateComponent.vue')
+      () => import('src/components/Base/DateComponent.vue'),
     ),
     RelationComponent: defineAsyncComponent(
-      () => import('src/components/Base/RelationComponent.vue')
+      () => import('src/components/Base/RelationComponent.vue'),
     ),
     MovieComponent: defineAsyncComponent(
-      () => import('src/components/Base/MovieComponent.vue')
+      () => import('src/components/Base/MovieComponent.vue'),
     ),
     AudioComponent: defineAsyncComponent(
-      () => import('src/components/Base/AudioComponent.vue')
+      () => import('src/components/Base/AudioComponent.vue'),
     ),
     SelectComponent: defineAsyncComponent(
-      () => import('src/components/Base/SelectComponent.vue')
+      () => import('src/components/Base/SelectComponent.vue'),
     ),
     MemoComponent: defineAsyncComponent(
-      () => import('src/components/Base/MemoComponent.vue')
+      () => import('src/components/Base/MemoComponent.vue'),
     ),
 
     ActionComponent: defineAsyncComponent(
-      () => import('src/components/Base/ActionComponent.vue')
+      () => import('src/components/Base/ActionComponent.vue'),
     ),
 
     DeleteButton,
     CheckBoxComponent,
     EmailComponent,
     UriComponent: defineAsyncComponent(
-      () => import('src/components/Base/UriComponent.vue')
+      () => import('src/components/Base/UriComponent.vue'),
     ),
     Feeds: defineAsyncComponent(() => import('src/components/Feeds.vue')),
     IFrameComponent: defineAsyncComponent(
-      () => import('src/components/Base/IFrameComponent.vue')
+      () => import('src/components/Base/IFrameComponent.vue'),
     ),
     AutoCompleteComponent: defineAsyncComponent(
-      () => import('src/components/Base/AutoCompleteComponent.vue')
+      () => import('src/components/Base/AutoCompleteComponent.vue'),
     ),
   },
   setup() {
     const baseCompService = inject(
-      'BaseSubComponentService'
+      'BaseSubComponentService',
     ) as BaseSubComponentService;
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
@@ -218,20 +285,29 @@ export default defineComponent({
       router.push('/dyn/0/create/' + this.typ);
     },
     hasAction(data: IStrDetailValue) {
-      if (this.modus.toLowerCase() == 'noedit' && data.valuetyp && data.valuetyp.toLowerCase() === 'feed') return false;
-      if (this.modus.toLowerCase() == 'noedit' && data.typname && data.typname.toLowerCase() === 'links') return false;
+      if (
+        this.modus.toLowerCase() == 'noedit' &&
+        data.valuetyp &&
+        data.valuetyp.toLowerCase() === 'feed'
+      )
+        return false;
+      if (
+        this.modus.toLowerCase() == 'noedit' &&
+        data.typname &&
+        data.typname.toLowerCase() === 'links'
+      )
+        return false;
       return true;
     },
     onModelChanged(data: IStrDetailValue): void {
       var id = this.fields.findIndex(
         (i) =>
           (Number(data.id) > 0 && Number(i.id) > 0 && i.id == data.id) ||
-          (i.base_id == data.base_id && i.fieldname == data.fieldname)
+          (i.base_id == data.base_id && i.fieldname == data.fieldname),
       );
       if (id > 0 || this.modus == 'create') {
-        this. fields[id] = data;
+        this.fields[id] = data;
       }
-
     },
     getcanAction(fld: IStrDetailValue): boolean {
       if (this.canAction[fld.id] == undefined) {
@@ -276,8 +352,8 @@ export default defineComponent({
               this.title =
                 g[0].typname +
                 (g[0].parent != undefined &&
-                  g[0].parent.base_identifier != undefined &&
-                  g[0].parent.base_identifier.length > 0
+                g[0].parent.base_identifier != undefined &&
+                g[0].parent.base_identifier.length > 0
                   ? ' (' + g[0].parent.base_identifier + ') '
                   : '');
             }
@@ -296,7 +372,7 @@ export default defineComponent({
               msg: 'Details holen',
               error: e,
             });
-          }
+          },
         );
       }
     },
@@ -326,121 +402,126 @@ export default defineComponent({
       }
     },
     load(fld: string): void {
-      this.fieldname = '';
-      dataService.InitbyToken(store.getters.user.token);
+      this.loginViewModel.GetUser().then((user) => {
+        store.dispatch('user', user);
 
-      if (this.modus.toLowerCase() == 'create') {
-        var urlfieldnames = 'Service/GetNewValues/' + this.typ;
-        dataService
-          .get<IStrDetailValue[]>(urlfieldnames)
-          .then(
-            (g) => {
-              this.title =
-                this.typ +
-                (g[0].parent != undefined &&
+        this.fieldname = '';
+        dataService.InitbyToken(user.token);
+
+        if (this.modus.toLowerCase() == 'create') {
+          var urlfieldnames = 'Service/GetNewValues/' + this.typ;
+          dataService
+            .get<IStrDetailValue[]>(urlfieldnames)
+            .then(
+              (g) => {
+                this.title =
+                  this.typ +
+                  (g[0].parent != undefined &&
                   g[0].parent.base_identifier != undefined &&
                   g[0].parent.base_identifier.length > 0
-                  ? ' (' + g[0].parent.base_identifier + ') '
-                  : '');
-              g.forEach((t) => {
-                this.classAction[t.id] = this.defaultClassAction;
-                t.crud = CrudType.create;
-              });
-              this.fields = g;
-              if (g.length > 0) {
-                this.basemodel = <IStrDetailValue>g[0];
-              }
-
-              this.felder = new Array<string>();
-            },
-            (e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Neue Daten laden',
-                error: e,
-              });
-            }
-          )
-          .then(() => {
-            this.setfocus(this.fields[0]);
-          });
-      } else {
-        var url = 'Service/GetDetailValuesFast/' + this.baseid;
-
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<IStrDetailValue[]>(url)
-          .then(
-            (g) => {
-              if (g.length > 0) {
-                this.title =
-                  g[0].typname +
-                  (g[0].parent != undefined &&
-                    g[0].parent.base_identifier != undefined &&
-                    g[0].parent.base_identifier.length > 0
                     ? ' (' + g[0].parent.base_identifier + ') '
                     : '');
-              }
-
-              g.forEach((t) => {
-                this.classAction[t.id] = this.defaultClassAction;
-                t.crud =
-                  this.modus == 'noedit' ? CrudType.noedit : CrudType.update;
-              });
-
-              this.fields = g;
-
-              if (g.length > 0) {
-                this.basemodel = <IStrDetailValue>g[0];
-              }
-
-              var typ = g.length > 0 ? g[0].typname : 'unbekannt';
-              this.typ = typ;
-              var urlkat = 'Service/GetKategorien/' + typ;
-              dataService.get<string[]>(urlkat).then(
-                (g) => {
-                  this.kategorien = g;
-                },
-                (e) => {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: 'Kategorien laden',
-                    error: e,
-                  });
+                g.forEach((t) => {
+                  this.classAction[t.id] = this.defaultClassAction;
+                  t.crud = CrudType.create;
+                });
+                this.fields = g;
+                if (g.length > 0) {
+                  this.basemodel = <IStrDetailValue>g[0];
+                  this.baseid = this.basemodel.base_id;
                 }
-              );
-            },
-            (e) => {
-              globalInfoService.sendMessage(<IInfo>{
-                msg: 'Details holen',
-                error: e,
-              });
-            }
-          )
-          .then(() => {
-            dataService.InitbyToken(store.getters.user.token);
-            var urlfieldnames = 'Service/GetUnusedFieldNames/' + this.baseid;
-            dataService.get<string[]>(urlfieldnames).then(
-              (g) => {
-                this.felder = g;
-                try {
-                  var all = this.fields
-                    .filter((t) => t.fieldname === fld)
-                    .sort((t) => t.id);
-                  var focusfld =
-                    fld && all.length > 0
-                      ? all[all.length - 1]
-                      : this.fields[0];
-                  this.setfocus(focusfld);
-                } catch (e) { }
+
+                this.felder = new Array<string>();
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
-                  msg: 'Felder laden',
+                  msg: 'Neue Daten laden',
                   error: e,
                 });
-              }
-            );
-          });
-      }
+              },
+            )
+            .then(() => {
+              this.setfocus(this.fields[0]);
+            });
+        } else {
+          var url = 'Service/GetDetailValuesFast/' + this.baseid;
+
+          dataService.InitbyToken(user.token);
+          dataService
+            .get<IStrDetailValue[]>(url)
+            .then(
+              (g) => {
+                if (g.length > 0) {
+                  this.title =
+                    g[0].typname +
+                    (g[0].parent != undefined &&
+                    g[0].parent.base_identifier != undefined &&
+                    g[0].parent.base_identifier.length > 0
+                      ? ' (' + g[0].parent.base_identifier + ') '
+                      : '');
+                }
+
+                g.forEach((t) => {
+                  this.classAction[t.id] = this.defaultClassAction;
+                  t.crud =
+                    this.modus == 'noedit' ? CrudType.noedit : CrudType.update;
+                });
+
+                this.fields = g;
+
+                if (g.length > 0) {
+                  this.basemodel = <IStrDetailValue>g[0];
+                }
+
+                var typ = g.length > 0 ? g[0].typname : 'unbekannt';
+                this.typ = typ;
+                var urlkat = 'Service/GetKategorien/' + typ;
+                dataService.get<string[]>(urlkat).then(
+                  (g) => {
+                    this.kategorien = g;
+                  },
+                  (e) => {
+                    globalInfoService.sendMessage(<IInfo>{
+                      msg: 'Kategorien laden',
+                      error: e,
+                    });
+                  },
+                );
+              },
+              (e) => {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: 'Details holen',
+                  error: e,
+                });
+              },
+            )
+            .then(() => {
+              dataService.InitbyToken(user.token);
+              var urlfieldnames = 'Service/GetUnusedFieldNames/' + this.baseid;
+              dataService.get<string[]>(urlfieldnames).then(
+                (g) => {
+                  this.felder = g;
+                  try {
+                    var all = this.fields
+                      .filter((t) => t.fieldname === fld)
+                      .sort((t) => t.id);
+                    var focusfld =
+                      fld && all.length > 0
+                        ? all[all.length - 1]
+                        : this.fields[0];
+                    this.setfocus(focusfld);
+                  } catch (e) {}
+                },
+                (e) => {
+                  globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Felder laden',
+                    error: e,
+                  });
+                },
+              );
+            });
+        }
+      });
     },
 
     selectKategorie(): void {
@@ -478,12 +559,11 @@ export default defineComponent({
     save(): void {
       this.cansave = false;
       dataService.InitbyToken(store.getters.user.token);
-      if (!this.typ)
-      {
+      if (!this.typ) {
         globalInfoService.sendMessage(<IInfo>{
-            msg: 'Typ für Sichern fehlt...',
-            error: null,
-          });
+          msg: 'Typ für Sichern fehlt...',
+          error: null,
+        });
         return;
       }
       var urlfieldnames = 'Service/InsertValues';
@@ -535,7 +615,7 @@ export default defineComponent({
             msg: 'Sichern ging schief...',
             error: e,
           });
-        }
+        },
       );
     },
 
@@ -551,7 +631,7 @@ export default defineComponent({
             msg: 'Felder laden ging schief...',
             error: e,
           });
-        }
+        },
       );
     },
 
@@ -578,7 +658,8 @@ export default defineComponent({
       } else if (
         data.valuetyp &&
         data.valuetyp.toLowerCase() === 'link' &&
-        data.memovalue && data.memovalue.length > 0 &&
+        data.memovalue &&
+        data.memovalue.length > 0 &&
         data.memovalue.indexOf('iframe') > -1
       ) {
         if (data.crud && data.crud.toLowerCase() == 'update') {
@@ -606,7 +687,10 @@ export default defineComponent({
         return 'MemoComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() === 'feed') {
         return data.crud == 'update' ? 'MemoComponent' : 'Feeds';
-      } else if ((data.valuetyp && data.valuetyp == 'innerlink') || (data.inputtype && data.inputtype.toLowerCase() === 'select')) {
+      } else if (
+        (data.valuetyp && data.valuetyp == 'innerlink') ||
+        (data.inputtype && data.inputtype.toLowerCase() === 'select')
+      ) {
         return 'SelectComponent';
       } else if (
         (data.valuetyp &&
@@ -628,9 +712,8 @@ export default defineComponent({
     this.modus = to.params.modus.toString();
     this.typ = to.params.typ.toString();
     this.value_id = Number(to.params.value_id);
-    this.loginViewModel.GetUser().then(() => {
-      this.load('');
-    });
+
+    this.load('');
     next();
   },
 
@@ -639,186 +722,187 @@ export default defineComponent({
     this.modus = this.$route.params.modus.toString();
     this.typ = this.$route.params.typ.toString();
     this.value_id = Number(this.$route.params.value_id);
-    this.loginViewModel.GetUser().then((us) => {
-      store.dispatch("user", us);
-      this.load('');
-    });
+
+    this.load('');
   },
 
   created() {
-    globalUpdateDetailService.getMessage().pipe(debounceTime(400)).subscribe((update) => {
-      this.onModelChanged(update);
-      if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)
-          .then((r) => {
-            update.error = r.error;
-            globalInfoService.sendMessage(<IInfo>{
-              id: update.id,
-              msg: 'Relation komplett gelöscht..',
-              type: InfoType.warning,
-              error: r.message,
-              loading: false,
+    globalUpdateDetailService
+      .getMessage()
+      .pipe(debounceTime(400))
+      .subscribe((update) => {
+        this.onModelChanged(update);
+        if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Relation komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
             });
-          })
-          .catch((e) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Datensatz konnte nicht gelöscht werden ... ',
-              error: e,
+        } else if (update.crud.toLowerCase() == CrudType.updatechildbaseid) {
+          if (update.id < 1 || update.child_base_id == undefined) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/UpdateChildRelation/' +
+                update.id +
+                '/' +
+                +update.child_base_id +
+                '/' +
+                update.strvalue,
+            )
+            .then((r) => {
+              // ok
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
+                error: e,
+              });
             });
-          });
-      } else if (update.crud.toLowerCase() == CrudType.updatechildbaseid) {
-        if (update.id < 1 || update.child_base_id == undefined) return;
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<IBaseResult>(
-            'Service/UpdateChildRelation/' +
-            update.id +
-            '/' +
-            + update.child_base_id +
-            '/' +
-            update.strvalue
-          )
-          .then((r) => {
-            // ok
-          })
-          .catch((e) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
-              error: e,
+        } else if (update.crud.toLowerCase() == CrudType.deletebase) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
             });
-          });
-      } else if (update.crud.toLowerCase() == CrudType.deletebase) {
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
-          .then((r) => {
-            update.error = r.error;
-            globalInfoService.sendMessage(<IInfo>{
-              id: update.id,
-              msg: 'Komplett gelöscht..',
-              type: InfoType.warning,
-              error: r.message,
-              loading: false,
-            });
-          })
-          .catch((e) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Datensatz konnte nicht gelöscht werden ... ',
-              error: e,
-            });
-          });
-      } else if (update.crud.toLowerCase() == CrudType.deletevalue) {
-        if (update.id < 1) return;
+        } else if (update.crud.toLowerCase() == CrudType.deletevalue) {
+          if (update.id < 1) return;
 
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<IBaseResult>('Service/DeleteValue/' + update.id)
-          .then((r) => {
-            update.error = r.error;
-            globalInfoActionService.sendMessage(<IInfo>{
-              id: update.id,
-              msg: 'Löschen..',
-              type: InfoType.warning,
-              error: r.message,
-              loading: false,
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteValue/' + update.id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoActionService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Löschen..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Nicht gelöscht ... ',
+                error: e,
+              });
             });
-          })
-          .catch((e) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Nicht gelöscht ... ',
-              error: e,
-            });
-          });
-      } else if (update.crud.toLowerCase() == CrudType.updatememovalue) {
-        if (update.id < 1) return;
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
-            IUpdateValueModel
+        } else if (update.crud.toLowerCase() == CrudType.updatememovalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .post<any, IUpdateValueModel>('Service/UpdateMemoValue', <
+              IUpdateValueModel
             >{
               value_id: update.id,
               txtvalue: update.memovalue,
             })
-          .catch((e) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Could not update memo,... ',
-              error: e,
-            });
-          });
-      } else if (
-        update.valuetyp.toLowerCase() == 'secure' &&
-        update.crud.toLowerCase() == CrudType.updatestrvalue
-      ) {
-        if (!update.strvalue) return;
-        if ((<any>update.strvalue) instanceof Date) {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Update des Wertes geht leider nicht ...',
-            error: new Error("Es kann kein Datum gespeichert werden")
-          });
-        }
-        var user = store.getters.user;
-        dataService
-          .GetEncryptCode(user.base_id)
-          .then((code) => {
-            dataService.InitbyToken(store.getters.user.token);
-            var crypt = dataService.Encrypt(
-              this.cryptojs,
-              code.key,
-              update.strvalue
-            );
-            var ec = <ICryptData>{
-              id: update.id,
-              encryptedtext: crypt,
-            };
-            dataService
-              .post<ICryptData, any>('Service/UpdateSecureValue', ec)
-              .then((g) => {
-                //
-              })
-              .catch((e) => {
-                globalInfoService.sendMessage(<IInfo>{
-                  msg: 'Update des Wertes geht leider nicht ...',
-                  error: e,
-                });
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Could not update memo,... ',
+                error: e,
               });
-          })
-          .catch((ex) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Unmöglich sichere Daten zu speichern',
-              error: ex,
             });
-          });
-      } else if (update.crud.toLowerCase() == CrudType.updatestrvalue) {
-        if (update.id < 1) return;
-        dataService.InitbyToken(store.getters.user.token);
-        dataService
-          .get<any>(
-            'Service/UpdateStrValue?valueid=' +
-            update.id +
-            '&strvalue=' +
-            update.strvalue
-          )
-          .then((t) => {
-            let idx = this.fields.findIndex((g) => g.id == update.id);
-            if (idx > -1) {
-              this.fields[idx] = update;
-            }
-          })
-          .catch((e) => {
+        } else if (
+          update.valuetyp.toLowerCase() == 'secure' &&
+          update.crud.toLowerCase() == CrudType.updatestrvalue
+        ) {
+          if (!update.strvalue) return;
+          if (<any>update.strvalue instanceof Date) {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Update des Wertes geht leider nicht ...',
-              error: e,
+              error: new Error('Es kann kein Datum gespeichert werden'),
             });
+          }
+          var user = store.getters.user;
+          dataService
+            .GetEncryptCode(user.base_id)
+            .then((code) => {
+              dataService.InitbyToken(store.getters.user.token);
+              var crypt = dataService.Encrypt(
+                this.cryptojs,
+                code.key,
+                update.strvalue,
+              );
+              var ec = <ICryptData>{
+                id: update.id,
+                encryptedtext: crypt,
+              };
+              dataService
+                .post<ICryptData, any>('Service/UpdateSecureValue', ec)
+                .then((g) => {
+                  //
+                })
+                .catch((e) => {
+                  globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Update des Wertes geht leider nicht ...',
+                    error: e,
+                  });
+                });
+            })
+            .catch((ex) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Unmöglich sichere Daten zu speichern',
+                error: ex,
+              });
+            });
+        } else if (update.crud.toLowerCase() == CrudType.updatestrvalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<any>(
+              'Service/UpdateStrValue?valueid=' +
+                update.id +
+                '&strvalue=' +
+                update.strvalue,
+            )
+            .then((t) => {
+              let idx = this.fields.findIndex((g) => g.id == update.id);
+              if (idx > -1) {
+                this.fields[idx] = update;
+              }
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Update des Wertes geht leider nicht ...',
+                error: e,
+              });
+            });
+        } else {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Unbekannte Aktion ' + update.crud,
+            type: InfoType.warning,
           });
-      } else {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Unbekannte Aktion ' + update.crud,
-          type: InfoType.warning,
-        });
-      }
-    });
+        }
+      });
   },
 });
 </script>

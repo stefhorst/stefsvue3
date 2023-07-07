@@ -40,6 +40,7 @@ export default class MediaService extends BaseService {
   }
 
   loadMedias(baseid: number): void {
+    
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/GetMedias/' + baseid;
     dataService.get<IMedia[]>(url).then(
