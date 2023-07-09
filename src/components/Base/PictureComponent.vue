@@ -36,6 +36,7 @@ import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import { dataService } from 'src/Services/DataServices';
 import store from 'src/store/store';
+import MediaService from 'src/Services/MediaService';
 
 export default defineComponent({
   components: { ActionComponent },
@@ -46,12 +47,11 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  watch: {
-    model(changedModel, old) {
-      this.load();
-    },
-  },
+ 
   setup(props) {
+    const mediaservice = inject(
+      'MediaService'
+    ) as MediaService;
     const baseCompService = inject(
       'BaseSubComponentService'
     ) as BaseSubComponentService;
@@ -64,49 +64,34 @@ export default defineComponent({
     const linkadd = ref(<IMediaDynamic>{});
 
     const canAction = ref(false);
-    const medias = ref(new Array<IMedia>());
 
     return {
       thismodel,
-
+      mediaservice,
       linkadd,
       canAction,
       baseCompService,
       currentPicture: ref(null),
-      medias,
     };
   },
 
   computed: {
     thismedias() {
-      return this.medias;
+      return store.getters.medias.filter(
+            (t: IMedia) => t.typ && t.typ.toLowerCase() == 'picture');
     },
   },
   mounted() {
-    this.load();
+    this.loadMedias();
     this.$emit('childRefs', <IRef>{ ref: this.$refs['ref' + this.model.id.toString()], id: this.model.id });
   },
 
   methods: {
-    load() {
-      dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetMedias/' + this.model.base_id;
-      dataService.get<IMedia[]>(url).then(
-        (g) => {
-          this.medias = g.filter(
-            (t) => t.typ && t.typ.toLowerCase() == 'picture'
-          );
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Bilder oder Videos laden ging nicht...',
-            error: e,
-          });
-        }
-      );
+    loadMedias() {
+      this.mediaservice.loadMedias(this.model.base_id);
     },
     IsMultiPictures(): boolean {
-      return this.medias.length > 1;
+      return this.thismedias.length > 1;
     },
 
     getPicture(item: IMedia): any {

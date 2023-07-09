@@ -2,47 +2,97 @@
   <div class="q-pa-md">
     <Titel :title="getTitle"></Titel>
     <q-bar class="bg-green-1">
-      <q-select v-model="selectedtypen" :options="typen" clearable deletable-chips @update:model-value="changeClick"
-        label="Typen" multiple>
+      <q-select
+        v-model="selectedtypen"
+        :options="typen"
+        clearable
+        deletable-chips
+        @update:model-value="changeClick"
+        label="Typen"
+        multiple
+      >
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-grey-3"> Nix </q-item-section>
           </q-item>
         </template>
         <template v-slot:after-options>
-          <q-item class="text-secondary" clickable v-close-popup @click="selectedtypen = [];">
+          <q-item
+            class="text-secondary"
+            clickable
+            v-close-popup
+            @click="selectedtypen = []"
+          >
             <q-item-section>Schließen</q-item-section>
           </q-item>
           <q-separator />
         </template>
-
       </q-select>
 
-      <q-btn v-if=" canBetterSearch " @click=" bettersearch() " variant="search" type="button" title="Besser suchen">
+      <q-btn
+        v-if="canBetterSearch"
+        @click="bettersearch()"
+        variant="search"
+        type="button"
+        title="Besser suchen"
+      >
         <q-tooltip>Besser suchen</q-tooltip>
         <q-icon name="star"></q-icon>
       </q-btn>
 
-      <q-btn :disabled=" !canNeu() " class="bg-white text-green-7 float-right" outline rounded @click=" newItem() ">Neu
+      <q-btn
+        :disabled="!canNeu()"
+        class="bg-white text-green-7 float-right"
+        outline
+        rounded
+        @click="newItem()"
+        >Neu
         <q-tooltip>Neu {{ selectedtypen[0] }}</q-tooltip>
       </q-btn>
 
       <q-space />
-      <q-btn v-if=" canReport() " :disabled=" !selectedtypen || selectedtypen.length > 1 " rounded type="button"
-        @click=" report() " title="Datenliste">
+      <q-btn
+        v-if="canReport()"
+        :disabled="!selectedtypen || selectedtypen.length > 1"
+        rounded
+        type="button"
+        @click="report()"
+        title="Datenliste"
+      >
         <q-icon name="folder_open"></q-icon> Liste
       </q-btn>
-      <q-btn v-if=" canExcel() " :disabled=" !selectedtypen || selectedtypen.length > 1 " rounded type="button"
-        variant="success" @click=" excel() " title="Als Excel ausgeben...">
+      <q-btn
+        v-if="canExcel()"
+        :disabled="!selectedtypen || selectedtypen.length > 1"
+        rounded
+        type="button"
+        variant="success"
+        @click="excel()"
+        title="Als Excel ausgeben..."
+      >
         <q-icon name="book"></q-icon>Excel
       </q-btn>
-      <q-btn v-if=" canPrint() " :disabled=" !selectedtypen || selectedtypen.length > 1 " variant="success" rounded
-        type="button" @click=" print() " title="Als PDF ausgeben...">
+      <q-btn
+        v-if="canPrint()"
+        :disabled="!selectedtypen || selectedtypen.length > 1"
+        variant="success"
+        rounded
+        type="button"
+        @click="print()"
+        title="Als PDF ausgeben..."
+      >
         <q-icon name="print"></q-icon> Pdf
       </q-btn>
     </q-bar>
-    <q-table :rows=" viewmodels " :columns=" fields " row-key="id" auto-width v-model:pagination=" pagination " wrap-cells
-      @row-click=" onRowSelected "></q-table>
+    <q-table
+      :rows="viewmodels"
+      :columns="fields"
+      row-key="id"
+      auto-width
+      v-model:pagination="pagination"
+      wrap-cells
+      @row-click="onRowSelected"
+    ></q-table>
   </div>
 </template>
 
@@ -76,7 +126,7 @@ export default defineComponent({
   name: 'SrcResultComponent',
   components: { Titel },
   setup() {
-    const typen = ref([]);
+    const typen = ref(new Array<string>());
 
     const selectedtypen = ref(new Array<string>());
     const typ = ref('');
@@ -367,8 +417,8 @@ export default defineComponent({
         .post<ISrchValue, IStrValue[]>('Service/GetValues', p)
         .then((d) => {
           if (d.length > 0 &&
-            this.searchtype == SearchType.FullText ||
-            this.searchtype == SearchType.LastSearch
+           ( this.searchtype == SearchType.FullText ||
+            this.searchtype == SearchType.LastSearch )
           ) {
             this.selectedtypen = new Array<string>();
             d.forEach((element) => {
@@ -392,12 +442,12 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
-          if (d && d.length == 0) {
+          if (d && d.length > 0) {
             store.dispatch('favoritetypen', this.selectedtypen);
           }
           store.dispatch('srchtext', this.srchtext);
 
-          if (this.srchtext.length > 1 && d.length > 0) {
+          if (this.srchtext.length > 1 && d.length > 0 && this.selectedtypen.length > 0) {
             var cleeard = this.srchtext
               .replace('%', '')
               .replace('*', '')
@@ -438,7 +488,7 @@ export default defineComponent({
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
           this.srchtext = '%';
-        } else if (
+        } else if (this.searchtype != SearchType.Defined &&
           routparams.srchtext &&
           routparams.srchtext.indexOf('*') == -1 &&
           routparams.srchtext.indexOf('%') == -1
@@ -481,12 +531,7 @@ export default defineComponent({
     next();
   },
   watch: {
-    /*  selectedtypen: {
-       handler(newValue, oldValue) {
-         store.dispatch('favoritetypen', newValue);
-       },
-       deep: true,
-     }, */
+
   },
 
   mounted() {

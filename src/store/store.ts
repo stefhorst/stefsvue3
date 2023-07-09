@@ -9,6 +9,7 @@ import {
   IFullText,
   IKurs,
   IKursPrediction,
+  IMedia,
   ITopNew,
   IUser,
   IWhatsup,
@@ -36,12 +37,13 @@ export default new Vuex.Store({
     kurse: new Array<IKurs>(),
     kursprediction: new Array<IKursPrediction>(),
     kurstypen: new Array<KursTypObject>(),
-
+    medias: new Array<IMedia>(),
     array: <any>[],
     columns: <any>[],
     srchlist: new Array<IFullText>(),
   },
   getters: {
+    medias: (state) => state.medias,
     array: (state) => state.array,
     columns: (state) => state.array,
     srchlist: (state) => state.srchlist,
@@ -70,11 +72,15 @@ export default new Vuex.Store({
       context.commit('whatsups', []);
       context.commit('termine', []);
       context.commit('typen', []);
+      context.commit('medias', []);
     },
     // SET_NAME : async (context, name) => {
 
     user(context, user: IUser) {
       context.commit('user', user);
+    },
+    medias(context, es: IMedia[]) {
+      context.commit('medias', es);
     },
 
     emails(context, es: IEmail[]) {
@@ -186,6 +192,9 @@ export default new Vuex.Store({
         w.crud = 'create';
         state.whatsups.unshift(w);
       }
+    },
+    medias(state, m) {
+      state.medias = m;
     },
     topnews(state, top) {
       state.topnews = top;

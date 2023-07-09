@@ -8,8 +8,8 @@
       <div v-if="thisshowMessage == true">
         <q-card color="#E1F5FE" class="alert-info full-width" :title="label">
           <q-card-section>
-            <div v-if="(!simple && !thisoldmodel.Id) || thisoldmodel.Id < 1">
-              <EmailComponent :model="strmodel"></EmailComponent>
+            <div class="full-width " v-if="(!simple && !thisoldmodel.Id) || thisoldmodel.Id < 1">
+              <EmailComponent :modus="'update'" :model="strmodel"></EmailComponent>
             </div>
             <div class="row full-width" v-if="thisnewmodel != undefined && (sendmail || !simple)">
               <q-input :rules="[
@@ -18,7 +18,8 @@
                   'Titel/Betreff für Email',
               ]" class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
-
+</q-card-section>
+<q-card-section>
             <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
               :label="label"
               auto-grow>
