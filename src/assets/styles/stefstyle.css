@@ -1,6 +1,5 @@
 body {
     font-family:  "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-size: 1rem;
 }
 
 
@@ -21,11 +20,11 @@ body {
 
 
 .Weekend {
-    background: white;
+    background: rgb(216, 235, 203);
 }
 
 .Today {
-    background: lightgreen;
+    background: rgb(187, 226, 187);
 }
 
 .fieldlabel {
@@ -36,5 +35,5 @@ body {
 
 .actionbutton
 {
-    color: rgb(204, 32, 46);
+    color: rgb(202, 87, 97);
 }
