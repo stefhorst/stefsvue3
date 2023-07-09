@@ -13,14 +13,17 @@ export enum KursType
 }
 
 
+
+
 export enum SearchType {
   unbekannt=0,
   NachTypname=1,
   InnerLink=2,
   Router=3,
   LastSearch=4,
-  OuterLink =5,
-  FullText = 6,
+  OuterLink=5,
+  FullText=6,
+  Defined = 7
 }
 
 

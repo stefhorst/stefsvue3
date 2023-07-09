@@ -9,7 +9,6 @@
     "lint": "eslint --ext .js,.ts,.vue ./",
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "test": "echo \"No test specified\" && exit 0",
-
     "installquasar": "start setup",
     "installandroid": "start setupandroid",
     "devandroid": "quasar dev -m capacitor -T android",

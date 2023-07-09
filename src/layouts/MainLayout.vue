@@ -275,6 +275,12 @@ export default defineComponent({
     this.routerList.forEach((r) => {
       this.srchlist.push(r);
     });
+    this.srchlist = this.srchlist.filter(
+      (t) => t.searchtype != SearchType.Defined,
+    );
+    this.getDefinedLinks().forEach((l) => {
+      this.srchlist.push(l);
+    });
 
     globalInnerLinkService.getMessage().subscribe((d) => {
       this.fillinnerLinks(d);
@@ -489,6 +495,17 @@ export default defineComponent({
           }
         }
         if (
+          searchItem != undefined &&
+          searchItem.searchtype == SearchType.Defined
+        ) {
+          routdas =
+            '/srch/' +
+            searchItem.keyword +
+            '/' +
+            searchItem.typnames.join('_') +
+            '/' +
+            searchItem.searchtype;
+        } else if (
           searchItem != undefined &&
           searchItem.searchtype == SearchType.Router
         ) {
@@ -783,10 +800,24 @@ export default defineComponent({
       }
     },
 
+    getDefinedLinks(): Array<IFullText> {
+      const list = new Array<IFullText>();
+      var srch = 'Freund';
+      list.push(<IFullText>{
+        typnames: ['Adresse'],
+        keyword: srch,
+        search: 'Suche Freune',
+        base_id: -1,
+        gif: this.getRouterIcon(),
+        description: 'Freunde',
+        searchtype: SearchType.Defined,
+      });
+      return list;
+    },
     getRouterLinks(): Array<IFullText> {
       const list = router.getRoutes();
-
       var routerlist = new Array<IFullText>();
+
       list.forEach((route) => {
         if (route.redirect != undefined) {
           routerlist.push(<IFullText>{

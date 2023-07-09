@@ -18,7 +18,8 @@
                   'Titel/Betreff für Email',
               ]" class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
-
+</q-card-section>
+<q-card-section>
             <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
               :label="label"
               auto-grow>
