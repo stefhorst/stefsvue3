@@ -46,7 +46,9 @@
           </template>
 
           <template v-slot:option="scope">
-            <q-item v-bind="scope.itemProps" @click="search(model)">
+            <q-item v-bind="scope.itemProps" @click="search(model)"
+            @select="updateListItem"
+            >
               <q-item-section avatar>
                 <q-img
                   :src="getImage(scope.opt.gif)"
@@ -275,6 +277,9 @@ export default defineComponent({
     currentRoute() {
       return this.route.path;
     },
+    loggedin() {
+      return this.loginViewModel.loggedin();
+    },
   },
 
   created() {
@@ -310,8 +315,10 @@ export default defineComponent({
         this.srchlist.filter(
           (t) =>
             t.searchtype == SearchType.LastSearch &&
-            t.search != undefined && sr != undefined && sr.search && t.search == sr.search
-
+            t.search != undefined &&
+            sr != undefined &&
+            sr.search &&
+            t.search == sr.search,
         ).length == 0
       ) {
         this.srchlist.unshift(sr);
@@ -394,16 +401,16 @@ export default defineComponent({
         });
     });
   },
-  computed: {
-    loggedin() {
-      return this.loginViewModel.loggedin();
-    },
-  },
+
   mounted() {
     this.leftDrawerOpen = false;
   },
 
   methods: {
+    updateListItem(e) : void
+    {
+          console.debug("FFFF");
+    },
     /**Netzinformationen*/
     getBandBreite(): string {
       if (navigator == undefined) return '';
@@ -465,6 +472,14 @@ export default defineComponent({
       this.options = [...this.srchlist];
     },
     searchEnter(e: any): void {
+
+      if (this.model)
+      {
+        this.search(this.model);
+
+        return ;
+      }
+
       if (e.target.value == undefined) return;
 
       var model = <IFullText>{
@@ -472,6 +487,7 @@ export default defineComponent({
         keyword: e.target.value,
         searchtype: SearchType.FullText,
       };
+
       this.search(model);
     },
     //  '/srch/:srchtext/:typ/:searchtype',
@@ -493,7 +509,8 @@ export default defineComponent({
               t.search != undefined &&
               this.searchInput &&
               t.search.toLowerCase() ==
-              this.searchInput.toString().toLowerCase())
+                this.searchInput.toString().toLowerCase(),
+          );
           if (
             searchagainItem &&
             searchagainItem.searchtype &&
@@ -543,8 +560,10 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword + "/" +
-            searchItem.typnames + "/" +
+            searchItem.keyword +
+            '/' +
+            searchItem.typnames +
+            '/' +
             searchItem.searchtype;
         } else if (
           searchItem != undefined &&
@@ -553,12 +572,14 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword + "/" +
+            searchItem.keyword +
+            '/' +
             (inSRchRout &&
             store.getters.favoritetypen != undefined &&
             store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
-              : 'all') + "/" +
+              : 'all') +
+            '/' +
             searchItem.searchtype;
         } else if (
           searchItem != undefined &&
@@ -595,9 +616,11 @@ export default defineComponent({
             error: null,
           });
         }
-        router.push(routdas);
+        router.push(routdas).then(r=>
+        {
         store.dispatch('srchtext', this.searchInput);
         store.dispatch('srchlist', this.srchlist);
+        })
 
         this.isLoading = false;
       } catch (e) {
@@ -817,11 +840,11 @@ export default defineComponent({
 
     getDefinedLinks(): Array<IFullText> {
       const list = new Array<IFullText>();
-      var srch = 'Freund';
+      var srch = '[typ=*Freund*]';
       list.push(<IFullText>{
         typnames: ['Adresse'],
         keyword: srch,
-        search: 'Suche Freune',
+        search: 'Suche Freunde',
         base_id: -1,
         gif: this.getRouterIcon(),
         description: 'Freunde',
