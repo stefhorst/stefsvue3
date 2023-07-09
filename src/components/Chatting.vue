@@ -32,7 +32,7 @@
       <q-btn  :outline="fetchmodus == 2" color="green" glossy text-color="black"  dense  label="Alle" icon="article" @click="loadData(2)" />
      </q-btn-group>
      </div>
-     <div class="col">
+     <div class="col-8">
           <span class="float-center q-mt-lg"  style="font-weight: bolder;" >Nachrichten</span>
         </div>
     </div>

@@ -47,7 +47,8 @@
 
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(model)"
-            @select="updateListItem"
+
+
             >
               <q-item-section avatar>
                 <q-img
@@ -473,13 +474,6 @@ export default defineComponent({
     },
     searchEnter(e: any): void {
 
-      if (this.model)
-      {
-        this.search(this.model);
-
-        return ;
-      }
-
       if (e.target.value == undefined) return;
 
       var model = <IFullText>{
@@ -492,7 +486,7 @@ export default defineComponent({
     },
     //  '/srch/:srchtext/:typ/:searchtype',
     search(searchItem: IFullText | undefined): void {
-      let inSRchRout = this.route.path.indexOf('/srch/') > -1;
+      let inSRchRout = false; // this.route.path.indexOf('/srch/') > -1;
       if (searchItem == undefined) return;
       if (searchItem && searchItem.search == undefined) return;
       let searchagainItem = null;
@@ -746,6 +740,9 @@ export default defineComponent({
       return new URL('../assets/history.png', import.meta.url).href;
     },
 
+    getStarIcon(): any {
+      return new URL('../assets/star.png', import.meta.url).href;
+    },
     getRouterIcon(): any {
       return new URL('../assets/router.png', import.meta.url).href;
     },
@@ -840,13 +837,15 @@ export default defineComponent({
 
     getDefinedLinks(): Array<IFullText> {
       const list = new Array<IFullText>();
-      var srch = '[typ=*Freund*]';
+
+    
+
       list.push(<IFullText>{
         typnames: ['Adresse'],
-        keyword: srch,
-        search: 'Suche Freunde',
+        keyword: '[merker=*Freund*]',
+        search: 'Suche gemerkte Freunde',
         base_id: -1,
-        gif: this.getRouterIcon(),
+        gif: this.getStarIcon(),
         description: 'Freunde',
         searchtype: SearchType.Defined,
       });

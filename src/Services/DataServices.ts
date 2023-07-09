@@ -85,8 +85,8 @@ export default class DataServices extends BaseService implements IDataServices {
     super();
     this.v_baseurl = 'https://m.stefhorst.de/#/';
     this.baseurl = process.env.DEV
-       ? 'https://m.stefhorst.de/core/'
-     //  ? 'http://localhost:44371/'
+     //  ? 'https://m.stefhorst.de/core/'
+       ? 'http://localhost:44371/'
       : 'https://m.stefhorst.de/core/';
     console.debug('Vue Baseurl ' + process.env.BASE_URL);
     console.debug('Baseurl ' + this.baseurl);

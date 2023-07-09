@@ -490,6 +490,7 @@ export default defineComponent({
           this.srchtext = '%';
         } else if (this.searchtype != SearchType.Defined &&
           routparams.srchtext &&
+          !routparams.srchtext.startsWith('[') &&
           routparams.srchtext.indexOf('*') == -1 &&
           routparams.srchtext.indexOf('%') == -1
         ) {
