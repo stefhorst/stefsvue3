@@ -392,12 +392,12 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
-          if (d && d.length == 0) {
+          if (d && d.length > 0) {
             store.dispatch('favoritetypen', this.selectedtypen);
           }
           store.dispatch('srchtext', this.srchtext);
 
-          if (this.srchtext.length > 1 && d.length > 0) {
+          if (this.srchtext.length > 1 && d.length > 0 && this.selectedtypen.length > 0) {
             var cleeard = this.srchtext
               .replace('%', '')
               .replace('*', '')
@@ -481,12 +481,7 @@ export default defineComponent({
     next();
   },
   watch: {
-    /*  selectedtypen: {
-       handler(newValue, oldValue) {
-         store.dispatch('favoritetypen', newValue);
-       },
-       deep: true,
-     }, */
+  
   },
 
   mounted() {

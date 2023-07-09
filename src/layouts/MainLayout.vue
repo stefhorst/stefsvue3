@@ -203,8 +203,9 @@ import {
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
-import { defineComponent, inject, ref } from 'vue';
+import { computed, defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
+import { useRoute } from 'vue-router';
 
 export default defineComponent({
   components: { Intro, Titel },
@@ -239,8 +240,11 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
+    const route = useRoute();
+
     return {
       naventries,
+      route,
       stefsIcon,
       srchlist,
       logo,
@@ -265,6 +269,12 @@ export default defineComponent({
         alert('from');
       },
     };
+  },
+
+  computed: {
+    currentRoute() {
+      return this.route.path;
+    },
   },
 
   created() {
@@ -300,15 +310,13 @@ export default defineComponent({
         this.srchlist.filter(
           (t) =>
             t.searchtype == SearchType.LastSearch &&
-            t.search != undefined &&
-            t.search == sr.search,
+            t.search != undefined && sr != undefined && sr.search && t.search == sr.search
+
         ).length == 0
       ) {
         this.srchlist.unshift(sr);
         var lastsrch = this.srchlist.filter(
-          (t) =>
-            t.searchtype == SearchType.LastSearch &&
-            t.searchtype == SearchType.LastSearch,
+          (t) => t.searchtype == SearchType.LastSearch,
         );
         if (lastsrch.length > 5) {
           var last = lastsrch.slice(4);
@@ -468,6 +476,7 @@ export default defineComponent({
     },
     //  '/srch/:srchtext/:typ/:searchtype',
     search(searchItem: IFullText | undefined): void {
+      let inSRchRout = this.route.path.indexOf('/srch/') > -1;
       if (searchItem == undefined) return;
       if (searchItem && searchItem.search == undefined) return;
       let searchagainItem = null;
@@ -484,8 +493,7 @@ export default defineComponent({
               t.search != undefined &&
               this.searchInput &&
               t.search.toLowerCase() ==
-                this.searchInput.toString().toLowerCase(),
-          );
+              this.searchInput.toString().toLowerCase())
           if (
             searchagainItem &&
             searchagainItem.searchtype &&
@@ -531,38 +539,38 @@ export default defineComponent({
         } else if (
           searchItem != undefined &&
           searchItem.keyword &&
-          (searchItem.searchtype == SearchType.FullText ||
-            searchItem.searchtype == SearchType.LastSearch)
+          searchItem.searchtype == SearchType.LastSearch
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword +
-            (store.getters.favoritetypen != undefined &&
-            store.getters.favoritetypen.length > 0
-              ? '/' + store.getters.favoritetypen.join('_') + '/'
-              : '/all/') +
+            searchItem.keyword + "/" +
+            searchItem.typnames + "/" +
             searchItem.searchtype;
         } else if (
           searchItem != undefined &&
-          searchItem.searchtype != SearchType.NachTypname
+          searchItem.keyword &&
+          searchItem.searchtype == SearchType.FullText
         ) {
-          if (searchItem.base_id && searchItem.base_id > 0) {
-            routdas =
-              '/dyn/' +
-              searchItem.base_id +
-              '/update/' +
-              (searchItem.typnames ? searchItem.typnames[0] : '');
-          } else {
-            routdas =
-              '/srch/' +
-              this.searchInput +
-              '/' +
-              (store.getters.favoritetypen == undefined &&
-              store.getters.favoritetypen.length > 0
-                ? store.getters.favoritetypen.join('_')
-                : 'all') +
-              '/6';
-          }
+          routdas =
+            '/srch/' +
+            searchItem.keyword + "/" +
+            (inSRchRout &&
+            store.getters.favoritetypen != undefined &&
+            store.getters.favoritetypen.length > 0
+              ? store.getters.favoritetypen.join('_')
+              : 'all') + "/" +
+            searchItem.searchtype;
+        } else if (
+          searchItem != undefined &&
+          searchItem.searchtype != SearchType.NachTypname &&
+          searchItem.base_id &&
+          searchItem.base_id > 0
+        ) {
+          routdas =
+            '/dyn/' +
+            searchItem.base_id +
+            '/update/' +
+            (searchItem.typnames ? searchItem.typnames[0] : '');
         } else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
@@ -571,7 +579,7 @@ export default defineComponent({
               ? store.getters.favoritetypen.join('_')
               : 'all';
           routdas = '/srch/' + srch + '/' + typ + '/6';
-        } else {
+        } else if (this.searchInput) {
           var srch = this.searchInput;
           var typ =
             store.getters.favoritetypen &&
@@ -579,6 +587,13 @@ export default defineComponent({
               ? store.getters.favoritetypen.join('_')
               : 'all';
           routdas = '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype;
+        } else {
+          this.isLoading = false;
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Die Suche ist irgendwie nicht möglich...',
+
+            error: null,
+          });
         }
         router.push(routdas);
         store.dispatch('srchtext', this.searchInput);
