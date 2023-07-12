@@ -27,9 +27,9 @@
     <div class="row q-pa-md">
         <div class="col-4">
           <q-btn-group  class="float-left">
-      <q-btn :outline="fetchmodus == 0"  color="smokewhite" glossy text-color="black"  dense   label="Keine" icon="visibility_off" @click="loadData(0)" />
-      <q-btn :outline="fetchmodus == 1"  color="yellow" glossy text-color="black"  dense  label="Offene" icon="visibility" @click="loadData(1)" />
-      <q-btn  :outline="fetchmodus == 2" color="green" glossy text-color="black"  dense  label="Alle" icon="article" @click="loadData(2)" />
+      <q-btn :outline="fetchmodus == 0"  color="smokewhite" glossy text-color="black"  dense   icon="visibility_off" @click="loadData(0)" />
+      <q-btn :outline="fetchmodus == 1"  color="yellow" glossy text-color="black"  dense   icon="visibility" @click="loadData(1)" />
+      <q-btn  :outline="fetchmodus == 2" color="green" glossy text-color="black"  dense  icon="article" @click="loadData(2)" />
      </q-btn-group>
      </div>
      <div class="col-8">
@@ -212,7 +212,7 @@ export default defineComponent({
         (item.Typ.toLowerCase() == 'whatsup' ||
           item.Typ.toLowerCase() == 'mail') &&
         this.thisanswer() != undefined &&
-        this.thisanswer().Id == item.Id
+        this.thisanswer()?.Id == item.Id
       );
     },
 

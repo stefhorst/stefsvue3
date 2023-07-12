@@ -2,7 +2,8 @@ import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
 
 export default class BaseSubComponentService {
-  loadActionImage(): any {
+  
+  loadActionImage(): string {
     try {
       return new URL('../../assets/gifs/advance.png', import.meta.url).href;
     } catch (e) {
