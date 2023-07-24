@@ -51,7 +51,7 @@ export default defineComponent({
   },
   computed: {
     medias() {
-      return store.getters.medias;
+      return  store.getters.medias[this.model.base_id] == undefined  ? [] : store.getters.medias[this.model.base_id];
     },
   },
   setup(props) {

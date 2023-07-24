@@ -47,7 +47,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
- 
+
   setup(props) {
     const mediaservice = inject(
       'MediaService'
@@ -77,7 +77,7 @@ export default defineComponent({
 
   computed: {
     thismedias() {
-      return store.getters.medias.filter(
+      return  store.getters.medias[this.model.base_id] == undefined  ? [] : store.getters.medias[this.model.base_id].filter(
             (t: IMedia) => t.typ && t.typ.toLowerCase() == 'picture');
     },
   },

@@ -838,11 +838,11 @@ export default defineComponent({
     getDefinedLinks(): Array<IFullText> {
       const list = new Array<IFullText>();
 
-    
+
 
       list.push(<IFullText>{
         typnames: ['Adresse'],
-        keyword: '[merker=*Freund*]',
+        keyword: '[merker=*Freund%*]',
         search: 'Suche gemerkte Freunde',
         base_id: -1,
         gif: this.getStarIcon(),

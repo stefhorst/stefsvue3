@@ -24,16 +24,16 @@
     ></Message>
         </div>
 
-    <div class="row q-pa-md">
+    <div class="row">
         <div class="col-4">
           <q-btn-group  class="float-left">
-      <q-btn :outline="fetchmodus == 0"  color="smokewhite" glossy text-color="black"  dense   icon="visibility_off" @click="loadData(0)" />
-      <q-btn :outline="fetchmodus == 1"  color="yellow" glossy text-color="black"  dense   icon="visibility" @click="loadData(1)" />
-      <q-btn  :outline="fetchmodus == 2" color="green" glossy text-color="black"  dense  icon="article" @click="loadData(2)" />
+      <q-btn :outline="fetchmodus == 0"  class="q-qa-md" color="smokewhite" glossy text-color="black"  dense   icon="visibility_off" @click="loadData(0)" />
+      <q-btn :outline="fetchmodus == 1"  class="q-qa-md"  color="yellow" glossy text-color="black"  dense   icon="visibility" @click="loadData(1)" />
+      <q-btn  :outline="fetchmodus == 2" class="q-qa-md" color="green" glossy text-color="black"  dense  icon="article" @click="loadData(2)" />
      </q-btn-group>
      </div>
      <div class="col-8">
-          <span class="float-center q-mt-lg"  style="font-weight: bolder;" >Nachrichten</span>
+          <span class="float-center q-qa-lg"  style="font-weight: bold;" >Nachrichten</span>
         </div>
     </div>
     <q-list style="justify-content: initial">
@@ -122,7 +122,7 @@ export default defineComponent({
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: ref<IWhatsup | undefined>(<IWhatsup>{}),
+      answer: ref<any>(<IWhatsup>{}),
       oldmodel,
     };
   },
@@ -178,7 +178,7 @@ export default defineComponent({
 
     setAnswer(i: any) {
       if (this.answer) {
-        this.answer = null;
+        this.answer = undefined;
       } else {
         this.answer = i;
       }

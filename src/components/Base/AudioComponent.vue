@@ -40,7 +40,7 @@ export default defineComponent({
 
   computed: {
     medias() {
-      return store.getters.medias.filter(
+      return store.getters.medias[this.model.base_id] == undefined  ? [] :  store.getters.medias[this.model.base_id].filter(
             (t: IMedia) => t.typ && t.typ.toLowerCase() == 'audio'
           );
     },

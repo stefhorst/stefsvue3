@@ -188,7 +188,7 @@
               class="q-pa-xs row"
               v-bind:key="file.link"
               v-for="file in medias.filter(
-                (t) => t.typ && t.typ.toLowerCase() == 'picture')"
+                (t: any) => t.typ && t.typ.toLowerCase() == 'picture')"
             >
               <div class="col-4">
                 <q-img
@@ -332,7 +332,7 @@ export default defineComponent({
   },
   computed: {
     medias() {
-      return store.getters.medias;
+      return store.getters.medias[this.model.base_id] == undefined  ? [] : store.getters.medias[this.model.base_id];
     },
   },
   props: {

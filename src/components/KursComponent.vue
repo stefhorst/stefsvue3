@@ -23,6 +23,7 @@
         <canvas :id="'line-chart' + kurs.base_id"></canvas>
         <q-card-section label v-if="kurs.HtmlText">
           <div v-html="kurs.HtmlText"></div>
+          <q-btn @to="gotoInnerLink(kurs.base_id)" >Goto..</q-btn>
         </q-card-section>
       </q-card-section>
     </q-card>
@@ -39,6 +40,7 @@ import store from 'src/store/store';
 import { QCard, QCardSection } from 'quasar';
 import { KursType, KursTypObject } from 'src/Services/enums';
 import LoginViewModel from 'src/Services/LoginViewModel';
+import router from 'src/router';
 
 export default defineComponent({
   field: 'KursComponent',
@@ -80,6 +82,9 @@ export default defineComponent({
   },
 
   methods: {
+    gotoInnerLink(baseid): void {
+      router.push(        '/dyn/' +          baseid +          '/update/Kurs'      );
+    },
     load(kurse: IKurs[]) {
 
       if (kurse) {
