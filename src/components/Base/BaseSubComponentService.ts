@@ -1,8 +1,9 @@
 import { CrudType } from 'src/Services/enums';
 import { IStrDetailValue } from 'src/Services/Interfaces';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default class BaseSubComponentService {
-  
+
   loadActionImage(): string {
     try {
       return new URL('../../assets/gifs/advance.png', import.meta.url).href;
@@ -43,7 +44,10 @@ export default class BaseSubComponentService {
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 
-    if (field.visibility.toLowerCase() === 'hidden') return false;
+    if (field.visibility.toLowerCase() === 'hidden'
+    && field.fieldname.toLowerCase() != 'datei'
+
+    ) return false;
 
     if (
       field.visibility.toLowerCase().indexOf('hidden') > -1 &&

@@ -67,14 +67,14 @@ export default class DataServices extends BaseService implements IDataServices {
     this.headers.append('Access-Control-Allow-Origin', '*');
     this.headers.append(
       'Content-Type',
-      'application/json, application/x-www-form-urlencoded'
+      'application/json, application/x-www-form-urlencoded',
     );
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'token');
     this.headers.append('Access-Control-Request-Headers', 'access_token');
     this.headers.append(
       'Access-Control-Allow-Headers',
-      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With'
+      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With',
     ),
       this.headers.append('token', token);
   }
@@ -85,8 +85,8 @@ export default class DataServices extends BaseService implements IDataServices {
     super();
     this.v_baseurl = 'https://m.stefhorst.de/#/';
     this.baseurl = process.env.DEV
-     //  ? 'https://m.stefhorst.de/core/'
-       ? 'http://localhost:44371/'
+      ? //  ? 'https://m.stefhorst.de/core/'
+        'http://localhost:44371/'
       : 'https://m.stefhorst.de/core/';
     console.debug('Vue Baseurl ' + process.env.BASE_URL);
     console.debug('Baseurl ' + this.baseurl);
@@ -95,7 +95,6 @@ export default class DataServices extends BaseService implements IDataServices {
   /** gleiches Verschlüsselungsverfahrenwie auf Server  */
   Encrypt(cryptojs: any, decpryptkey: string, strvalue: string): string {
     try {
-
       if (cryptojs == undefined) {
         throw Error('crypto konnte nicht gestartet werden');
       }
@@ -120,7 +119,7 @@ export default class DataServices extends BaseService implements IDataServices {
             .then((key) => {
               if (key == undefined) {
                 return reject(
-                  new Error(' Key nicht gefunden. Check Login ?! ')
+                  new Error(' Key nicht gefunden. Check Login ?! '),
                 );
               }
 
@@ -128,7 +127,7 @@ export default class DataServices extends BaseService implements IDataServices {
             })
             .catch((e) => reject(e));
         },
-        (e) => reject(e)
+        (e) => reject(e),
       );
     });
   }
@@ -162,7 +161,7 @@ export default class DataServices extends BaseService implements IDataServices {
     this.headers.append('Access-Control-Allow-Origin', '*');
     this.headers.append(
       'Content-Type',
-      'application/json, application/x-www-form-urlencoded'
+      'application/json, application/x-www-form-urlencoded',
     );
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'email, psw');
@@ -216,6 +215,42 @@ export default class DataServices extends BaseService implements IDataServices {
         }
         return e;
       });
+  }
+
+  download(url: string, filename: string, name : string) {
+    const header = this.headers;
+    var url = this.baseurl + url;
+    var obj = {} as any;
+    obj['filename'] = filename;
+    return fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(obj),
+      mode: 'cors',
+      headers: header,
+    }).then((response) => {
+      if (!response.ok) {
+        return Promise.reject(response.bodyUsed ? response.json() : response);
+      }
+      response
+        .blob()
+        .then((b) => {
+          if (b.type.toString() == 'application/json') {
+            return Promise.reject(new Error('Error File download'));
+          } else
+          {
+            var url = window.URL.createObjectURL(b);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
+            a.click();
+            a.remove();  //afterwards we remove the element again
+            return 'ok';
+          }
+        }).catch((e) => {
+          return Promise.reject(e);
+        });
+    });
   }
 
   // https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#Preflighted_requests

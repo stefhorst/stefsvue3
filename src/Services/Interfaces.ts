@@ -17,9 +17,7 @@ export interface IEntwicklung {
   GradientColor: string;
 }
 
-
-export interface IChartData
-{
+export interface IChartData {
   type: string;
   label: string;
   fill: boolean;
@@ -95,6 +93,7 @@ export interface IMediaDynamic extends IMedia {
 export interface IMedia {
   id: string;
   link: string;
+  filename: string;
   name: string;
   typ: string;
 }
@@ -214,10 +213,9 @@ export interface IStrBaseValue {
   verdate: Date;
 }
 
-export interface IRef
-{
-    id: number;
-    ref: any;
+export interface IRef {
+  id: number;
+  ref: any;
 }
 
 export interface IStrDetailValue extends IStrValue {
@@ -391,7 +389,6 @@ export interface IUser {
 }
 
 export class ErrorReponse {
-
   public status: any;
   public statusText: any;
 }
@@ -412,7 +409,7 @@ export interface IInfo {
 export interface ISendWhatsup {
   oldWhatsup: IWhatsup;
   newWhatsup: IWhatsup;
-  trysendemail: boolean,
+  trysendemail: boolean;
 }
 
 export interface IKursPrediction {

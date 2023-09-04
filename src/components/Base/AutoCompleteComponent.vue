@@ -243,6 +243,7 @@ export default defineComponent({
       ref: this.$refs['ref' + this.model.id.toString()],
       id: this.model.id,
     });
+    this.strsearch(this.model.strvalue);
   },
 });
 </script>

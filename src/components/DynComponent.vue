@@ -140,7 +140,6 @@
 import { dataService } from '../Services/DataServices';
 import Titel from 'src/components/Titel.vue';
 import TextComponent from 'src/components/Base/TextComponent.vue';
-import MemoComponent from 'src/components/Base/MemoComponent.vue';
 import ActionComponent from 'src/components/Base/ActionComponent.vue';
 import CheckBoxComponent from 'src/components/Base/CheckBoxComponent.vue';
 import EmailComponent from 'src/components/Base/EmailComponent.vue';
@@ -148,7 +147,6 @@ import EmailComponent from 'src/components/Base/EmailComponent.vue';
 import {
   IStrDetailValue,
   IInfo,
-  IMedia,
   IParentValue,
   IBaseResult,
   IUpdateValueModel,
@@ -159,7 +157,6 @@ import {
   globalInfoActionService,
   globalInfoService,
   globalUpdateDetailService,
-  globalUpdateMediaService,
 } from '../Services/GlobalService';
 
 import { CrudType, InfoType } from '../Services/enums';
@@ -175,7 +172,7 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
-import { debounce, debounceTime } from 'rxjs/operators';
+import { debounceTime } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -193,6 +190,9 @@ export default defineComponent({
     ),
     MovieComponent: defineAsyncComponent(
       () => import('src/components/Base/MovieComponent.vue'),
+    ),
+    FileComponent: defineAsyncComponent(
+      () => import('src/components/Base/FileComponent.vue'),
     ),
     AudioComponent: defineAsyncComponent(
       () => import('src/components/Base/AudioComponent.vue'),
@@ -642,7 +642,9 @@ export default defineComponent({
         return 'AudioComponent';
       } else if (data.valuetyp && data.valuetyp.toLowerCase() == 'movie') {
         return 'MovieComponent';
-      } else if (
+      }   else if (data.fieldname && data.fieldname.toLowerCase() == 'datei') {
+        return 'FileComponent';
+      }  else if (
         data.inputtype &&
         data.inputtype.toLowerCase() == 'autocomplete'
       ) {

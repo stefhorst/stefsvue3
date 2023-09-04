@@ -22,8 +22,9 @@
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
         <canvas :id="'line-chart' + kurs.base_id"></canvas>
         <q-card-section label v-if="kurs.HtmlText">
-          <div v-html="kurs.HtmlText"></div>
-          <q-btn @to="gotoInnerLink(kurs.base_id)" >Goto..</q-btn>
+          <q-btn rounded ripple @click="gotoInnerLink(kurs.base_id)" >
+            <div v-html="kurs.HtmlText"></div>
+          </q-btn>
         </q-card-section>
       </q-card-section>
     </q-card>

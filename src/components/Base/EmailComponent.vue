@@ -149,7 +149,7 @@ export default defineComponent({
   mounted() {
     try {
       this.loginViewModel.GetUser().then((user) => {
-        this.loginViewModel.getEmails(user.token, true).then((e) => {
+        this.loginViewModel.getEmails(user.token, false).then((e) => {
           this.emails = e;
           this.options = [...this.emails];
         });

@@ -5,50 +5,32 @@
   <div>
     <Titel title="Gallery"></Titel>
     <div class="q-pa-qs">
-    <q-carousel    v-if="thismedias != undefined && thismedias.length > 0"
-      v-model="currentPicture"
-      :style="fullscreen ? '' : 'overflow: auto;height: 90vH;'"
-      :navigation="!fullscreen"
-      center
-      swipeable
-      animated
-      v-model:fullscreen="fullscreen"
-      autoplay    >
-      <q-carousel-slide
-        :name="item"
-        v-for="item in thismedias"
-        :key="item"
-        reverse-transition="jump-out"
-        transition-show="fade"
-      >
-      <q-img
-      :src="item" ></q-img>
-      </q-carousel-slide>
-    <!--   <template v-slot:navigation-icon="{ active, btnProp, onClick, index }">
-        <q-btn @click="onClick"   >
-          <q-avatar size="56px" square>
-            <img :src="thismedias[index]" />
-          </q-avatar>
-        </q-btn>
-      </template> -->
+      <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
+        :style="fullscreen ? '' : 'overflow: auto;height: 90vH;'" :navigation="!fullscreen" center swipeable animated
+        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 1">
+        <q-carousel-slide :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
+          transition-show="fade">
+          <q-img :src="getPicture(item)"></q-img>
+        </q-carousel-slide>
+        <template v-slot:navigation-icon="{   onClick, index }">
+          <q-btn @click="onClick">
+            <q-avatar size="56px" square>
+              <img :src="thismedias[index]" />
+            </q-avatar>
+          </q-btn>
+        </template>
 
-      <template v-slot:control>
-        <q-carousel-control
-          position="bottom-right"
-          :offset="[18, 18]"
-        >
-          <q-btn
-            push round dense color="white" text-color="primary"
-            :icon="fullscreen ? 'fullscreen_exit' : 'fullscreen'"
-            @click="fullscreen = !fullscreen"
-          />
-        </q-carousel-control>
-      </template>
-    </q-carousel>
-    <div v-if="thismedias == undefined || thismedias.length == 0">
-      Kein Bild, schade...
+        <template v-slot:control>
+          <q-carousel-control position="bottom-right" :offset="[18, 18]">
+            <q-btn push round dense color="white" text-color="primary"
+              :icon="fullscreen ? 'fullscreen_exit' : 'fullscreen'" @click="fullscreen = !fullscreen" />
+          </q-carousel-control>
+        </template>
+      </q-carousel>
+      <div v-if="thismedias == undefined || thismedias.length == 0">
+        Kein Bild, schade...
+      </div>
     </div>
-  </div>
   </div>
 </template>
 
@@ -62,6 +44,7 @@ import { dataService } from '../Services/DataServices';
 import store from 'src/store/store';
 import { defineComponent, reactive, ref } from 'vue';
 import Titel from 'src/components/Titel.vue';
+import { ar } from 'app/dist/pwa/assets/index.a49b991e';
 
 export default defineComponent({
   components: { Titel },
@@ -72,15 +55,17 @@ export default defineComponent({
     return {
       pictures,
       thiscarousel: ref(null),
-      currentPicture: ref(null),
+      currentPicture: ref<undefined | string>(undefined),
       fullscreen: ref(false)
     };
   },
   computed: {
     thismedias(): string[] {
-      return this.pictures != undefined && this.pictures.length > 0
-        ? this.pictures[0].bilder
-        : [];
+      var arr = new Array<string>();
+      this.pictures.forEach(p => {
+        arr = [...arr, ...p.bilder];
+      })
+      return arr;
     },
   },
   methods: {
@@ -104,6 +89,7 @@ export default defineComponent({
       dataService.get<IPicture[]>(url).then(
         (g) => {
           this.pictures = g;
+          this.currentPicture =  this.pictures && this.pictures.length > 0 && this.pictures[0].bilder.length > 0  ? this.pictures[0].bilder[0] : undefined;
           globalappcontrolService.sendMessage(<IAppControl>{
             searchmenuenabled: false,
           });

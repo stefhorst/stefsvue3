@@ -475,7 +475,6 @@ export default defineComponent({
     searchEnter(e: any): void {
 
       if (e.target.value == undefined) return;
-
       var model = <IFullText>{
         search: e.target.value,
         keyword: e.target.value,
@@ -552,10 +551,12 @@ export default defineComponent({
           searchItem.keyword &&
           searchItem.searchtype == SearchType.LastSearch
         ) {
+          store.dispatch('favoritetypen', []);
           routdas =
             '/srch/' +
             searchItem.keyword +
             '/' +
+            
             searchItem.typnames +
             '/' +
             searchItem.searchtype;

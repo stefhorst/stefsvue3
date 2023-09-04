@@ -115,6 +115,7 @@ export default defineComponent({
 
     mounted() {
       this.isactivated = true;
+
     },
   },
 });
