@@ -10,10 +10,10 @@
     </q-input>
 
     <div v-if="Open">
-      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setModel(scope)">
+      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setModel(scope)" >
         <q-item-section>
           <q-item-label>{{ scope.search }}</q-item-label>
-          <q-item-label caption>{{ scope.typnames.join(';') }} </q-item-label>
+          <q-item-label caption>{{ scope.typnames && scope.typnames.length > 0  ?  scope.typnames.join(';') : '' }} </q-item-label>
         </q-item-section>
       </q-item>
     </div>
@@ -146,8 +146,9 @@ export default defineComponent({
 
     setModel(val: IFullText | string) {
       if (!val) return;
-      var fulltext =
-        val.search && this.entries.filter((f) => f.search == val.search)[0];
+
+      let sr = val as any;
+      var fulltext =   val.search && this.entries.filter((f) => sr.base_id &&  f.base_id == sr.base_id &&  f.search == val.search)[0];
       if (fulltext == undefined) {
         fulltext = <IFullText>{ search: val };
       }
@@ -243,7 +244,7 @@ export default defineComponent({
       ref: this.$refs['ref' + this.model.id.toString()],
       id: this.model.id,
     });
-    this.strsearch(this.model.strvalue);
+
   },
 });
 </script>
