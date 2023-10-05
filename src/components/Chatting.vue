@@ -142,7 +142,9 @@ export default defineComponent({
     },
     loadData(fetchmodus : number): void {
       this.fetchmodus = fetchmodus;
-      this.oldmodel = store.getters.whatsups ?  store.getters.whatsups.find(g=> this.oldmodelbaseid &&  g.Id == this.oldmodelbaseid) : null;
+      this.oldmodel = store.getters.whatsups ?  store.getters.whatsups.find(g=> this.oldmodelbaseid &&  g.Id == this.oldmodelbaseid) : <IWhatsup>{
+        Id: this.oldmodelbaseid , From: this.blankWhatsup.To
+      };
       if (fetchmodus == 0)
       {
         this.viewmodel = [];
