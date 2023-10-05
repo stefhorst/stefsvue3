@@ -53,6 +53,10 @@
                     <template v-slot:isCreating> Aufnahme... </template>
                   </vue-record-audio> -->
           </q-card-section>
+          <q-card-section v-if="oldmodel && oldmodel.Text" style="max-height: 20rem; overflow: auto;">
+            <div v-html="oldmodel.Text"></div>
+            </q-card-section>
+
         </q-card>
       </div>
     </transition>
@@ -84,6 +88,7 @@ export default defineComponent({
     oldmodel: { default: <IWhatsup>{} },
     newmodel: { default: <IWhatsup>{} },
     showMessage: { default: false },
+
     label: { default: '' },
     simple: { default: false },
   },
@@ -223,7 +228,7 @@ export default defineComponent({
     send(e: any): void {
       if (this.thisnewmodel == undefined) return;
 
-      if (this.sendmail == true && this.newmodel.Titel == undefined) {
+      if (this.sendmail == true && !this.oldmodel.Id &&  this.newmodel.Titel == undefined) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Betreff bitte ...',
           type: InfoType.warning,

@@ -81,7 +81,7 @@ export default defineComponent({
   mounted() {
     this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1 ;
     this.canNew = this.fetchmodus == 0;
-
+    this.oldmodelbaseid = this.$route.query.oldmodelbaseid ? Number(this.$route.query.oldmodelbaseid) : 0 ;
     var user = store.getters.user;
     this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email :  user.email;
     this.simpleEmail =  this.blankWhatsup.To != undefined;
@@ -116,6 +116,7 @@ export default defineComponent({
       blankWhatsup,
       simpleEmail: ref(false),
       loginViewModel,
+
       canNew: ref(false),
       details: ref(new Array<IWhatsup>()),
       fetchmodus: ref(0),
@@ -123,7 +124,8 @@ export default defineComponent({
       selectedTab: ref(null),
       splitter: ref(20),
       answer: ref<any>(<IWhatsup>{}),
-      oldmodel,
+      oldmodelbaseid:  ref(0),
+      oldmodel: ref<any>(<IWhatsup>{}),
     };
   },
 
@@ -140,11 +142,13 @@ export default defineComponent({
     },
     loadData(fetchmodus : number): void {
       this.fetchmodus = fetchmodus;
+      this.oldmodel = store.getters.whatsups ?  store.getters.whatsups.find(g=> this.oldmodelbaseid &&  g.Id == this.oldmodelbaseid) : null;
       if (fetchmodus == 0)
       {
         this.viewmodel = [];
         return;
       }
+
       if (store.getters.user.token) {
         globalInfoService.sendMessage(<IInfo>{
               msg: (fetchmodus == 1 ? '' : 'Nachrichten laden ') ,
@@ -176,20 +180,14 @@ export default defineComponent({
       }
     },
 
-    setAnswer(i: any) {
-      if (this.answer) {
-        this.answer = undefined;
-      } else {
-        this.answer = i;
-      }
-    },
+
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
     },
 
     whatsupClass(item: any): string {
       if (!item) return '';
-      if (item.crud == 'update') return 'bg-grey-1';
+      if (item.crud == 'update') return 'bg-grey-2';
       if (item.crud == 'create') return 'bg-info';
       if (item.crud == 'delete') return 'bg-amber';
       return '';

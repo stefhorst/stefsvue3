@@ -99,6 +99,15 @@
         >
 
         <q-btn
+          v-if="canAntowrt()"
+          @click="sendAntwort()"
+          class="text-green-7 bg-white"
+          outline
+          rounded
+          >Antworten</q-btn
+        >
+
+        <q-btn
           v-if="canSendNachricht()"
           @click="sendNachricht()"
           class="text-blue-7 bg-white"
@@ -491,6 +500,19 @@ export default defineComponent({
       }
     },
 
+    canAntowrt(): boolean {
+      if (!this.thismodel.strvalue) return false;
+      if (this.thismodel.fieldname.toLowerCase() != 'from') return false;
+      if (this.thismodel.inputtype == undefined) return false;
+      if (
+        this.thismodel.inputtype == undefined ||
+        this.thismodel.inputtype.toLowerCase() != 'email'
+      )
+        return false;
+      return true;
+    },
+
+
     canSendNachricht(): boolean {
       if (!this.thismodel.strvalue) return false;
       if (this.thismodel.inputtype == undefined) return false;
@@ -502,6 +524,16 @@ export default defineComponent({
       return true;
     },
 
+    sendAntwort(): void {
+      router
+        .push({
+          path: '/chatting/',
+          query: { email: this.thismodel.strvalue, fetchmodus: 0, oldmodelbaseid: this.thismodel.base_id },
+        })
+        .then((f) => {
+          //
+        });
+    },
     sendNachricht(): void {
       router
         .push({
