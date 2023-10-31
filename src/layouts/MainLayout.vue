@@ -30,7 +30,7 @@
           v-model="model"
           use-input
           clearable
-          input-debounce="300"
+          input-debounce="400"
           :options="options"
           @clear="clearSearch($event)"
           @keydown.enter="searchEnter($event)"
@@ -126,7 +126,7 @@
         </q-route-tab>
         <q-route-tab
           :to="startcalendar"
-          class="text-red-13 bg-white"
+          class="text-red-10 bg-white"
           icon="schedule"
         >
           <q-tooltip>Kalender</q-tooltip>
@@ -142,7 +142,7 @@
           v-if="canKurse()"
           to="/kurse"
           icon="money"
-          class="text-amber-7 bg-white"
+          class="text-amber-10 bg-white"
         >
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
@@ -408,7 +408,7 @@ export default defineComponent({
   },
 
   methods: {
-    updateListItem(e) : void
+    updateListItem(e: any) : void
     {
           console.debug("FFFF");
     },
@@ -556,7 +556,7 @@ export default defineComponent({
             '/srch/' +
             searchItem.keyword +
             '/' +
-            
+
             searchItem.typnames +
             '/' +
             searchItem.searchtype;

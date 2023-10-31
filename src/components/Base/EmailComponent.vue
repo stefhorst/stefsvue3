@@ -5,10 +5,11 @@
       :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)">
-          <q-icon name="email"></q-icon>
-          <q-menu transition-show="scale" transition-hide="scale" :key="model.id">
+          <q-icon name="email"  ></q-icon>
+          <q-menu transition-show="scale" transition-hide="scale" :key="model.id"  >
             <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-              :options="options" attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
+
+              :options="options" options-dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
               label="Emails" single map-options>
               <template v-slot:selected>
                 {{ selectedemail?.name }}
@@ -48,7 +49,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ['childRefs'],
+  emits: ['childRefs','selectemails'],
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -73,6 +74,7 @@ export default defineComponent({
   },
 
   methods: {
+
     filterFn(val: any, update: any, abort: any) {
       update(() => {
         if (!val) {
@@ -108,7 +110,7 @@ export default defineComponent({
     CanEmailSelect(model: IStrDetailValue): boolean {
       if (this.modus == 'noedit') return false;
       if (model == undefined) return false;
-      if (model.fieldname.toLowerCase() == 'to') {
+      if (model.fieldname.toLowerCase() == 'to' || model.fieldname.toLowerCase() == 'email' ) {
         return true;
       }
       if (model.crud == 'noedit') return false;
@@ -127,15 +129,6 @@ export default defineComponent({
     changed(e: IEmail): void {
       this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
       this.onUpdate(this.thismodel);
-
-      if (this.thismodel.id && this.thismodel.id > 0) {
-        this.loginViewModel.GetUser().then((user) => {
-          this.loginViewModel.getEmails(user.token, false).then((e) => {
-            this.emails = e;
-            this.options = [...this.emails];
-          });
-        });
-      }
     },
 
     onUpdate(model: IStrDetailValue): void {

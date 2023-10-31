@@ -1,6 +1,6 @@
 <template>
   <div>
-    <q-input v-model="strvalue" debounce="300" :ref="'ref' + thismodel.id.toString()"
+    <q-input v-model="strvalue" debounce="300" :ref="'ref' + thismodel.id.toString()" @focus="focus(strvalue)"
       :label="baseCompService.getLabelText(thismodel)">
       <template v-slot:append>
         <q-btn v-if="options != undefined && options.length > 0" dense class="bg-blue-1" @click="Open = !Open">
@@ -10,10 +10,11 @@
     </q-input>
 
     <div v-if="Open">
-      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setModel(scope)" >
+      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setListModel(scope)">
         <q-item-section>
           <q-item-label>{{ scope.search }}</q-item-label>
-          <q-item-label caption>{{ scope.typnames && scope.typnames.length > 0  ?  scope.typnames.join(';') : '' }} </q-item-label>
+          <q-item-label caption>{{ scope.typnames && scope.typnames.length > 0 ? scope.typnames.join(';') : '' }}
+          </q-item-label>
         </q-item-section>
       </q-item>
     </div>
@@ -144,11 +145,14 @@ export default defineComponent({
       this.strsearch(val);
     },
 
-    setModel(val: IFullText | string) {
+    setListModel(fulltext: IFullText) {
+
+      this.onUpdate(fulltext);
+    },
+    setModel(val: string) {
       if (!val) return;
 
-      let sr = val as any;
-      var fulltext =   val.search && this.entries.filter((f) => sr.base_id &&  f.base_id == sr.base_id &&  f.search == val.search)[0];
+      var fulltext = this.entries.find((f) => val && f.search == val);
       if (fulltext == undefined) {
         fulltext = <IFullText>{ search: val };
       }
@@ -196,17 +200,26 @@ export default defineComponent({
       return this.options;
     },
 
+    focus(value: any) {
+      this.strsearch(value);
+
+
+    },
     strsearch(value: any) {
       if (this.isactivated == false) return;
 
       // Items have already been loaded
       if (
-        this.options != undefined &&
+        this.entries != undefined && this.entries.length > 0 &&
         value &&
-        this.options.filter(
+        this.entries.filter(
           (t) => t && t.search.startsWith(value.toLowerCase())
         ).length > 0
       ) {
+        this.options = [...new Set(this.entries)];
+        this.Open = true;
+        this.isLoading = false;
+        this.isactivated = true;
         return;
       }
 
@@ -225,7 +238,7 @@ export default defineComponent({
           this.entries = res;
           this.options = [...new Set(this.entries)];
           this.isLoading = false;
-          this.Open = true;
+          this.Open = (this.options.length > 0 && (!value || !this.options.find(g => g.search === value)));
         })
         .catch((err) => {
           globalInfoService.sendMessage(<IInfo>{

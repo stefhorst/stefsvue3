@@ -2,48 +2,28 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
-  <div class="q-qa-md">
-          <q-btn
-            class="bg-white text-green-7 float-right"
-            outline
-            rounded
-            @click="newWhatsup()"
-            >{{ !canNew ? 'Neu' : 'Zurück' }}</q-btn
-          >
-        </div>
-
-        <div class="q-qa-md">
-      <Message
-      id="newmessage"
-      :showMessage="canNew"
-      :newmodel="blankWhatsup"
-      :simple="simpleEmail"
-      @onSent="onSent"
-      :oldmodel="oldmodel"
-      :label="'Message'"
-    ></Message>
-        </div>
-
-    <div class="row">
-        <div class="col-4">
-          <q-btn-group  class="float-left">
-      <q-btn :outline="fetchmodus == 0"  class="q-qa-md" color="smokewhite" glossy text-color="black"  dense   icon="visibility_off" @click="loadData(0)" />
-      <q-btn :outline="fetchmodus == 1"  class="q-qa-md"  color="yellow" glossy text-color="black"  dense   icon="visibility" @click="loadData(1)" />
-      <q-btn  :outline="fetchmodus == 2" class="q-qa-md" color="green" glossy text-color="black"  dense  icon="article" @click="loadData(2)" />
-     </q-btn-group>
-     </div>
-     <div class="col-8">
-          <span class="float-center q-qa-lg"  style="font-weight: bold;" >Nachrichten</span>
-        </div>
+    <div class="q-qa-md">
+      <q-btn class="bg-white text-green-7 float-right" outline rounded @click="newWhatsup()">{{ !canNew ? 'Neu' : 'Zurück'
+      }}</q-btn>
     </div>
+
+    <div class="q-qa-md">
+      <Message id="newmessage" :showMessage="canNew" :newmodel="blankWhatsup" :simple="simpleEmail" @onSent="onSent"
+        :oldmodel="oldmodel" :label="'Message'"></Message>
+    </div>
+
+
+    <q-tabs class="float-left; full-width">
+      <q-tab label="Leer" :activated="fetchmodus == 0" class="q-qa-md text-blue-10" color="blue" glossy
+        icon="visibility_off" @click="loadData(0)" />
+      <q-tab label="Aktuelle" :activated="fetchmodus == 1" class="q-qa-md text-red-10 " color="yellow" glossy
+         icon="visibility" @click="loadData(1)" />
+      <q-tab label="Alle" :activated="fetchmodus == 2" class="q-qa-md text-green-10 " color="green" glossy
+         icon="article" @click="loadData(2)" />
+    </q-tabs>
+
     <q-list style="justify-content: initial">
-      <q-item
-        clickable
-        :key="tab.base_id"
-        v-for="tab in viewmodel"
-        v-bind:class="whatsupClass(tab)"
-        @click="load(tab)"
-      >
+      <q-item clickable :key="tab.base_id" v-for="tab in viewmodel" v-bind:class="whatsupClass(tab)" @click="load(tab)">
         <q-item-section avatar>
           <q-avatar>
             <img async :src="tab.gif" draggable="false" />
@@ -79,12 +59,12 @@ export default defineComponent({
   name: 'Chatting',
   components: { Titel, Message },
   mounted() {
-    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1 ;
-    this.canNew = this.fetchmodus == 0;
-    this.oldmodelbaseid = this.$route.query.oldmodelbaseid ? Number(this.$route.query.oldmodelbaseid) : 0 ;
+    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 0;
+    this.canNew = (this.fetchmodus == 0 || this.fetchmodus == undefined);
+    this.oldmodelbaseid = this.$route.query.oldmodelbaseid ? Number(this.$route.query.oldmodelbaseid) : 0;
     var user = store.getters.user;
-    this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email :  user.email;
-    this.simpleEmail =  this.blankWhatsup.To != undefined;
+    this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email : user.email;
+    this.simpleEmail = this.blankWhatsup.To != undefined;
     this.loadData(this.fetchmodus);
   },
 
@@ -119,12 +99,12 @@ export default defineComponent({
 
       canNew: ref(false),
       details: ref(new Array<IWhatsup>()),
-      fetchmodus: ref(0),
+      fetchmodus: ref<number>(0),
       viewmodel,
       selectedTab: ref(null),
       splitter: ref(20),
       answer: ref<any>(<IWhatsup>{}),
-      oldmodelbaseid:  ref(0),
+      oldmodelbaseid: ref(0),
       oldmodel: ref<any>(<IWhatsup>{}),
     };
   },
@@ -140,30 +120,31 @@ export default defineComponent({
         this.loadData(this.fetchmodus);
       }
     },
-    loadData(fetchmodus : number): void {
+    loadData(fetchmodus: number): void {
       this.fetchmodus = fetchmodus;
-      this.oldmodel = store.getters.whatsups ?  store.getters.whatsups.find(g=> this.oldmodelbaseid &&  g.Id == this.oldmodelbaseid) : <IWhatsup>{
-        Id: this.oldmodelbaseid , From: this.blankWhatsup.To
+      this.oldmodel = store.getters.whatsups ? store.getters.whatsups.find(g => this.oldmodelbaseid && g.Id == this.oldmodelbaseid) : <IWhatsup>{
+        Id: this.oldmodelbaseid, From: this.blankWhatsup.To
       };
-      if (fetchmodus == 0)
-      {
+      if (fetchmodus == 0) {
         this.viewmodel = [];
         return;
       }
 
+
+
       if (store.getters.user.token) {
         globalInfoService.sendMessage(<IInfo>{
-              msg: (fetchmodus == 1 ? '' : 'Nachrichten laden ') ,
-              error: null,
-              type: InfoType.loading,
-            });
+          msg: (fetchmodus == 1 ? '' : 'Nachrichten laden '),
+          error: null,
+          type: InfoType.loading,
+        });
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IChatGroup[]>(
             'Service/GetChatGroups?email=' +
-              store.getters.user.email +
-              '&read=' +
-              (this.fetchmodus == 2 ? '1' : '0')
+            store.getters.user.email +
+            '&read=' +
+            (this.fetchmodus == 2 ? '1' : '0')
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{
