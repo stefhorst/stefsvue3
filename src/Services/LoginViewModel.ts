@@ -617,6 +617,12 @@ export default class LoginViewModel extends BaseService {
   onLogin(event: any, to: string): void {
     try {
       console.info(`onlogin to  ${to}`);
+
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Try login ',
+        type: InfoType.Login,
+      });
+
       const dbservice = indedbService;
 
       this.title = 'Log in';

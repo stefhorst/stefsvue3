@@ -303,9 +303,9 @@ export default defineComponent({
       var id = this.fields.findIndex(
         (i) =>
           (Number(data.id) > 0 && Number(i.id) > 0 && i.id == data.id) ||
-          (i.base_id == data.base_id && i.fieldname == data.fieldname),
+          ( this.modus == 'create' &&  i.base_id == data.base_id && i.fieldname == data.fieldname),
       );
-      if (id > 0 || this.modus == 'create') {
+      if (id > -1) {
         this.fields[id] = data;
       }
     },

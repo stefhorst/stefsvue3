@@ -9,7 +9,7 @@
 
     <div class="q-qa-md">
       <Message id="newmessage" :showMessage="canNew" :newmodel="blankWhatsup" :simple="simpleEmail" @onSent="onSent"
-        :oldmodel="oldmodel" :label="'Message'"></Message>
+        :oldmodel="thisoldmodel" :label="'Message'"></Message>
     </div>
 
 
@@ -59,16 +59,20 @@ export default defineComponent({
   name: 'Chatting',
   components: { Titel, Message },
   mounted() {
-    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 0;
-    this.canNew = (this.fetchmodus == 0 || this.fetchmodus == undefined);
+    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1;
+    this.canNew = (this.fetchmodus == undefined || this.fetchmodus == 0 || this.fetchmodus == 1 );
     this.oldmodelbaseid = this.$route.query.oldmodelbaseid ? Number(this.$route.query.oldmodelbaseid) : 0;
     var user = store.getters.user;
     this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email : user.email;
+
     this.simpleEmail = this.blankWhatsup.To != undefined;
     this.loadData(this.fetchmodus);
   },
+  props: {
+    oldmodel: { default: <IWhatsup>{} },
+  },
 
-  setup() {
+  setup(props) {
     const $q = useQuasar();
 
     const today = new Date();
@@ -84,12 +88,7 @@ export default defineComponent({
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-    const oldmodel = ref(<IWhatsup>{
-      Id: -1,
-      Typ: 'Whatsup',
-      To: store.getters.user.email, // anm ich ging das
-      From: '',
-    });
+
 
     return {
       today,
@@ -105,7 +104,7 @@ export default defineComponent({
       splitter: ref(20),
       answer: ref<any>(<IWhatsup>{}),
       oldmodelbaseid: ref(0),
-      oldmodel: ref<any>(<IWhatsup>{}),
+      thisoldmodel: ref<IWhatsup>({...props.oldmodel}),
     };
   },
 
@@ -122,7 +121,7 @@ export default defineComponent({
     },
     loadData(fetchmodus: number): void {
       this.fetchmodus = fetchmodus;
-      this.oldmodel = store.getters.whatsups ? store.getters.whatsups.find(g => this.oldmodelbaseid && g.Id == this.oldmodelbaseid) : <IWhatsup>{
+      this.thisoldmodel = store.getters.whatsups ? store.getters.whatsups.find(g => this.oldmodelbaseid && g.Id == this.oldmodelbaseid) : <IWhatsup>{
         Id: this.oldmodelbaseid, From: this.blankWhatsup.To
       };
       if (fetchmodus == 0) {
