@@ -44,7 +44,7 @@ export default class DataServices extends BaseService implements IDataServices {
         accessTokenFactory: () => this.gettoken(),
       })
       .configureLogging(LogLevel.Debug)
-      .withAutomaticReconnect([600000])
+      .withAutomaticReconnect([0,600000])
       .build();
   }
 

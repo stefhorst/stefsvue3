@@ -4,7 +4,7 @@
   <div class="q-pa-md">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
-    <div class="row q-pa-md">
+    <div class="row q-pa-xs">
       <div class="col-4">
         <q-btn
           @click="go(-1)"
@@ -72,16 +72,14 @@
         </q-btn-group>
       </div>
     </div>
-
     <div class="q-qa-xs">
       <q-virtual-scroll
-        style="height: 1024px; overflow-y: auto"
+        style="max-height: 70vh"
         :key="'id'"
         :items="Days"
-      >
-        <template v-slot="{ item, index }">
-          <Day :day="item" :index="index"></Day>
-        </template>
+        separator
+        v-slot="{ item, index }"      >
+          <Day  :key="index"  :day="item" :index="index"></Day>
       </q-virtual-scroll>
     </div>
   </div>

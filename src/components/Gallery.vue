@@ -6,11 +6,11 @@
     <Titel title="Gallery"></Titel>
     <div class="q-pa-qs">
       <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
-        :style="fullscreen ? '' : 'overflow: auto;height: 90vH;'" :navigation="!fullscreen" center swipeable animated
+        :style="fullscreen ? '' : 'overflow: auto; height: 90vH'" :navigation="!fullscreen"  swipeable animated
         v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 1">
-        <q-carousel-slide :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
+        <q-carousel-slide  :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
           transition-show="fade">
-          <q-img :src="getPicture(item)"></q-img>
+          <q-img :src="getPicture(item)" class="" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
         </q-carousel-slide>
         <template v-slot:navigation-icon="{   onClick, index }">
           <q-btn @click="onClick">

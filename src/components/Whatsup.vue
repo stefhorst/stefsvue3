@@ -61,9 +61,9 @@
             <q-item-label><span class="" v-html="item.Titel"></span>
             </q-item-label>
             <q-item-label v-if="item.Text &&
-                item.Typ.toLowerCase() != 'mail' &&
-                item.Text.indexOf(item.Titel) == -1
-                "><span v-html="item.Text"></span></q-item-label>
+              item.Typ.toLowerCase() != 'mail' &&
+              item.Text.indexOf(item.Titel) == -1
+              "><span v-html="item.Text"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>
@@ -462,8 +462,8 @@ export default defineComponent({
     whatsupClass(item: any): string {
       if (!item) return '';
       if (item.crud == 'update') return 'bg-grey-1';
-      if (item.crud == 'create') return 'bg-info';
-      if (item.crud == 'delete') return 'bg-amber';
+      if (item.crud == 'create') return 'bg-blue-2';
+      if (item.crud == 'delete') return 'bg-amber-2';
       return '';
     },
 
@@ -750,15 +750,15 @@ export default defineComponent({
       if (item.ergebnis == 'verschoben') return 'bg-amber-3';
 
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
-      if (item.crud == 'update') return 'bg-info';
+      if (item.crud == 'update') return 'bg-blue-2';
       if (item.crud == 'create') return 'bg-success';
-      if (item.crud == 'delete') return 'bg-amber';
+      if (item.crud == 'delete') return 'bg-amber-2';
       return this.getTimeClass(item);
     },
 
     classTopnews(item: IWhatsup): string {
       if (!item) return '';
-      if (item.crud == 'update') return 'bg-info';
+      if (item.crud == 'update') return 'bg-blue-2';
       if (item.crud == 'create') return 'bg-grey-1';
       return '';
     },

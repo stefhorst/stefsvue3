@@ -135,6 +135,7 @@ export default defineComponent({
   props: {
     day: { default: <IDay>{} },
     index: { default: -1 },
+    
   },
 
   setup(props) {

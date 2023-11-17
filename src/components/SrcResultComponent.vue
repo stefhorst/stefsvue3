@@ -4,10 +4,12 @@
     <q-bar class="bg-green-1">
       <q-select
         v-model="selectedtypen"
+        style="min-width: 10%;"
         :options="typen"
         clearable
         deletable-chips
         @update:model-value="changeClick"
+        @clear="closetypen"
         label="Typen"
         multiple
       >
@@ -21,7 +23,7 @@
             class="text-secondary"
             clickable
             v-close-popup
-            @click="selectedtypen = []"
+
           >
             <q-item-section>Schließen</q-item-section>
           </q-item>
@@ -200,6 +202,11 @@ export default defineComponent({
     },
   },
   methods: {
+    closetypen()
+    {
+      this.selectedtypen = [];
+      this.search(this.selectedtypen, 0);
+    },
     canPrint(): boolean {
       if (store.getters.user == undefined) return false;
       if (store.getters.user.email == undefined) return false;

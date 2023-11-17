@@ -53,7 +53,7 @@
     <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
-        class="bg-green-1 text-blue"
+        class="bg-green-2 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"
         rounded
@@ -234,7 +234,7 @@ export default defineComponent({
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
-    const title = ref('....');
+    const title = ref('');
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
 

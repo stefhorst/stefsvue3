@@ -6,7 +6,7 @@
 
     <div class="row">
       <div class="col">
-        <q-btn v-bind:class="canNew ? 'bg-white text-amber-10 float-right' : 'bg-white text-green-7 float-right'"
+        <q-btn v-bind:class="canNew ? 'bg-white text-amber-10 float-right' : 'bg-white text-green-5 float-right'"
           outline rounded @click="newWhatsup()">{{ canNew == false ?
           'Neu' : 'Zurück' }}</q-btn>
       </div>
@@ -224,8 +224,8 @@ export default defineComponent({
       var cl = 'right ';
       cl =
         store.getters.user.email == item.To
-          ? 'bg-blue-3 left '
-          : 'bg-green-3 right';
+          ? 'bg-blue-1 left '
+          : 'bg-green-1 right';
 
       return (
         cl + (item.crud == 'create' ? ' bg-green-1 text-bold ' : ' text-black-10 ')

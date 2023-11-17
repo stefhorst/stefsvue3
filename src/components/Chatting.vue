@@ -17,9 +17,9 @@
       <q-tab label="Leer" :activated="fetchmodus == 0" class="q-qa-md text-blue-10" color="blue" glossy
         icon="visibility_off" @click="loadData(0)" />
       <q-tab label="Aktuelle" :activated="fetchmodus == 1" class="q-qa-md text-red-10 " color="yellow" glossy
-         icon="visibility" @click="loadData(1)" />
-      <q-tab label="Alle" :activated="fetchmodus == 2" class="q-qa-md text-green-10 " color="green" glossy
-         icon="article" @click="loadData(2)" />
+        icon="visibility" @click="loadData(1)" />
+      <q-tab label="Alle" :activated="fetchmodus == 2" class="q-qa-md text-green-10 " color="green" glossy icon="article"
+        @click="loadData(2)" />
     </q-tabs>
 
     <q-list style="justify-content: initial">
@@ -133,7 +133,6 @@ export default defineComponent({
 
       if (store.getters.user.token) {
         globalInfoService.sendMessage(<IInfo>{
-          msg: (fetchmodus == 1 ? '' : 'Nachrichten laden '),
           error: null,
           type: InfoType.loading,
         });
@@ -157,6 +156,7 @@ export default defineComponent({
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Es gibt einen Nachrichten Fehler',
               error: ex,
+              type: InfoType.error
             });
           });
       }
@@ -170,7 +170,7 @@ export default defineComponent({
     whatsupClass(item: any): string {
       if (!item) return '';
       if (item.crud == 'update') return 'bg-grey-2';
-      if (item.crud == 'create') return 'bg-info';
+      if (item.crud == 'create') return 'bg-blue-2';
       if (item.crud == 'delete') return 'bg-amber';
       return '';
     },
