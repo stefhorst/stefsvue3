@@ -2,119 +2,51 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div
-    class="row text-amber-9"
-    v-if="model.error != undefined && model.error.length > 0"
-  >
+  <div class="row text-amber-9" v-if="model.error != undefined && model.error.length > 0">
     {{ model.error }}
   </div>
 
-  <transition
-    name="fade"
-    enter-active-class="animated bounceInLeft"
-    leave-active-class="animated bounceOutRight"
-  >
+  <transition name="fade" enter-active-class="animated bounceInLeft" leave-active-class="animated bounceOutRight">
     <div @keydown.esc="showthisAction = false" v-if="showthisAction">
-      <q-toolbar
-        style="width: 100%"
-        class="bg-amber-2 q-ma-xs row"
-        outlined
-        id="securecontrl"
-      >
+      <q-toolbar style="width: 100%" class="bg-amber-2 q-ma-xs row" outlined id="securecontrl">
         <q-btn class="q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
 
-        <div
-          class="bg-amber-1 q-pa-xs text-blue-8"
-          v-if="IsSecureText() && encryptcode.key != undefined"
-          :id="'labelsecure' + thismodel.id.toString()"
-          label-cols-sm="4"
-          label-cols-lg="4"
-          label="Kennung eingeben"
-          :label-for="'secure' + thismodel.id.toString()"
-          title="Kennung"
-        >
+        <div class="bg-amber-1 q-pa-xs text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"
+          :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
+          :label-for="'secure' + thismodel.id.toString()" title="Kennung">
           <div class="row">
             <div class="col-6">
-              <q-input
-                class="q-pa-xs"
-                v-model="valuedecryptcode"
-                :id="'secure' + thismodel.id.toString()"
-                type="password"
-              >
+              <q-input class="q-pa-xs" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+                type="password">
               </q-input>
             </div>
             <div class="col-6">
-              <q-btn class="q-ma-xs text-amber-10" @click="decrypt()" rounded
-                >Entschlüsseln</q-btn
-              >
+              <q-btn class="q-ma-xs text-amber-10" @click="decrypt()" rounded>Entschlüsseln</q-btn>
             </div>
           </div>
         </div>
 
-        <q-btn
-          v-if="isLocation()"
-          @click="getLocation(thismodel)"
-          class="blue-4 bg-white"
-          rounded
-          outline
-          >Hier sind wir ...</q-btn
-        >
+        <q-btn v-if="isLocation()" @click="getLocation(thismodel)" class="blue-4 bg-white" rounded outline>Hier sind wir
+          ...</q-btn>
 
-        <q-btn
-          v-if="isInnerLink()"
-          @click="gotoInnerLink()"
-          class="bg-white text-green-7"
-          outline
-          rounded
-          >Gehe zu ...</q-btn
-        >
+        <q-btn v-if="isInnerLink()" @click="gotoInnerLink()" class="bg-white text-green-7" outline rounded>Gehe zu
+          ...</q-btn>
 
-        <q-btn
-          v-if="isValidEmail()"
-          @click="gotoEmailLink()"
-          class="bg-white text-green-7"
-          outline
-          rounded
-          >Gehe zu Adresse ...</q-btn
-        >
+        <q-btn v-if="isValidEmail()" @click="gotoEmailLink()" class="bg-white text-green-7" outline rounded>Gehe zu
+          Adresse ...</q-btn>
 
-        <q-btn
-          v-if="urllink && urllink.name"
-          @click="gotoUrllink()"
-          class="text-blue-5 bg-white"
-          outline
-          rounded
-          >{{ urllink.name }}</q-btn
-        >
+        <q-btn v-if="urllink && urllink.name" @click="gotoUrllink()" class="text-blue-5 bg-white" outline rounded>{{
+          urllink.name }}</q-btn>
 
-        <q-btn
-          v-if="canSendtoOutlook()"
-          @click="sendinvitaion()"
-          class="text-blue-7 bg-white"
-          outline
-          rounded
-          >an Outlook-Kalender..</q-btn
-        >
+        <q-btn v-if="canSendtoOutlook()" @click="sendinvitaion()" class="text-blue-7 bg-white" outline rounded>an
+          Outlook-Kalender..</q-btn>
 
-        <q-btn
-          v-if="canAntowrt()"
-          @click="sendAntwort()"
-          class="text-green-7 bg-white"
-          outline
-          rounded
-          >Antworten</q-btn
-        >
+        <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="text-green-7 bg-white" outline rounded>Antworten</q-btn>
 
-        <q-btn
-          v-if="canSendNachricht()"
-          @click="sendNachricht()"
-          class="text-blue-7 bg-white"
-          outline
-          rounded
-          >Nachricht..</q-btn
-        >
+        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="text-blue-7 bg-white" outline
+          rounded>Nachricht..</q-btn>
 
         <!--       <q-btn
           class="q-ml-md"
@@ -125,43 +57,21 @@
               >Größer</q-btn
             > -->
 
-        <DeleteButton
-          v-if="canDelete()"
-          functionName="deletevalue"
-          :model="model"
-        ></DeleteButton>
+        <DeleteButton v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
 
-        <q-uploader
-          v-if="isFile()"
-          left
-          @uploaded="uploaded"
-          style="width: 15rem"
-          :url="uploadaction()"
-          @rejected="onRejected"
-          :accept="acceptable()"
-          :headers="[
+        <q-uploader v-if="isFile()" left @uploaded="uploaded" style="width: 15rem" :url="uploadaction()"
+          @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
             {
               name: 'token',
               value: token,
             },
-          ]"
-          v-model="files"
-          label="Dateien auswählen..."
-          filled
-          multiple
-          append
-        >
+          ]" v-model="files" label="Dateien auswählen..." filled multiple append>
         </q-uploader>
 
-        <ConfirmActionButton
-          v-if="isValidEmail() == true && canSendLink() == true"
-          @doAction="doLinkAction"
-          :actionLabel="'Link auf StefApp schicken '"
-          :functionName="'sendLink'"
-          :model="thismodel"
-        >
+        <ConfirmActionButton v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
+          :actionLabel="'Link auf StefApp schicken '" :functionName="'sendLink'" :model="thismodel">
         </ConfirmActionButton>
 
         <div v-if="info && info.msg" class="bg-grey-2">
@@ -177,76 +87,35 @@
             </div>
           </div>
         </div>
-        <div
-          class="row"
-          v-if="
-            medias &&
-            model &&
-            medias.filter((t: IMedia) => t.typ && t.typ.toLowerCase() == 'picture')
-              .length > 0
-          "
-        >
-          <q-expansion-item
-            style="width: 100%"
-            append
-            label="Medien"
-            v-model="expandMedias"
-            :id="'collapsepic-' + model.id.toString()"
-          >
-            <div
-              class="q-pa-xs row"
-              v-bind:key="file.link"
-              v-for="file in medias.filter(
-                (t: any) => t.typ && t.typ.toLowerCase() == 'picture')"
-            >
+        <div class="row" v-if="medias &&
+          model &&
+          medias.filter((t: IMedia) => t.typ && t.typ.toLowerCase() == 'picture')
+            .length > 0
+          ">
+          <q-expansion-item style="width: 100%" append label="Medien" v-model="expandMedias"
+            :id="'collapsepic-' + model.id.toString()">
+            <div class="q-pa-xs row" v-bind:key="file.link" v-for="file in medias.filter(
+              (t: any) => t.typ && t.typ.toLowerCase() == 'picture')">
               <div class="col-4">
-                <q-img
-                  aspect-ratio="1.7"
-                  max-width="100"
-                  contain
-                  :src="getPicture(file)"
-                ></q-img>
+                <q-img aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
               </div>
               <div class="col-4">
-                <q-btn
-                  class="bg-green-2 text-black"
-                  @click="convert(thismodel.base_id, file, 'drehen')"
-                  rounded
-                  >&curarr;</q-btn
-                >
+                <q-btn class="bg-green-2 text-black" @click="convert(thismodel.base_id, file, 'drehen')"
+                  rounded>&curarr;</q-btn>
               </div>
               <div class="col-4">
-                <q-btn
-                  class="bg-amber-6"
-                  rounded
-                  outline
-                  @click="fileloeschen = file.link"
-                  >Löschen
+                <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
                 </q-btn>
-                <div
-                  class="row"
-                  v-if="fileloeschen && fileloeschen === file.link"
-                >
+                <div class="row" v-if="fileloeschen && fileloeschen === file.link">
                   <div class="row">
-                    <q-btn
-                      @click="fileloeschen = ''"
-                      class="bg-blue-7"
-                      rounded
-                      transition="fade"
-                      >Abbrechen
+                    <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
                     </q-btn>
                   </div>
                   <div class="row">
-                    <q-btn
-                      style="margin-left: 6px"
-                      rounded
-                      @click="
-                        convert(thismodel.base_id, file, 'löschen');
-                        loeschen = '';
-                      "
-                      outline
-                      >{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn
-                    >
+                    <q-btn style="margin-left: 6px" rounded @click="
+                      convert(thismodel.base_id, file, 'löschen');
+                    loeschen = '';
+                    " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn>
                   </div>
                 </div>
               </div>
@@ -305,7 +174,7 @@ export default defineComponent({
       'BaseSubComponentService',
     ) as BaseSubComponentService;
 
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
 
     const showthisAction = ref(false);
     const linkadd = ref(<IMediaDynamic>{});
@@ -341,7 +210,7 @@ export default defineComponent({
   },
   computed: {
     medias() {
-      return store.getters.medias[this.model.base_id] == undefined  ? [] : store.getters.medias[this.model.base_id];
+      return store.getters.medias[this.model.base_id] == undefined ? [] : store.getters.medias[this.model.base_id];
     },
   },
   props: {
@@ -375,8 +244,8 @@ export default defineComponent({
         return (
           item.link +
           (this.linkadd != undefined &&
-          this.linkadd.id == item.id &&
-          this.linkadd.query != undefined
+            this.linkadd.id == item.id &&
+            this.linkadd.query != undefined
             ? this.linkadd.query
             : '')
         );
@@ -692,9 +561,9 @@ export default defineComponent({
     gotoInnerLink(): void {
       router.push(
         '/dyn/' +
-          this.thismodel.child_base_id +
-          '/update/' +
-          this.thismodel.typname,
+        this.thismodel.child_base_id +
+        '/update/' +
+        this.thismodel.typname,
       );
     },
 
@@ -755,7 +624,7 @@ export default defineComponent({
         this.thismodel.strvalue &&
         this.thismodel.strvalue.length > 0 &&
         this.thismodel.strvalue.toLowerCase() ==
-          store.getters.user.email.toLowerCase()
+        store.getters.user.email.toLowerCase()
       )
         return false;
       return (
@@ -788,12 +657,13 @@ export default defineComponent({
         (g) => {
           if (g.error) {
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Termin als Mail  senden...',
+              type: InfoType.error,
+              msg: 'Termin als Mail senden .. ' + this.thismodel.strvalue,
               error: g.error,
             });
           } else {
             globalInfoService.sendMessage(<IInfo>{
-              msg: g.message,
+              msg: g.message  +  '  -> ' + this.thismodel.strvalue,
               type: InfoType.info,
             });
             this.showthisAction = false;
@@ -869,6 +739,12 @@ export default defineComponent({
         this.info = g;
       }
     });
+
+    globalUpdateDetailService.getMessage().subscribe(data => {
+      if ( data && data.id && this.thismodel.id == data.id) {
+        this.thismodel = data;
+      }
+    })
   },
 });
 </script>
