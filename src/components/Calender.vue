@@ -6,19 +6,13 @@
 
     <div class="row q-pa-xs">
       <div class="col-4">
-        <q-btn
-          @click="go(-1)"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-1^"
-        >
+        <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
             <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
 
-        <q-btn
-          @click="go(1)"
-          class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1^"
-        >
+        <q-btn @click="go(1)" class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
             <img :src="getVorImage()" />
           </q-avatar>
@@ -28,61 +22,31 @@
         <!-- <Titel :title="'Kalender'"></Titel> -->
       </div>
       <div class="col-2">
-        <q-btn
-          class="float-right bg-white text-green-7"
-          outline
-          rounded
-          @click="newTermin()"
-          >Neu</q-btn
-        >
+        <q-btn class="float-right bg-white text-green-7" outline rounded @click="newTermin()">Neu</q-btn>
       </div>
     </div>
     <div class="row q-qa-xs">
       <div class="col">
-        <q-btn-group
-          v-model="ansichttoggle"
-          class="float-left"
-          color="text-green-1"
-          inline
-        >
-          <q-btn
-            :color="ansichttoggle == 0 ? 'secondary' : 'primary'"
-            value="0"
-            @click="goto(dayinit, 0, 0)"
-            >Tag</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 1 ? 'secondary' : 'primary'"
-            value="1"
-            @click="goto(dayinit, 1, 0)"
-            >Woche</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 2 ? 'secondary' : 'primary'"
-            value="2"
-            @click="goto(dayinit, 2, 0)"
-            >Monat</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 3 ? 'secondary' : 'primary'"
-            value="3"
-            @click="goto(dayinit, 3, 0)"
-            >Jahr</q-btn
-          >
+        <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline>
+          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0" @click="goto(dayinit, 0, 0)">Tag</q-btn>
+          <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
+            @click="goto(dayinit, 1, 0)">Woche</q-btn>
+          <q-btn :color="ansichttoggle == 2 ? 'secondary' : 'primary'" value="2"
+            @click="goto(dayinit, 2, 0)">Monat</q-btn>
+          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3" @click="goto(dayinit, 3, 0)">Jahr</q-btn>
         </q-btn-group>
+
+        <q-checkbox :label="'Quer'" :id="'check'" class="float-left" v-model="horizontal"></q-checkbox>
+
       </div>
     </div>
-    <div class="q-qa-xs">
-      <q-virtual-scroll
-        style="max-height: 70vh"
-        :key="'id'"
-        :items="Days"
-        separator
-        v-slot="{ item, index }"      >
-          <Day  :key="index"  :day="item" :index="index"></Day>
-      </q-virtual-scroll>
+      <div class="q-qa-xs">
+        <q-virtual-scroll :virtual-scroll-horizontal="horizontal" style="max-height: 70vh" :key="'id'" :items="Days"
+          separator v-slot="{ item, index }">
+          <Day :key="index" :day="item" :index="index"></Day>
+        </q-virtual-scroll>
+      </div>
     </div>
-  </div>
 </template>
 
 <script lang="ts">
@@ -135,6 +99,7 @@ export default defineComponent({
       direction,
       modelintern,
       Days,
+      horizontal: ref(false)
     };
   },
 

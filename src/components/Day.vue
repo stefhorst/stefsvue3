@@ -1,8 +1,8 @@
 <template>
   <div class="days">
     <q-card v-bind:key="source.id">
-      <q-card-section v-bind:class="getClass(source)"
-        >{{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
+      <q-card-section v-bind:class="getClass(source)"        >
+        {{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
       </q-card-section>
 
       <q-list>
@@ -135,7 +135,7 @@ export default defineComponent({
   props: {
     day: { default: <IDay>{} },
     index: { default: -1 },
-    
+
   },
 
   setup(props) {
@@ -206,11 +206,10 @@ export default defineComponent({
     },
 
     getClass(item: IDay): string {
-      var thisclass = ' rounded small  ';
-      if (item.istoday) return thisclass + 'bg-light-green-12';
-      if (item.holiday) return thisclass + ' holiday ';
-      if (item.weekend) return thisclass + ' weekend ';
-
+      var thisclass = ' bg-grey-2 ';
+      if (item.istoday) return 'bg-light-green-12';
+      if (item.holiday) return ' holiday ';
+      if (item.weekend) return ' weekend ';
       return thisclass;
     },
   },

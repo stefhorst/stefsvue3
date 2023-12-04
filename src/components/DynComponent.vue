@@ -50,7 +50,7 @@
       />
     </div>
 
-    <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
+    <q-bar class="bg-grey-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
         class="bg-green-2 text-blue"

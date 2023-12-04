@@ -1,6 +1,20 @@
 <template>
   <div class="q-pa-md">
-    <Titel :title="getTitle"></Titel>
+    <Titel :title="getTitle">
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 " style="width: 30%, float: right;" @keydown.enter="search(selectedtypen, 0)" v-model="srchtext" >
+          </q-input>
+            <q-btn rounded dense
+            v-if="canBetterSearch"
+            @click="bettersearch()"
+            class="q-ml-xs bg-blue-1 "
+            type="button"
+            title="Besser suchen"
+          >
+            <q-tooltip>Besser suchen</q-tooltip>
+            <q-icon style="height: 15px;" class="text-green-8"  name="star"></q-icon>
+          </q-btn>
+
+    </Titel>
     <q-bar class="bg-green-1">
       <q-select
         v-model="selectedtypen"
@@ -31,16 +45,7 @@
         </template>
       </q-select>
 
-      <q-btn
-        v-if="canBetterSearch"
-        @click="bettersearch()"
-        variant="search"
-        type="button"
-        title="Besser suchen"
-      >
-        <q-tooltip>Besser suchen</q-tooltip>
-        <q-icon name="star"></q-icon>
-      </q-btn>
+
 
       <q-btn
         :disabled="!canNeu()"
@@ -123,6 +128,7 @@ import {
   IFullText,
 } from '../Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
+import { textSpanIntersectsWithTextSpan } from 'typescript';
 
 export default defineComponent({
   name: 'SrcResultComponent',
@@ -197,8 +203,8 @@ export default defineComponent({
     },
     getTitle(): string {
       return this.viewmodel == undefined || this.viewmodel.length == 0
-        ? 'Suchen nach ' + this.srchtext
-        : 'Gefunden für ' + this.srchtext;
+        ? this.srchtext ?  ' ' : 'Ergebnisse '
+        : ' ' ;
     },
   },
   methods: {
@@ -235,11 +241,21 @@ export default defineComponent({
       var max = Math.max(...this.viewmodel.map((d) => d.base_id));
       this.search(this.selectedtypen, max);
     },
+    freetextsearch()
+    {
+      this.searchtype = SearchType.FreeText;
+      this.srchtext = this.srchtext.replace('*', '').replace('*', '');
+      this.search(this.selectedtypen, 0);
+    },
     bettersearch(): void {
       if (this.srchtext.indexOf('*') > -1) {
         this.srchtext = this.srchtext.replace('*', '').replace('*', '');
-        this.srchtext = '%' + this.srchtext + '%';
+        this.srchtext = this.srchtext + '%';
         this.srchtext = this.srchtext.replace('%%', '%');
+         } else if (this.srchtext.indexOf('%') > -1 && this.srchtext.startsWith('%')  == false) {
+        this.srchtext = this.srchtext.replace('%', '').replace('%', '');
+        this.srchtext = '%' + this.srchtext + '%';
+        this.srchtext = this.srchtext.replace('**', '*');
       } else if (this.srchtext.indexOf('%') > -1) {
         this.srchtext = this.srchtext.replace('%', '').replace('%', '');
         this.srchtext = '*' + this.srchtext + '*';
@@ -408,7 +424,7 @@ export default defineComponent({
 
       var p = <ISrchValue>{
         smallerthanbaseid: smallerthanbaseid,
-        searchtype: this.searchtype,
+        searchtype:  this.searchtype,
         strvalue: this.srchtext,
         typenames: selectedtypen,
         top:
@@ -425,6 +441,7 @@ export default defineComponent({
         .then((d) => {
           if (d.length > 0 &&
            ( this.searchtype == SearchType.FullText ||
+           this.searchtype == SearchType.FreeText ||
             this.searchtype == SearchType.LastSearch )
           ) {
             this.selectedtypen = new Array<string>();
