@@ -10,7 +10,7 @@
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select style="max-height: 50vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
+        <q-select style="max-height: 60vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
           input-debounce="400" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
           emit-value option-disable="inaktiv ... " @filter="filterFn">
 

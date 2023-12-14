@@ -11,7 +11,7 @@
             title="Besser suchen"
           >
             <q-tooltip>Besser suchen</q-tooltip>
-            <q-icon style="height: 15px;" class="text-green-8"  name="star"></q-icon>
+            <q-icon style="height: 15px;" class="text-green-7 bg-grey-1"  name="star"></q-icon>
           </q-btn>
 
     </Titel>
@@ -269,6 +269,7 @@ export default defineComponent({
       } else
       {
         this.memo = true;
+        this.selectedtypen = [];
       }
       this.search(this.selectedtypen, 0);
     },

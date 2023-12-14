@@ -266,7 +266,7 @@ export default defineComponent({
 
         dataService.InitbyToken(store.getters.user.token);
 
-        if (this.oldmodel.Id == undefined || this.oldmodel.Id < 1) {
+        if (this.oldmodel.Id == undefined || this.oldmodel.Id < 1 && this.sendmail == true) {
 
 
           dataService
