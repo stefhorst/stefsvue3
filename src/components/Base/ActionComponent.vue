@@ -531,6 +531,7 @@ export default defineComponent({
         searchtype: SearchType.unbekannt,
         strvalue: this.thismodel.strvalue,
         typenames: ['Adresse'],
+        memo: false,
         top: 1,
       };
 

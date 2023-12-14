@@ -10,8 +10,8 @@
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select style="height: 60%" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
-          input-debounce="300" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
+        <q-select style="max-height: 50vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
+          input-debounce="400" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
           emit-value option-disable="inaktiv ... " @filter="filterFn">
 
           <template v-slot:after-options>
@@ -29,8 +29,7 @@
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
                 <q-item-label caption>{{ scope.opt.description }} &ensp;{{
-                  scope.opt.typnames && scope.opt.typnames.length > 0
-                  ? scope.opt.typnames[0]
+                  scope.opt.typnames && scope.opt.typnames.length > 0               ? scope.opt.typnames.join(",")
                   : ''
                 }}</q-item-label>
               </q-item-section>
@@ -156,7 +155,7 @@ export default defineComponent({
       (d.getMonth() + 1) +
       '-' +
       d.getDate() +
-      '/1/0';
+      '/1/0/false';
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
@@ -211,9 +210,6 @@ export default defineComponent({
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Defined,
     );
-    this.getDefinedLinks().forEach((l) => {
-      this.srchlist.push(l);
-    });
 
     globalInnerLinkService.getMessage().subscribe((d) => {
       this.fillinnerLinks(d);
@@ -223,7 +219,7 @@ export default defineComponent({
       if (g.searchmenuenabled != undefined) {
         this.showSearchMenue = g.searchmenuenabled;
       }
-      if (this.showSearchMenue) {
+      if (g.searchmenuenabled == true) {
         this.loadOuterlinks();
       }
     });
@@ -265,6 +261,10 @@ export default defineComponent({
           this.naventries = navs;
         });
       }
+      this.getDefinedLinks().forEach((l) => {
+      this.srchlist.push(l);
+    });
+
       dataService.InitbyToken(user.token);
       dataService
         .get<IUser>('Service/GetUserInfos')
@@ -483,7 +483,19 @@ export default defineComponent({
             searchItem.typnames +
             '/' +
             searchItem.searchtype;
-        } else if (
+        }  else if (
+          searchItem != undefined &&
+          searchItem.searchtype != SearchType.NachTypname &&
+          searchItem.base_id &&
+          searchItem.base_id > 0
+        ) {
+          routdas =
+            '/dyn/' +
+            searchItem.base_id +
+            '/update/' +
+            (searchItem.typnames ? searchItem.typnames[0] : '');
+        }
+        else if (
           searchItem != undefined &&
           searchItem.keyword &&
           searchItem.searchtype == SearchType.FullText
@@ -499,18 +511,7 @@ export default defineComponent({
               : 'all') +
             '/' +
             searchItem.searchtype;
-        } else if (
-          searchItem != undefined &&
-          searchItem.searchtype != SearchType.NachTypname &&
-          searchItem.base_id &&
-          searchItem.base_id > 0
-        ) {
-          routdas =
-            '/dyn/' +
-            searchItem.base_id +
-            '/update/' +
-            (searchItem.typnames ? searchItem.typnames[0] : '');
-        } else if (searchItem == undefined) {
+        }        else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
             store.getters.favoritetypen &&
@@ -729,6 +730,7 @@ export default defineComponent({
             d.forEach((g) => {
               coming.push(<IFullText>{
                 search: g.search,
+                base_id: g.base_id && g.base_id > 0 ? g.base_id : undefined, // eventuell lschon gefunden
                 keyword: g.keyword,
                 typnames: g.typnames,
                 gif: this.getSearchIcon(),
@@ -777,7 +779,7 @@ export default defineComponent({
 
       list.push(<IFullText>{
         typnames: ['WhatsUp'],
-        keyword: '[Datei=*%*]',
+        keyword: '[Datei=%pdf]',
         search: 'Suche Pdf',
         base_id: -1,
         gif: this.getStarIcon(),

@@ -20,19 +20,15 @@
       </q-card-section>
 
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
-        <canvas :id="'line-chart' + kurs.base_id"></canvas>
-        <q-card-section label v-if="kurs.HtmlText">
-          <q-btn rounded ripple @click="gotoInnerLink(kurs.base_id)" >
-            <div v-html="kurs.HtmlText"></div>
-          </q-btn>
-        </q-card-section>
+        <KursDetailComponent :kursdata="kurs" :stefcharts="stefCharts" ></KursDetailComponent>
+
       </q-card-section>
     </q-card>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, inject, reactive, ref } from 'vue';
+import { defineAsyncComponent, defineComponent, inject, reactive, ref } from 'vue';
 
 import { IChartData, IEntwicklung, IKurs, KursEntwicklungsType } from '../Services/Interfaces';
 import Titel from 'src/components/Titel.vue';
@@ -45,7 +41,11 @@ import router from 'src/router';
 
 export default defineComponent({
   field: 'KursComponent',
-  components: { Titel, Chart },
+  components: { Titel, Chart,
+    KursDetailComponent: defineAsyncComponent(
+      () => import('src/components/KursDetailComponent.vue'),
+    ),
+  },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -83,7 +83,7 @@ export default defineComponent({
   },
 
   methods: {
-    gotoInnerLink(baseid): void {
+    gotoInnerLink(baseid: number): void {
       router.push(        '/dyn/' +          baseid +          '/update/Kurs'      );
     },
     load(kurse: IKurs[]) {
@@ -134,7 +134,7 @@ export default defineComponent({
       if (this.stefCharts != undefined &&  this.stefCharts[k.base_id] != undefined) {
         this.stefCharts[k.base_id].destroy();
       }
-      const ctx = document.getElementById('line-chart' + k.base_id);
+    
 
       var datasets = new Array<IChartData>();
       if (k.Liste == undefined || k.Liste.length == 0) return;
@@ -225,12 +225,12 @@ export default defineComponent({
 
 
 
-      if (ctx != undefined) {
+
         this.stefCharts[k.base_id] = new Chart(ctx as any, {
           type: 'line',
           data: fulldata as any
         })
-      }
+
     }
   },
 

@@ -294,7 +294,7 @@ export default defineComponent({
               >{
                 oldWhatsup: this.thisoldmodel,
                 newWhatsup: this.thisnewmodel,
-                trysendemail: this.sendmail,
+                trysendemail: (this.sendmail == true),
               })
             .then((d) => {
               if (Number(d.result)) {

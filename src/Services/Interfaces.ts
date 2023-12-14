@@ -356,7 +356,7 @@ export interface ISrchValue {
   typenames: string[];
   top?: number;
   smallerthanbaseid?: number;
-
+  memo: boolean;
   searchtype: SearchType;
 }
 
@@ -376,6 +376,11 @@ export interface IResult {
 export interface IEncrypt {
   base_id: number;
   key: string;
+}
+
+export interface Einstellungen
+{
+    horizental: boolean ;
 }
 
 export interface IUser {

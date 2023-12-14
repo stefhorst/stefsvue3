@@ -390,13 +390,15 @@ export default class LoginViewModel extends BaseService {
 
   createNaventries(user: IUser): Promise<INav[]> {
     return new Promise<INav[]>((resolve, reject) => {
-      const url = 'Service/GetValues?str_value=[Favorit:Ja]&typname=Links';
+      const url = 'Service/GetValues?str_value=[Favorit=Ja]&typname=Links';
       dataService.InitbyToken(user.token);
       dataService
         .get<IStrValue[]>(url)
         .then((g) => {
           this.naventries = g.map(
             (h) =>
+
+            
               <INav>{
                 base_id: h.base_id,
                 title: h.strvalue,

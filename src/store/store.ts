@@ -2,6 +2,7 @@
 
 import { KursTypObject } from 'src/Services/enums';
 import {
+  Einstellungen,
   Iappointment,
   IBaseObjectResult,
   IDay,
@@ -25,6 +26,7 @@ export default new Vuex.Store({
   state: {
     version: '1.0.0', // a simple property.
     emails: new Array<IEmail>(),
+    einstellungen: <Einstellungen>{},
     user: <IUser>{},
     favoritetypen: <string[]>[],
     typen:  <string[]>[],
@@ -43,6 +45,7 @@ export default new Vuex.Store({
     srchlist: new Array<IFullText>(),
   },
   getters: {
+    einstellungen: (state) => state.einstellungen,
     medias: (state) => state.medias,
     array: (state) => state.array,
     columns: (state) => state.array,
@@ -76,6 +79,9 @@ export default new Vuex.Store({
     },
     // SET_NAME : async (context, name) => {
 
+    einstellungen(context, einst: Einstellungen) {
+      context.commit('einstellungen', einst);
+    },
     user(context, user: IUser) {
       context.commit('user', user);
     },
@@ -242,6 +248,9 @@ export default new Vuex.Store({
       state.typen = typen;
     },
 
+    einstellungen(state, tyeinen: Einstellungen) {
+      state.einstellungen = tyeinen;
+    },
     favoritetypen(state, typen: []) {
       state.favoritetypen = typen;
     },

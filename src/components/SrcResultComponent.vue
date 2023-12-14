@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md">
     <Titel :title="getTitle">
-          <q-input  borderless dense class=" q-ml-md  bg-grey-1 " style="width: 30%, float: right;" @keydown.enter="search(selectedtypen, 0)" v-model="srchtext" >
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 " style="width: 30%, float: right;" @keydown.enter="freetextsearch" v-model="srchtext" >
           </q-input>
             <q-btn rounded dense
             v-if="canBetterSearch"
@@ -178,7 +178,7 @@ export default defineComponent({
       loginViewModel,
       selectedtypen,
       typenasString: typ,
-
+      memo: ref(false),
       searchtype,
       viewmodel,
       msg,
@@ -244,11 +244,13 @@ export default defineComponent({
     freetextsearch()
     {
       this.searchtype = SearchType.FreeText;
-      this.srchtext = this.srchtext.replace('*', '').replace('*', '');
       this.search(this.selectedtypen, 0);
     },
     bettersearch(): void {
-      if (this.srchtext.indexOf('*') > -1) {
+      if (this.srchtext.indexOf('[') > -1)
+      {
+        this.memo = true;
+      } else if (this.srchtext.startsWith('*') &&  this.srchtext.endsWith('*')) {
         this.srchtext = this.srchtext.replace('*', '').replace('*', '');
         this.srchtext = this.srchtext + '%';
         this.srchtext = this.srchtext.replace('%%', '%');
@@ -260,8 +262,13 @@ export default defineComponent({
         this.srchtext = this.srchtext.replace('%', '').replace('%', '');
         this.srchtext = '*' + this.srchtext + '*';
         this.srchtext = this.srchtext.replace('**', '*');
-      } else {
-        this.srchtext = '*' + this.srchtext.trim() + '*';
+      } else  if (  this.srchtext.endsWith('*')) {
+        this.srchtext = '*' + this.srchtext.trim() ;
+      } else if (  !this.srchtext.endsWith('*')) {
+        this.srchtext =  this.srchtext.trim() + '*';
+      } else
+      {
+        this.memo = true;
       }
       this.search(this.selectedtypen, 0);
     },
@@ -427,6 +434,7 @@ export default defineComponent({
         searchtype:  this.searchtype,
         strvalue: this.srchtext,
         typenames: selectedtypen,
+        memo: this.memo,
         top:
           this.srchtext == undefined ||
             this.srchtext.length == 0 ||
@@ -504,7 +512,7 @@ export default defineComponent({
       try {
         this.searchtype = Number(routparams.searchtype)
           ? Number(routparams.searchtype)
-          : 0;
+          : SearchType.FullText;
         this.srchtext =
           routparams.srchtext == undefined
             ? store.getters.srchtxt
@@ -512,13 +520,9 @@ export default defineComponent({
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
           this.srchtext = '%';
-        } else if (this.searchtype != SearchType.Defined &&
-          routparams.srchtext &&
-          !routparams.srchtext.startsWith('[') &&
-          routparams.srchtext.indexOf('*') == -1 &&
-          routparams.srchtext.indexOf('%') == -1
-        ) {
-          this.srchtext = '*' + routparams.srchtext + '*';
+        } else if (this.searchtype != SearchType.Defined)
+         {
+          this.srchtext =  routparams.srchtext;
         }
         this.typenasString = routparams.typ;
         this.msg = '';

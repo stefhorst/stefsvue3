@@ -40,13 +40,13 @@
 
       </div>
     </div>
-      <div class="q-qa-xs">
-        <q-virtual-scroll :virtual-scroll-horizontal="horizontal" style="max-height: 70vh" :key="'id'" :items="Days"
-          separator v-slot="{ item, index }">
-          <Day :key="index" :day="item" :index="index"></Day>
-        </q-virtual-scroll>
-      </div>
+    <div class="q-qa-xs">
+      <q-virtual-scroll :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days" separator
+        v-slot="{ item, index }">
+        <Day :key="index" :day="item" :index="index"></Day>
+      </q-virtual-scroll>
     </div>
+  </div>
 </template>
 
 <script lang="ts">
@@ -67,6 +67,7 @@ import {
   Iappointment,
   IWhatsup,
   IInfo,
+  Einstellungen,
 } from 'src/Services/Interfaces';
 import Titel from 'src/components/Titel.vue';
 import Day from 'src/components//Day.vue';
@@ -99,11 +100,20 @@ export default defineComponent({
       direction,
       modelintern,
       Days,
-      horizontal: ref(false)
+      horizontal: ref(store.getters?.einstellungen?.horizontal)
     };
   },
 
   computed: {
+    stylevirtuell:
+    {
+      get(): string {
+        return this.horizontal == true ? '' : 'max-height: 70vh';
+      },
+      set(value: string) {
+        //
+      },
+    },
     model: {
       get(): any {
         return this.modelintern;
@@ -141,7 +151,7 @@ export default defineComponent({
     },
 
     goto(day: string, ansicht: number, direction: number): void {
-      router.push('/days/' + day + '/' + ansicht + '/' + direction);
+      router.push('/days/' + day + '/' + ansicht + '/' + direction + "/" + this.horizontal.toString());
     },
     go(step: number): void {
       this.direction = this.direction + step;
@@ -176,6 +186,7 @@ export default defineComponent({
     },
 
     load(day: string, ansicht: number, direction: number) {
+
       if (Number(ansicht) > 1) {
         globalInfoService.sendMessage(<IInfo>{
           type: InfoType.loading,
@@ -306,12 +317,18 @@ export default defineComponent({
 
     next();
   },
-
+  unmounted() {
+    var ein = store.getters.einstellungen ?? <Einstellungen>{};
+    ein.horizontal = this.horizontal;
+    store.dispatch("einstellungen", ein)
+  },
   mounted() {
     this.dayinit = this.$route.params.day.toString();
     this.ansicht = Number(this.$route.params.ansicht);
     var direction = Number(this.$route.params.direction);
-
+    if (store.getters?.einstellungen?.horizontal == undefined) {
+      this.horizontal = (this.$route.params?.horizontal.toString().toLowerCase() == 'true');
+    }
     this.load(this.dayinit, this.ansicht, direction);
   },
 });
