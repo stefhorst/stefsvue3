@@ -1,13 +1,29 @@
 <template>
   <div class="q-pa-md">
-    <Titel :title="getTitle"></Titel>
+    <Titel :title="getTitle">
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 " style="width: 30%, float: right;" @keydown.enter="freetextsearch" v-model="srchtext" >
+          </q-input>
+            <q-btn rounded dense
+            v-if="canBetterSearch"
+            @click="bettersearch()"
+            class="q-ml-xs bg-blue-1 "
+            type="button"
+            title="Besser suchen"
+          >
+            <q-tooltip>Besser suchen</q-tooltip>
+            <q-icon style="height: 15px;" class="text-green-7 bg-grey-1"  name="star"></q-icon>
+          </q-btn>
+
+    </Titel>
     <q-bar class="bg-green-1">
       <q-select
         v-model="selectedtypen"
+        style="min-width: 10%;"
         :options="typen"
         clearable
         deletable-chips
         @update:model-value="changeClick"
+        @clear="closetypen"
         label="Typen"
         multiple
       >
@@ -21,7 +37,7 @@
             class="text-secondary"
             clickable
             v-close-popup
-            @click="selectedtypen = []"
+
           >
             <q-item-section>Schließen</q-item-section>
           </q-item>
@@ -29,16 +45,7 @@
         </template>
       </q-select>
 
-      <q-btn
-        v-if="canBetterSearch"
-        @click="bettersearch()"
-        variant="search"
-        type="button"
-        title="Besser suchen"
-      >
-        <q-tooltip>Besser suchen</q-tooltip>
-        <q-icon name="star"></q-icon>
-      </q-btn>
+
 
       <q-btn
         :disabled="!canNeu()"
@@ -121,6 +128,7 @@ import {
   IFullText,
 } from '../Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
+import { textSpanIntersectsWithTextSpan } from 'typescript';
 
 export default defineComponent({
   name: 'SrcResultComponent',
@@ -170,7 +178,7 @@ export default defineComponent({
       loginViewModel,
       selectedtypen,
       typenasString: typ,
-
+      memo: ref(false),
       searchtype,
       viewmodel,
       msg,
@@ -195,11 +203,16 @@ export default defineComponent({
     },
     getTitle(): string {
       return this.viewmodel == undefined || this.viewmodel.length == 0
-        ? 'Suchen nach ' + this.srchtext
-        : 'Gefunden für ' + this.srchtext;
+        ? this.srchtext ?  ' ' : 'Ergebnisse '
+        : ' ' ;
     },
   },
   methods: {
+    closetypen()
+    {
+      this.selectedtypen = [];
+      this.search(this.selectedtypen, 0);
+    },
     canPrint(): boolean {
       if (store.getters.user == undefined) return false;
       if (store.getters.user.email == undefined) return false;
@@ -228,17 +241,35 @@ export default defineComponent({
       var max = Math.max(...this.viewmodel.map((d) => d.base_id));
       this.search(this.selectedtypen, max);
     },
+    freetextsearch()
+    {
+      this.searchtype = SearchType.FreeText;
+      this.search(this.selectedtypen, 0);
+    },
     bettersearch(): void {
-      if (this.srchtext.indexOf('*') > -1) {
+      if (this.srchtext.indexOf('[') > -1)
+      {
+        this.memo = true;
+      } else if (this.srchtext.startsWith('*') &&  this.srchtext.endsWith('*')) {
         this.srchtext = this.srchtext.replace('*', '').replace('*', '');
-        this.srchtext = '%' + this.srchtext + '%';
+        this.srchtext = this.srchtext + '%';
         this.srchtext = this.srchtext.replace('%%', '%');
+         } else if (this.srchtext.indexOf('%') > -1 && this.srchtext.startsWith('%')  == false) {
+        this.srchtext = this.srchtext.replace('%', '').replace('%', '');
+        this.srchtext = '%' + this.srchtext + '%';
+        this.srchtext = this.srchtext.replace('**', '*');
       } else if (this.srchtext.indexOf('%') > -1) {
         this.srchtext = this.srchtext.replace('%', '').replace('%', '');
         this.srchtext = '*' + this.srchtext + '*';
         this.srchtext = this.srchtext.replace('**', '*');
-      } else {
-        this.srchtext = '*' + this.srchtext.trim() + '*';
+      } else  if (  this.srchtext.endsWith('*')) {
+        this.srchtext = '*' + this.srchtext.trim() ;
+      } else if (  !this.srchtext.endsWith('*')) {
+        this.srchtext =  this.srchtext.trim() + '*';
+      } else
+      {
+        this.memo = true;
+        this.selectedtypen = [];
       }
       this.search(this.selectedtypen, 0);
     },
@@ -401,9 +432,10 @@ export default defineComponent({
 
       var p = <ISrchValue>{
         smallerthanbaseid: smallerthanbaseid,
-        searchtype: this.searchtype,
+        searchtype:  this.searchtype,
         strvalue: this.srchtext,
         typenames: selectedtypen,
+        memo: this.memo,
         top:
           this.srchtext == undefined ||
             this.srchtext.length == 0 ||
@@ -418,6 +450,7 @@ export default defineComponent({
         .then((d) => {
           if (d.length > 0 &&
            ( this.searchtype == SearchType.FullText ||
+           this.searchtype == SearchType.FreeText ||
             this.searchtype == SearchType.LastSearch )
           ) {
             this.selectedtypen = new Array<string>();
@@ -480,7 +513,7 @@ export default defineComponent({
       try {
         this.searchtype = Number(routparams.searchtype)
           ? Number(routparams.searchtype)
-          : 0;
+          : SearchType.FullText;
         this.srchtext =
           routparams.srchtext == undefined
             ? store.getters.srchtxt
@@ -488,13 +521,9 @@ export default defineComponent({
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
           this.srchtext = '%';
-        } else if (this.searchtype != SearchType.Defined &&
-          routparams.srchtext &&
-          !routparams.srchtext.startsWith('[') &&
-          routparams.srchtext.indexOf('*') == -1 &&
-          routparams.srchtext.indexOf('%') == -1
-        ) {
-          this.srchtext = '*' + routparams.srchtext + '*';
+        } else if (this.searchtype != SearchType.Defined)
+         {
+          this.srchtext =  routparams.srchtext;
         }
         this.typenasString = routparams.typ;
         this.msg = '';

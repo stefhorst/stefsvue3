@@ -6,12 +6,12 @@
         transition="scale"
       >
       <q-card
-        class="bg-amber-2 text-dark full-width"
+        class="full-width"
         transition-show="fade-in"
         transition-hide="jump-up"
       >
-        <q-card-section>
-          <div class="text-h7">
+        <q-card-section v-bind:class="textclass"  >
+          <div >
             {{ viewmodel.msg }}
             <q-btn
               class="float-right"
@@ -65,7 +65,7 @@
     </q-expansion-item>
   </div>
   <div v-if="loading">
-    <q-spinner class=" absolute-center" color="amber-2" size="10rem" :thickness="5"
+    <q-spinner class=" absolute-center" color="amber-2" size="10rem" :thickness="4"
       >loading</q-spinner
     >
   </div>
@@ -93,13 +93,13 @@ export default defineComponent({
       }
       this.viewmodel = i;
 
-      this.loading = i.type == InfoType.loading ? true : false;
-
+      this.loading =  i.type === InfoType.Login || i.type == InfoType.loading ? true : false;
+      this.textclass = 'text-black-10 bg-success text-5';
       if (i.type && i.type === InfoType.finished) {
           this.loading = false;
           setTimeout(() => {
             this.viewmodel.msg = "";
-        }, 2000);
+        }, 5000);
       } else if (i.type && i.type === InfoType.warning) {
         this.warnclass = 'text-white bg-purple';
       } else if (i.type && i.error) {
@@ -108,6 +108,9 @@ export default defineComponent({
         this.warnclass = 'text-black bg-primary';
       } else if (i.type && i.type === InfoType.success) {
         this.warnclass = 'text-black bg-success';
+      } else if (i.type && i.type === InfoType.Login) {
+        this.textclass = 'text-green bg-success';
+
       }
     });
   },
@@ -115,10 +118,11 @@ export default defineComponent({
     const loading = ref(false);
     const viewmodel = ref({} as IInfo);
     const warnclass = ref('text-white bg-red-5');
+    const textclass = ref('text-black bg-blue-1');
     return {
       loading,
       viewmodel,
-      warnclass,
+      warnclass,textclass,
       expand: ref(true),
     };
   },

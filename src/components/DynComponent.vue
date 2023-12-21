@@ -50,10 +50,10 @@
       />
     </div>
 
-    <q-bar class="bg-gray-2" v-if="!modus || modus != 'noedit'">
+    <q-bar class="bg-grey-2" v-if="!modus || modus != 'noedit'">
       <q-btn
         v-if="modus && modus.toLowerCase() === 'create'"
-        class="bg-green-1 text-blue"
+        class="bg-green-2 text-blue"
         :disabled="!canSave()"
         v-on:click="save()"
         rounded
@@ -234,7 +234,7 @@ export default defineComponent({
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
-    const title = ref('....');
+    const title = ref('');
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
 
@@ -303,9 +303,9 @@ export default defineComponent({
       var id = this.fields.findIndex(
         (i) =>
           (Number(data.id) > 0 && Number(i.id) > 0 && i.id == data.id) ||
-          (i.base_id == data.base_id && i.fieldname == data.fieldname),
+          ( this.modus == 'create' &&  i.base_id == data.base_id && i.fieldname == data.fieldname),
       );
-      if (id > 0 || this.modus == 'create') {
+      if (id > -1) {
         this.fields[id] = data;
       }
     },

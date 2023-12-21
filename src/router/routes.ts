@@ -29,7 +29,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('components/SrcResultComponent.vue'),
       },
       {
-        path: '/days/:day/:ansicht/:direction',
+        path: '/days/:day/:ansicht/:direction/:horizontal',
         name: 'days',
         component: () => import('components/Calender.vue'),
       },
@@ -90,7 +90,7 @@ const routes: RouteRecordRaw[] = [
     name: 'Kalender',
     redirect: `/days/${new Date().getFullYear()}-${
       new Date().getMonth() + 1
-    }-${new Date().getDate()}/1/0`,
+    }-${new Date().getDate()}/1/0/false`,
   },
 
   // Always leave this as last one,

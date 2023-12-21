@@ -4,21 +4,15 @@
   <div class="q-pa-md">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
 
-    <div class="row q-pa-md">
+    <div class="row q-pa-xs">
       <div class="col-4">
-        <q-btn
-          @click="go(-1)"
-          class="cursor-pointer q-px-xs q-py-xs bg-green-1^"
-        >
+        <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
             <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
 
-        <q-btn
-          @click="go(1)"
-          class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1^"
-        >
+        <q-btn @click="go(1)" class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
             <img :src="getVorImage()" />
           </q-avatar>
@@ -28,60 +22,28 @@
         <!-- <Titel :title="'Kalender'"></Titel> -->
       </div>
       <div class="col-2">
-        <q-btn
-          class="float-right bg-white text-green-7"
-          outline
-          rounded
-          @click="newTermin()"
-          >Neu</q-btn
-        >
+        <q-btn class="float-right bg-white text-green-7" outline rounded @click="newTermin()">Neu</q-btn>
       </div>
     </div>
     <div class="row q-qa-xs">
       <div class="col">
-        <q-btn-group
-          v-model="ansichttoggle"
-          class="float-left"
-          color="text-green-1"
-          inline
-        >
-          <q-btn
-            :color="ansichttoggle == 0 ? 'secondary' : 'primary'"
-            value="0"
-            @click="goto(dayinit, 0, 0)"
-            >Tag</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 1 ? 'secondary' : 'primary'"
-            value="1"
-            @click="goto(dayinit, 1, 0)"
-            >Woche</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 2 ? 'secondary' : 'primary'"
-            value="2"
-            @click="goto(dayinit, 2, 0)"
-            >Monat</q-btn
-          >
-          <q-btn
-            :color="ansichttoggle == 3 ? 'secondary' : 'primary'"
-            value="3"
-            @click="goto(dayinit, 3, 0)"
-            >Jahr</q-btn
-          >
+        <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline>
+          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0" @click="goto(dayinit, 0, 0)">Tag</q-btn>
+          <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
+            @click="goto(dayinit, 1, 0)">Woche</q-btn>
+          <q-btn :color="ansichttoggle == 2 ? 'secondary' : 'primary'" value="2"
+            @click="goto(dayinit, 2, 0)">Monat</q-btn>
+          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3" @click="goto(dayinit, 3, 0)">Jahr</q-btn>
         </q-btn-group>
+
+        <q-checkbox :label="'Quer'" :id="'check'" class="float-left" v-model="horizontal"></q-checkbox>
+
       </div>
     </div>
-
     <div class="q-qa-xs">
-      <q-virtual-scroll
-        style="height: 1024px; overflow-y: auto"
-        :key="'id'"
-        :items="Days"
-      >
-        <template v-slot="{ item, index }">
-          <Day :day="item" :index="index"></Day>
-        </template>
+      <q-virtual-scroll :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days" separator
+        v-slot="{ item, index }">
+        <Day :key="index" :day="item" :index="index"></Day>
       </q-virtual-scroll>
     </div>
   </div>
@@ -105,6 +67,7 @@ import {
   Iappointment,
   IWhatsup,
   IInfo,
+  Einstellungen,
 } from 'src/Services/Interfaces';
 import Titel from 'src/components/Titel.vue';
 import Day from 'src/components//Day.vue';
@@ -137,10 +100,20 @@ export default defineComponent({
       direction,
       modelintern,
       Days,
+      horizontal: ref(store.getters?.einstellungen?.horizontal)
     };
   },
 
   computed: {
+    stylevirtuell:
+    {
+      get(): string {
+        return this.horizontal == true ? '' : 'max-height: 70vh';
+      },
+      set(value: string) {
+        //
+      },
+    },
     model: {
       get(): any {
         return this.modelintern;
@@ -178,7 +151,7 @@ export default defineComponent({
     },
 
     goto(day: string, ansicht: number, direction: number): void {
-      router.push('/days/' + day + '/' + ansicht + '/' + direction);
+      router.push('/days/' + day + '/' + ansicht + '/' + direction + "/" + this.horizontal.toString());
     },
     go(step: number): void {
       this.direction = this.direction + step;
@@ -213,6 +186,7 @@ export default defineComponent({
     },
 
     load(day: string, ansicht: number, direction: number) {
+
       if (Number(ansicht) > 1) {
         globalInfoService.sendMessage(<IInfo>{
           type: InfoType.loading,
@@ -343,12 +317,18 @@ export default defineComponent({
 
     next();
   },
-
+  unmounted() {
+    var ein = store.getters.einstellungen ?? <Einstellungen>{};
+    ein.horizontal = this.horizontal;
+    store.dispatch("einstellungen", ein)
+  },
   mounted() {
     this.dayinit = this.$route.params.day.toString();
     this.ansicht = Number(this.$route.params.ansicht);
     var direction = Number(this.$route.params.direction);
-
+    if (store.getters?.einstellungen?.horizontal == undefined) {
+      this.horizontal = (this.$route.params?.horizontal.toString().toLowerCase() == 'true');
+    }
     this.load(this.dayinit, this.ansicht, direction);
   },
 });

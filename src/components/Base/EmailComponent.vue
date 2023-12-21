@@ -6,11 +6,11 @@
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)">
           <q-icon name="email"  ></q-icon>
-          <q-menu transition-show="scale" transition-hide="scale" :key="model.id"  >
+          <q-menu transition-show="fade" transition-hide="scale" :key="model.id"  >
             <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-
+              clearable
               :options="options" options-dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
-              label="Emails" single map-options>
+              label="Email" single map-options>
               <template v-slot:selected>
                 {{ selectedemail?.name }}
               </template>
@@ -49,7 +49,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  emits: ['childRefs','selectemails'],
+  emits: ['childRefs','onChange'],
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
@@ -136,6 +136,7 @@ export default defineComponent({
         model.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
       }
+      this.$emit('onChange', model);
     },
   },
 

@@ -2,42 +2,18 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn
-          flat
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        >
+        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
         </q-btn>
         <q-space />
-        <q-icon
-          style="cursor: pointer"
-          round
-          color="teal-10"
-          size="2rem"
-          @click="gotoIch()"
-        >
+        <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">
           <img :src="stefsIcon" />
           <q-tooltip>{{ getAppInfo() }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select
-          style="height: 65%"
-          class="bg-blue-1"
-          label="Sprungbrett"
-          filled
-          v-model="model"
-          use-input
-          clearable
-          input-debounce="400"
-          :options="options"
-          @clear="clearSearch($event)"
-          @keydown.enter="searchEnter($event)"
-          emit-value
-          option-disable="inaktiv ... "
-          @filter="filterFn"
-        >
+        <q-select style="max-height: 60vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input clearable
+          input-debounce="400" :options="options" @clear="clearSearch($event)" @keydown.enter="searchEnter($event)"
+          emit-value option-disable="inaktiv ... " @filter="filterFn">
+
           <template v-slot:after-options>
             <q-item class="text-secondary" clickable v-close-popup>
               <q-item-section @click="clearSearch">Schließen</q-item-section>
@@ -46,25 +22,16 @@
           </template>
 
           <template v-slot:option="scope">
-            <q-item v-bind="scope.itemProps" @click="search(model)"
-
-
-            >
+            <q-item v-bind="scope.itemProps" @click="search(model)">
               <q-item-section avatar>
-                <q-img
-                  :src="getImage(scope.opt.gif)"
-                  style="height: 40px; max-width: 30px"
-                />
+                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>
-                <q-item-label caption
-                  >{{ scope.opt.description }} &ensp;{{
-                    scope.opt.typnames && scope.opt.typnames.length > 0
-                      ? scope.opt.typnames[0]
-                      : ''
-                  }}</q-item-label
-                >
+                <q-item-label caption>{{ scope.opt.description }} &ensp;{{
+                  scope.opt.typnames && scope.opt.typnames.length > 0               ? scope.opt.typnames.join(",")
+                  : ''
+                }}</q-item-label>
               </q-item-section>
             </q-item>
           </template>
@@ -76,47 +43,20 @@
             </q-item>
           </template>
           <template v-slot:selected>
-            {{ model?.search }}
+            {{ model && model.search ?  model?.search : model}}
           </template>
         </q-select>
 
-        <q-fab
-          glossy
-          external-label
-          vertical-actions-align="left"
-          :color="loggedin ? 'info' : 'warning'"
-          :label="getMenueLabel()"
-          class="“q-btn–fab-mini”"
-          icon="keyboard_arrow_down"
-          label-position="left"
-          direction="down"
-        >
-          <q-fab-action
-            external-label
-            :color="loggedin ? 'info' : 'warning'"
-            @click="link('/login')"
-            :icon="loggedin ? 'check' : 'login'"
-            label-position="left"
-            :label="loggedin ? 'Loggedin' : 'bitte anmelden...'"
-          />
-          <q-fab-action
-            v-if="loggedin"
-            external-label
-            color="secondary"
-            @click="link('/service')"
-            icon="settings"
-            label="Service"
-            label-position="left"
-          />
-          <q-fab-action
-            v-if="loggedin"
-            external-label
-            color="warning"
-            @click="logout"
-            icon="logout"
-            label="Log out... "
-            label-position="left"
-          />
+        <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
+          :label="getMenueLabel()" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left"
+          direction="down">
+          <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
+            :icon="loggedin ? 'check' : 'login'" label-position="left"
+            :label="loggedin ? 'Loggedin' : 'Bitte anmelden...'" />
+          <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
+            label="Service" label-position="left" />
+          <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out... "
+            label-position="left" />
         </q-fab>
       </q-toolbar>
       <Intro></Intro>
@@ -124,26 +64,13 @@
         <q-route-tab to="/" class="text-blue-10 bg-white" icon="home">
           <q-tooltip>Was ist los ?</q-tooltip>
         </q-route-tab>
-        <q-route-tab
-          :to="startcalendar"
-          class="text-red-10 bg-white"
-          icon="schedule"
-        >
+        <q-route-tab :to="startcalendar" class="text-red-10 bg-white" icon="schedule">
           <q-tooltip>Kalender</q-tooltip>
         </q-route-tab>
-        <q-route-tab
-          to="/chatting"
-          class="text-green-10 bg-white"
-          icon="message"
-        >
+        <q-route-tab to="/chatting" class="text-green-10 bg-white" icon="message">
           <q-tooltip>Nachrichten </q-tooltip>
         </q-route-tab>
-        <q-route-tab
-          v-if="canKurse()"
-          to="/kurse"
-          icon="money"
-          class="text-amber-10 bg-white"
-        >
+        <q-route-tab v-if="canKurse()" to="/kurse" icon="money" class="text-amber-10 bg-white">
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>
@@ -151,11 +78,7 @@
 
     <q-drawer class="bg-green-1 text-black" v-model="leftDrawerOpen" bordered>
       <q-list>
-        <q-item-label
-          class="text-center text-black"
-          header
-          @click="toggleLeftDrawer"
-        >
+        <q-item-label class="text-center text-black" header @click="toggleLeftDrawer">
           <q-item-section style="align-content: center">
             <q-icon size="lg">
               <img :src="logo" />
@@ -163,14 +86,7 @@
           </q-item-section>
         </q-item-label>
         <q-item v-for="item in naventries" :key="item.base_id">
-          <q-btn
-            no-caps
-            class="full-width"
-            color="blue-8"
-            outline
-            @click="gotoLink(item)"
-            rounded
-          >
+          <q-btn no-caps class="full-width" color="blue-8" outline @click="gotoLink(item)" rounded>
             {{ item.title }}
           </q-btn>
         </q-item>
@@ -239,7 +155,7 @@ export default defineComponent({
       (d.getMonth() + 1) +
       '-' +
       d.getDate() +
-      '/1/0';
+      '/1/0/false';
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
@@ -294,9 +210,6 @@ export default defineComponent({
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Defined,
     );
-    this.getDefinedLinks().forEach((l) => {
-      this.srchlist.push(l);
-    });
 
     globalInnerLinkService.getMessage().subscribe((d) => {
       this.fillinnerLinks(d);
@@ -306,12 +219,14 @@ export default defineComponent({
       if (g.searchmenuenabled != undefined) {
         this.showSearchMenue = g.searchmenuenabled;
       }
-      if (this.showSearchMenue) {
+      if (g.searchmenuenabled == true) {
         this.loadOuterlinks();
       }
     });
 
     globalLastSrchService.getMessage().subscribe((sr) => {
+
+
       if (
         this.srchlist.filter(
           (t) =>
@@ -323,6 +238,7 @@ export default defineComponent({
         ).length == 0
       ) {
         this.srchlist.unshift(sr);
+
         var lastsrch = this.srchlist.filter(
           (t) => t.searchtype == SearchType.LastSearch,
         );
@@ -333,6 +249,8 @@ export default defineComponent({
           }
         }
       }
+      this.options = [...this.srchlist];
+      this.model = {...sr};
     });
 
     this.loginViewModel.GetUser().then((user) => {
@@ -343,6 +261,10 @@ export default defineComponent({
           this.naventries = navs;
         });
       }
+      this.getDefinedLinks().forEach((l) => {
+      this.srchlist.push(l);
+    });
+
       dataService.InitbyToken(user.token);
       dataService
         .get<IUser>('Service/GetUserInfos')
@@ -408,9 +330,8 @@ export default defineComponent({
   },
 
   methods: {
-    updateListItem(e: any) : void
-    {
-          console.debug("FFFF");
+    updateListItem(e: any): void {
+      console.debug("FFFF");
     },
     /**Netzinformationen*/
     getBandBreite(): string {
@@ -481,10 +402,12 @@ export default defineComponent({
         searchtype: SearchType.FullText,
       };
 
+
       this.search(model);
     },
     //  '/srch/:srchtext/:typ/:searchtype',
     search(searchItem: IFullText | undefined): void {
+
       let inSRchRout = false; // this.route.path.indexOf('/srch/') > -1;
       if (searchItem == undefined) return;
       if (searchItem && searchItem.search == undefined) return;
@@ -502,7 +425,7 @@ export default defineComponent({
               t.search != undefined &&
               this.searchInput &&
               t.search.toLowerCase() ==
-                this.searchInput.toString().toLowerCase(),
+              this.searchInput.toString().toLowerCase(),
           );
           if (
             searchagainItem &&
@@ -560,23 +483,7 @@ export default defineComponent({
             searchItem.typnames +
             '/' +
             searchItem.searchtype;
-        } else if (
-          searchItem != undefined &&
-          searchItem.keyword &&
-          searchItem.searchtype == SearchType.FullText
-        ) {
-          routdas =
-            '/srch/' +
-            searchItem.keyword +
-            '/' +
-            (inSRchRout &&
-            store.getters.favoritetypen != undefined &&
-            store.getters.favoritetypen.length > 0
-              ? store.getters.favoritetypen.join('_')
-              : 'all') +
-            '/' +
-            searchItem.searchtype;
-        } else if (
+        }  else if (
           searchItem != undefined &&
           searchItem.searchtype != SearchType.NachTypname &&
           searchItem.base_id &&
@@ -587,11 +494,28 @@ export default defineComponent({
             searchItem.base_id +
             '/update/' +
             (searchItem.typnames ? searchItem.typnames[0] : '');
-        } else if (searchItem == undefined) {
+        }
+        else if (
+          searchItem != undefined &&
+          searchItem.keyword &&
+          searchItem.searchtype == SearchType.FullText
+        ) {
+          routdas =
+            '/srch/' +
+            searchItem.keyword +
+            '/' +
+            (inSRchRout &&
+              store.getters.favoritetypen != undefined &&
+              store.getters.favoritetypen.length > 0
+              ? store.getters.favoritetypen.join('_')
+              : 'all') +
+            '/' +
+            searchItem.searchtype;
+        }        else if (searchItem == undefined) {
           var srch = this.searchInput;
           var typ =
             store.getters.favoritetypen &&
-            store.getters.favoritetypen.length > 0
+              store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
           routdas = '/srch/' + srch + '/' + typ + '/6';
@@ -599,7 +523,7 @@ export default defineComponent({
           var srch = this.searchInput;
           var typ =
             store.getters.favoritetypen &&
-            store.getters.favoritetypen.length > 0
+              store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
           routdas = '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype;
@@ -611,10 +535,9 @@ export default defineComponent({
             error: null,
           });
         }
-        router.push(routdas).then(r=>
-        {
-        store.dispatch('srchtext', this.searchInput);
-        store.dispatch('srchlist', this.srchlist);
+        router.push(routdas).then(r => {
+          store.dispatch('srchtext', this.searchInput);
+          store.dispatch('srchlist', this.srchlist);
         })
 
         this.isLoading = false;
@@ -663,7 +586,7 @@ export default defineComponent({
       )
         return;
       var url = 'Service/GetAutoCompleteValues';
-      dataService.InitbyToken(this.user.token);
+      dataService.InitbyToken(store.getters.user.token);
 
       var p1 = <any>{
         filter: '%',
@@ -698,11 +621,11 @@ export default defineComponent({
     },
 
     loadOuterlinks(): void {
-      if (this.user == undefined) return;
-      if (this.user.token == undefined) return;
+
+      if (store.getters.user.token == undefined) return;
 
       var url = 'Service/GetAutoCompleteValues';
-      dataService.InitbyToken(this.user.token);
+      dataService.InitbyToken(store.getters.user.token);
       var p1 = <any>{
         filter: '%',
         typname: '',
@@ -774,7 +697,7 @@ export default defineComponent({
 
         this.isLoading = true;
 
-        if (this.user == undefined || this.user.token == undefined) {
+        if (store.getters.user == undefined ) {
           this.isLoading = false;
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Eingeschränktes Suchen.. User noch unbekannt. ',
@@ -784,7 +707,7 @@ export default defineComponent({
           return;
         }
 
-        dataService.InitbyToken(this.user.token);
+        dataService.InitbyToken(store.getters.user.token);
 
         var url = 'Service/GetAutoCompleteValues';
         dataService.InitbyToken(this.user.token);
@@ -807,6 +730,7 @@ export default defineComponent({
             d.forEach((g) => {
               coming.push(<IFullText>{
                 search: g.search,
+                base_id: g.base_id && g.base_id > 0 ? g.base_id : undefined, // eventuell lschon gefunden
                 keyword: g.keyword,
                 typnames: g.typnames,
                 gif: this.getSearchIcon(),
@@ -839,19 +763,36 @@ export default defineComponent({
     getDefinedLinks(): Array<IFullText> {
       const list = new Array<IFullText>();
 
-
-
+        if ( store.getters.user &&
+        store.getters.user.email &&
+        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com' )
+        {
       list.push(<IFullText>{
         typnames: ['Adresse'],
-        keyword: '[merker=*Freund%*]',
+        keyword: '[merker=Freund%]',
         search: 'Suche gemerkte Freunde',
         base_id: -1,
         gif: this.getStarIcon(),
         description: 'Freunde',
         searchtype: SearchType.Defined,
       });
+
+      list.push(<IFullText>{
+        typnames: ['WhatsUp'],
+        keyword: '[Datei=%pdf]',
+        search: 'Suche Pdf',
+        base_id: -1,
+        gif: this.getStarIcon(),
+        description: 'Pdfs',
+        searchtype: SearchType.Defined,
+      });
+    }
       return list;
     },
+
+
+
+
     getRouterLinks(): Array<IFullText> {
       const list = router.getRoutes();
       var routerlist = new Array<IFullText>();

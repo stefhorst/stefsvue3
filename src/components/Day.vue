@@ -1,11 +1,11 @@
 <template>
   <div class="days">
-    <q-card v-bind:key="source.id">
-      <q-card-section v-bind:class="getClass(source)"
-        >{{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
+    <q-card v-bind:key="source.id" style="overflow: auto; max-height: 70vH"  >
+      <q-card-section v-bind:class="getClass(source)"       >
+        {{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
       </q-card-section>
 
-      <q-list>
+      <q-list  >
         <q-item
           clickable
           @click="edit(birth.base_id)"
@@ -72,53 +72,7 @@
         </q-item>
       </q-list>
 
-      <!--
-      <v-list-item
-        @click="edit(wh.Id)"
-        v-for="wh in source.whatsups"
-        v-bind:key="wh.Id"
-      >
-        <v-list-item-avatar>
-          <v-img
-            aspect-ratio="1.7"
-            :max-width="getgifwidth(wh)"
-            contain
-            left
-            v-if="wh.Gif"
-            :lazy-src="wh.Gif"
-          ></v-img>
-        </v-list-item-avatar>
 
-        <v-list-item-content>
-          <v-list-item-title
-            v-bind:class="getWhatsupClass(wh)"
-            v-text="wh.Titel"
-          ></v-list-item-title>
-        </v-list-item-content>
-      </v-list-item>
-
-      <v-list-item
-        @click="edit(apps.base_id)"
-        v-for="apps in source.appointments"
-        v-bind:key="apps.id"
-      >
-        <v-list-item-avatar>
-          <v-img
-            aspect-ratio="1.7"
-            :max-width="getgifappswidth(apps)"
-            contain
-            left
-            v-if="apps.gif"
-            :lazy-src="apps.gif"
-          ></v-img>
-        </v-list-item-avatar>
-
-        <v-list-item-content>
-          <v-list-item-title v-bind:class="getAppointmentClass(apps)"
-            >{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}
-          </v-list-item-title>
-        </v-list-item-content>
-      </v-list-item> -->
     </q-card>
   </div>
 </template>
@@ -135,6 +89,7 @@ export default defineComponent({
   props: {
     day: { default: <IDay>{} },
     index: { default: -1 },
+
   },
 
   setup(props) {
@@ -177,7 +132,7 @@ export default defineComponent({
     },
 
     goto(day: IDay, ansicht: number, direction: number): void {
-      router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction);
+      router.push('/days/' + this.dayinit + '/' + ansicht + '/' + direction + "/false");
     },
     go(step: number): void {
       this.direction = this.direction + step;
@@ -205,11 +160,10 @@ export default defineComponent({
     },
 
     getClass(item: IDay): string {
-      var thisclass = ' rounded small  ';
-      if (item.istoday) return thisclass + 'bg-light-green-12';
-      if (item.holiday) return thisclass + ' holiday ';
-      if (item.weekend) return thisclass + ' weekend ';
-
+      var thisclass = ' bg-grey-2  ';
+      if (item.istoday) return 'bg-light-green-12';
+      if (item.holiday) return ' holiday ';
+      if (item.weekend) return ' weekend ';
       return thisclass;
     },
   },

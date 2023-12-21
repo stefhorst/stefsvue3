@@ -9,21 +9,22 @@
         <q-card color="#E1F5FE" class="alert-info full-width" :title="label">
           <q-card-section>
             <div class="full-width " v-if="thisoldmodel?.Id == undefined">
-              <EmailComponent :modus="'update'" :model="strmodel"></EmailComponent>
+              <EmailComponent @onChange="onChange" :modus="'update'" :model="strmodel"></EmailComponent>
             </div>
             <div class="row full-width" v-if="thisnewmodel != undefined && (sendmail || !simple)">
-              <q-input :rules="[        (val) =>        (cansendMail(thisoldmodel) && !!val) ||     'Titel/Betreff für Email']" class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
+              <q-input :rules="[(val) => (cansendMail(thisoldmodel) && !!val) || 'Titel/Betreff für Email']"
+                class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
-</q-card-section>
-<q-card-section>
+          </q-card-section>
+          <q-card-section>
             <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
-              :label="label"
-              auto-grow>
+              :label="label" auto-grow>
               <template v-slot:after>
                 <div class="row">
                   <div class="col-12"> &ensp;
-                    <q-checkbox left-label class="q-pa-qs q-mb-lg" dense v-model="sendmail"
-                      style="float: right;">an Email</q-checkbox>
+                    <q-checkbox v-if="cansendMail(thisoldmodel)" left-label class="q-pa-qs q-mb-lg" dense
+                      v-model="sendmail" style="float: right;">an
+                      Email</q-checkbox>
                   </div>
                   <div class="col-12"> &ensp;
                     <q-btn v-if="thisnewmodel != undefined" outlined style="float: right;" color="primary" dense
@@ -33,10 +34,10 @@
                   </div>
                 </div>
 
-            </template>
-          </q-input>
+              </template>
+            </q-input>
 
-          <!--   <vue-record-audio
+            <!--   <vue-record-audio
                   :mode="recMode"
                   style="float: right"
                   @result="onResult($event)"
@@ -51,7 +52,7 @@
           </q-card-section>
           <q-card-section v-if="oldmodel && oldmodel.Text" style="max-height: 20rem; overflow: auto;">
             <div v-html="oldmodel.Text"></div>
-            </q-card-section>
+          </q-card-section>
 
         </q-card>
       </div>
@@ -89,6 +90,7 @@ export default defineComponent({
     simple: { default: false },
   },
   watch: {
+
     newmodel: {
       handler(changedModel, oldValue) {
         this.strmodel.strvalue = changedModel.To;
@@ -108,6 +110,7 @@ export default defineComponent({
       this.thisshowMessage = show;
     },
   },
+  emits: ['onSent', 'showMessage'],
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const thisnewmodel = ref({ ...props.newmodel });
@@ -142,11 +145,11 @@ export default defineComponent({
     };
   },
   methods: {
+    onChange(email: IStrDetailValue) {
+      this.thisnewmodel.To = email.strvalue;
+    },
     cansendMail(model: IWhatsup): boolean {
-      return (
-        model.Typ == 'mail' ||
-        (this.thisnewmodel != undefined &&
-          store.getters.user?.email?.toLowerCase() == 'stefhorst@hotmail.com')
+      return (store.getters.user?.email?.toLowerCase() == 'stefhorst@hotmail.com'
       );
     },
     /**Send audio Data */
@@ -225,7 +228,10 @@ export default defineComponent({
     send(e: any): void {
       if (this.thisnewmodel == undefined) return;
 
-      if (this.sendmail == true && !this.oldmodel.Id &&  this.thisnewmodel.Titel == undefined) {
+
+
+
+      if (this.sendmail == true && !this.oldmodel.Id && this.thisnewmodel.Titel == undefined) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Betreff bitte ...',
           type: InfoType.warning,
@@ -233,7 +239,7 @@ export default defineComponent({
         return;
       }
 
-      if (this.newmodel.To == undefined) {
+      if (this.thisnewmodel.To == undefined) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Empfänger unbekannt ...',
           type: InfoType.error,
@@ -256,46 +262,67 @@ export default defineComponent({
 
       if (store.getters.user && store.getters.user.token) {
         this.cansaveit = false;
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Senden ...',
-          type: InfoType.loading,
-        });
+
+
         dataService.InitbyToken(store.getters.user.token);
 
-        dataService
-          .post<ISendWhatsup, IBaseObjectResult>('Service/sendwhatsup', <
-            ISendWhatsup
-            >{
-              oldWhatsup: this.thisoldmodel,
-              newWhatsup: this.thisnewmodel,
-              trysendemail: this.sendmail,
+        if (this.oldmodel.Id == undefined || this.oldmodel.Id < 1 && this.sendmail == true) {
+
+
+          dataService
+            .post<IWhatsup, IBaseResult>('Service/sendmail', <IWhatsup>this.thisnewmodel)
+            .then((d) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: d.message ?? 'Versand an ' + this.thisnewmodel.To,
+                error: d?.error,
+                type: InfoType.finished,
+              });
+              this.$emit('onSent', { ...this.thisnewmodel });
             })
-          .then((d) => {
-            if (Number(d.result)) {
-              this.thisnewmodel.Id = Number(d.result);
-            }
-            this.$emit('onSent', { ...this.thisnewmodel });
-
-            this.thisnewmodel.Titel = '';
-            this.thisnewmodel.Text = '';
-            this.cansaveit = true;
-            this.thisshowMessage = false;
-            this.$emit('showMessage', false);
-
-            globalInfoService.sendMessage(<IInfo>{
-              msg: d.message,
-              type: InfoType.finished,
+            .catch((ex) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Senden ging wohl nicht... schade',
+                error: ex,
+                type: InfoType.error,
+              });
             });
+        } else {
 
-          })
-          .catch((ex) => {
-            this.cansaveit = true;
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Senden ging wohl nicht... schade',
-              error: ex,
-              type: InfoType.error,
+          dataService
+            .post<ISendWhatsup, IBaseObjectResult>('Service/sendwhatsup', <
+              ISendWhatsup
+              >{
+                oldWhatsup: this.thisoldmodel,
+                newWhatsup: this.thisnewmodel,
+                trysendemail: (this.sendmail == true),
+              })
+            .then((d) => {
+              if (Number(d.result)) {
+                this.thisnewmodel.Id = Number(d.result);
+              }
+              this.$emit('onSent', { ...this.thisnewmodel });
+
+              this.thisnewmodel.Titel = '';
+              this.thisnewmodel.Text = '';
+              this.cansaveit = true;
+              this.thisshowMessage = false;
+              this.$emit('showMessage', false);
+
+              globalInfoService.sendMessage(<IInfo>{
+                msg: d.message,
+                type: InfoType.finished,
+              });
+
+            })
+            .catch((ex) => {
+              this.cansaveit = true;
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Senden ging wohl nicht... schade',
+                error: ex,
+                type: InfoType.error,
+              });
             });
-          });
+        }
       }
     },
 
