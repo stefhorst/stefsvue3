@@ -378,9 +378,10 @@ export interface IEncrypt {
   key: string;
 }
 
-export interface Einstellungen
+export class Einstellungen
 {
-    horizental: boolean ;
+    horizental: boolean = false ;
+    fetchmode: number = 1;
 }
 
 export interface IUser {

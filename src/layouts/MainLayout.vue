@@ -144,7 +144,7 @@ export default defineComponent({
     const logo = new URL('../assets/logo.png', import.meta.url).href;
     const stefsIcon = ref(new URL('../assets/logo.png', import.meta.url).href);
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    const model = ref<IFullText | undefined>();
+    const model = ref<IFullText | string>();
     const naventries = ref(new Array<INav>());
     var d = new Date();
 
@@ -225,8 +225,6 @@ export default defineComponent({
     });
 
     globalLastSrchService.getMessage().subscribe((sr) => {
-
-
       if (
         this.srchlist.filter(
           (t) =>
@@ -413,6 +411,7 @@ export default defineComponent({
       if (searchItem && searchItem.search == undefined) return;
       let searchagainItem = null;
       this.searchInput = searchItem.search.trim();
+
       var routdas = '';
       try {
         this.isLoading = true;
@@ -536,7 +535,7 @@ export default defineComponent({
           });
         }
         router.push(routdas).then(r => {
-          store.dispatch('srchtext', this.searchInput);
+
           store.dispatch('srchlist', this.srchlist);
         })
 
@@ -842,5 +841,10 @@ export default defineComponent({
       });
     },
   },
+  watch: {
+    model(model) {
+      store.dispatch('srchtext', model && model.search ?  model?.search : model);
+    }
+  }
 });
 </script>

@@ -1,30 +1,54 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
 <template>
-  <div class="q-pa-md">
-    <div class="q-qa-md">
-      <q-btn class="bg-white text-green-7 float-right" outline rounded @click="newWhatsup()">{{ !canNew ? 'Neu' : 'Zurück'
-      }}</q-btn>
-    </div>
-
-    <div class="q-qa-md">
-      <Message id="newmessage" :showMessage="canNew" :newmodel="blankWhatsup" :simple="simpleEmail" @onSent="onSent"
-        :oldmodel="thisoldmodel" :label="'Message'"></Message>
-    </div>
-
-
-    <q-tabs class="float-left; full-width">
-      <q-tab label="Leer" :activated="fetchmodus == 0" class="q-qa-md text-blue-10" color="blue" glossy
-        icon="visibility_off" @click="loadData(0)" />
-      <q-tab label="Aktuelle" :activated="fetchmodus == 1" class="q-qa-md text-red-10 " color="yellow" glossy
-        icon="visibility" @click="loadData(1)" />
-      <q-tab label="Alle" :activated="fetchmodus == 2" class="q-qa-md text-green-10 " color="green" glossy icon="article"
-        @click="loadData(2)" />
+  <div class="q-pa-xs">
+    <q-tabs v-bind:value="thistab" class="float-left; full-width">
+      <q-tab
+        label="Aktuelle"
+        name="tab1"
+        class="q-qa-md text-red-10"
+        color="yellow"
+        glossy
+        icon="visibility"
+        @click="loadData(1)"
+      />
+      <q-tab
+        label="Aktive"
+        name="tab2"
+        class="q-qa-md text-green-10"
+        color="green"
+        glossy
+        icon="article"
+        @click="loadData(2)"
+      />
+      <q-tab
+        label="Alle"
+        name="tab0"
+        class="q-qa-md text-blue-10"
+        color="blue"
+        glossy
+        icon="visibility_off"
+        @click="loadData(0)"
+      />
     </q-tabs>
-
+    <div class="row">
+      <div class="col-2">
+        <q-input v-model="srchtext" label="" placeholder="Filtern" dense clearable >
+          <template v-slot:before>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </div>
+    </div>
     <q-list style="justify-content: initial">
-      <q-item clickable :key="tab.base_id" v-for="tab in viewmodel" v-bind:class="whatsupClass(tab)" @click="load(tab)">
-        <q-item-section avatar>
+      <q-item
+        clickable
+        :key="tab.base_id"
+        v-for="tab in filteredviewmodel"
+        v-bind:class="whatsupClass(tab)"
+        @click="load(tab)"
+      >
+        <q-item-section avatar v-if="tab.gif">
           <q-avatar>
             <img async :src="tab.gif" draggable="false" />
           </q-avatar>
@@ -39,13 +63,20 @@
 </template>
 
 <script lang="ts">
-import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
+import {
+  IInfo,
+  IChatGroup,
+  IWhatsup,
+  ISrchValue,
+  IStrValue,
+  Einstellungen,
+} from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import { globalInfoService } from '../Services/GlobalService';
 
 import { defineComponent, inject, ref } from 'vue';
-import { InfoType } from '../Services/enums';
+import { InfoType, SearchType } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
@@ -54,84 +85,81 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import Titel from 'src/components/Titel.vue';
 import Message from 'src/components/Message.vue';
 import { route } from 'quasar/wrappers';
+import { m } from 'app/dist/pwa/assets/QSelect.28347347';
 
 export default defineComponent({
   name: 'Chatting',
   components: { Titel, Message },
   mounted() {
-    this.fetchmodus = this.$route.query.fetchmodus ? Number(this.$route.query.fetchmodus) : 1;
-    this.canNew = (this.fetchmodus == undefined || this.fetchmodus == 0 || this.fetchmodus == 1 );
-    this.oldmodelbaseid = this.$route.query.oldmodelbaseid ? Number(this.$route.query.oldmodelbaseid) : 0;
-    var user = store.getters.user;
-    this.blankWhatsup.To = this.$route.query.email ? this.$route.query.email : user.email;
+    this.fetchmodus =
+      this.$route.query.fetchmodus != undefined
+        ? Number(this.$route.query.fetchmodus)
+        : store.getters?.einstellungen?.fetchmodus ?? 1;
 
-    this.simpleEmail = this.blankWhatsup.To != undefined;
     this.loadData(this.fetchmodus);
   },
-  props: {
-    oldmodel: { default: <IWhatsup>{} },
-  },
+  props: {},
 
   setup(props) {
     const $q = useQuasar();
 
     const today = new Date();
-    const blankWhatsup = ref(<IWhatsup>{
-      Id: -1,
-      Typ: 'Whatsup',
-      To: '',
-      From: store.getters.user.email,
 
-    });
     const viewmodel = ref(new Array<IChatGroup>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
 
-
-
     return {
       today,
-      blankWhatsup,
-      simpleEmail: ref(false),
+
       loginViewModel,
 
-      canNew: ref(false),
       details: ref(new Array<IWhatsup>()),
-      fetchmodus: ref<number>(0),
+      fetchmodus: ref<number>(1),
       viewmodel,
+      filteredviewmodel: ref<IChatGroup[]>([]),
       selectedTab: ref(null),
       splitter: ref(20),
-      answer: ref<any>(<IWhatsup>{}),
-      oldmodelbaseid: ref(0),
-      thisoldmodel: ref<IWhatsup>({...props.oldmodel}),
+      srchtext: ref(''),
     };
+  },
+  computed: {
+    thistab(): string {
+      return 'tab' + this.fetchmodus;
+    },
   },
 
   methods: {
-    thisanswer() {
-      return this.answer;
-    },
-    onSent(e: IWhatsup): void {
-      if (e.From == store.getters.user.email) {
-        router.push('/');
-      } else {
-        this.loadData(this.fetchmodus);
-      }
-    },
     loadData(fetchmodus: number): void {
       this.fetchmodus = fetchmodus;
-      this.thisoldmodel = store.getters.whatsups ? store.getters.whatsups.find(g => this.oldmodelbaseid && g.Id == this.oldmodelbaseid) : <IWhatsup>{
-        Id: this.oldmodelbaseid, From: this.blankWhatsup.To
-      };
-      if (fetchmodus == 0) {
-        this.viewmodel = [];
+
+      var obj = store.getters.chatgroups;
+      if (obj[fetchmodus] != undefined) {
+        this.viewmodel = obj[fetchmodus];
+        this.filter(this.srchtext, this.viewmodel);
         return;
       }
 
-
-
       if (store.getters.user.token) {
+        if (fetchmodus == 0) {
+          this.loginViewModel
+            .getEmails(store.getters.user.token, true)
+            .then((d) => {
+              this.viewmodel = d.map(
+                (h) =>
+                  <IChatGroup>{
+                    gif: h.gif,
+                    base_id: h.base_id,
+                    text: h.email,
+                    name: h.name,
+                  },
+              );
+              this.filter(this.srchtext,this.viewmodel);
+            });
+          return;
+        }
+
         globalInfoService.sendMessage(<IInfo>{
           error: null,
           type: InfoType.loading,
@@ -140,9 +168,9 @@ export default defineComponent({
         dataService
           .get<IChatGroup[]>(
             'Service/GetChatGroups?email=' +
-            store.getters.user.email +
-            '&read=' +
-            (this.fetchmodus == 2 ? '1' : '0')
+              store.getters.user.email +
+              '&read=' +
+              (this.fetchmodus == 2 ? '1' : '0'),
           )
           .then((d) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -151,17 +179,20 @@ export default defineComponent({
               type: InfoType.finished,
             });
             this.viewmodel = d;
+            this.filter(this.srchtext, this.viewmodel);
+            var obj = store.getters.chatgroups;
+            obj[fetchmodus] = this.viewmodel;
+            store.dispatch('chatgroups', obj);
           })
           .catch((ex) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Es gibt einen Nachrichten Fehler',
               error: ex,
-              type: InfoType.error
+              type: InfoType.error,
             });
           });
       }
     },
-
 
     getImage(item: IWhatsup): string {
       return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
@@ -190,9 +221,7 @@ export default defineComponent({
         item.crud != 'create' &&
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||
-          item.Typ.toLowerCase() == 'mail') &&
-        this.thisanswer() != undefined &&
-        this.thisanswer()?.Id == item.Id
+          item.Typ.toLowerCase() == 'mail')
       );
     },
 
@@ -226,8 +255,26 @@ export default defineComponent({
     textwrapStyle(): string {
       return 'word-break: break-word;';
     },
-    newWhatsup(): void {
-      this.canNew = !this.canNew;
+    filter(value: string, viewmodel: IChatGroup[])
+    {
+      if (value && value.length > 0) {
+        this.filteredviewmodel = viewmodel.filter(
+          (f) => f.name.toLowerCase().indexOf(value.toLowerCase()) > -1,
+        );
+      } else {
+        this.filteredviewmodel = viewmodel;
+      }
+    }
+  },
+  unmounted() {
+    var ein = store.getters.einstellungen ?? <Einstellungen>{};
+    ein.fetchmodus = this.fetchmodus;
+    store.dispatch('einstellungen', ein);
+    store.dispatch('srchtext', null);
+  },
+  watch: {
+    srchtext(value) {
+      this.filter(value, this.viewmodel);
     },
   },
 });

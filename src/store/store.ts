@@ -5,6 +5,7 @@ import {
   Einstellungen,
   Iappointment,
   IBaseObjectResult,
+  IChatGroup,
   IDay,
   IEmail,
   IFullText,
@@ -43,6 +44,7 @@ export default new Vuex.Store({
     array: <any>[],
     columns: <any>[],
     srchlist: new Array<IFullText>(),
+    chatgroups:  {},
   },
   getters: {
     einstellungen: (state) => state.einstellungen,
@@ -65,6 +67,7 @@ export default new Vuex.Store({
     typen: (state) => state.typen,
     emails: (state) => state.emails,
     user: (state) => state.user,
+    chatgroups: (state) => state.chatgroups,
   },
 
   actions: {
@@ -76,6 +79,7 @@ export default new Vuex.Store({
       context.commit('termine', []);
       context.commit('typen', []);
       context.commit('medias', {});
+      context.commit('chatgroups', {});
     },
     // SET_NAME : async (context, name) => {
 
@@ -88,7 +92,11 @@ export default new Vuex.Store({
     medias(context, es: { [key: number]: IMedia[] }) {
       context.commit('medias', es);
     },
+    chatgroups(context, groups : { [key: number]: IChatGroup[] } )
+    {
 
+      context.commit('chatgroups', groups);
+    },
     emails(context, es: IEmail[]) {
       context.commit('emails', es);
     },
@@ -172,6 +180,7 @@ export default new Vuex.Store({
     },
   },
   mutations: {
+
     deletewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
       if (index > -1) {
@@ -223,7 +232,10 @@ export default new Vuex.Store({
     kursprediction(state, k) {
       state.kursprediction = k;
     },
-
+  chatgroups (state, g)
+  {
+      state.chatgroups = g;
+  },
     kurstypen(state, k) {
       state.kurstypen = k;
     },

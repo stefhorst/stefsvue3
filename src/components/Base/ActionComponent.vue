@@ -396,8 +396,8 @@ export default defineComponent({
     sendAntwort(): void {
       router
         .push({
-          path: '/chatting/',
-          query: { email: this.thismodel.strvalue, fetchmodus: 0, oldmodelbaseid: this.thismodel.base_id },
+          path: '/chatting/list',
+          query: { email: this.thismodel.strvalue,  oldmodelbaseid: this.thismodel.base_id },
         })
         .then((f) => {
           //
@@ -406,8 +406,8 @@ export default defineComponent({
     sendNachricht(): void {
       router
         .push({
-          path: '/chatting/',
-          query: { email: this.thismodel.strvalue, fetchmodus: 0 },
+          path: '/chatting/list',
+          query: { email: this.thismodel.strvalue},
         })
         .then((f) => {
           //

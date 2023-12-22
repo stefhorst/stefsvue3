@@ -2,7 +2,7 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
-    <Titel :title="'Chat - Liste'"></Titel>
+    <Titel :title="'Gesprächsrunden'"></Titel>
 
     <div class="row">
       <div class="col">
