@@ -14,7 +14,12 @@ export enum KursType
 
 
 
-
+export interface  IMenu
+{
+  typ: string;
+  label: string;
+  to: string;
+}
 
 
 

@@ -2,6 +2,21 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
+    <q-btn-dropdown style="float: right;" class=" q-pl-md float-right bg-white text-green-7" label="Neu" outline  dense rounded >
+      <q-list >
+        <q-item class="float-right; text-blue-6" :key="tab.typ" v-for="tab in typen"  clickable v-close-popup
+        @click="onNewClick(tab)">
+          <q-item-section>
+            <q-item-label>{{tab.label }}</q-item-label>
+          </q-item-section>
+        </q-item>
+
+
+</q-list>
+</q-btn-dropdown>
+</div>
+<div class="q-pa-md">
+
     <q-list bordered separator>
       <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id" v-model="actionTopnews">
         <template v-slot:right>
@@ -95,7 +110,7 @@ import {
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
-import { InfoType, KursType, KursTypObject } from '../Services/enums';
+import { IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
@@ -385,12 +400,21 @@ export default defineComponent({
       guv: ref(null),
       kursprediction: store.getters.kursprediction,
       canNew: ref(false),
+      typen: ref(new Array<IMenu>()),
+      typ: ref('WhatsUp'),
       kurstypen: ref(store.getters.kurstypen),
       kursetoggled: ref(new Array<KursTypObject>()),
       toggledwhatsup: ref(new Array<IWhatsup>())
     };
   },
+  mounted () {
+  //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
+            this.typen = [
+              <IMenu>{  label: 'Nachricht', typ:'WhatsUp', to: '/dyn/0/create/WhatsUp' },
+                <IMenu>{  label: 'Adresse', typ:'Adresse', to: '/dyn/0/create/Adresse' }
+              ];
 
+  },
   computed: {
     topnews: {
       get() {
@@ -422,6 +446,15 @@ export default defineComponent({
   },
 
   methods: {
+    onNewClick(menu: IMenu)
+    {
+      this.typ = menu.typ;
+      router.push(menu.to);
+
+    }
+
+
+    ,
     setRead(item: IWhatsup) {
       dataService.InitbyToken(this.user.token);
       dataService

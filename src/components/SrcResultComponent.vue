@@ -536,6 +536,7 @@ export default defineComponent({
 
           this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
             this.typen = t;
+            
             this.selectedtypen =
               this.typenasString != undefined && this.typenasString != 'all'
                 ? this.typenasString.split('_')
