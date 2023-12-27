@@ -8,16 +8,17 @@
       <div v-if="thisshowMessage == true">
         <q-card color="#E1F5FE" class="alert-info full-width" :title="label">
           <q-card-section>
-            <div class="full-width " v-if="thisoldmodel?.Id == undefined">
-              <EmailComponent @onChange="onChange" :modus="'update'" :model="strmodel"></EmailComponent>
+            <div class="full-width " v-if="messageType == 1 && thisstrmodel.strvalue">
+
+              <EmailComponent @onChange="onChange" :modus="'update'" :model="thisstrmodel"></EmailComponent>
             </div>
             <div class="row full-width" v-if="thisnewmodel != undefined && (sendmail || !simple)">
-              <q-input :rules="[(val) => (cansendMail(thisoldmodel) && !!val) || 'Titel/Betreff für Email']"
+              <q-input :rules="[(val) => (cansendMail(thisnewmodel) && !!val) || 'Titel/Betreff für Email']"
                 class="full-width" label="Titel" v-model="thisnewmodel.Titel"></q-input>
             </div>
           </q-card-section>
           <q-card-section>
-            <q-input type="textarea" class="full-width" v-if="thisnewmodel != undefined" v-model="thisnewmodel.Text"
+            <q-input type="textarea" class="full-width" v-if="thisnewmodel" v-model="thisnewmodel.Text"
               :label="label" auto-grow>
               <template v-slot:after>
                 <div class="row">
@@ -50,8 +51,11 @@
                     <template v-slot:isCreating> Aufnahme... </template>
                   </vue-record-audio> -->
           </q-card-section>
-          <q-card-section v-if="oldmodel && oldmodel.Text" style="max-height: 20rem; overflow: auto;">
-            <div v-html="oldmodel.Text"></div>
+          <q-card-section v-if="thisoldmodel && thisoldmodel.Titel" >
+            <div v-html="thisoldmodel.Titel"></div>
+          </q-card-section>
+          <q-card-section v-if="thisoldmodel && thisoldmodel.Text && thisoldmodel.Text != thisoldmodel.Titel " style="max-height: 20rem; overflow: auto;">
+            <div v-html="thisoldmodel.Text"></div>
           </q-card-section>
 
         </q-card>
@@ -77,6 +81,11 @@ import store from 'src/store/store';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import EmailComponent from 'src/components/Base/EmailComponent.vue';
 
+export enum MessageSendType{
+   New = 1,
+   Answer = 2
+}
+
 export default defineComponent({
   name: 'Message',
   components: { EmailComponent },
@@ -85,15 +94,15 @@ export default defineComponent({
     oldmodel: { default: <IWhatsup>{} },
     newmodel: { default: <IWhatsup>{} },
     showMessage: { default: false },
-
     label: { default: '' },
     simple: { default: false },
+    messageType:  {  default: MessageSendType.New  }
   },
   watch: {
 
     newmodel: {
       handler(changedModel, oldValue) {
-        this.strmodel.strvalue = changedModel.To;
+    this.strmodel.strvalue = changedModel.To;
         this.thisnewmodel.To = changedModel.To;
 
       },
@@ -111,10 +120,16 @@ export default defineComponent({
     },
   },
   emits: ['onSent', 'showMessage'],
+  computed: {
+thisstrmodel() : IStrDetailValue {
+  return this.strmodel;
+}
+  },
   setup(props) {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const thisnewmodel = ref({ ...props.newmodel });
     const thisoldmodel = ref({ ...props.oldmodel });
+    const thismessageType = ref(props.messageType);
     if (thisnewmodel.value.From == undefined) {
       thisnewmodel.value.From = store.getters.user.email;
     }
@@ -142,6 +157,7 @@ export default defineComponent({
       loginViewModel,
       thisshowMessage,
       sendmail: ref(false),
+      thismessageType
     };
   },
   methods: {
@@ -252,12 +268,16 @@ export default defineComponent({
         this.thisnewmodel.Text &&
         this.thisnewmodel.Text.length > 1
       ) {
-        this.thisnewmodel.Titel = this.thisnewmodel.Text.substring(
+        if (this.messageType == MessageSendType.Answer)
+        {
+          this.thisnewmodel.Titel =  this.thisnewmodel.Titel  ? this.thisnewmodel.Titel  :  "AW: " + this.thisoldmodel?.Titel ;
+        } else {
+        this.thisnewmodel.Titel =  this.thisnewmodel.Text.substring(
           0,
           this.thisnewmodel.Text.length > 30
             ? 30
             : this.thisnewmodel.Text.length
-        );
+        );}
       }
 
       if (store.getters.user && store.getters.user.token) {
@@ -266,7 +286,7 @@ export default defineComponent({
 
         dataService.InitbyToken(store.getters.user.token);
 
-        if (this.oldmodel.Id == undefined || this.oldmodel.Id < 1 && this.sendmail == true) {
+        if ((this.oldmodel.Id == undefined || this.oldmodel.Id < 1) && this.sendmail == true) {
 
 
           dataService

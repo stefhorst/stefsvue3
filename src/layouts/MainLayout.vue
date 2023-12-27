@@ -22,7 +22,7 @@
           </template>
 
           <template v-slot:option="scope">
-            <q-item v-bind="scope.itemProps" @click="search(model)">
+            <q-item v-bind="scope.itemProps" @click="search(scope.opt)">
               <q-item-section avatar>
                 <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
               </q-item-section>
@@ -391,6 +391,7 @@ export default defineComponent({
       this.model = undefined;
       this.options = [...this.srchlist];
     },
+   
     searchEnter(e: any): void {
 
       if (e.target.value == undefined) return;
@@ -404,7 +405,7 @@ export default defineComponent({
       this.search(model);
     },
     //  '/srch/:srchtext/:typ/:searchtype',
-    search(searchItem: IFullText | undefined): void {
+    search(searchItem: IFullText |  undefined): void {
 
       let inSRchRout = false; // this.route.path.indexOf('/srch/') > -1;
       if (searchItem == undefined) return;
@@ -415,7 +416,7 @@ export default defineComponent({
       var routdas = '';
       try {
         this.isLoading = true;
-        if (
+        if ( searchItem  &&
           searchItem.searchtype &&
           searchItem.searchtype != SearchType.InnerLink
         ) {

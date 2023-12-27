@@ -26,7 +26,7 @@
 import { CrudType } from 'src/Services/enums';
 import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IRef, IStrDetailValue } from 'src/Services/Interfaces';
-import { defineComponent, inject, ref, reactive } from 'vue';
+import { defineComponent, inject, ref, reactive, watch } from 'vue';
 import ActionComponent from './ActionComponent.vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import MemoComponent from './MemoComponent.vue';
@@ -47,7 +47,10 @@ export default defineComponent({
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
+    watch(()=>props.model, (newVal) => {
+      thismodel.value =  newVal;
+        })
 
     return {
       thismodel,
@@ -62,9 +65,7 @@ export default defineComponent({
     });
   },
   watch: {
-    model(changedModel, old) {
-      this.thismodel = changedModel;
-    }
+  
   },
 
   methods: {

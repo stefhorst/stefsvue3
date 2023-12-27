@@ -83,7 +83,7 @@ import router from 'src/router';
 import { useQuasar } from 'quasar';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Titel from 'src/components/Titel.vue';
-import Message from 'src/components/Message.vue';
+import Message, { MessageSendType } from 'src/components/Message.vue';
 import { route } from 'quasar/wrappers';
 import { m } from 'app/dist/pwa/assets/QSelect.28347347';
 
@@ -240,7 +240,7 @@ export default defineComponent({
       return item.crud != 'delete';
     },
     load(item: IChatGroup) {
-      router.push({ path: '/chatting/list/', query: { email: item.text } });
+      router.push({ path: '/chatting/list/', query: { email: item.text, messageType: MessageSendType.Answer} });
     },
     edit(baseid: number): void {
       router.push('/dyn/' + baseid + '/update/record');

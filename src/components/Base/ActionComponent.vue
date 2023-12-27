@@ -162,6 +162,7 @@ import { isFile } from '@babel/types';
 import { info } from 'console';
 import BaseSubComponentService from './BaseSubComponentService';
 import MediaService from 'src/Services/MediaService';
+import { MessageSendType } from '../Message.vue';
 
 export default defineComponent({
   name: 'ActionComponent',
@@ -397,7 +398,7 @@ export default defineComponent({
       router
         .push({
           path: '/chatting/list',
-          query: { email: this.thismodel.strvalue,  oldmodelbaseid: this.thismodel.base_id },
+          query: { email: this.thismodel.strvalue,  oldmodelbaseid: this.thismodel.base_id, messageType: MessageSendType.Answer },
         })
         .then((f) => {
           //

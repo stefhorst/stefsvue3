@@ -410,7 +410,7 @@ export default defineComponent({
   mounted () {
   //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
             this.typen = [
-              <IMenu>{  label: 'Nachricht', typ:'WhatsUp', to: '/dyn/0/create/WhatsUp' },
+              <IMenu>{  label: 'Nachricht', typ:'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
                 <IMenu>{  label: 'Adresse', typ:'Adresse', to: '/dyn/0/create/Adresse' }
               ];
 

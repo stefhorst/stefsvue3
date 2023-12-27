@@ -38,19 +38,27 @@ import {
 
 import { CrudType } from '../../Services/enums';
 
-import { inject, defineComponent, ref, reactive } from 'vue';
+import { inject, defineComponent, ref, reactive, SetupContext, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   name: 'EmailComponent',
   props: {
-    model: { default: <IStrDetailValue>{} },
+    model: { default: <IStrDetailValue>{strvalue: ''} },
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
+  watch: {
+    model(changedModel, old) {
+      this.thismodel = changedModel;
+    }
+  },
   emits: ['childRefs','onChange'],
   setup(props) {
+
+
+
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -60,9 +68,14 @@ export default defineComponent({
     if (baseCompService == undefined) {
       new Error('Bassubcomponent not registered');
     }
-    const thismodel = reactive({ ...props.model });
+    const thismodel = ref({ ...props.model });
+    watch(()=>props.model, (newValue, oldValue) => {
+      thismodel.value =  newValue;
+        })
+
     const emails = ref();
     const options = ref(new Array<IEmail>());
+
     return {
       thismodel,
       baseCompService,
@@ -71,6 +84,7 @@ export default defineComponent({
       emails,
       options,
     };
+
   },
 
   methods: {
