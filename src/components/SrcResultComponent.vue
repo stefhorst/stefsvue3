@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md">
     <Titel :title="getTitle">
-          <q-input  borderless dense class=" q-ml-md  bg-grey-1 " style="width: 30%, float: right;" @keydown.enter="freetextsearch" v-model="srchtext" >
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%, float: right;" @keydown.enter="freetextsearch" v-model="srchtext" >
           </q-input>
             <q-btn rounded dense
             v-if="canBetterSearch"
@@ -536,7 +536,7 @@ export default defineComponent({
 
           this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
             this.typen = t;
-            
+
             this.selectedtypen =
               this.typenasString != undefined && this.typenasString != 'all'
                 ? this.typenasString.split('_')
