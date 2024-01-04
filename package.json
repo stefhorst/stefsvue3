@@ -1,8 +1,8 @@
 {
   "name": "stefsquasar",
   "version": "0.0.1",
-  "description": "Stefan Horst, Application ",
-  "productName": "stefsquasar",
+  "description": "Stefan Horst, Web-Application ",
+  "productName": "stefswebapp",
   "author": "Stefan Horst <stefhorst@hotmail.com>",
   "private": true,
   "scripts": {

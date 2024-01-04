@@ -1,0 +1,17 @@
+com.android.tools.build:gradle:8.2.0 was found
+umgebungsvariable wie android studio setzen
+jetzt
+C:\Program Files\Android\Android Studio\jbr
+
+android studio - > files -> Settings ->
+
+
+
+https://stackoverflow.com/questions/75114728/no-matching-variant-of-com-android-tools-buildgradle7-4-0-was-found
+https://stackoverflow.com/questions/76315325/could-not-resolve-com-android-tools-buildgradle8-0-1
+
+
+
+auf iis mimetype für download
+apk
+application/vnd.android.package-archive

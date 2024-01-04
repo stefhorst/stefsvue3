@@ -5,6 +5,7 @@ import { IUser, IInfo, IEncrypt } from './Interfaces';
 import BaseService from './BaseService';
 import { globalInfoService } from './GlobalService';
 import {
+  HttpTransportType,
   HubConnection,
   HubConnectionBuilder,
   LogLevel,
@@ -42,9 +43,10 @@ export default class DataServices extends BaseService implements IDataServices {
     return new HubConnectionBuilder()
       .withUrl(`${url}?Token=${token}`, {
         accessTokenFactory: () => this.gettoken(),
+        transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling
       })
       .configureLogging(LogLevel.Debug)
-      .withAutomaticReconnect([0,600000])
+      .withStatefulReconnect()
       .build();
   }
 

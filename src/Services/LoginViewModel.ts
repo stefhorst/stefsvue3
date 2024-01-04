@@ -398,7 +398,7 @@ export default class LoginViewModel extends BaseService {
           this.naventries = g.map(
             (h) =>
 
-            
+
               <INav>{
                 base_id: h.base_id,
                 title: h.strvalue,
