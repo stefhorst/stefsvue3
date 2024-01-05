@@ -8,10 +8,10 @@
         <img :src="zurueckicon" />
       </q-avatar>
     </q-btn>
-    <span v-if="title" class=" text-blue text-h5 text-weight-middle q-ml-lg">
+    <span v-if="title" class=" text-blue text-h5 text-weight-middle q-ml-md">
       {{ title }} </span>
       <slot></slot>
-      <q-linear-progress v-if="!title" indeterminate color="light-blue-2" class="q-ma-xs" />
+      <q-linear-progress v-if="!title" indeterminate color="light-blue-2 bg-grey-1" class="q-pa-xs q-ml-xs" />
   </q-toolbar>
 </template>
 

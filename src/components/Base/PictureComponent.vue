@@ -1,7 +1,8 @@
 <template>
   <div style="width: 100%">
-    <q-carousel v-if="IsMultiPictures()" infinite v-model="currentPicture" transition-prev="scale" transition-next="scale"
-      :ref="'ref' + thismodel.id.toString()" center swipeable animated autoplay control-color="white" padding
+    <q-carousel v-if="IsMultiPictures()" infinite v-model="currentPicture"
+      transition-prev="scale" transition-next="scale"
+      :ref="'ref' + thismodel.id.toString()" center swipeable animated :autoplay="thismedias && thismedias.length > 1" control-color="white" padding
       height="15rem" arrows>
       <q-carousel-slide class="img-responsive" :ratio="0" :name="item.link" v-on:click="doDiashow()"
         v-for="item in thismedias" :key="item.link" style="width: 15rem" :img-src="item.link" reverse-transition="fade"

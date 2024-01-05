@@ -1,3 +1,5 @@
+https://quasar.dev/quasar-cli-vite/developing-capacitor-apps/publishing-to-store/
+
 com.android.tools.build:gradle:8.2.0 was found
 umgebungsvariable wie android studio setzen
 jetzt

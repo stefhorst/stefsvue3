@@ -33,7 +33,7 @@
     </q-tabs>
     <div class="row">
       <div class="col-2">
-        <q-input v-model="srchtext" label="" placeholder="Filtern" dense clearable >
+        <q-input class="full-width" v-model="srchtext" label="" placeholder="Filtern" dense clearable >
           <template v-slot:before>
             <q-icon name="search" />
           </template>
