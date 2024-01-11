@@ -85,6 +85,26 @@ export default class LoginViewModel extends BaseService {
       error: 'Error while getting out here.',
     });
   }
+  vibrate() : void
+  {
+    navigator.vibrate(200);
+  }
+
+  async share(shareData: ShareData)
+  {
+    if (navigator.canShare(shareData))
+    {
+      await navigator.share(shareData);
+    } else
+    {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Fehler beim Daten teilen. Nicht erlaubt hier :( ',
+        type: InfoType.warning,
+        error: null,
+        link: shareData?.url
+      });
+    }
+  }
 
   logOut(): void {
     globalInfoService.sendMessage(<IInfo>{

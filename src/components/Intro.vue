@@ -19,7 +19,7 @@
               to="viewmodel.link"
               label="Link"
               outline
-              color="purple"
+              color="purple-4"
             >
             </q-btn>
           </div>

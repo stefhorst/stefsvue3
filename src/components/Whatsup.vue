@@ -247,6 +247,11 @@ export default defineComponent({
             }
           } else {
             terms.unshift(w);
+            if (this.getTimeClass(w))
+            {
+              // Vibrieren , da steht ein Termin an
+              this.loginViewModel.vibrate();
+            }
           }
         });
         store.dispatch('termine', terms);

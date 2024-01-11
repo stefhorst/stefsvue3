@@ -53,6 +53,8 @@
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'Bitte anmelden...'" />
+          <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
+            label="Teilen" label-position="left" />
           <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
             label="Service" label-position="left" />
           <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out... "
@@ -197,6 +199,9 @@ export default defineComponent({
     loggedin() {
       return this.loginViewModel.loggedin();
     },
+    canShare() {
+        return navigator.canShare;
+    }
   },
 
   created() {
@@ -391,7 +396,7 @@ export default defineComponent({
       this.model = undefined;
       this.options = [...this.srchlist];
     },
-   
+
     searchEnter(e: any): void {
 
       if (e.target.value == undefined) return;
@@ -548,6 +553,14 @@ export default defineComponent({
           error: e,
         });
       }
+    },
+    share() : void
+    {
+      var p = <ShareData>{
+        title: 'Teilen',
+        url : window.location.href
+      }
+      this.loginViewModel.share(p);
     },
     logout(event: any) {
       this.loginViewModel.logOut();
