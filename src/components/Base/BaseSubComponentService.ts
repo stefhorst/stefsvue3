@@ -46,7 +46,6 @@ export default class BaseSubComponentService {
 
     if (field.visibility.toLowerCase() === 'hidden'
     && field.fieldname.toLowerCase() != 'datei'
-
     ) return false;
 
     if (

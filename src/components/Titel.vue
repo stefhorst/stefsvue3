@@ -11,7 +11,7 @@
     <span v-if="title" class=" text-blue text-h5 text-weight-middle q-ml-md">
       {{ title }} </span>
       <slot></slot>
-      <q-linear-progress v-if="!title" indeterminate color="light-blue-2 bg-grey-1" class="q-pa-xs q-ml-xs" />
+      <q-linear-progress v-if="!title" indeterminate color="light-blue-2 bg-grey-1" class="q-pl-md q-pr-md " />
   </q-toolbar>
 </template>
 
