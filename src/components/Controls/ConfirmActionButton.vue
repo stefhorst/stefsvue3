@@ -6,7 +6,7 @@
         >
       </transition>
     </div>
-    <q-btn class="col-2 bg-red-3" rounded @click="actionitem()" >{{
+    <q-btn class="col-2-lg col-md-4  col-sm-6 col-xs-auto bg-red-3" rounded @click="actionitem()" >{{
       canAction() ? 'Jetzt aber... ' + actionLabel : actionLabel
     }}</q-btn>
 

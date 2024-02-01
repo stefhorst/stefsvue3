@@ -30,7 +30,7 @@ import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
   name: 'MemoComponent',
-  emits: ['childRefs'],
+  emits: ['onModelChanged', 'childRefs'],
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -77,13 +77,14 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
+      this.$emit('onModelChanged', model);
       if (this.baseCompService.canUpdate(model)) {
         {
           this.thismodel.crud = CrudType.updatememovalue;
           globalUpdateDetailService.sendMessage(this.thismodel);
         }
       }
-    },
+    d},
   },
 });
 </script>

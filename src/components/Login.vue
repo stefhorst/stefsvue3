@@ -62,6 +62,7 @@ import LoginViewModel from '../Services/LoginViewModel';
 import Intro from './Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import store from 'src/store/store';
+import router from 'src/router';
 
 
 
@@ -92,6 +93,14 @@ export default defineComponent({
     }
     if (this.$route.query && this.$route.query.token) {
       this.token = this.$route.query.token.toString();
+      if (this.token)
+      {
+      this.viewmodel.TryLoginwithToken(this.token).then(user=>{
+        router.push("/");
+      })
+
+
+      }
     }
     if (!store.getters.user.base_id || !store.getters.user.base_id) return;
     this.loading = true;
