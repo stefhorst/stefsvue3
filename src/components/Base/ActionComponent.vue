@@ -60,7 +60,7 @@
 
         <DeleteButton class="col-4-lg col-md-6  col-sm-8 col-xs-auto " v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
 
-        <q-uploader class="col-4-lg col-md-6  col-sm-8 col-xs-auto " v-if="isFile()" left @uploaded="uploaded" style="width: 15rem" :url="uploadaction()"
+        <q-uploader class="col q-pa-xs" v-if="isFile()" left @uploaded="uploaded"  :url="uploadaction()"
           @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
@@ -77,7 +77,7 @@
 
 
 
-        <div  v-if="canExpand" class="col">
+        <div  v-if="canExpand" class="col-1">
         <q-btn  flat round  icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right " />
       </div>
 

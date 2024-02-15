@@ -84,7 +84,7 @@ export default defineComponent({
           globalUpdateDetailService.sendMessage(this.thismodel);
         }
       }
-    d},
+    },
   },
 });
 </script>

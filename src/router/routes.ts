@@ -18,7 +18,11 @@ const routes: RouteRecordRaw[] = [
         path: '/dyn/:base_id/:modus/:typ',
         component: () => import('components/DynComponent.vue'),
       },
-      { path: '/service', component: () => import('components/Service.vue') },
+      {
+        path: '/service',
+        name: 'Einstellungen',
+        component: () => import('components/Service.vue'),
+      },
       {
         path: '/feeds/:base_id',
         component: () => import('components/Feeds.vue'),
@@ -47,13 +51,14 @@ const routes: RouteRecordRaw[] = [
         path: '/kurse',
         component: () => import('components/KursComponent.vue'),
       },
-
     ],
   },
   {
     path: '/login',
+    name: 'Login',
     component: () => import('components/Login.vue'),
   },
+  { path: '/anmelden', name: 'Neu anmelden', redirect: '/login' },
   {
     path: '/whatsup',
     name: 'whatsup',
@@ -70,9 +75,6 @@ const routes: RouteRecordRaw[] = [
     path: '/gallery/:base_id',
     component: () => import('components/Gallery.vue'),
   },
-
-
-
 
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',

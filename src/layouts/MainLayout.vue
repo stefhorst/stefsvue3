@@ -50,8 +50,8 @@
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
           :label="getMenueLabel()" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left"
           direction="down">
-          <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
-          label="Teilen" label-position="left" />
+          <q-fab-action v-if="canShare()" external-label class="bg-white text-black" @click="share" icon="share"
+          label="Teilen.." label-position="left" />
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'Bitte anmelden...'" />
@@ -199,9 +199,6 @@ export default defineComponent({
     },
     loggedin() {
       return this.loginViewModel.loggedin();
-    },
-    canShare() {
-        return navigator.canShare;
     }
   },
 
@@ -334,6 +331,9 @@ export default defineComponent({
   },
 
   methods: {
+    canShare() {
+        return navigator.canShare;
+    },
     updateListItem(e: any): void {
       console.debug("FFFF");
     },
