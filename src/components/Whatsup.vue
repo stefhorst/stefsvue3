@@ -783,14 +783,14 @@ export default defineComponent({
     termineClass(item: Iappointment): string {
       if (!item) return '';
 
-      if (item.ergebnis == 'schlecht') return 'bg-red-3';
+      if (item.ergebnis == 'schlecht') return 'bg-red-2';
       if (item.ergebnis == 'abgesagt') return 'bg-red-1';
-      if (item.ergebnis == 'verschoben') return 'bg-amber-3';
-
+      if (item.ergebnis == 'verschoben') return 'bg-amber-2';
+      if (item.ergebnis == 'verpasst') return 'bg-grey-1';
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
-      if (item.crud == 'update') return 'bg-blue-2';
+      if (item.crud == 'update') return 'bg-blue-1';
       if (item.crud == 'create') return 'bg-success';
-      if (item.crud == 'delete') return 'bg-amber-2';
+      if (item.crud == 'delete') return 'bg-amber-1';
       return this.getTimeClass(item);
     },
 

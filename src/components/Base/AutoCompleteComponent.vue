@@ -168,9 +168,8 @@ export default defineComponent({
         });
         return;
       }
-      this.$emit('onModelChanged', model);
-      if (this.baseCompService.canUpdate(this.thismodel)) {
-        if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
+
+      if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
           if (model.base_id == undefined) {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Bitte auch eine Verknüpfung auswählen.. nicht wahr.',
@@ -192,8 +191,14 @@ export default defineComponent({
           this.Open = false;
         }
 
+      if (this.baseCompService.canUpdate(this.thismodel)) {
         globalUpdateDetailService.sendMessage(this.thismodel);
+        this.$emit('onModelChanged', this.thismodel);
       }
+
+
+
+
     },
 
     items(): IFullText[] {

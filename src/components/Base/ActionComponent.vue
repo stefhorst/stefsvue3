@@ -85,10 +85,10 @@
 
         <div v-if="info && info.msg" class="bg-grey-2">
           <div v-if="info.error != undefined">
-            <div class="row">
+            <div class="row bg-amber-5" >
               <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">{{ info.msg }}</div>
               <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-                <div v-if="info.error.length > 0" class="bg-blue-2">
+                <div v-if="info.error.length > 0">
                   {{ info.error }}
                 </div>
               </div>

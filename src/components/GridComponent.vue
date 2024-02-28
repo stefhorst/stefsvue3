@@ -42,7 +42,7 @@ export default defineComponent({
   methods: {
     onRowSelected(evt: any, row: any, index: number) {
       if (row.base_id == undefined || row.base_id < 0) return;
-      router.push(`/dyn/${row.base_id}/update/typ`);
+      router.push(`/dyn/${row.base_id}/update/`+ row.typname);
     },
 
     edit(baseid: number): void {
@@ -85,6 +85,25 @@ export default defineComponent({
         });
       {
       }
+    }  else  if (typ.toLowerCase() == 'fieldnames') {
+      dataService.InitbyToken(store.getters.user.token);
+      dataService
+        .get<IStrDetailValue[]>(`ServiceTable/GetValues/*/${typ}`)
+        .then((result) => {
+          this.viewmodel = result;
+          this.fields = [
+            { field: 'base_identifier', align: 'left', label: 'Id' },
+            {
+              align: 'left',
+              field: 'strvalue',
+              label: 'Feld',
+              style: 'word-braak: break-all;  width: 50%',
+            },
+            { field: 'typname', align: 'left', label: 'ITyp', visible: false },
+
+
+          ];
+        });
     }
   },
 });

@@ -14,7 +14,7 @@ export default class BaseSubComponentService {
 
   getLabelMemo(model: IStrDetailValue): string {
     if (model.valuetyp == 'questionanswer') {
-      return 'Antwowrt';
+      return 'Antwwort';
     } else if (model.valuetyp.toLowerCase() === 'link') {
       return 'Link';
     }
@@ -22,7 +22,7 @@ export default class BaseSubComponentService {
   }
 
   getLabelText(model: IStrDetailValue): string {
-    return model ? model.fieldname : '';
+    return model ? model.fieldlabel ??  model.fieldname : '';
   }
 
   canShowLabel(field: IStrDetailValue): boolean {
@@ -61,6 +61,8 @@ export default class BaseSubComponentService {
     if (field == undefined || field.crud == undefined) {
       return false;
     }
+
+
     return field.crud == CrudType.update ||
       field.crud == CrudType.updatestrvalue ||
       field.crud == CrudType.updatememovalue

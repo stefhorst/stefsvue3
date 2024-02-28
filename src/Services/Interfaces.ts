@@ -273,6 +273,28 @@ export interface IParentValue {
   base_identifier: string;
 }
 
+
+export interface fieldnamedefintion {
+  allowdeleting: boolean;
+  allowdublicates: boolean;
+  allownulls: boolean;
+  defaultvalue: string;
+  defaultvaluetyp: string;
+  enablememo: string;
+  fieldname: string;
+  fieldlabel: string;
+  forcenewvalue: boolean;
+  id: number;
+  inputtype: string;
+  IsBaseField: boolean;
+  listvalues: string;
+  sort?: number;
+  tooltip: string;
+  typname: string;
+  valuetyp: string;
+  visibility: string;
+}
+
 export interface IStrValue {
   token: string;
 
@@ -285,6 +307,8 @@ export interface IStrValue {
   child_base_id?: number;
 
   fieldname: string;
+
+  fieldlabel?: string;
   // / <summary>
   // / id der tbl_values
   // / </summary>
@@ -378,10 +402,9 @@ export interface IEncrypt {
   key: string;
 }
 
-export class Einstellungen
-{
-    horizental: boolean = false ;
-    fetchmode: number = 1;
+export class Einstellungen {
+  horizental: boolean = false;
+  fetchmode: number = 1;
 }
 
 export interface IUser {

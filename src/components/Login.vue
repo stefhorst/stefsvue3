@@ -9,7 +9,7 @@
       <q-card-section>
         <form>
           <div class="row">
-            <q-input label="Email" v-model="viewmodel.email" style="width: 100%"  id="Email" type="email" />
+            <q-input label="Email" v-model="viewmodel.email" style="width: 100%"  id="Email" type="email" v-on:keyup.enter="viewmodel.onLogin($event, to)"  />
           </div>
           <div class="row">
             <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%" autocomplete="stefpasswort"

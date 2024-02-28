@@ -3,7 +3,7 @@
     <q-expansion-item class="full-width" v-model="expand">
       <q-intersection
         key="trans"
-        transition="scale"
+        transition="fade-in"
       >
       <q-card
         class="full-width"

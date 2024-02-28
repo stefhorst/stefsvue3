@@ -11,7 +11,7 @@
           <q-avatar @click="setcanAction(field)" v-if="modus != 'noedit'" v-bind:class="classAction[field.id]"
             @mouseover="              classAction[field.id] = 'q-mr-md float-right bg-light-green-6 '"
             @mouseleave="classAction[field.id] = defaultClassAction">
-            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded
+            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded async
               :src="baseCompService.loadActionImage()" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
@@ -39,8 +39,12 @@
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
-            <q-item :key="feld" v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld)">
-              <q-item-section>{{ feld }}</q-item-section>
+            <q-item :key="feld.id" v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld.fieldname)">
+              <q-item-section>{{ feld.fieldlabel ? feld.fieldlabel :  feld.fieldname }}
+                <q-tooltip v-if="feld.tooltip">
+                  {{ feld.tooltip }}
+                </q-tooltip>
+              </q-item-section>
             </q-item>
           </q-list>
         </q-menu>
@@ -85,6 +89,7 @@ import {
   IUpdateValueModel,
   ICryptData,
   IRef,
+fieldnamedefintion,
 } from '../Services/Interfaces';
 import {
   globalInfoActionService,
@@ -171,8 +176,10 @@ export default defineComponent({
     const baseid = ref(-1);
     const fields = ref(new Array<IStrDetailValue>());
 
-    const fieldnames = ref(new Array<any>());
-    const felder = ref(new Array<string>());
+
+
+
+    const felder = ref(new Array<fieldnamedefintion>());
     const kategorien = ref(new Array<string>());
     const fieldname = ref('');
     const kategorie = ref('');
@@ -197,7 +204,7 @@ export default defineComponent({
       baseid,
       fields,
       defaultClassAction,
-      fieldnames,
+
       felder,
       kategorien,
       fieldname,
@@ -364,7 +371,7 @@ export default defineComponent({
                   this.baseid = this.basemodel.base_id;
                 }
 
-                this.felder = new Array<string>();
+                this.felder = new Array<fieldnamedefintion>();
               },
               (e) => {
                 globalInfoService.sendMessage(<IInfo>{
@@ -409,6 +416,7 @@ export default defineComponent({
                 var typ = g.length > 0 ? g[0].typname : 'unbekannt';
                 this.typ = typ;
                 var urlkat = 'Service/GetKategorien/' + typ;
+                dataService.InitbyToken(user.token);
                 dataService.get<string[]>(urlkat).then(
                   (g) => {
                     this.kategorien = g;
@@ -430,8 +438,8 @@ export default defineComponent({
             )
             .then(() => {
               dataService.InitbyToken(user.token);
-              var urlfieldnames = 'Service/GetUnusedFieldNames/' + this.baseid;
-              dataService.get<string[]>(urlfieldnames).then(
+              var urlfieldnames = 'Service/GetUnusedFieldNamesFullmodel/' + this.baseid;
+              dataService.get<fieldnamedefintion[]>(urlfieldnames).then(
                 (g) => {
                   this.felder = g;
                   try {
@@ -552,7 +560,7 @@ export default defineComponent({
       );
     },
 
-    newField(fieldname: any) {
+    newField(fieldname: string) {
       dataService.InitbyToken(store.getters.user.token);
       var urlfieldnames = 'Service/NewField/' + this.baseid + '/' + fieldname;
       dataService.get<any>(urlfieldnames).then(

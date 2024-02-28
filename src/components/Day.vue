@@ -151,10 +151,11 @@ export default defineComponent({
 
     getAppointmentClass(item: Iappointment) {
       var thisclass = '   ';
-      if (item.ergebnis == 'schlecht') return 'bg-red-3';
+      if (item.ergebnis == 'schlecht') return 'bg-red-2';
       if (item.ergebnis == 'abgesagt') return 'bg-red-1';
-      if (item.ergebnis == 'verschoben') return 'bg-amber-3';
-      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
+      if (item.ergebnis == 'verpasst') return 'bg-grey-1';
+      if (item.ergebnis == 'verschoben') return 'bg-amber-2';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
       if (item.crud == 'update') return 'bg-blue-1';
       return thisclass;
     },

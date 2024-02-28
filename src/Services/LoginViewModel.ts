@@ -403,7 +403,7 @@ export default class LoginViewModel extends BaseService {
           msg: 'Load Typen fails...',
           error: e,
         });
-        reject([]);
+        resolve([]);
       });
     })
   }
