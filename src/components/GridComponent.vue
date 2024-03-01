@@ -3,7 +3,18 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div class="q-ma-md">
+
     <Titel title="Datenblatt"></Titel>
+    <div class="row" v-if="canSearch">
+      <div class="col-2">
+        <q-input class="full-width" v-model="srchtext" label="Suchen" placeholder="" dense clearable
+          @keydown.enter="search()">
+          <template v-slot:before>
+            <q-icon name="search" @click="search()" />
+          </template>
+        </q-input>
+      </div>
+    </div>
     <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
       wrap-cells @row-click="onRowSelected">
     </q-table>
@@ -20,10 +31,12 @@ import { dataService } from '../Services/DataServices';
 import store from 'src/store/store';
 import router from 'src/router';
 import Titel from 'src/components/Titel.vue';
+import Intro from './Intro.vue';
+import { isThisTypeNode } from 'typescript';
 
 export default defineComponent({
   field: 'GridComponent',
-  components: { Titel },
+  components: { Titel, Intro },
   setup() {
     var viewmodel = ref(new Array<IStrDetailValue>());
     var msg = '';
@@ -31,6 +44,8 @@ export default defineComponent({
 
     return {
       viewmodel,
+      typ: ref(""),
+      srchtext: ref<string | undefined>(undefined),
       msg,
       fields,
       pagination: ref({
@@ -40,71 +55,124 @@ export default defineComponent({
   },
 
   methods: {
+    search() {
+
+      globalInfoService.sendMessage(<IInfo>{
+        error: null,
+        type: InfoType.loading
+      });
+
+      if (this.typ.toLowerCase() == 'log') {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IStrDetailValue[]>(`Service/GetLog/${100}`)
+          .then((result) => {
+            this.viewmodel = result;
+            this.fields = [
+              { field: 'base_identifier', align: 'left', label: 'Identifier' },
+              {
+                align: 'left',
+                field: 'strvalue',
+                label: 'Text',
+                style: 'word-braak: break-all;  width: 50%',
+              },
+              { align: 'right', field: 'verdate', label: 'verändert' },
+            ];
+          }).finally(() => {
+            globalInfoService.sendMessage(<IInfo>{
+              error: null,
+              type: InfoType.finished,
+            })
+          });
+      } else if (this.typ.toLowerCase() == 'report') {
+        const { array } = store.state;
+        const cols = store.state.columns;
+        if (array) {
+          this.viewmodel = array;
+          this.fields = cols;
+          this.fields.push({ field: 'show_details', align: 'left' });
+        } else
+          globalInfoService.sendMessage(<IInfo>{
+            msg: `Typ nicht gefunden: ${this.typ}`,
+            error: null,
+            type: InfoType.info,
+          });
+
+        globalInfoService.sendMessage(<IInfo>{
+          error: null,
+          type: InfoType.finished,
+        })
+
+      } else if (this.typ.toLowerCase() == 'fieldnames') {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IStrDetailValue[]>(`ServiceTable/GetValues/${this.srchtext ?? '*'}/${this.typ}`)
+          .then((result) => {
+            if (result.length == 0 && this.srchtext && this.srchtext.indexOf("*" == -1)) {
+              this.srchtext += "*";
+            }
+            this.viewmodel = result;
+            this.fields = [
+              { field: 'base_identifier', align: 'left', label: 'Feld' },
+              {
+                align: 'left',
+                field: 'strvalue',
+                label: 'Typ des Feldes',
+                style: 'word-braak: break-all;  width: 50%',
+              },
+              { field: 'typname', align: 'left', label: 'Typ', visible: false },
+
+
+            ];
+            globalInfoService.sendMessage(<IInfo>{
+              type: InfoType.finished
+            })
+          }).catch(e => {
+
+            globalInfoService.sendMessage(<IInfo>{
+              error: e,
+              msg: 'Laden --> Daten für ' + this.typ + " ",
+              type: InfoType.error
+            })
+          });
+      } else {
+        globalInfoService.sendMessage(<IInfo>{
+
+          msg: 'Unbekannt --> Daten für ' + this.typ + " ",
+          type: InfoType.error
+        })
+      }
+
+
+
+    },
     onRowSelected(evt: any, row: any, index: number) {
       if (row.base_id == undefined || row.base_id < 0) return;
-      router.push(`/dyn/${row.base_id}/update/`+ row.typname);
+      if (row.typname.toLowerCase() == 'fieldnames') {
+        router.push(`/static/${row.base_id}/update/` + row.typname);
+      } else {
+        router.push(`/dyn/${row.base_id}/update/` + row.typname);
+      }
     },
 
     edit(baseid: number): void {
-      router.push('/dyn/' + baseid + '/update');
+      if (this.typ.toLowerCase() == 'fieldnames') {
+        router.push(`/static/${baseid}/update/` + this.typ);
+      } else {
+        router.push('/dyn/' + baseid + '/update');
+      }
     },
   },
 
-  mounted() {
-    const typ = this.$route.params.typ.toString();
+  computed: {
 
-    if (typ.toLowerCase() == 'log') {
-      dataService.InitbyToken(store.getters.user.token);
-      dataService
-        .get<IStrDetailValue[]>(`Service/GetLog/${100}`)
-        .then((result) => {
-          this.viewmodel = result;
-          this.fields = [
-            { field: 'base_identifier', align: 'left', label: 'Identifier' },
-            {
-              align: 'left',
-              field: 'strvalue',
-              label: 'Text',
-              style: 'word-braak: break-all;  width: 50%',
-            },
-            { align: 'right', field: 'verdate', label: 'verändert' },
-          ];
-        });
-    } else if (typ.toLowerCase() == 'report') {
-      const { array } = store.state;
-      const cols = store.state.columns;
-      if (array) {
-        this.viewmodel = array;
-        this.fields = cols;
-        this.fields.push({ field: 'show_details', align: 'left' });
-      } else
-        globalInfoService.sendMessage(<IInfo>{
-          msg: `Typ nicht gefunden: ${typ}`,
-          error: null,
-          type: InfoType.info,
-        });
-      {
-      }
-    }  else  if (typ.toLowerCase() == 'fieldnames') {
-      dataService.InitbyToken(store.getters.user.token);
-      dataService
-        .get<IStrDetailValue[]>(`ServiceTable/GetValues/*/${typ}`)
-        .then((result) => {
-          this.viewmodel = result;
-          this.fields = [
-            { field: 'base_identifier', align: 'left', label: 'Id' },
-            {
-              align: 'left',
-              field: 'strvalue',
-              label: 'Feld',
-              style: 'word-braak: break-all;  width: 50%',
-            },
-            { field: 'typname', align: 'left', label: 'ITyp', visible: false },
-
-
-          ];
-        });
+    canSearch(): boolean {
+      return this.typ != undefined && this.typ.toLowerCase() == 'fieldnames';
     }
+  },
+  mounted() {
+    this.typ = this.$route.params.typ.toString();
+    this.search();
   },
 });
 </script>

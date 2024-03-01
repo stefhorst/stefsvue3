@@ -19,6 +19,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('components/DynComponent.vue'),
       },
       {
+        path: '/static/:base_id/:modus/:typ',
+        component: () => import('components/StaticTableComponent.vue'),
+      },
+      {
         path: '/service',
         name: 'Einstellungen',
         component: () => import('components/Service.vue'),
@@ -51,6 +55,11 @@ const routes: RouteRecordRaw[] = [
         path: '/kurse',
         component: () => import('components/KursComponent.vue'),
       },
+      {
+        path: '/grid/:typ',
+        name: 'grid',
+        component: () => import('components/GridComponent.vue'),
+      },
     ],
   },
   {
@@ -66,11 +75,7 @@ const routes: RouteRecordRaw[] = [
   },
 
   { path: '/wasistlos', name: 'Was ist los', redirect: '/' },
-  {
-    path: '/grid/:typ',
-    name: 'grid',
-    component: () => import('components/GridComponent.vue'),
-  },
+
   {
     path: '/gallery/:base_id',
     component: () => import('components/Gallery.vue'),

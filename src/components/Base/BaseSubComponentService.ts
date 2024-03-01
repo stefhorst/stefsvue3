@@ -12,6 +12,22 @@ export default class BaseSubComponentService {
     }
   }
 
+  hasAction(data: IStrDetailValue, modus: string) {
+    if (
+      modus.toLowerCase() == 'noedit' &&
+      data.valuetyp &&
+      data.valuetyp.toLowerCase() === 'feed'
+    )
+      return false;
+    if (
+      modus.toLowerCase() == 'noedit' &&
+      data.typname &&
+      data.typname.toLowerCase() === 'links'
+    )
+      return false;
+    return true;
+  }
+
   getLabelMemo(model: IStrDetailValue): string {
     if (model.valuetyp == 'questionanswer') {
       return 'Antwwort';
@@ -20,6 +36,11 @@ export default class BaseSubComponentService {
     }
     return 'Text';
   }
+
+  isReadonly(model: IStrDetailValue): boolean {
+    return model != undefined && model.visibility != undefined && model.visibility.toLowerCase() == "readonly";
+  }
+
 
   getLabelText(model: IStrDetailValue): string {
     return model ? model.fieldlabel ??  model.fieldname : '';

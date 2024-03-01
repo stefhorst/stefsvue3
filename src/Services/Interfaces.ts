@@ -1,5 +1,13 @@
 import { InfoType, KursType, SearchType } from './enums';
 
+
+export interface IdName
+{
+  id: number;
+  name: string;
+
+}
+
 export interface IStefsLinkModel {
   Email: string;
   Token: string;
@@ -229,6 +237,7 @@ export interface IStrDetailValue extends IStrValue {
   pagesection: number;
   gif: string;
   // relations: IRelationBaseValue[];
+
 }
 
 export interface IRelation {
@@ -293,6 +302,7 @@ export interface fieldnamedefintion {
   typname: string;
   valuetyp: string;
   visibility: string;
+  joinTable:string,
 }
 
 export interface IStrValue {

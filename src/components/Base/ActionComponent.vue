@@ -7,13 +7,14 @@
   </div>
 
   <transition name="fade" enter-active-class="animated bounceInLeft" leave-active-class="animated bounceOutRight">
-    <div @keydown.esc="showthisAction = false" v-if="showthisAction"   class="q-gutter-y-xs q-ma-xs  "  >
-      <div  class="bg-lime-3    q-pa-xs row" outlined id="securecontrl">
+    <div @keydown.esc="showthisAction = false" v-if="showthisAction" class="q-gutter-y-xs q-ma-xs  ">
+      <div class="bg-lime-3    q-pa-xs row" outlined id="row">
+
 
         <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
-
+        <span class=" col q-pa-xs text-green-9" > {{ readonlyText }} </span>
         <div class=" col-6 bg-amber-1 q-pa-xs text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"
           :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
           :label-for="'secure' + thismodel.id.toString()" title="Kennung">
@@ -29,25 +30,31 @@
           </div>
         </div>
 
-        <q-btn v-if="isLocation()" @click="getLocation(thismodel)" class="col-4-lg col-md-6  col-sm-8 col-xs-auto blue-4 bg-white" rounded outline>Hier sind wir
+        <q-btn v-if="isLocation()" @click="getLocation(thismodel)"
+          class="col-4-lg col-md-6  col-sm-8 col-xs-auto blue-4 bg-white" rounded outline>Hier sind wir
           ...</q-btn>
 
-        <q-btn v-if="isInnerLink()" @click="gotoInnerLink()" class="col-2-lg col-md-4  col-sm-6 bg-white text-green-7" outline rounded>Gehe zu
+        <q-btn v-if="isInnerLink()" @click="gotoInnerLink()" class="col-2-lg col-md-4  col-sm-6 bg-white text-green-7"
+          outline rounded>Gehe zu
           ...</q-btn>
 
-        <q-btn v-if="isValidEmail()" @click="gotoEmailLink()" class="col-2-lg col-md-4  col-sm-6 bg-white text-green-7" outline rounded>Gehe zu
+        <q-btn v-if="isValidEmail()" @click="gotoEmailLink()" class="col-2-lg col-md-4  col-sm-6 bg-white text-green-7"
+          outline rounded>Gehe zu
           Adresse ...</q-btn>
 
-        <q-btn v-if="urllink && urllink.name" @click="gotoUrllink()" class="col-4-lg col-md-6  col-sm-8 col-xs-auto text-blue-5 bg-white" outline rounded>{{
-          urllink.name }}</q-btn>
+        <q-btn v-if="urllink && urllink.name" @click="gotoUrllink()"
+          class="col-4-lg col-md-6  col-sm-8 col-xs-auto text-blue-5 bg-white" outline rounded>{{
+            urllink.name }}</q-btn>
 
-        <q-btn v-if="canSendtoOutlook()" @click="sendinvitaion()" class="col-4-lg col-md-6  col-sm-8 col-xs-auto text-blue-7 bg-white" outline rounded>an
+        <q-btn v-if="canSendtoOutlook()" @click="sendinvitaion()"
+          class="col-4-lg col-md-6  col-sm-8 col-xs-auto text-blue-7 bg-white" outline rounded>an
           Outlook-Kalender..</q-btn>
 
-        <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="col-2-lg col-md-4  col-sm-6 text-green-7 bg-white" outline rounded>Antworten</q-btn>
+        <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="col-2-lg col-md-4  col-sm-6 text-green-7 bg-white"
+          outline rounded>Antworten</q-btn>
 
-        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white" outline
-          rounded>Nachricht..</q-btn>
+        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white"
+          outline rounded>Nachricht..</q-btn>
 
         <!--       <q-btn
           class="q-ml-md"
@@ -58,9 +65,10 @@
               >Größer</q-btn
             > -->
 
-        <DeleteButton class="col-4-lg col-md-6  col-sm-8 col-xs-auto " v-if="canDelete()" functionName="deletevalue" :model="model"></DeleteButton>
+        <DeleteButton class="col-4-lg col-md-6  col-sm-8 col-xs-auto " v-if="canDelete()" functionName="deletevalue"
+          :model="model"></DeleteButton>
 
-        <q-uploader class="col q-pa-xs" v-if="isFile()" left @uploaded="uploaded"  :url="uploadaction()"
+        <q-uploader class="col q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
           @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
@@ -71,67 +79,70 @@
           ]" v-model="files" label="Dateien auswählen..." filled multiple append>
         </q-uploader>
 
-        <ConfirmActionButton class="col-6-lg col-md-8  col-sm-12 col-xs-auto  " v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
+        <ConfirmActionButton class="col-6-lg col-md-8  col-sm-12 col-xs-auto  "
+          v-if="isValidEmail() == true && canSendLink() == true" @doAction="doLinkAction"
           :actionLabel="'Link auf StefApp schicken '" :functionName="'sendLink'" :model="thismodel">
         </ConfirmActionButton>
 
 
 
-        <div  v-if="canExpand" class="col-1">
-        <q-btn  flat round  icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right " />
-      </div>
-
+        <div v-if="canExpand" class="col-1">
+          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right " />
         </div>
 
-        <div v-if="info && info.msg" class="bg-grey-2">
-          <div v-if="info.error != undefined">
-            <div class="row bg-amber-5" >
-              <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">{{ info.msg }}</div>
-              <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-                <div v-if="info.error.length > 0">
-                  {{ info.error }}
+      </div>
+
+      <div v-if="info && info.msg" class="bg-grey-2">
+        <div v-if="info.error != undefined">
+          <div class="row bg-amber-5">
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">{{ info.msg }}</div>
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <div v-if="info.error.length > 0">
+                {{ info.error }}
+              </div>
+            </div>
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto "></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="bg-blue-1 " outlined id="medias" v-if="expand && medias && isPicture()">
+        <q-expansion-item style="width: 100%" append label="Bilder..." v-model="expandMedias"
+          :id="'collapsepic-' + model.id.toString()">
+          <div class="q-pa-xs row col-12" v-bind:key="file.link" v-for="file in medias.filter(
+            (t: any) => t.typ && t.typ.toLowerCase() == 'picture')">
+
+            <div class="col-4 col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <q-img async aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
+            </div>
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <q-btn class="bg-green-2 text-black" @click="convert(thismodel.base_id, file, 'drehen')"
+                rounded>&curarr;</q-btn>
+            </div>
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
+              </q-btn>
+              <div class="row" v-if="fileloeschen && fileloeschen === file.link">
+                <div class="row">
+                  <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
+                  </q-btn>
+                </div>
+                <div class="row">
+                  <q-btn style="margin-left: 6px" rounded @click="
+                    convert(thismodel.base_id, file, 'löschen');
+                  loeschen = '';
+                  " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn>
                 </div>
               </div>
-              <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto "></div>
             </div>
           </div>
-
-        </div>
-
-        <div  class="bg-blue-1 " outlined id="medias" v-if="expand && medias && isPicture()      ">
-          <q-expansion-item style="width: 100%" append label="Bilder..." v-model="expandMedias"
-            :id="'collapsepic-' + model.id.toString()">
-            <div class="q-pa-xs row col-12" v-bind:key="file.link" v-for="file in medias.filter(
-              (t: any) => t.typ && t.typ.toLowerCase() == 'picture')">
-
-              <div class="col-4 col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-                <q-img  async aspect-ratio="1.7" max-width="100" contain :src="getPicture(file)"></q-img>
-              </div>
-              <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-                <q-btn class="bg-green-2 text-black" @click="convert(thismodel.base_id, file, 'drehen')"
-                  rounded>&curarr;</q-btn>
-              </div>
-              <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-                <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
-                </q-btn>
-                <div class="row" v-if="fileloeschen && fileloeschen === file.link">
-                  <div class="row">
-                    <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
-                    </q-btn>
-                  </div>
-                  <div class="row">
-                    <q-btn style="margin-left: 6px" rounded @click="
-                      convert(thismodel.base_id, file, 'löschen');
-                    loeschen = '';
-                    " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </q-expansion-item>
+        </q-expansion-item>
 
       </div>
+
     </div>
+
   </transition>
 </template>
 
@@ -221,9 +232,11 @@ export default defineComponent({
     medias() {
       return store.getters.medias[this.model.base_id] == undefined ? [] : store.getters.medias[this.model.base_id];
     },
-    canExpand()
-    {
-        return this.isPicture()
+    readonlyText(): any {
+      return (this.thismodel != undefined && this.thismodel.visibility != undefined && this.thismodel.visibility.toLowerCase() == "readonly") ? this.thismodel.tooltip : undefined;
+    },
+    canExpand() {
+      return this.isPicture()
     }
   },
   props: {
@@ -358,8 +371,7 @@ export default defineComponent({
       return this.thismodel.valuetyp.toLowerCase() == 'secure';
     },
 
-    isPicture() : boolean
-    {
+    isPicture(): boolean {
       return this.thismodel.valuetyp.toLowerCase() == 'picture';
     },
     extensions(): string {
@@ -414,7 +426,7 @@ export default defineComponent({
       router
         .push({
           path: '/chatting/list',
-          query: { email: this.thismodel.strvalue,  oldmodelbaseid: this.thismodel.base_id, messageType: MessageSendType.Answer },
+          query: { email: this.thismodel.strvalue, oldmodelbaseid: this.thismodel.base_id, messageType: MessageSendType.Answer },
         })
         .then((f) => {
           //
@@ -424,7 +436,7 @@ export default defineComponent({
       router
         .push({
           path: '/chatting/list',
-          query: { email: this.thismodel.strvalue},
+          query: { email: this.thismodel.strvalue },
         })
         .then((f) => {
           //
@@ -526,6 +538,8 @@ export default defineComponent({
       }
     },
     canDelete(): boolean {
+      if (this.thismodel == undefined) return false;
+      if (this.thismodel.visibility != undefined && this.thismodel.visibility.toLowerCase() == 'readonly') return false;
       return this.thismodel.crud == CrudType.update ||
         this.thismodel.crud == CrudType.updatestrvalue ||
         this.thismodel.crud == CrudType.updatememovalue
@@ -681,7 +695,7 @@ export default defineComponent({
             });
           } else {
             globalInfoService.sendMessage(<IInfo>{
-              msg: g.message  +  '  -> ' + this.thismodel.strvalue,
+              msg: g.message + '  -> ' + this.thismodel.strvalue,
               type: InfoType.info,
             });
             this.showthisAction = false;
@@ -759,7 +773,7 @@ export default defineComponent({
     });
 
     globalUpdateDetailService.getMessage().subscribe(data => {
-      if ( data && data.id && this.thismodel.id == data.id) {
+      if (data && data.id && this.thismodel.id == data.id) {
         this.thismodel = data;
       }
     })

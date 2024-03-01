@@ -7,7 +7,7 @@
     <Titel :title="title"></Titel>
     <div v-for="field in fields" :key="field.id">
       <div class="row justify-end" v-if="baseCompService.canShow(field)">
-        <div class="col-2" v-if="hasAction(field)">
+        <div class="col-2" v-if="baseCompService.hasAction(field, modus)">
           <q-avatar @click="setcanAction(field)" v-if="modus != 'noedit'" v-bind:class="classAction[field.id]"
             @mouseover="              classAction[field.id] = 'q-mr-md float-right bg-light-green-6 '"
             @mouseleave="classAction[field.id] = defaultClassAction">
@@ -110,7 +110,8 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
-import { debounceTime } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'DynComponent',
@@ -168,7 +169,7 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const cryptojs = inject('cryptojs') as any;
-
+    let destroy$ = new Subject<boolean>();
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     if (loginViewModel == undefined)
       throw new Error('inject Error loginViewModel');
@@ -204,7 +205,7 @@ export default defineComponent({
       baseid,
       fields,
       defaultClassAction,
-
+      destroy$ ,
       felder,
       kategorien,
       fieldname,
@@ -220,25 +221,15 @@ export default defineComponent({
     };
   },
   computed: {},
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
   methods: {
     newItem(): void {
       router.push('/dyn/0/create/' + this.typ);
     },
-    hasAction(data: IStrDetailValue) {
-      if (
-        this.modus.toLowerCase() == 'noedit' &&
-        data.valuetyp &&
-        data.valuetyp.toLowerCase() === 'feed'
-      )
-        return false;
-      if (
-        this.modus.toLowerCase() == 'noedit' &&
-        data.typname &&
-        data.typname.toLowerCase() === 'links'
-      )
-        return false;
-      return true;
-    },
+
     onModelChanged(data: IStrDetailValue): void {
       var id = this.fields.findIndex(
         (i) =>
@@ -672,7 +663,7 @@ export default defineComponent({
   created() {
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(400))
+      .pipe(debounceTime(500), takeUntil(this.destroy$))
       .subscribe((update) => {
         this.onModelChanged(update);
         if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {

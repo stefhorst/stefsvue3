@@ -770,6 +770,18 @@ export default class LoginViewModel extends BaseService {
     return store.getters.user && store.getters.user.base_id_einstellungen > 0;
   }
 
+  
+  onLeute(): void {
+    router.push(
+      `/grid/userpermission`
+    );
+  }
+  onFelder(): void {
+    router.push(
+      `/grid/fieldnames`
+    );
+  }
+
   onEinstellungen(): void {
     router.push(
       `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`

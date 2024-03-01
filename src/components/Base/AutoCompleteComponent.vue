@@ -170,26 +170,26 @@ export default defineComponent({
       }
 
       if (this.thismodel.valuetyp.toLowerCase() == 'innerlink') {
-          if (model.base_id == undefined) {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Bitte auch eine Verknüpfung auswählen.. nicht wahr.',
-              type: InfoType.warning,
-              error: 'Link unbekannt',
-            });
-          } else {
-            this.thismodel.crud = CrudType.updatechildbaseid;
-            this.thismodel.child_base_id = model.base_id;
-            this.thismodel.strvalue = model.search;
-            this.strvalue = model.search;
-            this.Open = false;
-          }
+        if (model.base_id == undefined) {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bitte auch eine Verknüpfung auswählen.. nicht wahr.',
+            type: InfoType.warning,
+            error: 'Link unbekannt',
+          });
         } else {
-          this.thismodel.crud = CrudType.updatestrvalue;
-          this.thismodel.strvalue =
-            model.base_id != undefined ? model.search : model.search;
-          this.strvalue = this.thismodel.strvalue;
+          this.thismodel.crud = CrudType.updatechildbaseid;
+          this.thismodel.child_base_id = model.base_id;
+          this.thismodel.strvalue = model.search;
+          this.strvalue = model.search;
           this.Open = false;
         }
+      } else {
+        this.thismodel.crud = CrudType.updatestrvalue;
+        this.thismodel.strvalue =
+          model.base_id != undefined ? model.search : model.search;
+        this.strvalue = this.thismodel.strvalue;
+        this.Open = false;
+      }
 
       if (this.baseCompService.canUpdate(this.thismodel)) {
         globalUpdateDetailService.sendMessage(this.thismodel);
