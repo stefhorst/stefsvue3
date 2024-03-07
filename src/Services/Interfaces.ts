@@ -130,6 +130,7 @@ export interface Iappointment {
   ort: string;
   to: string[];
   ergebnis: string;
+  verhalten: string;
 }
 
 export interface IDay {

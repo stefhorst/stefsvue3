@@ -43,7 +43,7 @@ export default class DataServices extends BaseService implements IDataServices {
     return new HubConnectionBuilder()
       .withUrl(`${url}?Token=${token}`, {
         accessTokenFactory: () => this.gettoken(),
-        transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling
+        transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling | HttpTransportType.ServerSentEvents
       })
       .configureLogging(LogLevel.Debug)
       .withStatefulReconnect()

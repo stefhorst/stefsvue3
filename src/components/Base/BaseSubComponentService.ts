@@ -84,7 +84,7 @@ export default class BaseSubComponentService {
     }
 
 
-    return field.crud == CrudType.update ||
+    return field.crud == CrudType.update || field.crud == CrudType.updatechildbaseid ||
       field.crud == CrudType.updatestrvalue ||
       field.crud == CrudType.updatememovalue
       ? true

@@ -663,7 +663,7 @@ export default defineComponent({
   created() {
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .pipe(debounceTime(400), takeUntil(this.destroy$))
       .subscribe((update) => {
         this.onModelChanged(update);
         if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {

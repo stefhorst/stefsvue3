@@ -620,7 +620,7 @@ export default class LoginViewModel extends BaseService {
     return this.connection
       .start()
       .then((g: any) => {
-        // globalInfoService.sendMessage(        <IInfo> { msg:  "hub connected " + this.connection.state.toString(),        type : InfoType.info });
+       globalInfoService.sendMessage(        <IInfo> { msg:  "singalr connected " + this.connection.state.toString(),        type : InfoType.info });
         console.debug(`hub started ${this.connection.state.toString()}`);
         this.hasSignalConnection = true;
         return this.connection;
@@ -770,7 +770,7 @@ export default class LoginViewModel extends BaseService {
     return store.getters.user && store.getters.user.base_id_einstellungen > 0;
   }
 
-  
+
   onLeute(): void {
     router.push(
       `/grid/userpermission`

@@ -88,7 +88,7 @@ module.exports = configure(function (/* ctx */) {
       port: 9004,
       proxy: {
         '/api': {
-         //  target: 'https://m.stefhorst.de/core',
+          //  target: 'https://m.stefhorst.de/core',
           target: 'http://localhost:44371',
           secure: false,
           ws: false,
@@ -99,7 +99,7 @@ module.exports = configure(function (/* ctx */) {
           },
         },
         '/stefshub': {
-        //  target: 'https://m.stefhorst.de/core/',
+          //  target: 'https://m.stefhorst.de/core/',
           target: 'http://localhost:44371',
           changeOrigin: false,
           secure: false,
@@ -211,7 +211,7 @@ module.exports = configure(function (/* ctx */) {
       builder: {
         // https://www.electron.build/configuration/configuration
 
-        appId: 'stefsquasar',
+        appId: 'stefs-webapp',
       },
     },
 

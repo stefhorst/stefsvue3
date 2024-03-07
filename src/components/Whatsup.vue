@@ -1,24 +1,27 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable quotes -->
+
 <template>
   <div class="q-pa-md">
-    <q-btn-dropdown style="float: right;" class=" q-pl-md float-right bg-white text-green-7" label="Neu" outline  dense rounded >
-      <q-list >
-        <q-item class="float-right; text-blue-6" :key="tab.typ" v-for="tab in typen"  clickable v-close-popup
-        @click="onNewClick(tab)">
+    <q-btn-dropdown style="float: right;" class=" q-pl-md float-right bg-white text-green-7" label="Neu" outline dense
+      rounded>
+      <q-list>
+        <q-item class="float-right; text-blue-6" :key="tab.typ" v-for="tab in typen" clickable v-close-popup
+          @click="onNewClick(tab)">
           <q-item-section>
-            <q-item-label>{{tab.label }}</q-item-label>
+            <q-item-label>{{ tab.label }}</q-item-label>
           </q-item-section>
         </q-item>
 
 
-</q-list>
-</q-btn-dropdown>
-</div>
-<div class="q-pa-md">
+      </q-list>
+    </q-btn-dropdown>
+  </div>
+  <div class="q-pa-md">
 
     <q-list bordered separator>
-      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id" v-model="actionTopnews">
+      <q-slide-item @action="transitionEnd($event, item)" v-for="item in topnews" :key="item.Id"
+        v-model="actionTopnews">
         <template v-slot:right>
           <q-icon name="arrow_right_olt" />
         </template>
@@ -35,6 +38,7 @@
         </q-item>
       </q-slide-item>
       <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionnextDay($event, item)">
+
         <template v-slot:left>
           <q-icon name="arrow_right" />
         </template>
@@ -50,17 +54,19 @@
 
             <q-item-label caption>
               {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
-                item.zeit
-              }}</q-item-label>
+          item.zeit
+        }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
 
 
       <q-slide-item v-for="item in viewmodel" :key="item.Id" @action="transitionEnd($event, item)">
+
         <template v-slot:left>
           <q-icon name="done" />
         </template>
+
         <template v-slot:right>
           <q-icon
             :name="(item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
@@ -76,9 +82,9 @@
             <q-item-label><span class="" v-html="item.Titel"></span>
             </q-item-label>
             <q-item-label v-if="item.Text &&
-              item.Typ.toLowerCase() != 'mail' &&
-              item.Text.indexOf(item.Titel) == -1
-              "><span v-html="item.Text"></span></q-item-label>
+          item.Typ.toLowerCase() != 'mail' &&
+          item.Text.indexOf(item.Titel) == -1
+          "><span v-html="item.Text"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>
@@ -240,15 +246,17 @@ export default defineComponent({
             (g: { base_id: any }) => g.base_id === w.base_id
           );
           if (index > -1) {
-            if (w.crud == 'delete') {
+            if (w.verhalten == 'zurückhaltend') {
               terms.splice(index, 1);
-            } else {
-              terms[index] = w;
-            }
+            } else
+              if (w.crud == 'delete') {
+                terms.splice(index, 1);
+              } else {
+                terms[index] = w;
+              }
           } else {
             terms.unshift(w);
-            if (this.getTimeClass(w))
-            {
+            if (this.getTimeClass(w)) {
               // Vibrieren , da steht ein Termin an
               this.loginViewModel.vibrate();
             }
@@ -412,12 +420,12 @@ export default defineComponent({
       toggledwhatsup: ref(new Array<IWhatsup>())
     };
   },
-  mounted () {
-  //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
-            this.typen = [
-              <IMenu>{  label: 'Nachricht', typ:'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
-                <IMenu>{  label: 'Adresse', typ:'Adresse', to: '/dyn/0/create/Adresse' }
-              ];
+  mounted() {
+    //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
+    this.typen = [
+      <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
+      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' }
+    ];
 
   },
   computed: {
@@ -451,8 +459,7 @@ export default defineComponent({
   },
 
   methods: {
-    onNewClick(menu: IMenu)
-    {
+    onNewClick(menu: IMenu) {
       this.typ = menu.typ;
       router.push(menu.to);
 
@@ -699,8 +706,7 @@ export default defineComponent({
       var url = item.Url;
       if (url) {
         window.open(url, '_v', 'noreferrer');
-      } else if (item.Id)
-      {
+      } else if (item.Id) {
         this.edit(item.Id)
       }
     },
@@ -767,7 +773,7 @@ export default defineComponent({
             datatime.getTime() > todaytimevor15min.getTime() &&
             todaytimenach15min.getTime() > datatime.getTime()
           ) {
-            return 'bg-blue-2 ';
+            return 'bg-blue-3 ';
           }
         }
       } catch (e) {
@@ -788,6 +794,8 @@ export default defineComponent({
       if (item.ergebnis == 'verschoben') return 'bg-amber-2';
       if (item.ergebnis == 'verpasst') return 'bg-grey-1';
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
+      if (item.verhalten == 'zurückhaltend') return 'bg-grey-1';
+
       if (item.crud == 'update') return 'bg-blue-1';
       if (item.crud == 'create') return 'bg-success';
       if (item.crud == 'delete') return 'bg-amber-1';
