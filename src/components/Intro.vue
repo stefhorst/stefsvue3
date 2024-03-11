@@ -46,6 +46,13 @@
             {{ viewmodel.error.Message }}</q-banner
           >
           <q-banner
+          rounded
+          v-if="viewmodel.error.Exception != undefined"
+          class="text-white bg-red-4"
+        >
+          {{ JSON.stringify(viewmodel.error.Exception) }}</q-banner
+        >
+          <q-banner
             rounded
             v-if="viewmodel.error.message != undefined"
             class="text-white bg-red-6"
@@ -77,12 +84,17 @@ import { globalInfoService } from 'src/Services/GlobalService';
 import { defineComponent, ref } from 'vue';
 
 import type { IInfo } from '../Services/Interfaces';
+import store from 'src/store/store';
 export default defineComponent({
   name: 'Intro',
   created() {
+
     globalInfoService.getMessage().subscribe((i) => {
       if (i.type && i.type === InfoType.debug) {
+        var err = store.getters.errors ?? [];
+        err.push(<IInfo>{ msg:  i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));
+        store.dispatch('errors', err);
         return;
       }
       this.expand = true;
@@ -123,7 +135,7 @@ export default defineComponent({
       loading,
       viewmodel,
       warnclass,textclass,
-      expand: ref(true),
+      expand: ref(true)
     };
   },
 });

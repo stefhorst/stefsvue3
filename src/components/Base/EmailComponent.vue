@@ -30,13 +30,14 @@
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IEmail, IRef } from '../../Services/Interfaces';
+import { IStrDetailValue, IEmail, IRef, IInfo } from '../../Services/Interfaces';
 import {
+  globalInfoService,
   globalUpdateDetailService,
   globalUserService,
 } from '../../Services/GlobalService';
 
-import { CrudType } from '../../Services/enums';
+import { CrudType, InfoType } from '../../Services/enums';
 
 import { inject, defineComponent, ref, reactive, SetupContext, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
@@ -167,7 +168,11 @@ export default defineComponent({
         id: this.model.id,
       });
     } catch (e) {
-      console.debug(e);
+      globalInfoService.sendMessage(<IInfo>{
+        error: e,
+        msg: 'Mounted Email',
+        type: InfoType.debug,
+      });
     }
   },
 });

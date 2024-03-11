@@ -32,21 +32,26 @@ export default class DataServices extends BaseService implements IDataServices {
   CreateConnection(token: string): HubConnection {
     this._token = token;
     if (this.gettoken() == undefined) {
-      console.debug('Token unbekannt hub starten geht nicht ');
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Token unbekannt hub starten geht nicht ',
+        type: InfoType.debug,
+      });
     }
     console.debug('env node_env ' + process.env.NODE_ENV);
     const url =
       process.env.NODE_ENV === 'production'
         ? 'https://m.stefhorst.de/core/stefshub'
-        : '/stefshub';
+        : 'http://localhost:9004/stefshub';
 
     return new HubConnectionBuilder()
       .withUrl(`${url}?Token=${token}`, {
         accessTokenFactory: () => this.gettoken(),
-        transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling | HttpTransportType.ServerSentEvents
+        transport: HttpTransportType.WebSockets,
+        skipNegotiation: true
       })
-      .configureLogging(LogLevel.Debug)
-      .withStatefulReconnect()
+      .configureLogging(LogLevel.Debug )
+      .withAutomaticReconnect()
+
       .build();
   }
 

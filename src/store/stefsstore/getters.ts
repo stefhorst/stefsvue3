@@ -19,6 +19,7 @@ const getters: GetterTree<ExampleStateInterface, StateInterface> = {
   typen: (state) => state.typen,
   emails: (state) => state.emails,
   user: (state) => state.user,
+  errors: (state) => state.errors,
 };
 
 export default getters;

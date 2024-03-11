@@ -86,7 +86,7 @@ export default defineComponent({
   components: {
     Titel,
     TextComponent,
-    SelectForeignKeyComponent : defineAsyncComponent(
+    SelectForeignKeyComponent: defineAsyncComponent(
       () => import('src/components/Base/SelectForeignKeyComponent.vue'),
     ),
     NumberComponent: defineAsyncComponent(
@@ -267,7 +267,11 @@ export default defineComponent({
           }
         });
       } catch (e) {
-        console.debug(e);
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Focus setzen ',
+           type: InfoType.debug,
+                  error: e,
+        });
       }
     },
     load(fld: string): void {
@@ -354,7 +358,7 @@ export default defineComponent({
               },
             )
             .then(() => {
-                //
+              //
 
             });
         }
@@ -474,7 +478,7 @@ export default defineComponent({
 
         if (data.inputtype && data.inputtype.toLowerCase() == 'dropdown') {
           return 'SelectForeignKeyComponent';
-        } else       if (data.valuetyp && data.valuetyp.toLowerCase() == 'number') {
+        } else if (data.valuetyp && data.valuetyp.toLowerCase() == 'number') {
           return 'NumberComponent';
         } else
           if (data.valuetyp && data.valuetyp.toLowerCase() == 'relation') {
@@ -578,7 +582,7 @@ export default defineComponent({
         if (update.crud.toLowerCase() == CrudType.deletebase) {
           dataService.InitbyToken(store.getters.user.token);
           dataService
-            .post<any,IBaseResult>('ServiceTAble/DeleteRowValue/', update)
+            .post<any, IBaseResult>('ServiceTAble/DeleteRowValue/', update)
             .then((r) => {
               update.error = r.error;
               globalInfoService.sendMessage(<IInfo>{
@@ -681,8 +685,8 @@ export default defineComponent({
 
           dataService.InitbyToken(store.getters.user.token);
           dataService
-            .post<IStrDetailValue,IBaseResult>(
-              'ServiceTable/UpdateStrValue' , update
+            .post<IStrDetailValue, IBaseResult>(
+              'ServiceTable/UpdateStrValue', update
             )
             .then((t) => {
               let idx = this.fields.findIndex((g) => g.id == update.id);

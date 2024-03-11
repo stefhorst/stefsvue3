@@ -26,6 +26,7 @@ export default class GlobalService<T> {
 }
 
 export const globalInfoService = new GlobalService<IInfo>();
+
 export const globalWhatsUpService = new GlobalService<IWhatsup[]>();
 export const globalKurseUpService = new GlobalService<IKurs[]>();
 export const globalKursePredictionService = new GlobalService<IKursPrediction[]>();

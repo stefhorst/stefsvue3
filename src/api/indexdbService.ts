@@ -15,7 +15,8 @@ class indexdbService {
         d.close();
       })
       .catch((e) => {
-        console.debug(e);
+
+     indedbService
       });
   }
 

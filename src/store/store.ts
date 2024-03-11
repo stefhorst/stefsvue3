@@ -45,6 +45,7 @@ export default new Vuex.Store({
     columns: <any>[],
     srchlist: new Array<IFullText>(),
     chatgroups:  {},
+    errors: new Array<IInfo>(),
   },
   getters: {
     einstellungen: (state) => state.einstellungen,
@@ -68,6 +69,7 @@ export default new Vuex.Store({
     emails: (state) => state.emails,
     user: (state) => state.user,
     chatgroups: (state) => state.chatgroups,
+    errors: (state) => state.errors,
   },
 
   actions: {
@@ -77,6 +79,7 @@ export default new Vuex.Store({
       context.commit('emails', new Array<IEmail>());
       context.commit('whatsups', []);
       context.commit('termine', []);
+      context.commit('errors', []);
       context.commit('typen', []);
       context.commit('medias', {});
       context.commit('chatgroups', {});
@@ -88,6 +91,9 @@ export default new Vuex.Store({
     },
     user(context, user: IUser) {
       context.commit('user', user);
+    },
+    errors(context, es: IInfo[]) {
+      context.commit('errors', es);
     },
     medias(context, es: { [key: number]: IMedia[] }) {
       context.commit('medias', es);
@@ -220,6 +226,10 @@ export default new Vuex.Store({
 
     termine(state, r) {
       state.termine = r;
+    },
+
+    errors(state, r) {
+      state.errors = r;
     },
     days(state, r) {
       state.days = r;

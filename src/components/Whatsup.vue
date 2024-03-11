@@ -149,7 +149,7 @@ export default defineComponent({
     });
 
     globalUserService.getMessage().subscribe((user) => {
-      //  console.debug("user" + JSON.stringify(user));
+
       this.blankWhatsup.To = user.email;
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -217,7 +217,6 @@ export default defineComponent({
           }
         });
         store.dispatch('kurse', kurse);
-        console.debug(kurse.length + " Kurse fetched");
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Es gibt einen Aktualisierungsfehler ->  Kurse',
@@ -364,6 +363,8 @@ export default defineComponent({
         });
     }
 
+    // window.addEventListener("focus", this.refresh());
+
     loginViewModel
       .GetUser()
       .then((user) => {
@@ -387,8 +388,15 @@ export default defineComponent({
           loginViewModel.initSignal(user.token).then((c) => {
             connection.value = c;
             loginViewModel.hasSignalConnection = true;
-          });
-          console.debug(loginViewModel.connection.state);
+            console.debug(loginViewModel.connection.state);
+          }).catch(e=>{
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Connection signalhub fails',
+              error: e,
+              type: InfoType.warning,
+            });
+          })
+
           reload(user);
         }
       })
@@ -426,6 +434,8 @@ export default defineComponent({
       <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
       <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' }
     ];
+    
+    this.refresh();
 
   },
   computed: {
@@ -463,9 +473,12 @@ export default defineComponent({
       this.typ = menu.typ;
       router.push(menu.to);
 
+    },
+    refresh()
+    {
+      this.loginViewModel.refreshonServer(store.getters.user);
+
     }
-
-
     ,
     setRead(item: IWhatsup) {
       dataService.InitbyToken(this.user.token);
@@ -569,7 +582,12 @@ export default defineComponent({
                 .then((er) => {
                   //ok bis auch geändert
                   if (er.error) {
-                    console.debug(er.error);
+
+                    globalInfoService.sendMessage(<IInfo>{
+        msg: 'Token unbekannt hub starten geht nicht ',
+        type: InfoType.debug, error: er?.error
+      });
+
                   }
                 });
             }

@@ -33,6 +33,12 @@
           <q-btn rounded class="bg-blue-2" v-on:click="viewmodel.ongetLog()">Log</q-btn>
         </div>
       </div>
+      <div class="row q-mt-md" v-if="viewmodel.canShowLog()">
+        <div class="col-4  q-mt-sm">Debug</div>
+        <div class="col">
+          <q-btn rounded class="bg-blue-3" v-on:click="viewmodel.ongetConsole()">Console</q-btn>
+        </div>
+      </div>
     </q-card-section>
     <hr>
     <q-expansion-item  append label="Rechte etc...." v-model="expanded" >

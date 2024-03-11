@@ -69,7 +69,6 @@ export default defineComponent({
     change(e: any) {
       this.thismodel.memovalue = e;
       this.onUpdate(this.thismodel);
-      console.debug(e);
     },
     onUpdate(model: any) {
       this.$emit('onModelChanged', model);

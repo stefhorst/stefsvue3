@@ -1,5 +1,5 @@
 import { KursTypObject } from 'src/Services/enums';
-import { IEmail, IUser, IBaseObjectResult, IWhatsup, ITopNew, Iappointment, IDay, IKurs, IKursPrediction, IFullText } from 'src/Services/Interfaces';
+import { IEmail, IUser, IBaseObjectResult, IWhatsup, ITopNew, Iappointment, IDay, IKurs, IKursPrediction, IFullText, IInfo } from 'src/Services/Interfaces';
 
 export interface StateInterface {
   version: string;
@@ -24,6 +24,7 @@ export interface ExampleStateInterface {
     array: [],
     columns: [],
     srchlist:  Array<IFullText>,
+    errors: IInfo[]
 }
 
 function state(): ExampleStateInterface {
@@ -46,6 +47,7 @@ function state(): ExampleStateInterface {
     array: <any>[],
     columns: <any>[],
     srchlist: new Array<IFullText>(),
+    errors: [],
   };
 }
 

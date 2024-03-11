@@ -1,6 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
+
 <template>
   <div class="q-ma-md">
 
@@ -24,7 +25,7 @@
 <script lang="ts">
 import { defineComponent, ref } from 'vue';
 
-import { globalInfoService } from '../Services/GlobalService';
+import {globalInfoService } from '../Services/GlobalService';
 import { IInfo, IStrDetailValue } from '../Services/Interfaces';
 import { InfoType } from '../Services/enums';
 import { dataService } from '../Services/DataServices';
@@ -32,13 +33,13 @@ import store from 'src/store/store';
 import router from 'src/router';
 import Titel from 'src/components/Titel.vue';
 import Intro from './Intro.vue';
-import { isThisTypeNode } from 'typescript';
+
 
 export default defineComponent({
   field: 'GridComponent',
   components: { Titel, Intro },
   setup() {
-    var viewmodel = ref(new Array<IStrDetailValue>());
+    var viewmodel = ref(new Array<IStrDetailValue | any>());
     var msg = '';
     const fields = ref(new Array<any>());
 
@@ -62,7 +63,19 @@ export default defineComponent({
         type: InfoType.loading
       });
 
-      if (this.typ.toLowerCase() == 'log') {
+      if (this.typ.toLowerCase() == 'console') {
+
+          this.viewmodel = store.getters.errors;
+          this.fields = [
+            { field: 'msg', align: 'left', label: 'Meldung' },
+          ];
+
+        globalInfoService.sendMessage(<IInfo>{
+              error: null,
+              type: InfoType.finished,
+            })
+      }
+      else if (this.typ.toLowerCase() == 'log') {
         dataService.InitbyToken(store.getters.user.token);
         dataService
           .get<IStrDetailValue[]>(`Service/GetLog/${100}`)

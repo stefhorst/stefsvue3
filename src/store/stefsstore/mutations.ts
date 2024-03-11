@@ -48,6 +48,11 @@ const mutation: MutationTree<ExampleStateInterface> = {
     state.kurse = k;
   },
 
+
+  errors(state, es) {
+    state.errors = es;
+  },
+
   kursprediction(state, k) {
     state.kursprediction = k;
   },

@@ -1,5 +1,5 @@
 import { KursTypObject } from 'src/Services/enums';
-import { IUser, IDay, IEmail, IFullText, IWhatsup, ITopNew, IKurs, IKursPrediction, Iappointment } from 'src/Services/Interfaces';
+import { IUser, IDay, IEmail, IFullText, IWhatsup, ITopNew, IKurs, IKursPrediction, Iappointment, IInfo } from 'src/Services/Interfaces';
 import { ActionTree } from 'vuex';
 
 import { ExampleStateInterface, StateInterface } from './state';
@@ -15,6 +15,10 @@ const actions: ActionTree<ExampleStateInterface, StateInterface> = {
 
   },
   // SET_NAME : async (context, name) => {
+
+  errors(context, es: IInfo[]) {
+    context.commit('errors', es);
+  },
 
   user(context, user: IUser) {
     context.commit('user', user);
@@ -53,7 +57,7 @@ const actions: ActionTree<ExampleStateInterface, StateInterface> = {
   },
   days(context, ds: Array<IDay>) {
     context.commit('days', ds);
-    console.debug('commit days');
+
   }
   ,
   day(context, w: Iappointment) {
@@ -74,7 +78,7 @@ const actions: ActionTree<ExampleStateInterface, StateInterface> = {
             } else {
               days[indexday].appointments[index] = w;
               // days[indexday].appointments[index] = w;
-               console.debug('update Termin im Kalender' + JSON.stringify(w) );
+              // console.debug('update Termin im Kalender' + JSON.stringify(w) );
                return;
             }
 

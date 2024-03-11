@@ -329,7 +329,12 @@ export default defineComponent({
           }
         });
       } catch (e) {
-        console.debug(e);
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Focus setzen ',
+           type: InfoType.debug,
+                  error: e,
+        });
+
       }
     },
     load(fld: string): void {

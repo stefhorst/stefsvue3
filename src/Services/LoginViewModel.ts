@@ -56,7 +56,12 @@ export default class LoginViewModel extends BaseService {
     const promise = dataService.get<IBaseObjectResult>(url);
 
     promise.catch((r) => {
-      console.debug(r.toString());
+      globalInfoService.sendMessage(<IInfo>{
+        error: r,
+        msg: 'Bild holen',
+        type: InfoType.debug,
+      });
+
     });
     promise.then((t) => {
       store.state.picture = t;
@@ -556,11 +561,21 @@ export default class LoginViewModel extends BaseService {
       .get<IBaseResult>('service/start/' + this.hasSignalConnection)
       .then(
         (result) => {
-          console.debug(`${result.error} ${result.message}`);
+          globalInfoService.sendMessage(<IInfo>{
+            msg: `${result?.error} ${result?.message}`,
+            type: InfoType.debug,
+          });
           return result;
         },
         (e) => {
-          console.debug(`could not start refresh ${e}`);
+
+          globalInfoService.sendMessage(<IInfo>{
+            error: e,
+            msg: 'Aktualisieren der Meldungen',
+            type: InfoType.debug,
+          });
+
+
           return <IBaseResult>{
             error: e.Exception,
             message: 'Fehler Aktualisieren der Meldungen',
@@ -620,7 +635,8 @@ export default class LoginViewModel extends BaseService {
     return this.connection
       .start()
       .then((g: any) => {
-       globalInfoService.sendMessage(        <IInfo> { msg:  "singalr connected " + this.connection.state.toString(),        type : InfoType.info });
+       globalInfoService.sendMessage(        <IInfo> { type: InfoType.debug, msg:  "signalr connected " + this.connection.state.toString(),
+              });
         console.debug(`hub started ${this.connection.state.toString()}`);
         this.hasSignalConnection = true;
         return this.connection;
@@ -628,8 +644,8 @@ export default class LoginViewModel extends BaseService {
       .catch((g) => {
         this.hasSignalConnection = false;
         globalInfoService.sendMessage(<IInfo>{
-          msg: 'Start hub fails',
-          error: `hub fails ${g.toString()}`,
+          msg: 'Start hub fails , status: ' + this.connection?.state?.toString(),
+          error: `hub fails ${JSON.stringify(g)}` ,
           type: InfoType.debug,
         });
         return this.connection;
@@ -663,8 +679,8 @@ export default class LoginViewModel extends BaseService {
               user.token = token.token;
               store.dispatch('user', user);
               globalUserService.sendMessage(store.getters.user);
-              this.getTypen(store.getters.user.token);
-              this.initSignal(store.getters.user.token).then((c) => {
+              this.getTypen(user.token);
+              this.initSignal(user.token).then((c) => {
                 this.connection = c;
               });
 
@@ -725,6 +741,13 @@ export default class LoginViewModel extends BaseService {
       router.push('/grid/log');
     }
   }
+
+  ongetConsole() : void
+  {
+  if (store.getters.user) {
+    router.push('/grid/console');
+  }
+}
 
   canShowLog(): boolean {
     return this.hasPermission('canShowLog');
