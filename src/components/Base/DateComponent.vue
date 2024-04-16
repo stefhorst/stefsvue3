@@ -2,7 +2,7 @@
   <div>
     <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text" style="width: 100%"
       :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
-      :label="baseCompService.getLabelText(thismodel)" @update:modelValue="onblurUpdate(thismodel)">
+      :label="baseCompService.getLabelText(thismodel)" @blur="onblurUpdate(thismodel)">
       <template v-slot:append>
         <q-icon @click="vis = !vis" name="menu"></q-icon>
 
@@ -25,7 +25,7 @@ import {
   globalUpdateDetailService,
   globalInfoService,
 } from '../../Services/GlobalService';
-import { CrudType } from '../../Services/enums';
+import { CrudType, InfoType } from '../../Services/enums';
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import { QInput, QIcon, QDate, QBtn } from 'quasar';
@@ -130,7 +130,7 @@ export default defineComponent({
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Datum irgendwie falsch ' + model.strvalue,
-          error: e,
+          error: e, type: InfoType.debug
         });
       }
     },

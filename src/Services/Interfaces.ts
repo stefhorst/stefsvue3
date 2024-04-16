@@ -1,5 +1,11 @@
 import { InfoType, KursType, SearchType } from './enums';
 
+export  interface WebhookSubscription
+{
+    Topic : string;
+    Callback : string;
+}
+
 
 export interface IdName
 {
@@ -349,6 +355,14 @@ export interface IStrValue {
   html: string;
 }
 
+export enum SignalConnectionState
+{
+    Connected,
+    Notconnected,
+    Initialise
+
+}
+
 export interface INav {
   base_id: number;
   title: string;
@@ -471,6 +485,7 @@ export interface IWhatsup {
   Url: string;
   Verdate: Date;
   crud: string;
+  Expired: Date;
   Gif: string;
   // typename oder mail etc
   Typ: string;

@@ -45,13 +45,7 @@
           >
             {{ viewmodel.error.Message }}</q-banner
           >
-          <q-banner
-          rounded
-          v-if="viewmodel.error.Exception != undefined"
-          class="text-white bg-red-4"
-        >
-          {{ JSON.stringify(viewmodel.error.Exception) }}</q-banner
-        >
+
           <q-banner
             rounded
             v-if="viewmodel.error.message != undefined"
@@ -90,7 +84,7 @@ export default defineComponent({
   created() {
 
     globalInfoService.getMessage().subscribe((i) => {
-      if (i.type && i.type === InfoType.debug) {
+      if ((i.type && i.type === InfoType.debug) || ( i.error && i.error.Exception ) ) {
         var err = store.getters.errors ?? [];
         err.push(<IInfo>{ msg:  i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));

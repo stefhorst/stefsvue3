@@ -1,6 +1,6 @@
 <template>
   <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
-    <Intro></Intro>//
+    <Intro></Intro>
     <div v-if="loading" class="text-center">
       <q-spinner variant="warning" type="grow" label="Loading..."></q-spinner>
     </div>

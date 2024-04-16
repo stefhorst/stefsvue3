@@ -113,6 +113,7 @@ import {
   globalLastSrchService,
 } from 'src/Services/GlobalService';
 import {
+IAppControl,
   IBaseObjectResult,
   IFullText,
   IFullTextBase,
@@ -261,15 +262,20 @@ export default defineComponent({
         this.loginViewModel.createNaventries(user).then((navs) => {
           this.naventries = navs;
         });
+
       }
       this.getDefinedLinks().forEach((l) => {
       this.srchlist.push(l);
     });
-
+    globalappcontrolService.sendMessage(<IAppControl>{
+          searchmenuenabled: true,
+        });
       dataService.InitbyToken(user.token);
       dataService
         .get<IUser>('Service/GetUserInfos')
         .then((us) => {
+          this.user = user;
+          store.dispatch('user', user);
           this.loadInnerlinks();
           this.loadOuterlinks();
         })
@@ -429,6 +435,7 @@ export default defineComponent({
           searchagainItem = this.srchlist.find(
             (t) =>
               t.search != undefined &&
+              ( searchItem ? t.searchtype ==  searchItem?.searchtype : 1 == 1 ) &&
               this.searchInput &&
               t.search.toLowerCase() ==
               this.searchInput.toString().toLowerCase(),

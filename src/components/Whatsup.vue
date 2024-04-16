@@ -102,6 +102,8 @@ import {
   IKurs,
   IBaseResult,
   Iappointment,
+  SignalConnectionState,
+  WebhookSubscription,
 } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -125,7 +127,43 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
 
 export default defineComponent({
+  setup() {
+    const $q = useQuasar();
+
+    const today = new Date();
+    const blankWhatsup = ref(<IWhatsup>{});
+    const connection = ref(<HubConnection>{});
+    const actionTopnews = ref({});
+
+    const iconWidth = 25;
+    const imageWidth = 50;
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    if (loginViewModel == undefined)
+      throw new Error('inject Error loginViewModel');
+
+    const user = ref(store.getters.user);
+
+    return {
+      today,
+      iconWidth,
+      imageWidth,
+      blankWhatsup,
+      actionTopnews,
+      user,
+      loginViewModel,
+      connection,
+      guv: ref(null),
+      kursprediction: store.getters.kursprediction,
+      canNew: ref(false),
+      typen: ref(new Array<IMenu>()),
+      typ: ref('WhatsUp'),
+      kurstypen: ref(store.getters.kurstypen),
+      kursetoggled: ref(new Array<KursTypObject>()),
+      toggledwhatsup: ref(new Array<IWhatsup>())
+    };
+  },
   created() {
+
     globalTopNewsReceiveService.getMessage().subscribe((w) => {
       try {
         let topnews = store.getters.topnews;
@@ -300,25 +338,96 @@ export default defineComponent({
         });
       }
     });
+
+    document.addEventListener("visibilitychange", (event) => {
+      if (document.visibilityState === "visible") {
+        if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Initialise) return;
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
+          error: null,
+          type: InfoType.debug,
+        });
+        var vs = [...this.viewmodel.filter(f => f.Expired == undefined
+          || (f.Expired && f.Expired > new Date())
+        )] as IWhatsup[];
+        if (vs.length < this.viewmodel.length) {
+          store.dispatch('whatsups', vs);
+          this.viewmodel = vs;
+        }
+        var ts = [...this.termine.filter(f => f.expires == undefined
+          || (f.expires && f.expires > new Date())
+        )] as Iappointment[];
+        if (ts.length < this.termine.length) {
+          store.dispatch('termine', ts);
+        }
+
+
+
+         this.load();
+      }
+    });
+
   },
 
-  setup() {
-    const $q = useQuasar();
 
-    const today = new Date();
-    const blankWhatsup = ref(<IWhatsup>{});
-    const connection = ref(<HubConnection>{});
-    const actionTopnews = ref({});
+  mounted() {
+    //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
+    this.typen = [
+      <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
+      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' }
+    ];
+    this.load();
 
-    const iconWidth = 25;
-    const imageWidth = 50;
-    const loginViewModel = inject('loginViewModel') as LoginViewModel;
-    if (loginViewModel == undefined)
-      throw new Error('inject Error loginViewModel');
+    if (store.getters.user.token) {
+      /*   dataService.InitbyToken(store.getters.user.token);
+        dataService.post<any,WebhookSubscription>('webhook/subscribetoEvent', <WebhookSubscription>{
+            Topic: 'test', Callback: 'auchtest'
+          })      .then((d) => {
+            console.debug(JSON.stringify(d));
 
-    const user = ref(store.getters.user);
+          })
+          .catch((ex) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Es gibt einen Webhook Fehler',
+              error: ex,
+            });
+          }); */
 
-    function reload(user: IUser) {
+        }
+
+  },
+  computed: {
+    topnews: {
+      get() {
+        return store.getters.topnews;
+      },
+
+      set(arr: Array<IWhatsup>) {
+        store.dispatch('topnews', arr);
+      },
+    },
+    termine: {
+      get() {
+        return store.getters.termine;
+      },
+
+      set(arr: Array<Iappointment>) {
+        store.dispatch('termine', arr);
+      },
+    },
+    viewmodel: {
+      get() {
+        return store.getters.whatsups;
+      },
+
+      set(arr: Array<IWhatsup>) {
+        store.commit('whatsups', arr);
+      },
+    },
+  },
+
+  methods: {
+    reload(user: IUser): void {
       if (user == undefined || user.token == undefined) return;
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
@@ -361,125 +470,62 @@ export default defineComponent({
             error: e,
           });
         });
-    }
+    },
 
-    // window.addEventListener("focus", this.refresh());
-
-    loginViewModel
-      .GetUser()
-      .then((user) => {
-        if (loginViewModel.hasSignalConnection == true) {
-          console.log('refresh');
-          loginViewModel
-            .refreshonServer(user)
-            .then((g) => {
-              if (g.error && g.error.length > 0) {
-                var v = reload(user);
-              }
-            })
-            .catch((e) => {
-              // try again
-              loginViewModel.initSignal(user.token).then((c) => {
-                connection.value = c;
-                loginViewModel.hasSignalConnection = true;
+    load() {
+      this.loginViewModel
+        .GetUser()
+        .then((user) => {
+          if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
+            this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
+            console.debug('refresh');
+            this.loginViewModel
+              .refreshonServer(user)
+              .then((g) => {
+                if (g.error && g.error.length > 0) {
+                  var v = this.reload(user);
+                }
+              })
+              .catch((e) => {
+                // try again
+                this.loginViewModel.initSignal(user.token).then((c) => {
+                  this.connection = c;
+                  this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
+                });
               });
-            });
-        } else {
-          loginViewModel.initSignal(user.token).then((c) => {
-            connection.value = c;
-            loginViewModel.hasSignalConnection = true;
-            console.debug(loginViewModel.connection.state);
-          }).catch(e=>{
+          } else {
+            this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
+            this.loginViewModel.initSignal(user.token).then((c) => {
+              this.connection = c;
+              this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
+              console.debug(this.loginViewModel.connection.state);
+            }).catch(e => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Connection signalhub fails',
+                error: e,
+                type: InfoType.warning,
+              });
+            })
+
+            this.reload(user);
+          }
+        })
+        .catch((e) => {
+          router.push('/login').then((l) => {
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Connection signalhub fails',
-              error: e,
+              msg: 'Login ist jetzt nötig',
+              error: new Error('Fehler beim Starten'),
               type: InfoType.warning,
             });
-          })
-
-          reload(user);
-        }
-      })
-      .catch((e) => {
-        router.push('/login').then((l) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Login ist jetzt nötig',
-            error: new Error('Fehler beim Starten'),
-            type: InfoType.warning,
           });
         });
-      });
-    return {
-      today,
-      iconWidth,
-      imageWidth,
-      blankWhatsup,
-      actionTopnews,
-      user,
-      loginViewModel,
-      connection,
-      guv: ref(null),
-      kursprediction: store.getters.kursprediction,
-      canNew: ref(false),
-      typen: ref(new Array<IMenu>()),
-      typ: ref('WhatsUp'),
-      kurstypen: ref(store.getters.kurstypen),
-      kursetoggled: ref(new Array<KursTypObject>()),
-      toggledwhatsup: ref(new Array<IWhatsup>())
-    };
-  },
-  mounted() {
-    //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
-    this.typen = [
-      <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
-      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' }
-    ];
-    
-    this.refresh();
-
-  },
-  computed: {
-    topnews: {
-      get() {
-        return store.getters.topnews;
-      },
-
-      set(arr: Array<IWhatsup>) {
-        store.commit('topnews', arr);
-      },
     },
-    termine: {
-      get() {
-        return store.getters.termine;
-      },
-
-      set(arr: Array<Iappointment>) {
-        store.commit('termine', arr);
-      },
-    },
-    viewmodel: {
-      get() {
-        return store.getters.whatsups;
-      },
-
-      set(arr: Array<IWhatsup>) {
-        store.commit('whatsups', arr);
-      },
-    },
-  },
-
-  methods: {
     onNewClick(menu: IMenu) {
       this.typ = menu.typ;
       router.push(menu.to);
 
     },
-    refresh()
-    {
-      this.loginViewModel.refreshonServer(store.getters.user);
 
-    }
-    ,
     setRead(item: IWhatsup) {
       dataService.InitbyToken(this.user.token);
       dataService
@@ -584,9 +630,9 @@ export default defineComponent({
                   if (er.error) {
 
                     globalInfoService.sendMessage(<IInfo>{
-        msg: 'Token unbekannt hub starten geht nicht ',
-        type: InfoType.debug, error: er?.error
-      });
+                      msg: 'Token unbekannt hub starten geht nicht ',
+                      type: InfoType.debug, error: er?.error
+                    });
 
                   }
                 });

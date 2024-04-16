@@ -14,7 +14,7 @@
         <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
-        <span class=" col q-pa-xs text-green-9" > {{ readonlyText }} </span>
+        <span v-if="readonlyText" class=" col q-pa-xs text-green-9" > {{ readonlyText }} </span>
         <div class=" col-6 bg-amber-1 q-pa-xs text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"
           :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
           :label-for="'secure' + thismodel.id.toString()" title="Kennung">
@@ -68,7 +68,7 @@
         <DeleteButton class="col-4-lg col-md-6  col-sm-8 col-xs-auto " v-if="canDelete()" functionName="deletevalue"
           :model="model"></DeleteButton>
 
-        <q-uploader class="col q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
+        <q-uploader class="col-2-lg col-md-4  q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
           @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
@@ -86,8 +86,8 @@
 
 
 
-        <div v-if="canExpand" class="col-1">
-          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right " />
+        <div v-if="canExpand" class="col ">
+          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right q-qr-xs " />
         </div>
 
       </div>

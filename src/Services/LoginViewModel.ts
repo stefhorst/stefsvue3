@@ -20,6 +20,7 @@ import {
   ITopNew,
   IKursPrediction,
   IRelation,
+  SignalConnectionState,
 } from './Interfaces';
 import { indedbService } from '../api/indexdbService';
 import BaseService from './BaseService';
@@ -42,10 +43,13 @@ import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
 import { resolve } from 'dns';
+import { SignalConstants } from 'os';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
   timestamp: number;
+
+
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
       return Promise.resolve(store.state.picture);
@@ -153,7 +157,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  hasSignalConnection: boolean = false;
+  hasSignalConnection: SignalConnectionState  = SignalConnectionState.Notconnected;
 
   email: string;
 
@@ -282,11 +286,11 @@ export default class LoginViewModel extends BaseService {
     router.afterEach((g) => {
       globalInfoService.sendMessage(<IInfo>{});
 
-      if (g.fullPath.indexOf('srch/') < 0) {
+     /*  if (g.fullPath.indexOf('/') > -1) {
         globalappcontrolService.sendMessage(<IAppControl>{
           searchmenuenabled: true,
         });
-      }
+      } */
     });
   }
 
@@ -557,8 +561,9 @@ export default class LoginViewModel extends BaseService {
 
   refreshonServer(user: IUser): Promise<IBaseResult> {
     this.data.InitbyToken(user.token);
+    if (this.hasSignalConnection  ==  SignalConnectionState.Initialise) { Promise.resolve(<IBaseResult> { message: 'still Working '}); };
     return this.data
-      .get<IBaseResult>('service/start/' + this.hasSignalConnection)
+      .get<IBaseResult>('service/start/' + (this.hasSignalConnection == SignalConnectionState.Connected))
       .then(
         (result) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -638,11 +643,11 @@ export default class LoginViewModel extends BaseService {
        globalInfoService.sendMessage(        <IInfo> { type: InfoType.debug, msg:  "signalr connected " + this.connection.state.toString(),
               });
         console.debug(`hub started ${this.connection.state.toString()}`);
-        this.hasSignalConnection = true;
+        this.hasSignalConnection = SignalConnectionState.Connected;
         return this.connection;
       })
       .catch((g) => {
-        this.hasSignalConnection = false;
+        this.hasSignalConnection = SignalConnectionState.Notconnected;
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Start hub fails , status: ' + this.connection?.state?.toString(),
           error: `hub fails ${JSON.stringify(g)}` ,
@@ -670,11 +675,9 @@ export default class LoginViewModel extends BaseService {
         .get<IToken>('Service/InitbyEmail')
         .then((token) => {
           this.data.InitbyToken(token.token);
-
           this.data
             .get<IUser>('Service/GetUserInfos')
             .then((result) => {
-              this.hasSignalConnection = false;
               const user = result as IUser;
               user.token = token.token;
               store.dispatch('user', user);
