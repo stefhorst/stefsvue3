@@ -1,5 +1,5 @@
 {
-  "name": "stefs-webapp",
+  "name": "stefsquasar",
   "version": "0.0.1",
   "description": "Stefan Horst, Web-Application ",
   "productName": "stefswebapp",
@@ -23,7 +23,7 @@
     "quasar": "^2.15.2",
     "vue": "^3.4.23",
     "vue-chartjs": "^5.3.1",
-    "vue-router": "^4.3.0",
+    "vue-router": "^4.3.1",
     "vue-upload-component": "^3.1.6",
     "vue-webrtc": "^3.0.1",
     "vuex": "^4.1.0"
@@ -34,9 +34,9 @@
     "@typescript-eslint/eslint-plugin": "^7.7.0",
     "@typescript-eslint/parser": "^7.7.0",
     "autoprefixer": "^10.4.19",
-    "eslint": "^9.0.0",
-    "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-vue": "^9.25.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.0.0",
     "prettier": "^3.2.5",
     "typescript": "^5.4.5",
     "workbox-build": "^7.0.0",
