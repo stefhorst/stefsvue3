@@ -107,6 +107,38 @@
 
       </div>
 
+      <div class="bg-blue-1 " outlined id="medias" v-if="expand && medias && IsAudio()">
+        <q-expansion-item style="width: 100%" append label="Sprchnachrichten..." v-model="expandMedias"
+          :id="'collapsepic-' + model.id.toString()">
+          <div class="q-pa-xs row col-12" v-bind:key="file.link" v-for="file in medias.filter(
+            (t: any) => t.typ && t.typ.toLowerCase() == 'audio')">
+
+            <div class="col-4 col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <audio controls >
+                <source :src="getAudio(file)" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
+              <q-btn class="bg-amber-6" rounded outline @click="fileloeschen = file.link">Löschen
+              </q-btn>
+              <div class="row" v-if="fileloeschen && fileloeschen === file.link">
+                <div class="row">
+                  <q-btn @click="fileloeschen = ''" class="bg-blue-7" rounded transition="fade">Abbrechen
+                  </q-btn>
+                </div>
+                <div class="row">
+                  <q-btn style="margin-left: 6px" rounded @click="
+                    convert(thismodel.base_id, file, 'löschen');
+                  loeschen = '';
+                  " outline>{{ loeschen ? 'Jetzt löschen' : 'Löschen' }}</q-btn>
+                </div>
+              </div>
+            </div>
+          </div>
+        </q-expansion-item>
+      </div>
       <div class="bg-blue-1 " outlined id="medias" v-if="expand && medias && isPicture()">
         <q-expansion-item style="width: 100%" append label="Bilder..." v-model="expandMedias"
           :id="'collapsepic-' + model.id.toString()">
@@ -236,7 +268,7 @@ export default defineComponent({
       return (this.thismodel != undefined && this.thismodel.visibility != undefined && this.thismodel.visibility.toLowerCase() == "readonly") ? this.thismodel.tooltip : undefined;
     },
     canExpand() {
-      return this.isPicture()
+      return this.isPicture() || this.IsAudio();
     }
   },
   props: {
@@ -266,6 +298,21 @@ export default defineComponent({
       });
     },
     getPicture(item: IMedia): string {
+      try {
+        return (
+          item.link +
+          (this.linkadd != undefined &&
+            this.linkadd.id == item.id &&
+            this.linkadd.query != undefined
+            ? this.linkadd.query
+            : '')
+        );
+      } catch (e) {
+        return item.link;
+      }
+    },
+
+    getAudio(item: IMedia): string {
       try {
         return (
           item.link +
@@ -374,13 +421,18 @@ export default defineComponent({
     isPicture(): boolean {
       return this.thismodel.valuetyp.toLowerCase() == 'picture';
     },
+
+    IsAudio(): boolean {
+      return this.thismodel.valuetyp.toLowerCase() == 'audio';
+    },
+
     extensions(): string {
       if (this.thismodel.valuetyp.toLowerCase() == 'picture') {
         return 'gif,jpg,jpeg,png, ';
       } else if (this.thismodel.valuetyp.toLowerCase() == 'movie') {
         return 'mp4,avi, ';
       } else if (this.thismodel.valuetyp.toLowerCase() == 'audio') {
-        return 'mp3, ';
+        return 'mp3,m4a,wav, ';
       } else {
         return 'pdf,docx,xlsx,odt,ods, ';
       }

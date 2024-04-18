@@ -1,4 +1,5 @@
 <template>
+  <!-- update to https://qmediaplayer.netlify.app/all-about-qmediaplayer/installation-types -->
   <div class="row" style="height: 10rem">
     <q-carousel
       v-if="getMedias().length > 1"
@@ -18,6 +19,7 @@
     <q-video
       class="fit"
       style="height: 15rem"
+      :fetchpriority="'low'"
       v-if="getMedias().length == 1"
       :src="getMovie(getMedias()[0])"
     />

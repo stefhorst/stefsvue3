@@ -8,7 +8,7 @@
       <div class="col-4">
         <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
-            <img :src="getZurueckImage()" />
+            <img :src="getZurueckImage()         " />
           </q-avatar>
         </q-btn>
 
