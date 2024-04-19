@@ -1,7 +1,7 @@
 <template>
   {{ medias ?  medias.length + " Sprachnachrichten" : 'Medien ...' }}
   <q-carousel :infinite="false" :ref="'ref' + thismodel.id.toString()" v-model="currentAudio" transition-prev="scale"
-    transition-next="scale" animated  control-color="white" left height="5rem" arrows>
+    transition-next="scale" animated autoplay control-color="white" left height="5rem" arrows>
     <q-carousel-slide no-padding :ratio="0" :name="item.link" v-for="item in medias" :key="item.link" left
       :img-src="item.link" reverse-transition="fade" transition-show="jump-in">
       <audio controls >

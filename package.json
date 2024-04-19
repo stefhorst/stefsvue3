@@ -20,7 +20,7 @@
     "@quasar/extras": "^1.16.11",
     "crypto-js": "^4.2.0",
     "idb": "^8.0.0",
-    "quasar": "^2.15.2",
+    "quasar": "^2.15.3",
     "vue": "^3.4.23",
     "vue-chartjs": "^5.3.1",
     "vue-router": "^4.3.2",
@@ -29,7 +29,7 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@quasar/app-vite": "^1.8.0",
+    "@quasar/app-vite": "^1.8.1",
     "@types/node": "^20.12.7",
     "@typescript-eslint/eslint-plugin": "^7.7.0",
     "@typescript-eslint/parser": "^7.7.0",

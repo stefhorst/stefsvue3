@@ -371,29 +371,13 @@ export default defineComponent({
 
 
   mounted() {
-    //  this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
+
     this.typen = [
       <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
-      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' }
+      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' },
+      <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
-
-    if (store.getters.user.token) {
-      /*   dataService.InitbyToken(store.getters.user.token);
-        dataService.post<any,WebhookSubscription>('webhook/subscribetoEvent', <WebhookSubscription>{
-            Topic: 'test', Callback: 'auchtest'
-          })      .then((d) => {
-            console.debug(JSON.stringify(d));
-
-          })
-          .catch((ex) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Es gibt einen Webhook Fehler',
-              error: ex,
-            });
-          }); */
-
-        }
 
   },
   computed: {
