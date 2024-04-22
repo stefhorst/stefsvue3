@@ -21,7 +21,7 @@
     "crypto-js": "^4.2.0",
     "idb": "^8.0.0",
     "quasar": "^2.15.3",
-    "vue": "^3.4.23",
+    "vue": "^3.4.24",
     "vue-chartjs": "^5.3.1",
     "vue-router": "^4.3.2",
     "vue-upload-component": "^3.1.6",
@@ -29,10 +29,10 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@quasar/app-vite": "^1.8.1",
+    "@quasar/app-vite": "^1.8.2",
     "@types/node": "^20.12.7",
-    "@typescript-eslint/eslint-plugin": "^7.7.0",
-    "@typescript-eslint/parser": "^7.7.0",
+    "@typescript-eslint/eslint-plugin": "^7.7.1",
+    "@typescript-eslint/parser": "^7.7.1",
     "autoprefixer": "^10.4.19",
     "eslint-plugin-vue": "^9.25.0",
     "eslint-config-prettier": "^9.1.0",

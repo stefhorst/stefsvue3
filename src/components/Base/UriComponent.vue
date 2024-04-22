@@ -5,7 +5,7 @@
       @update:model-value="change($event)" :model-value="thismodel.strvalue == undefined || thismodel.strvalue.length == 0
           ? thismodel.memovalue
           : thismodel.strvalue
-        " style="width: 100%">
+        " style="width: 100%" :input-style="{'color': 'darkblue'}" >
       <template v-slot:append>
         <q-btn v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)" @click="memomodus = !memomodus">
           <q-icon color="green" name="arrow_circle_down"></q-icon>
