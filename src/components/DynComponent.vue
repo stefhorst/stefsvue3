@@ -24,7 +24,7 @@
           </component>
         </div>
       </div>
-      <ActionComponent v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
+      <ActionComponent   v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
         @onModelChanged="onModelChanged" />
     </div>
 

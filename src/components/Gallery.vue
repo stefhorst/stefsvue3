@@ -4,7 +4,7 @@
 <template>
   <div>
     <Titel title="Gallery"></Titel>
-    <div class="q-pa-qs">
+    <div class="q-pa-qs" style="overflow: hidden;">
       <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
         :style="fullscreen ? '' : 'overflow: auto; height: 90vH'" :navigation="!fullscreen"  swipeable animated
         v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 1">
@@ -44,7 +44,6 @@ import { dataService } from '../Services/DataServices';
 import store from 'src/store/store';
 import { defineComponent, reactive, ref } from 'vue';
 import Titel from 'src/components/Titel.vue';
-import { ar } from 'app/dist/pwa/assets/index.a49b991e';
 
 export default defineComponent({
   components: { Titel },

@@ -843,6 +843,7 @@ export default defineComponent({
       if (item.ergebnis == 'verpasst') return 'bg-grey-1';
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
       if (item.verhalten == 'zurückhaltend') return 'bg-grey-1';
+      if (item.verhalten == 'fordernd') return 'bg-amber-4';
 
       if (item.crud == 'update') return 'bg-blue-1';
       if (item.crud == 'create') return 'bg-success';

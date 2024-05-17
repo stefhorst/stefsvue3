@@ -84,13 +84,13 @@ export default defineComponent({
   created() {
 
     globalInfoService.getMessage().subscribe((i) => {
-      if ((i.type && i.type === InfoType.debug) || ( i.error && i.error.Exception ) ) {
+      if (( ( i.type === InfoType.debug || i.type === InfoType.error ) )) {
         var err = store.getters.errors ?? [];
         err.push(<IInfo>{ msg:  i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));
         store.dispatch('errors', err);
-        return;
       }
+      if (i.type === InfoType.debug)  return;
       this.expand = true;
       if (i.error  && i.error.message &&  i.error.message.toLowerCase() == 'failed to fetch')
       {

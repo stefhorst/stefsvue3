@@ -3,7 +3,7 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div class="q-ma-md">
-    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse'"></Titel>
+    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse / Aktien '"></Titel>
     <q-linear-progress v-if="isLoading" :value="progress"  class="q-mt-sm" />
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
 
@@ -20,7 +20,9 @@
       </q-card-section>
 
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
-        <KursDetailComponent :kursdata="kurs" :stefcharts="stefCharts" ></KursDetailComponent>
+        <Suspense>
+        <KursDetailComponent   :kursdata="kurs" :stefcharts="stefCharts" ></KursDetailComponent>
+        </Suspense>
 
       </q-card-section>
     </q-card>
@@ -53,6 +55,7 @@ export default defineComponent({
 
     return {
       isLoading: ref(false),
+
       stefCharts: ref<{ [key: number]: Chart }>( {}),
       progress: ref(0.5),
       guv: ref(<IKurs>{}),
@@ -78,7 +81,7 @@ export default defineComponent({
       return store.getters.kurse;
     },
     chartKurse(): IKurs[] {
-      return this.kurse == undefined ? [] : this.kurse.filter(f => f.KursType == KursType.Kurse && f.Liste && f.Liste.length > 0);
+      return this.kurse == undefined ? [] : this.kurse.filter(f =>  f.Liste && f.Liste.length > 0);
     },
   },
 
@@ -91,7 +94,7 @@ export default defineComponent({
       if (kurse) {
         this.guv = kurse.filter(f => f.KursType == KursType.Guv)[0];
 
-        kurse = kurse.filter(f => f.KursType == KursType.Kurse);
+        kurse = kurse.filter(f=> f.Liste && f.Liste.length > 0).sort((a,b) => a.Name>b.Name ? 1: 0);
         this.isLoading = true;
         this.progress = 0;
         var i = 1;
@@ -134,7 +137,7 @@ export default defineComponent({
       if (this.stefCharts != undefined &&  this.stefCharts[k.base_id] != undefined) {
         this.stefCharts[k.base_id].destroy();
       }
-    
+
 
       var datasets = new Array<IChartData>();
       if (k.Liste == undefined || k.Liste.length == 0) return;
@@ -166,7 +169,7 @@ export default defineComponent({
 
         k.Entwicklung.forEach(e => {
           var first = k.Liste[0];
-          var newliste = k.Liste.map(f=> first);
+          var newliste = k.Liste.map(f=> k.Einstieg ? Number(k.Einstieg) : first);
           newliste[newliste.length-1] = e.Kurs;
           var predictliste = newliste;
           datasets.push(<IChartData>{
@@ -200,6 +203,7 @@ export default defineComponent({
           var newliste = liste.map(f=> first);
           newliste[newliste.length-1] =  Number(k.KursPrediction);
           var predictliste = newliste;
+
           datasets.push(<IChartData>{
             type:'line',
             label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste':' Kurse' ) +  " -> Predict " ,
