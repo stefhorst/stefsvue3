@@ -3,14 +3,15 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div class="q-ma-md">
-    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse / Aktien '"></Titel>
-    <q-linear-progress v-if="isLoading" :value="progress"  class="q-mt-sm" />
+    <Titel :title="kurse == undefined || kurse.length == 0 ? 'Keine Kursdaten momentan....' : 'Kurse / Aktien '">
+    </Titel>
+    <q-linear-progress v-if="isLoading" :value="progress" class="q-mt-sm" />
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
 
       <q-card-section class="bg-blue-9">
         <div class="row items-center no-wrap">
           <div class="col">
-            <div class="text-h7 text-white text-center">Aktien Charts</div>
+            <div class="text-h6 text-white text-center">Aktien Charts</div>
           </div>
         </div>
       </q-card-section>
@@ -21,7 +22,7 @@
 
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
         <Suspense>
-        <KursDetailComponent   :kursdata="kurs" :stefcharts="stefCharts" ></KursDetailComponent>
+          <KursDetailComponent :kursdata="kurs" :stefcharts="stefCharts"></KursDetailComponent>
         </Suspense>
 
       </q-card-section>
@@ -37,13 +38,14 @@ import Titel from 'src/components/Titel.vue';
 import { Chart } from 'chart.js/auto'
 import store from 'src/store/store';
 import { QCard, QCardSection } from 'quasar';
-import { KursType, KursTypObject } from 'src/Services/enums';
+import { EntwicklungsType, KursType, KursTypObject } from 'src/Services/enums';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import router from 'src/router';
 
 export default defineComponent({
   field: 'KursComponent',
-  components: { Titel, Chart,
+  components: {
+    Titel, Chart,
     KursDetailComponent: defineAsyncComponent(
       () => import('src/components/KursDetailComponent.vue'),
     ),
@@ -56,7 +58,7 @@ export default defineComponent({
     return {
       isLoading: ref(false),
 
-      stefCharts: ref<{ [key: number]: Chart }>( {}),
+      stefCharts: ref<{ [key: number]: Chart }>({}),
       progress: ref(0.5),
       guv: ref(<IKurs>{}),
       loginViewModel
@@ -81,20 +83,20 @@ export default defineComponent({
       return store.getters.kurse;
     },
     chartKurse(): IKurs[] {
-      return this.kurse == undefined ? [] : this.kurse.filter(f =>  f.Liste && f.Liste.length > 0);
+      return this.kurse == undefined ? [] : this.kurse.filter(f => f.Liste && f.Liste.length > 0);
     },
   },
 
   methods: {
     gotoInnerLink(baseid: number): void {
-      router.push(        '/dyn/' +          baseid +          '/update/Kurs'      );
+      router.push('/dyn/' + baseid + '/update/Kurs');
     },
     load(kurse: IKurs[]) {
 
       if (kurse) {
         this.guv = kurse.filter(f => f.KursType == KursType.Guv)[0];
 
-        kurse = kurse.filter(f=> f.Liste && f.Liste.length > 0).sort((a,b) => a.Name>b.Name ? 1: 0);
+        kurse = kurse.filter(f => f.Liste && f.Liste.length > 0).sort((a, b) => a.Name > b.Name ? 1 : 0);
         this.isLoading = true;
         this.progress = 0;
         var i = 1;
@@ -129,12 +131,12 @@ export default defineComponent({
 
 
     canCreateChart(k: IKurs): boolean {
-      return (k != undefined && k.Name != undefined && k.KursType == KursType.Kurse && k.Liste != undefined && k.Liste.length > 0);
+      return (k != undefined && k.Name != undefined  && k.Liste != undefined && k.Liste.length > 0);
     },
     createChart(k: IKurs) {
 
       if (k == undefined) return;
-      if (this.stefCharts != undefined &&  this.stefCharts[k.base_id] != undefined) {
+      if (this.stefCharts != undefined && this.stefCharts[k.base_id] != undefined) {
         this.stefCharts[k.base_id].destroy();
       }
 
@@ -143,14 +145,14 @@ export default defineComponent({
       if (k.Liste == undefined || k.Liste.length == 0) return;
       var labels = k.Liste.map(f => f.toString()); //TODO:
 
-      var bordercolor =  'rgba(179,181,198,1)';
+      var bordercolor = 'rgba(179,181,198,1)';
       var name = k.Name;
       var liste = k.Liste;
 
 
 
       datasets.push(<IChartData>{
-        type:'line',
+        type: 'line',
         label: name,
         fill: false,
         // backgroundColor: 'rgba(179,181,198,0.2)',
@@ -166,24 +168,24 @@ export default defineComponent({
 
       if (k.Entwicklung && k.Entwicklung.length > 0) {
 
-
-        k.Entwicklung.forEach(e => {
+        var ki = k.Entwicklung.find(f=> f.EntwicklungsTyp == KursEntwicklungsType.Ki );
+        var kurs =  k.Entwicklung.find(f=> f.EntwicklungsTyp == KursEntwicklungsType.Kurs );
+        if (ki )
+        {
           var first = k.Liste[0];
-          var newliste = k.Liste.map(f=> k.Einstieg ? Number(k.Einstieg) : first);
-          newliste[newliste.length-1] = e.Kurs;
+          var newliste = [kurs?.Kurs ?? first, ki?.Kurs];
           var predictliste = newliste;
           datasets.push(<IChartData>{
-            type:'line',
-            label: k.Name + " -> " + KursEntwicklungsType[e.EntwicklungsTyp],
+            type: 'line',
+            label: k.Name + " -> " + KursEntwicklungsType[ki.EntwicklungsTyp],
             fill: false,
-            borderColor: e.GradientColor,
+            borderColor: ki?.GradientColor,
             pointBackgroundColor: 'rgba(179,181,198,1)',
             data: predictliste,
             borderWidth: 2,
             tension: 0.2
-          })
         })
-
+      }
       }
 
 
@@ -191,22 +193,21 @@ export default defineComponent({
 
         var liste = k.Liste;
         var iskbvandkcv = false;
-        if (k.KBV && k.KCV &&  (k.KBV.length == k.KCV.length) &&  k.KCV.length == k.Liste.length )
-        {
+        if (k.KBV && k.KCV && (k.KBV.length == k.KCV.length) && k.KCV.length == k.Liste.length) {
           for (let index = 0; index < k.KBV.length; index++) {
-            liste[index] = k.KBV[index] * k.KCV[index] /2;
+            liste[index] = k.KBV[index] * k.KCV[index] / 2;
             iskbvandkcv = true;
           }
         }
         k.Entwicklung.forEach(e => {
           var first = liste[0];
-          var newliste = liste.map(f=> first);
-          newliste[newliste.length-1] =  Number(k.KursPrediction);
+          var newliste = liste.map(f => first);
+          newliste[newliste.length - 1] = Number(k.KursPrediction);
           var predictliste = newliste;
 
           datasets.push(<IChartData>{
-            type:'line',
-            label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste':' Kurse' ) +  " -> Predict " ,
+            type: 'line',
+            label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste' : ' Kurse') + " -> Predict ",
             fill: false,
             borderColor: e.GradientColor,
             pointBackgroundColor: 'rgba(179,181,198,1)',
@@ -230,10 +231,10 @@ export default defineComponent({
 
 
 
-        this.stefCharts[k.base_id] = new Chart(ctx as any, {
-          type: 'line',
-          data: fulldata as any
-        })
+      this.stefCharts[k.base_id] = new Chart(ctx as any, {
+        type: 'line',
+        data: fulldata as any
+      })
 
     }
   },

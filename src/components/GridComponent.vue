@@ -7,8 +7,8 @@
 
     <Titel title="Datenblatt"></Titel>
     <div class="row" v-if="canSearch">
-      <div class="col-2">
-        <q-input class="full-width" v-model="srchtext" label="Suchen" placeholder="" dense clearable
+      <div class="col-6">
+        <q-input class="full-width" v-model="srchtext"  placeholder="Filtern" dense clearable
           @keydown.enter="search()">
           <template v-slot:before>
             <q-icon name="search" @click="search()" />
