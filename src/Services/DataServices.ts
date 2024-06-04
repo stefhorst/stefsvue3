@@ -1,7 +1,7 @@
 /* eslint-disable no-var */
 
 import { indedbService } from '../api/indexdbService';
-import { IUser, IInfo, IEncrypt } from './Interfaces';
+import { IUser, IInfo, IEncrypt, IBaseResult } from './Interfaces';
 import BaseService from './BaseService';
 import { globalInfoService } from './GlobalService';
 import {
@@ -12,6 +12,7 @@ import {
 } from '@microsoft/signalr';
 import { inject } from 'vue';
 import { InfoType } from './enums';
+import { HttpCodes } from './httpCodes';
 
 export interface IDataServices {
   InitUser(): Promise<any>;
@@ -47,10 +48,10 @@ export default class DataServices extends BaseService implements IDataServices {
       .withUrl(`${url}?Token=${token}`, {
         accessTokenFactory: () => this.gettoken(),
         transport: HttpTransportType.WebSockets,
-        skipNegotiation: true
+        skipNegotiation: true,
       })
-      .configureLogging(LogLevel.Debug )
-      .withAutomaticReconnect()
+      .configureLogging(process.env.NODE_ENV === 'production' ? LogLevel.Error : LogLevel.Debug)
+//      .withAutomaticReconnect()
 
       .build();
   }
@@ -92,8 +93,8 @@ export default class DataServices extends BaseService implements IDataServices {
     super();
     this.v_baseurl = 'https://m.stefhorst.de/#/';
     this.baseurl = process.env.DEV
-          ? 'http://localhost:44371/'
-        : 'https://m.stefhorst.de/core/'
+      ? 'http://localhost:44371/'
+      : 'https://m.stefhorst.de/core/';
     console.debug('Vue Baseurl ' + process.env.BASE_URL);
     console.debug('Baseurl ' + this.baseurl);
   }
@@ -190,8 +191,18 @@ export default class DataServices extends BaseService implements IDataServices {
     })
       .then((response) => {
         if (!response.ok) {
+          var httperror = HttpCodes.codes.find(
+            (f) => f.code.toLowerCase() == response.status.toLocaleString(),
+          );
+          if (httperror)
+            return Promise.reject(<IBaseResult>{
+              message: httperror.phrase,
+              error: httperror.description,
+            });
+
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
+
         return response.json();
       })
       .then((e) => {
@@ -199,6 +210,12 @@ export default class DataServices extends BaseService implements IDataServices {
           return Promise.reject(e);
         }
         return e;
+      })
+      .catch((e) => {
+        return Promise.reject(<IBaseResult>{
+          message: 'Fehler Serveraufruf',
+          error: e,
+        });
       });
   }
 
@@ -211,19 +228,31 @@ export default class DataServices extends BaseService implements IDataServices {
     })
       .then((response) => {
         if (!response.ok) {
+          var httperror = HttpCodes.codes.find(
+            (f) => f.code.toLowerCase() == response.status.toLocaleString(),
+          );
+          if (httperror)
+            return Promise.reject(<IBaseResult>{
+              message: httperror.phrase,
+              error: httperror.description,
+            });
+
           return Promise.reject(response.bodyUsed ? response.json() : response);
+        }
+        if ((response as any).Exception) {
+          return Promise.reject(response);
         }
         return response.json();
       })
-      .then((e) => {
-        if (e.Exception) {
-          return Promise.reject(e);
-        }
-        return e;
+      .catch((e) => {
+        return Promise.reject(<IBaseResult>{
+          message: 'Fehler Serveraufruf',
+          error: e,
+        });
       });
   }
 
-  download(url: string, filename: string, name : string) {
+  download(url: string, filename: string, name: string) {
     const header = this.headers;
     var url = this.baseurl + url;
     var obj = {} as any;
@@ -235,6 +264,15 @@ export default class DataServices extends BaseService implements IDataServices {
       headers: header,
     }).then((response) => {
       if (!response.ok) {
+        var httperror = HttpCodes.codes.find(
+          (f) => f.code.toLowerCase() == response.status.toLocaleString(),
+        );
+        if (httperror)
+          return Promise.reject(<IBaseResult>{
+            message: httperror.phrase,
+            error: httperror.description,
+          });
+
         return Promise.reject(response.bodyUsed ? response.json() : response);
       }
       response
@@ -242,19 +280,22 @@ export default class DataServices extends BaseService implements IDataServices {
         .then((b) => {
           if (b.type.toString() == 'application/json') {
             return Promise.reject(new Error('Error File download'));
-          } else
-          {
+          } else {
             var url = window.URL.createObjectURL(b);
             var a = document.createElement('a');
             a.href = url;
             a.download = name;
             document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
             a.click();
-            a.remove();  //afterwards we remove the element again
+            a.remove(); //afterwards we remove the element again
             return 'ok';
           }
-        }).catch((e) => {
-          return Promise.reject(e);
+        })
+        .catch((e) => {
+          return Promise.reject(<IBaseResult>{
+            message: 'Fehler Serveraufruf',
+            error: e
+          });
         });
     });
   }
@@ -273,15 +314,28 @@ export default class DataServices extends BaseService implements IDataServices {
     })
       .then((response) => {
         if (!response.ok) {
+          var httperror = HttpCodes.codes.find(
+            (f) => f.code.toLowerCase() == response.status.toLocaleString(),
+          );
+          if (httperror)
+            return Promise.reject(<IBaseResult>{
+              message: httperror.phrase,
+              error: httperror.description,
+            });
+
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
+        if ((response as any).Exception) {
+          return Promise.reject(response);
+        }
+
         return response.json();
       })
-      .then((e) => {
-        if (e.Exception) {
-          return Promise.reject(e);
-        }
-        return e;
+      .catch((e) => {
+        return Promise.reject(<IBaseResult>{
+          message: 'Fehler Serveraufruf',
+          error: e.toString(),
+        });
       });
   }
 }

@@ -476,7 +476,7 @@ export default defineComponent({
     getComponentType(data: IStrDetailValue): string {
       try {
 
-        if (data.inputtype && data.inputtype.toLowerCase() == 'dropdown') {
+        if (data.inputtype && data.inputtype.toLowerCase() == 'dropdown' && data.fieldname) {
           return 'SelectForeignKeyComponent';
         } else if (data.valuetyp && data.valuetyp.toLowerCase() == 'number') {
           return 'NumberComponent';

@@ -92,10 +92,14 @@ export default defineComponent({
       }
       if (i.type === InfoType.debug)  return;
       this.expand = true;
-      if (i.error  && i.error.message &&  i.error.message.toLowerCase() == 'failed to fetch')
+      if (i.error  && i.error.message &&  i.error.message.toLowerCase().indexOf( 'failed to fetch') > -1)
       {
         i.msg = "Netzwerkfehler, Server momentan nicht erreichbar...";
         i.error = undefined;
+      } else if (i.error  && i.error.message && i.error.error )
+      {
+        i.msg = i.msg ?? i.error.message;
+        i.error = i.error.Exception ? i.error.Exception.Message : i.error.message;
       }
       this.viewmodel = i;
 

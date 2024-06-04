@@ -636,7 +636,6 @@ export default class LoginViewModel extends BaseService {
   initSignal(token: string): Promise<HubConnection> {
     this.connection = <HubConnection>{};
     this.connection = dataService.CreateConnection(token);
-    this.hookEvents();
     return this.connection
       .start()
       .then((g: any) => {
@@ -644,6 +643,7 @@ export default class LoginViewModel extends BaseService {
               });
         console.debug(`hub started ${this.connection.state.toString()}`);
         this.hasSignalConnection = SignalConnectionState.Connected;
+        this.hookEvents();
         return this.connection;
       })
       .catch((g) => {

@@ -755,7 +755,7 @@ export default defineComponent({
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Termn als Mail  senden...',
+            msg: 'Termin als Mail  senden...',
             error: e,
           });
         },

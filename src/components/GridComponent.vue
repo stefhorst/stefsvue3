@@ -121,7 +121,7 @@ export default defineComponent({
         dataService
           .get<IStrDetailValue[]>(`ServiceTable/GetValues/${this.srchtext ?? '*'}/${this.typ}`)
           .then((result) => {
-            if (result.length == 0 && this.srchtext && this.srchtext.indexOf("*" == -1)) {
+            if (result.length == 0 && this.srchtext && this.srchtext.indexOf("*") == -1) {
               this.srchtext += "*";
             }
             this.viewmodel = result;

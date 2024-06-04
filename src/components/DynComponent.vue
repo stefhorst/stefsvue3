@@ -338,6 +338,7 @@ export default defineComponent({
       }
     },
     load(fld: string): void {
+
       this.loginViewModel.GetUser().then((user) => {
         store.dispatch('user', user);
 
@@ -407,9 +408,17 @@ export default defineComponent({
 
                 if (g.length > 0) {
                   this.basemodel = <IStrDetailValue>g[0];
+                } else
+                {
+                  this.kategorien = [];
+                  globalInfoService.sendMessage(<IInfo>{
+                      msg: 'Daten nicht gefunden ... Vermutlich gelöscht...',
+                      error: null, type: InfoType.warning
+                    });
+                    return;
                 }
 
-                var typ = g.length > 0 ? g[0].typname : 'unbekannt';
+                var typ = g.  length > 0 ? g[0].typname : this.basemodel?.typname;
                 this.typ = typ;
                 var urlkat = 'Service/GetKategorien/' + typ;
                 dataService.InitbyToken(user.token);

@@ -201,7 +201,8 @@ export default defineComponent({
         }
         k.Entwicklung.forEach(e => {
           var first = liste[0];
-          var newliste = liste.map(f => first);
+          var newliste = liste.map(f => e?.Kurs ?? first);
+          newliste[0] = first;
           newliste[newliste.length - 1] = Number(k.KursPrediction);
           var predictliste = newliste;
 

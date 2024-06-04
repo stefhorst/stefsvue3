@@ -126,6 +126,7 @@ import {
   IReportOutput,
   IOutput,
   IFullText,
+IBaseResult,
 } from '../Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { textSpanIntersectsWithTextSpan } from 'typescript';
