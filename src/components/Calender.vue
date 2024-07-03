@@ -240,6 +240,7 @@ export default defineComponent({
   created(): void {
     globalWhatsUpService.getMessage().subscribe((ws) => {
       try {
+        if (!this.Days) return;
         ws.forEach((w) => {
           this.Days.forEach((day) => {
             var index =
@@ -251,7 +252,6 @@ export default defineComponent({
               w.crud = 'update';
               day.whatsups[index] = w;
 
-              // console.debug("update " + JSON.stringify(w) );
             } else {
               var daydate = new Date(day.date);
               daydate.setHours(0, 0, 0, 0);
@@ -292,7 +292,6 @@ export default defineComponent({
             } else {
               day.appointments[index] = w;
             }
-            // console.debug("update " + JSON.stringify(w) );
           } else {
             if (!w.crud || w.crud == 'create') {
               day.appointments.unshift(w);

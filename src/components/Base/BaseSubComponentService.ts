@@ -47,7 +47,6 @@ export default class BaseSubComponentService {
   }
 
   canShowLabel(field: IStrDetailValue): boolean {
-    //  console.debug( "baseCompService.canShow  " +  field.visibility +  "modus"  +  this.modus);
     if (field == undefined) return false;
     if (field.visibility == undefined) return true;
 
@@ -125,8 +124,17 @@ export default class BaseSubComponentService {
         field.memovalue == field.strvalue)
     )
       return false;
-    if (field.typname.toLowerCase() == 'whatsup') return false;
+    if (modus == 'noedit') return false;
+    if (field.typname.toLowerCase() == 'whatsup' && this.isHtml(field.memovalue)        ) return false;
     return this.canEdit(field, 'update');
+  }
+
+  isHtml(memovalue: string) {
+    if (memovalue == undefined) return false;
+    return ( memovalue.toLowerCase().indexOf('<html') > -1
+    || memovalue.toLowerCase().indexOf('html>') > -1
+    || memovalue.toLowerCase().indexOf('<body') > -1
+  );
   }
 
   canEdit(field: IStrDetailValue, modus: string): boolean {

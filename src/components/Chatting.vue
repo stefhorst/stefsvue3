@@ -207,8 +207,9 @@ export default defineComponent({
     },
 
     canAction(item: any): boolean {
+      if (item == undefined) return false;
       return (
-        (item.hasOwnProperty('Typ') &&
+        (item && item.hasOwnProperty('Typ') &&
           item.Typ &&
           item.Typ.toLowerCase() == 'whatsup') ||
         item.Typ.toLowerCase() == 'mail'
@@ -217,7 +218,8 @@ export default defineComponent({
 
     /**Kann eine Message geschrieben ider beantworet werden */
     canMessage(item: IWhatsup): boolean {
-      return (
+      if (item == undefined) return false;
+      return ( item &&
         item.crud != 'create' &&
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||

@@ -77,9 +77,7 @@ const actions: ActionTree<ExampleStateInterface, StateInterface> = {
 
             } else {
               days[indexday].appointments[index] = w;
-              // days[indexday].appointments[index] = w;
-              // console.debug('update Termin im Kalender' + JSON.stringify(w) );
-               return;
+              return;
             }
 
           } else {

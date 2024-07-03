@@ -602,12 +602,15 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.connection.on('updateKursPrediction', (details: IKursPrediction[]) => {
-      console.debug(' prediction ?? ' + details.length);
       globalKursePredictionService.sendMessage(details);
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Prediction ' + details.length,
+        error: null ,
+        type: InfoType.debug,
+      });
     });
 
     this.connection.on('updateTopNews', (details: ITopNew[]) => {
-      console.debug('event topnews ' + JSON.stringify(details));
       details.forEach((w) => {
         globalTopNewsReceiveService.sendMessage(<ITopNew>w);
       });
@@ -618,7 +621,6 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
-      console.debug('event whatsups ' + JSON.stringify(details));
       globalWhatsUpService.sendMessage(details);
     });
 

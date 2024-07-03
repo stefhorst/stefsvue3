@@ -3,21 +3,22 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div>
-    <span v-if="!baseCompService.canEditMemo(thismodel, modus)" v-html="thismodel.memovalue">
-    </span>
-    <q-input v-else @update:modelValue="onUpdate(thismodel)"
-      :label="showLabel ? baseCompService.getLabelText(thismodel) : ''" class="inputfieldtextarea" type="textarea"
-      :ref="'ref' + thismodel.id.toString()" autogrow :style="'width: 100%; font-size: ' + fontsize + 'px;'"
-      :rows="textarearows" v-model="thismodel.memovalue" :key="thismodel.id">
-      <template v-slot:append>
-        <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
-          <q-icon name="expand_less"></q-icon>
-        </q-btn>
-        <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
-          <q-icon name="expand_more"></q-icon>
-        </q-btn>
-      </template>
-    </q-input>
+    <div v-if="!baseCompService.canEditMemo(thismodel, modus)" class="full-width">
+      <span v-html="thismodel.memovalue"></span>
+   </div>
+  <q-input v-else @update:modelValue="onUpdate(thismodel)"
+    :label="showLabel ? baseCompService.getLabelText(thismodel) : ''" class="inputfieldtextarea" type="textarea"
+    :ref="'ref' + thismodel.id.toString()" autogrow :style="'width: 100%; font-size: ' + fontsize + 'px;'"
+    :rows="textarearows" v-model="thismodel.memovalue" :key="thismodel.id">
+    <template v-slot:append>
+      <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
+        <q-icon name="expand_less"></q-icon>
+      </q-btn>
+      <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
+        <q-icon name="expand_more"></q-icon>
+      </q-btn>
+    </template>
+  </q-input>
   </div>
 </template>
 
@@ -36,6 +37,7 @@ export default defineComponent({
     showAction: { default: false },
     modus: { default: 'noedit' },
     showLabel: { default: true },
+    readonly: { default: true },
     labelsize: {},
   },
   setup(props) {

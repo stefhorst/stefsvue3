@@ -462,7 +462,7 @@ export default defineComponent({
         .then((user) => {
           if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
-            console.debug('refresh');
+            
             this.loginViewModel
               .refreshonServer(user)
               .then((g) => {
@@ -688,7 +688,7 @@ export default defineComponent({
             if (index > -1) {
               this.viewmodel.splice(index, 1);
             }
-          } else if (
+          } else if ( item &&
             item.Typ &&
             item.Typ.toLowerCase() == 'kurse' &&
             store.getters.kurse

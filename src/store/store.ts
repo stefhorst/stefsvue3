@@ -138,7 +138,6 @@ export default new Vuex.Store({
     },
     days(context, ds: Array<IDay>) {
       context.commit('days', ds);
-      console.debug('commit days');
     },
     day(context, w: Iappointment) {
       var days = context.state.days;
