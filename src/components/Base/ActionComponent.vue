@@ -69,6 +69,7 @@
           :model="model"></DeleteButton>
 
         <q-uploader class="col-2-lg col-md-4  q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
+          @failed="onFailed"
           @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
@@ -289,6 +290,14 @@ export default defineComponent({
     uploaded(info: any) {
       this.mediaservice.loadMedias(this.model.base_id);
       this.$emit('onModelChanged', this.thismodel);
+    },
+
+    onFailed(info: any) {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Fehler beim Übertragen',
+        type: InfoType.error,
+        error: info
+      });
     },
     onRejected(rejectedEntries: any) {
       globalInfoService.sendMessage(<IInfo>{

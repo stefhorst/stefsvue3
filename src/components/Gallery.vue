@@ -7,7 +7,7 @@
     <div class="q-pa-qs" style="overflow: hidden;">
       <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
         :style="fullscreen ? '' : 'overflow: auto; height: 90vH'" :navigation="!fullscreen"  swipeable animated
-        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 1">
+        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2">
         <q-carousel-slide  :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
           transition-show="fade">
           <q-img :src="getPicture(item)" class="" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
