@@ -16,7 +16,7 @@ class indexdbService {
       })
       .catch((e) => {
 
-     indedbService
+        console.error(e);
       });
   }
 

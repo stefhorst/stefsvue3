@@ -80,11 +80,9 @@ export default class DataServices extends BaseService implements IDataServices {
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'token');
     this.headers.append('Access-Control-Request-Headers', 'access_token');
-    this.headers.append(
-      'Access-Control-Allow-Headers',
-      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With',
-    ),
-      this.headers.append('token', token);
+    this.headers.append(      'Access-Control-Allow-Headers',      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With'
+    );
+    this.headers.append('token', token);
   }
 
   headers = new Headers();

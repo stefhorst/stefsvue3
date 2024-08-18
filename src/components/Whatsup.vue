@@ -462,7 +462,7 @@ export default defineComponent({
         .then((user) => {
           if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
-            
+
             this.loginViewModel
               .refreshonServer(user)
               .then((g) => {
@@ -677,7 +677,7 @@ export default defineComponent({
               (t: { Id: any }) => t.Id == item.Id && item.crud != 'persist'
             );
             if (index2 > -1) {
-              this.topnews.splice(index2), 1;
+              this.topnews.splice(index2, 1);
             }
           }
           if (item.Typ && item.Typ.toLowerCase() == 'adresse') {

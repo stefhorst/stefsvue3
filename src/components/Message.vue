@@ -185,7 +185,7 @@ thisstrmodel() : IStrDetailValue {
 
         var _headers = new Headers();
         _headers.append('Access-Control-Allow-Origin', '*');
-        _headers.append('Accept', 'application/json'),
+        _headers.append('Accept', 'application/json');
           _headers.append(
             'Content-Type',
             'application/octet-stream, audio/mpeg, audio/ogg, audio/vnd.wav, audio/wav'
@@ -194,7 +194,7 @@ thisstrmodel() : IStrDetailValue {
         _headers.append(
           'Access-Control-Allow-Headers',
           'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With, to, title, text, from'
-        ),
+        );
           _headers.append('token', store.getters.user.token);
         _headers.append('to', this.strmodel.strvalue);
         _headers.append('from', store.getters.user.email);
