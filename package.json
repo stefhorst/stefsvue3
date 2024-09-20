@@ -20,25 +20,25 @@
     "@quasar/extras": "^1.16.12",
     "crypto-js": "^4.2.0",
     "idb": "^8.0.0",
-    "quasar": "^2.16.9",
-    "vue": "^3.4.38",
+    "quasar": "^2.16.11",
+    "vue": "^3.5.6",
     "vue-chartjs": "^5.3.1",
-    "vue-router": "^4.4.3",
+    "vue-router": "^4.4.5",
     "vue-upload-component": "^3.1.6",
     "vue-webrtc": "^3.0.1",
     "vuex": "^4.1.0"
   },
   "devDependencies": {
     "@quasar/app-vite": "^1.9.5",
-    "@types/node": "^22.4.0",
-    "@typescript-eslint/eslint-plugin": "^8.1.0",
-    "@typescript-eslint/parser": "^8.1.0",
+    "@types/node": "^22.5.5",
+    "@typescript-eslint/eslint-plugin": "^8.6.0",
+    "@typescript-eslint/parser": "^8.6.0",
     "autoprefixer": "^10.4.20",
     "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-vue": "^9.27.0",
+    "eslint-plugin-vue": "^9.28.0",
     "globals": "^15.9.0",
     "prettier": "^3.3.3",
-    "typescript": "^5.5.4",
+    "typescript": "^5.6.2",
     "workbox-build": "^7.1.1",
     "workbox-cacheable-response": "^7.1.0",
     "workbox-core": "^7.1.0",
@@ -48,7 +48,7 @@
     "workbox-strategies": "^7.1.0"
   },
   "engines": {
-    "node": "^20 || ^18 || ^16",
+    "node": " ^21 || ^20 || ^18 || ^16",
     "npm": ">= 10.1.0",
     "yarn": ">= 1.21.1"
   }
