@@ -24,7 +24,7 @@
           </component>
         </div>
       </div>
-      <ActionComponent   v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
+      <ActionComponent v-bind:key="'action' + field.id.toString()" :showAction="canAction[field.id]" :model="field"
         @onModelChanged="onModelChanged" />
     </div>
 
@@ -39,8 +39,9 @@
               <q-item-section>Schließen</q-item-section>
             </q-item>
             <q-separator />
-            <q-item :key="feld.id" v-ripple v-for="feld in felder" clickable v-close-popup @click="newField(feld.fieldname)">
-              <q-item-section>{{ feld.fieldlabel ? feld.fieldlabel :  feld.fieldname }}
+            <q-item :key="feld.id" v-ripple v-for="feld in felder" clickable v-close-popup
+              @click="newField(feld.fieldname)">
+              <q-item-section>{{ feld.fieldlabel ? feld.fieldlabel : feld.fieldname }}
                 <q-tooltip v-if="feld.tooltip">
                   {{ feld.tooltip }}
                 </q-tooltip>
@@ -89,7 +90,7 @@ import {
   IUpdateValueModel,
   ICryptData,
   IRef,
-fieldnamedefintion,
+  fieldnamedefintion,
 } from '../Services/Interfaces';
 import {
   globalInfoActionService,
@@ -205,7 +206,7 @@ export default defineComponent({
       baseid,
       fields,
       defaultClassAction,
-      destroy$ ,
+      destroy$,
       felder,
       kategorien,
       fieldname,
@@ -331,8 +332,8 @@ export default defineComponent({
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Focus setzen ',
-           type: InfoType.debug,
-                  error: e,
+          type: InfoType.debug,
+          error: e,
         });
 
       }
@@ -408,17 +409,16 @@ export default defineComponent({
 
                 if (g.length > 0) {
                   this.basemodel = <IStrDetailValue>g[0];
-                } else
-                {
+                } else {
                   this.kategorien = [];
                   globalInfoService.sendMessage(<IInfo>{
-                      msg: 'Daten nicht gefunden ... Vermutlich gelöscht...',
-                      error: null, type: InfoType.warning
-                    });
-                    return;
+                    msg: 'Daten nicht gefunden ... Vermutlich gelöscht...',
+                    error: null, type: InfoType.warning
+                  });
+                  return;
                 }
 
-                var typ = g.  length > 0 ? g[0].typname : this.basemodel?.typname;
+                var typ = g.length > 0 ? g[0].typname : this.basemodel?.typname;
                 this.typ = typ;
                 var urlkat = 'Service/GetKategorien/' + typ;
                 dataService.InitbyToken(user.token);
@@ -541,6 +541,10 @@ export default defineComponent({
           } else {
             g.forEach((f) => {
               if (f.error) {
+                var id = this.fields.findIndex(g => g.fieldname == f.fieldname);
+                if (id > -1) {
+                  this.fields[id].error = f.error;
+                }
                 globalInfoService.sendMessage(<IInfo>(<unknown>{
                   msg: 'Speicherproblem',
                   type: InfoType.warning,
@@ -550,9 +554,9 @@ export default defineComponent({
                     ' --> ' +
                     f.error,
                 }));
-                return;
               }
             });
+            return;
           }
         },
         (e) => {
