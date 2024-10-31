@@ -443,7 +443,7 @@ export default defineComponent({
             this.srchtext == '*' ||
             this.srchtext == '%'
             ? 100 * 10
-            : 0,
+            : ( selectedtypen.length == 0 ? 100 : 0),
       };
       dataService.InitbyToken(store.getters.user.token);
       dataService

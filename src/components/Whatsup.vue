@@ -837,8 +837,9 @@ export default defineComponent({
     termineClass(item: Iappointment): string {
       if (!item) return '';
 
-      if (item.ergebnis == 'schlecht') return 'bg-red-2';
+      if (item.ergebnis == 'schlecht') return 'bg-red-3';
       if (item.ergebnis == 'abgesagt') return 'bg-red-1';
+      if (item.ergebnis == 'erledigt') return 'bg-green-1';
       if (item.ergebnis == 'verschoben') return 'bg-amber-2';
       if (item.ergebnis == 'verpasst') return 'bg-grey-1';
       if (item.ergebnis == 'wunderbar') return 'bg-green-3';
