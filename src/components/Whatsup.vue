@@ -69,7 +69,7 @@
 
         <template v-slot:right>
           <q-icon
-            :name="(item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
+            :name="( item && item.Typ.toLowerCase() == 'whatsup' || item && item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
         </template>
 
         <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
@@ -81,7 +81,7 @@
           <q-item-section>
             <q-item-label><span class="" v-html="item.Titel"></span>
             </q-item-label>
-            <q-item-label v-if="item.Text &&
+            <q-item-label v-if="item && item.Text && item.Typ &&
           item.Typ.toLowerCase() != 'mail' &&
           item.Text.indexOf(item.Titel) == -1
           "><span v-html="item.Text"></span></q-item-label>
@@ -557,7 +557,7 @@ export default defineComponent({
 
     canAction(item: any): boolean {
       return (
-        (item.hasOwnProperty('Typ') &&
+        ( item && item.hasOwnProperty('Typ') &&
           item.Typ &&
           item.Typ.toLowerCase() == 'whatsup') ||
         item.Typ.toLowerCase() == 'mail'
@@ -644,7 +644,7 @@ export default defineComponent({
             this.setRead(item);
           } else if (side == 2) {
             // nach links
-            if (item.Typ && (item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email)) {
+            if ( item && item.Typ && (item.Typ.toLowerCase() == 'whatsup' ||  item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email)) {
               router
                 .push({
                   path: '/chatting/list/',
@@ -668,7 +668,7 @@ export default defineComponent({
 
           }
         } else {
-          if (
+          if ( item &&
             item.Typ &&
             (item.Typ.toLowerCase() == 'topnews' ||
               item.Typ.toLowerCase() == 'kursinfo')
@@ -680,7 +680,7 @@ export default defineComponent({
               this.topnews.splice(index2, 1);
             }
           }
-          if (item.Typ && item.Typ.toLowerCase() == 'adresse') {
+          if (item && item.Typ && item.Typ.toLowerCase() == 'adresse') {
             router.push('/dyn/' + item.Id + '/update/record');
             var index = this.viewmodel.findIndex(
               (t: { Id: number }) => t.Id == item.Id
@@ -720,7 +720,7 @@ export default defineComponent({
 
     /**Kann eine Message geschrieben ider beantworet werden */
     canMessage(item: IWhatsup): boolean {
-      return (
+      return ( item &&
         item.crud != 'create' &&
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||

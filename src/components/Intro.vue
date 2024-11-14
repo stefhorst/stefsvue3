@@ -100,6 +100,10 @@ export default defineComponent({
       {
         i.msg = i.msg ?? i.error.message;
         i.error = i.error.Exception ? i.error.Exception.Message : i.error.message;
+      } else if (i.error  && i.error.Message && i.error.Exception )
+      {
+        i.msg = i.msg ?? i.error.Message;
+        i.error = i.error.Exception ? i.error.Exception?.Message : i.error?.Message;
       }
       this.viewmodel = i;
 
