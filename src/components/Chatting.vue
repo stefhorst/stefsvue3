@@ -84,8 +84,6 @@ import { useQuasar } from 'quasar';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Titel from 'src/components/Titel.vue';
 import Message, { MessageSendType } from 'src/components/Message.vue';
-import { route } from 'quasar/wrappers';
-import { m } from 'app/dist/pwa/assets/QSelect.28347347';
 
 export default defineComponent({
   name: 'Chatting',
@@ -210,7 +208,7 @@ export default defineComponent({
       if (item == undefined) return false;
       return (
         (item && item.hasOwnProperty('Typ') &&
-          item.Typ &&
+          item.Typ != undefined &&
           item.Typ.toLowerCase() == 'whatsup') ||
         item.Typ.toLowerCase() == 'mail'
       );

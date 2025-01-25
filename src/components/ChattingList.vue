@@ -257,7 +257,7 @@ export default defineComponent({
     canAction(item: any): boolean {
       return (
         (item.hasOwnProperty('Typ') &&
-          item.Typ &&
+          item.Typ != undefined &&
           item.Typ.toLowerCase() == 'whatsup') ||
         item.Typ.toLowerCase() == 'mail'
       );
@@ -351,7 +351,7 @@ export default defineComponent({
       }
 
       this.load(this.toemail);
-      
+
     },
   },
 });

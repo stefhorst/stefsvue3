@@ -69,7 +69,7 @@
 
         <template v-slot:right>
           <q-icon
-            :name="( item && item.Typ.toLowerCase() == 'whatsup' || item && item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
+            :name="( item && item.Typ && item.Typ.toLowerCase() == 'whatsup' || item && item.Typ && item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
         </template>
 
         <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">

@@ -125,7 +125,7 @@ export default class BaseSubComponentService {
     )
       return false;
     if (modus == 'noedit') return false;
-    if (field.typname.toLowerCase() == 'whatsup' && this.isHtml(field.memovalue)        ) return false;
+    if ( field.typname &&  field.typname.toLowerCase() == 'whatsup' && this.isHtml(field.memovalue)        ) return false;
     return this.canEdit(field, 'update');
   }
 

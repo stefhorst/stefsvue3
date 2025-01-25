@@ -8,9 +8,14 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-const { configure } = require('quasar/wrappers');
 
-module.exports = configure(function (/* ctx */) {
+import { defineConfig } from '#q-app/wrappers'
+
+
+
+export default defineConfig((ctx) => {
+
+
   return {
     eslint: {
       // fix: true,
@@ -166,7 +171,7 @@ module.exports = configure(function (/* ctx */) {
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-pwa/configuring-pwa
     pwa: {
-      workboxMode: 'generateSW', // or 'injectManifest'
+      workboxMode: 'InjectManifest', // or 'injectManifest'
       injectPwaMetaTags: true,
       swFilename: 'sw.js',
       manifestFilename: 'manifest.json',
