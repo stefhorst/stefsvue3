@@ -424,7 +424,7 @@ export default defineComponent({
       if (searchItem && searchItem.search == undefined) return;
       let searchagainItem = null;
       this.searchInput = searchItem.search.trim();
-
+      store.dispatch('srchtext', undefined);
       var routdas = '';
       try {
         this.isLoading = true;
@@ -493,7 +493,7 @@ export default defineComponent({
             searchItem.keyword +
             '/' +
 
-            searchItem.typnames +
+            searchItem.typnames.join("_") +
             '/' +
             searchItem.searchtype;
         }  else if (
@@ -551,6 +551,7 @@ export default defineComponent({
         router.push(routdas).then(r => {
 
           store.dispatch('srchlist', this.srchlist);
+
         })
 
         this.isLoading = false;
@@ -865,7 +866,7 @@ export default defineComponent({
   },
   watch: {
     model(model) {
-      store.dispatch('srchtext', model && model.search ?  model?.search : model);
+      // store.dispatch('srchtext', model && model.search ?  model?.search : model);
     }
   }
 });

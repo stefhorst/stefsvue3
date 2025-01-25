@@ -4,13 +4,13 @@ import { ExampleStateInterface } from './state';
 
 const mutation: MutationTree<ExampleStateInterface> = {
   deletewhatsup(state, w: IWhatsup) {
-    const index = state.whatsups.findIndex(g => g.Id === Number(w.Id));
+    const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
     if (index > -1) {
       state.whatsups.splice(index, 0);
     }
   },
   changewhatsup(state, w: IWhatsup) {
-    const index = state.whatsups.findIndex(g => g.Id === Number(w.Id));
+    const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
     let deleted = false;
     if (index > -1) {
       const clientwhatsup = state.whatsups[index];
@@ -48,7 +48,6 @@ const mutation: MutationTree<ExampleStateInterface> = {
     state.kurse = k;
   },
 
-
   errors(state, es) {
     state.errors = es;
   },
@@ -56,7 +55,6 @@ const mutation: MutationTree<ExampleStateInterface> = {
   kursprediction(state, k) {
     state.kursprediction = k;
   },
-
 
   kurstypen(state, k) {
     state.kurstypen = k;
@@ -71,7 +69,7 @@ const mutation: MutationTree<ExampleStateInterface> = {
   },
 
   srchtext(state, s) {
-    state.srchtxt = s;
+    state.srchtext = s;
   },
 
   user(state, user: IUser) {
@@ -85,7 +83,6 @@ const mutation: MutationTree<ExampleStateInterface> = {
   favoritetypen(state, typen: []) {
     state.favoritetypen = typen;
   },
-
 };
 
 export default mutation;

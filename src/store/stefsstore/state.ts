@@ -1,30 +1,42 @@
 import { KursTypObject } from 'src/Services/enums';
-import { IEmail, IUser, IBaseObjectResult, IWhatsup, ITopNew, Iappointment, IDay, IKurs, IKursPrediction, IFullText, IInfo } from 'src/Services/Interfaces';
+import {
+  IEmail,
+  IUser,
+  IBaseObjectResult,
+  IWhatsup,
+  ITopNew,
+  Iappointment,
+  IDay,
+  IKurs,
+  IKursPrediction,
+  IFullText,
+  IInfo,
+} from 'src/Services/Interfaces';
 
 export interface StateInterface {
   version: string;
 }
 
 export interface ExampleStateInterface {
-    version: string,
-    emails: Array<IEmail>,
-    user: IUser,
-    typen: any,
-    favoritetypen: any,
-    srchtxt: string,
-    picture: IBaseObjectResult,
-    whatsups: Array<IWhatsup>,
-    topnews:  Array<ITopNew>,
-    termine:  Array<Iappointment>,
-    days:  Array<IDay>,
-    kurse:  Array<IKurs>,
-    kursprediction:  Array<IKursPrediction>,
-    kurstypen:  Array<KursTypObject>,
+  version: string;
+  emails: Array<IEmail>;
+  user: IUser;
+  typen: any;
+  favoritetypen: any;
+  srchtext: string;
+  picture: IBaseObjectResult;
+  whatsups: Array<IWhatsup>;
+  topnews: Array<ITopNew>;
+  termine: Array<Iappointment>;
+  days: Array<IDay>;
+  kurse: Array<IKurs>;
+  kursprediction: Array<IKursPrediction>;
+  kurstypen: Array<KursTypObject>;
 
-    array: [],
-    columns: [],
-    srchlist:  Array<IFullText>,
-    errors: IInfo[]
+  array: [];
+  columns: [];
+  srchlist: Array<IFullText>;
+  errors: IInfo[];
 }
 
 function state(): ExampleStateInterface {
@@ -34,7 +46,7 @@ function state(): ExampleStateInterface {
     user: <IUser>{},
     typen: <string[]>{},
     favoritetypen: <string[]>{},
-    srchtxt: '',
+    srchtext: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),
     topnews: new Array<ITopNew>(),

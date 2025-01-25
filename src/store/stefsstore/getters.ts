@@ -14,7 +14,7 @@ const getters: GetterTree<ExampleStateInterface, StateInterface> = {
   kurse: (state) => state.kurse,
   kursprediction: (state) => state.kursprediction,
   kurstypen: (state) => state.kurstypen,
-  srchtext: (state) => state.srchtxt,
+  srchtext: (state) => state.srchtext,
 
   typen: (state) => state.typen,
   emails: (state) => state.emails,

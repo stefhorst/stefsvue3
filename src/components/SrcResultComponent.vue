@@ -1,7 +1,8 @@
 <template>
   <div class="q-pa-md">
     <Titel :title="getTitle">
-          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%, float: right;" @keydown.enter="freetextsearch" v-model="srchtext" >
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%, float: right;"
+           @keydown.enter="freetextsearch" v-model="srchtext" >
           </q-input>
             <q-btn rounded dense
             v-if="canBetterSearch"
@@ -146,7 +147,7 @@ export default defineComponent({
     const viewmodel = ref(new Array<IStrValue>());
     const msg = '';
 
-    const srchtext = ref('');
+    const srchtext = ref(store.getters.srchtext ?? '');
     const typename = ref('');
 
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
@@ -204,7 +205,7 @@ export default defineComponent({
     },
     getTitle(): string {
       return this.viewmodel == undefined || this.viewmodel.length == 0
-        ? this.srchtext ?  ' ' : 'Ergebnisse '
+        ? this.srchtext ?  ' ' : ' '
         : ' ' ;
     },
   },
@@ -245,6 +246,7 @@ export default defineComponent({
     freetextsearch()
     {
       this.searchtype = SearchType.FreeText;
+
       this.search(this.selectedtypen, 0);
     },
     bettersearch(): void {
@@ -395,11 +397,15 @@ export default defineComponent({
     changeClick(e: any): void {
       if (this.selectedtypen == undefined || this.selectedtypen.length == 0) return;
       if (e && e.length == 0) return;
+      this.searchtype = SearchType.FullText;
       this.search(e, 0);
     },
 
     onRowSelected(evt: any, record: any, index: number) {
-      router.push('/dyn/' + record.base_id + '/update/record');
+      let routdas = '/srch/' + this.srchtext + '/' + this.selectedtypen.join('_') + '/' + this.searchtype;
+    //  history.pushState(null,"", routdas);
+
+      router.push('/dyn/' + record.base_id + '/update/record')
     },
 
     edit(baseid: number): void {
@@ -443,18 +449,16 @@ export default defineComponent({
             this.srchtext == '*' ||
             this.srchtext == '%'
             ? 100 * 10
-            : ( selectedtypen.length == 0 ? 100 : 0),
+            : ( selectedtypen.length == 0 ? 100 : 1000),
       };
       dataService.InitbyToken(store.getters.user.token);
       dataService
         .post<ISrchValue, IStrValue[]>('Service/GetValues', p)
         .then((d) => {
-          if (d.length > 0 &&
-           ( this.searchtype == SearchType.FullText ||
-           this.searchtype == SearchType.FreeText ||
-            this.searchtype == SearchType.LastSearch )
+          if (d.length > 0
           ) {
             this.selectedtypen = new Array<string>();
+
             d.forEach((element) => {
               if (
                 this.selectedtypen.filter((t) => t == element.typname).length == 0
@@ -515,14 +519,21 @@ export default defineComponent({
         this.searchtype = Number(routparams.searchtype)
           ? Number(routparams.searchtype)
           : SearchType.FullText;
+
+      if (this.searchtype == SearchType.LastSearch)
+      {
+        this.searchtype = SearchType.FullText;
+      }
+
+
         this.srchtext =
-          routparams.srchtext == undefined
-            ? store.getters.srchtxt
+        store.getters.srchtext
+            ? store.getters.srchtext
             : routparams.srchtext.toString();
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
           this.srchtext = '%';
-        } else if (this.searchtype != SearchType.Defined)
+        } else if (this.searchtype != SearchType.Defined && !this.srchtext)
          {
           this.srchtext =  routparams.srchtext;
         }
@@ -568,6 +579,8 @@ export default defineComponent({
 
   mounted() {
     this.loadbyParam(this.$route.params);
+
+
   },
 });
 </script>

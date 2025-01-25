@@ -62,6 +62,7 @@ const actions: ActionTree<ExampleStateInterface, StateInterface> = {
   ,
   day(context, w: Iappointment) {
       const days = context.state.days;
+      if (!days) return;
       for (let indexday = 0; indexday < days.length; indexday++) {
           const day = days[indexday];
 

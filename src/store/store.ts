@@ -31,7 +31,7 @@ export default new Vuex.Store({
     user: <IUser>{},
     favoritetypen: <string[]>[],
     typen:  <string[]>[],
-    srchtxt: '',
+    srchtext: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),
     topnews: new Array<ITopNew>(),
@@ -63,7 +63,7 @@ export default new Vuex.Store({
 
     kursprediction: (state) => state.kursprediction,
     kurstypen: (state) => state.kurstypen,
-    srchtext: (state) => state.srchtxt,
+    srchtext: (state) => state.srchtext,
 
     typen: (state) => state.typen,
     emails: (state) => state.emails,
@@ -83,6 +83,7 @@ export default new Vuex.Store({
       context.commit('typen', []);
       context.commit('medias', {});
       context.commit('chatgroups', {});
+      context.commit('srchtext', null);
     },
     // SET_NAME : async (context, name) => {
 
@@ -141,6 +142,7 @@ export default new Vuex.Store({
     },
     day(context, w: Iappointment) {
       var days = context.state.days;
+      if (!days) return;
       for (let indexday = 0; indexday < days.length; indexday++) {
         const day = days[indexday];
 
@@ -258,7 +260,7 @@ export default new Vuex.Store({
     },
 
     srchtext(state, s) {
-      state.srchtxt = s;
+      state.srchtext = s;
     },
 
     user(state, user: IUser) {
