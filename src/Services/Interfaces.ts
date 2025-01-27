@@ -7,6 +7,13 @@ export  interface WebhookSubscription
 }
 
 
+export interface IErrorResult
+{
+  Exception: any;
+  Message: string;
+
+}
+
 export interface IdName
 {
   id: number;

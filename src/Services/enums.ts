@@ -69,5 +69,6 @@ export enum InfoType {
   finished=4,
   warning=5,
   success=6,
-  Login
+  Login=7,
+  LoginError=8
 }

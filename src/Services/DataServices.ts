@@ -44,16 +44,22 @@ export default class DataServices extends BaseService implements IDataServices {
         ? 'https://m.stefhorst.de/core/stefshub'
         : 'http://localhost:9004/stefshub';
 
-    return new HubConnectionBuilder()
-      .withUrl(`${url}?Token=${token}`, {
-        accessTokenFactory: () => this.gettoken(),
-        transport: HttpTransportType.WebSockets,
-        skipNegotiation: true,
-      })
-      .configureLogging(process.env.NODE_ENV === 'production' ? LogLevel.Error : LogLevel.Debug)
-//      .withAutomaticReconnect()
+    return (
+      new HubConnectionBuilder()
+        .withUrl(`${url}?Token=${token}`, {
+          accessTokenFactory: () => this.gettoken(),
+          transport: HttpTransportType.WebSockets,
+          skipNegotiation: true,
+        })
+        .configureLogging(
+          process.env.NODE_ENV === 'production'
+            ? LogLevel.Error
+            : LogLevel.Debug,
+        )
+        //      .withAutomaticReconnect()
 
-      .build();
+        .build()
+    );
   }
 
   baseurl?: string = '';
@@ -80,7 +86,9 @@ export default class DataServices extends BaseService implements IDataServices {
     this.headers.append('Access-Control-Allow-Methods', 'DELETE, POST, GET');
     this.headers.append('Access-Control-Request-Headers', 'token');
     this.headers.append('Access-Control-Request-Headers', 'access_token');
-    this.headers.append(      'Access-Control-Allow-Headers',      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With'
+    this.headers.append(
+      'Access-Control-Allow-Headers',
+      'Access-Control-Request-Headers, token, Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With',
     );
     this.headers.append('token', token);
   }
@@ -193,26 +201,24 @@ export default class DataServices extends BaseService implements IDataServices {
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
           if (httperror)
-            return Promise.reject(<IBaseResult>{
-              message: httperror.phrase,
-              error: httperror.description,
-            });
-
+          {
+            return response.json().then(f=>  Promise.reject( f ));
+          }
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
 
         return response.json();
       })
       .then((e) => {
-        if (e.Exception) {
+        if (e.error) {
           return Promise.reject(e);
         }
         return e;
       })
       .catch((e) => {
         return Promise.reject(<IBaseResult>{
-          message: 'Fehler Serveraufruf',
-          error: e,
+          message: e.message ?? 'Fehler Serveraufruf',
+          error: e.error ?? e,
         });
       });
   }
@@ -230,22 +236,20 @@ export default class DataServices extends BaseService implements IDataServices {
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
           if (httperror)
-            return Promise.reject(<IBaseResult>{
-              message: httperror.phrase,
-              error: httperror.description,
-            });
-
+          {
+            return response.json().then(f=>  Promise.reject( f ));
+          }
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
-        if ((response as any).Exception) {
+        if ((response as any).error) {
           return Promise.reject(response);
         }
         return response.json();
       })
       .catch((e) => {
         return Promise.reject(<IBaseResult>{
-          message: 'Fehler Serveraufruf',
-          error: e,
+          message: e.message ?? 'Fehler Serveraufruf',
+          error: e.error ?? e,
         });
       });
   }
@@ -266,11 +270,9 @@ export default class DataServices extends BaseService implements IDataServices {
           (f) => f.code.toLowerCase() == response.status.toLocaleString(),
         );
         if (httperror)
-          return Promise.reject(<IBaseResult>{
-            message: httperror.phrase,
-            error: httperror.description,
-          });
-
+        {
+          return response.json().then(f=>  Promise.reject( f ));
+        }
         return Promise.reject(response.bodyUsed ? response.json() : response);
       }
       response
@@ -291,8 +293,8 @@ export default class DataServices extends BaseService implements IDataServices {
         })
         .catch((e) => {
           return Promise.reject(<IBaseResult>{
-            message: 'Fehler Serveraufruf',
-            error: e
+            message: e.message ?? 'Fehler Serveraufruf',
+            error: e.error ?? e,
           });
         });
     });
@@ -315,11 +317,15 @@ export default class DataServices extends BaseService implements IDataServices {
           var httperror = HttpCodes.codes.find(
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
-          if (httperror)
+          if (httperror) {
+            return response.json().then(f=>  Promise.reject( f ));
+/*
             return Promise.reject(<IBaseResult>{
               message: httperror.phrase,
               error: httperror.description,
             });
+             */
+          }
 
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
@@ -331,8 +337,8 @@ export default class DataServices extends BaseService implements IDataServices {
       })
       .catch((e) => {
         return Promise.reject(<IBaseResult>{
-          message: 'Fehler Serveraufruf',
-          error: e.toString(),
+          message: e.message ?? 'Fehler Serveraufruf',
+          error: e.error ?? e,
         });
       });
   }

@@ -17,7 +17,7 @@
       "request": "launch",
       "name": "Quasar App: chrome",
       "url": "http://localhost:9004",
-      "webRoot": "${workspaceFolder}/src",
+      "webRoot": "${workspaceFolder}",
     }
   ]
 }

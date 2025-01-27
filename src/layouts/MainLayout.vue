@@ -292,7 +292,7 @@ export default defineComponent({
       var p = dataService
         .get<string[]>(url)
         .then((g) => {
-          this.typen = g;
+          this.typen = g ?? [];
           this.srchlist = this.srchlist.filter(
             (t) => t.searchtype != SearchType.NachTypname,
           );
@@ -310,6 +310,7 @@ export default defineComponent({
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Load Typen fails...',
             error: e,
+            type: InfoType.error
           });
         });
 

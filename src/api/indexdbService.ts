@@ -30,6 +30,7 @@ class indexdbService {
     }
 
     const db0 = openDB(this.name, this.version, {
+      
       upgrade(o, n, t) {
         const store0 = o.createObjectStore('Login', {
           keyPath: 'base_id',

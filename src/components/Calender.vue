@@ -208,7 +208,7 @@ export default defineComponent({
             type: InfoType.finished,
           });
 
-          this.Days = g;
+          this.Days = g ?? [];
           this.direction = direction;
           this.ansichttoggle = ansicht;
           /*  this.$route.params.day = day;
@@ -244,7 +244,8 @@ export default defineComponent({
   created(): void {
     globalWhatsUpService.getMessage().subscribe((ws) => {
       try {
-        if (!this.Days) return;
+        if (!(this.Days instanceof Array)) return;
+        if (ws == undefined) return;
         ws.forEach((w) => {
           this.Days.forEach((day) => {
             var index =
@@ -282,7 +283,9 @@ export default defineComponent({
 
     globalAppointmentService.getMessage().subscribe((termine) => {
       try {
-        if (!this.Days) return;
+        if  (  !this.Days  || !( this.Days instanceof Array)) return;
+        if (!( termine instanceof Array)) return;
+
         termine.forEach((w) => {
           var day = this.Days.filter((t) => t.date == w.date)[0] as IDay;
           if (!day) return;

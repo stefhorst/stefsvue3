@@ -800,6 +800,7 @@ export default defineComponent({
     getTimeClass(item: Iappointment): string {
       try {
         var today = new Date();
+        if (item == undefined || item.date == undefined) return;
         today.setHours(0, 0, 0, 0);
         var todaytimevor15min = new Date();
         todaytimevor15min.setMinutes(todaytimevor15min.getMinutes() - 15);

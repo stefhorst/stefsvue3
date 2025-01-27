@@ -84,7 +84,7 @@ export default defineComponent({
   created() {
 
     globalInfoService.getMessage().subscribe((i) => {
-      if (( ( i.type === InfoType.debug || i.type === InfoType.error ) )) {
+      if (( ( i.type === InfoType.debug || i.type === InfoType.error || i.type === InfoType.LoginError  ) )) {
         var err = store.getters.errors ?? [];
         err.push(<IInfo>{ msg:  i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));
@@ -92,7 +92,18 @@ export default defineComponent({
       }
       if (i.type === InfoType.debug)  return;
       this.expand = true;
-      if (i.error  && i.error.message &&  i.error.message.toLowerCase().indexOf( 'failed to fetch') > -1)
+      if (i.error && i.error.error instanceof Array && i.error.message && i.error.message instanceof Array )
+      {
+          i.msg = i.msg ?? i.error.message[0];
+          if (i.type != InfoType.LoginError)
+          {
+            i.error = i.error.error[0];
+          } else
+          {
+            i.error = null;
+          }
+      }
+       else if (i.error  && i.error.message &&  i.error.message.toLowerCase().indexOf( 'failed to fetch') > -1)
       {
         i.msg = "Netzwerkfehler, Server momentan nicht erreichbar...";
         i.error = undefined;
@@ -100,12 +111,16 @@ export default defineComponent({
       {
         i.msg = i.msg ?? i.error.message;
         i.error = i.error.Exception ? i.error.Exception.Message : i.error.message;
-      } else if (i.error  && i.error.Message && i.error.Exception )
+      }  else if (i.error  &&  i.error && i.error.length > 0 )
+      {
+        i.error = (i.error && i.error == 'Fehler Serveraufruf') ? '' : i.error;
+      }
+      else if (i.error  && i.error.Message && i.error.Exception )
       {
         i.msg = i.msg ?? i.error.Message;
         i.error = i.error.Exception ? i.error.Exception?.Message : i.error?.Message;
       }
-      this.viewmodel = i;
+      this.viewmodel = {...i};
 
       this.loading =  i.type === InfoType.Login || i.type == InfoType.loading ? true : false;
       this.textclass = 'text-black-10 bg-success text-5';
@@ -117,7 +132,7 @@ export default defineComponent({
       } else if (i.type && i.type === InfoType.warning) {
         this.warnclass = 'text-white bg-purple';
       } else if (i.type && i.error) {
-        this.warnclass = 'text-white bg-red-5';
+        this.warnclass = 'text-white bg-red-4';
       } else if (i.type && i.type === InfoType.info) {
         this.warnclass = 'text-black bg-primary';
       } else if (i.type && i.type === InfoType.success) {

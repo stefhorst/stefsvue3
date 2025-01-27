@@ -49,7 +49,6 @@ import { SignalConstants } from 'os';
 export default class LoginViewModel extends BaseService {
   timestamp: number;
 
-
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
       return Promise.resolve(store.state.picture);
@@ -65,7 +64,6 @@ export default class LoginViewModel extends BaseService {
         msg: 'Bild holen',
         type: InfoType.debug,
       });
-
     });
     promise.then((t) => {
       store.state.picture = t;
@@ -94,23 +92,19 @@ export default class LoginViewModel extends BaseService {
       error: 'Error while getting out here.',
     });
   }
-  vibrate() : void
-  {
+  vibrate(): void {
     navigator.vibrate(200);
   }
 
-  async share(shareData: ShareData)
-  {
-    if (navigator.canShare(shareData))
-    {
+  async share(shareData: ShareData) {
+    if (navigator.canShare(shareData)) {
       await navigator.share(shareData);
-    } else
-    {
+    } else {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Fehler beim Daten teilen. Nicht erlaubt hier :( ',
         type: InfoType.warning,
         error: null,
-        link: shareData?.url
+        link: shareData?.url,
       });
     }
   }
@@ -144,7 +138,7 @@ export default class LoginViewModel extends BaseService {
               type: InfoType.error,
               error: e,
             });
-          }
+          },
         );
       },
       (e) => {
@@ -153,11 +147,12 @@ export default class LoginViewModel extends BaseService {
           type: InfoType.error,
           error: e,
         });
-      }
+      },
     );
   }
 
-  hasSignalConnection: SignalConnectionState  = SignalConnectionState.Notconnected;
+  hasSignalConnection: SignalConnectionState =
+    SignalConnectionState.Notconnected;
 
   email: string;
 
@@ -208,7 +203,7 @@ export default class LoginViewModel extends BaseService {
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Noch nicht angemeldet....',
                   error: e,
-                  type: InfoType.Login,
+                  type: InfoType.LoginError,
                 });
               });
           })
@@ -263,7 +258,7 @@ export default class LoginViewModel extends BaseService {
         this.TryLogin()
           .then((user) => {
             store.dispatch('user', user);
-            globalInfoService.sendMessage(<IInfo>{ msg: '' });
+            globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.finished });
             globalUserService.sendMessage(user);
 
             if (user.token) {
@@ -284,9 +279,9 @@ export default class LoginViewModel extends BaseService {
     });
 
     router.afterEach((g) => {
-      globalInfoService.sendMessage(<IInfo>{});
+    //  globalInfoService.sendMessage(<IInfo>{});
 
-     /*  if (g.fullPath.indexOf('/') > -1) {
+      /*  if (g.fullPath.indexOf('/') > -1) {
         globalappcontrolService.sendMessage(<IAppControl>{
           searchmenuenabled: true,
         });
@@ -338,6 +333,7 @@ export default class LoginViewModel extends BaseService {
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Storing encypt key fails',
                   error: r,
+                  type: InfoType.debug
                 });
               });
           })
@@ -345,6 +341,7 @@ export default class LoginViewModel extends BaseService {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Reinigen store',
               error: de,
+              type: InfoType.debug
             });
           });
       })
@@ -352,6 +349,7 @@ export default class LoginViewModel extends BaseService {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Init db fails',
           error: e,
+          type: InfoType.debug
         });
       });
   }
@@ -379,7 +377,7 @@ export default class LoginViewModel extends BaseService {
             email: f.email,
             gif: f.gif,
             emailname: `${f.name} [${f.email}]`,
-          }
+          },
       );
 
       store.dispatch('emails', this.emails);
@@ -387,34 +385,35 @@ export default class LoginViewModel extends BaseService {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Load Emails fails...',
         error: e,
+        type: InfoType.error
       });
     });
     return p;
   }
 
   getTypen(token: string): Promise<string[]> {
-    if ( store.getters.typen &&
-      store.getters.typen.length > 0 ) return Promise.resolve(store.getters.typen);
-      return new Promise<string[]>((resolve, reject) => {
-
-    this.typen = Array<string>();
-    const url = 'Service/getTypen';
-    dataService.InitbyToken(token);
-    dataService
-      .get<string[]>(url)
-      .then((g) => {
-        this.typen = g;
-        store.dispatch('typen', g);
-        resolve( g);
-      })
-      .catch((e) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Load Typen fails...',
-          error: e,
+    if (store.getters.typen && store.getters.typen.length > 0)
+      return Promise.resolve(store.getters.typen);
+    return new Promise<string[]>((resolve, reject) => {
+      this.typen = Array<string>();
+      const url = 'Service/getTypen';
+      dataService.InitbyToken(token);
+      dataService
+        .get<string[]>(url)
+        .then((g) => {
+          this.typen = g;
+          store.dispatch('typen', g);
+          resolve(g);
+        })
+        .catch((e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Load Typen fails...',
+            error: e,
+            type: InfoType.error
+          });
+          resolve([]);
         });
-        resolve([]);
-      });
-    })
+    });
   }
 
   createNaventries(user: IUser): Promise<INav[]> {
@@ -426,14 +425,12 @@ export default class LoginViewModel extends BaseService {
         .then((g) => {
           this.naventries = g.map(
             (h) =>
-
-
               <INav>{
                 base_id: h.base_id,
                 title: h.strvalue,
                 modus: 'noedit',
                 typ: 'Links',
-              }
+              },
           );
           resolve(this.naventries);
         })
@@ -441,6 +438,7 @@ export default class LoginViewModel extends BaseService {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Menue load fails',
             error: e,
+            type: InfoType.error
           });
           resolve(this.naventries);
         });
@@ -461,7 +459,9 @@ export default class LoginViewModel extends BaseService {
                   resolve(users[0]);
                 } else {
                   reject(
-                    new Error('User wurde nicht gefunden / nicht angemeldet. ?')
+                    new Error(
+                      'User wurde nicht gefunden / nicht angemeldet. ?',
+                    ),
                   );
                 }
               })
@@ -469,7 +469,7 @@ export default class LoginViewModel extends BaseService {
           },
           (e) => {
             reject(e);
-          }
+          },
         )
         .catch((e) => reject(e));
     });
@@ -501,6 +501,7 @@ export default class LoginViewModel extends BaseService {
                     globalInfoService.sendMessage(<IInfo>{
                       msg: 'Storing user fails',
                       error: r,
+                      type: InfoType.debug
                     });
                   });
               })
@@ -508,6 +509,7 @@ export default class LoginViewModel extends BaseService {
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Init db fails',
                   error: e,
+                  type: InfoType.debug
                 });
               });
           })
@@ -519,8 +521,8 @@ export default class LoginViewModel extends BaseService {
             });
             reject(
               new Error(
-                'User für Anmeldung nicht gefunden oder nicht mehr gültig.'
-              )
+                'User für Anmeldung nicht gefunden oder nicht mehr gültig.',
+              ),
             );
           });
       }
@@ -561,9 +563,14 @@ export default class LoginViewModel extends BaseService {
 
   refreshonServer(user: IUser): Promise<IBaseResult> {
     this.data.InitbyToken(user.token);
-    if (this.hasSignalConnection  ==  SignalConnectionState.Initialise) { Promise.resolve(<IBaseResult> { message: 'still Working '}); };
+    if (this.hasSignalConnection == SignalConnectionState.Initialise) {
+      Promise.resolve(<IBaseResult>{ message: 'still Working ' });
+    }
     return this.data
-      .get<IBaseResult>('service/start/' + (this.hasSignalConnection == SignalConnectionState.Connected))
+      .get<IBaseResult>(
+        'service/start/' +
+          (this.hasSignalConnection == SignalConnectionState.Connected),
+      )
       .then(
         (result) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -573,19 +580,17 @@ export default class LoginViewModel extends BaseService {
           return result;
         },
         (e) => {
-
           globalInfoService.sendMessage(<IInfo>{
             error: e,
             msg: 'Aktualisieren der Meldungen',
             type: InfoType.debug,
           });
 
-
           return <IBaseResult>{
             error: e.Exception,
             message: 'Fehler Aktualisieren der Meldungen',
           };
-        }
+        },
       );
   }
 
@@ -605,7 +610,7 @@ export default class LoginViewModel extends BaseService {
       globalKursePredictionService.sendMessage(details);
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Prediction ' + details.length,
-        error: null ,
+        error: null,
         type: InfoType.debug,
       });
     });
@@ -641,8 +646,10 @@ export default class LoginViewModel extends BaseService {
     return this.connection
       .start()
       .then((g: any) => {
-       globalInfoService.sendMessage(        <IInfo> { type: InfoType.debug, msg:  "signalr connected " + this.connection.state.toString(),
-              });
+        globalInfoService.sendMessage(<IInfo>{
+          type: InfoType.debug,
+          msg: 'signalr connected ' + this.connection.state.toString(),
+        });
         console.debug(`hub started ${this.connection.state.toString()}`);
         this.hasSignalConnection = SignalConnectionState.Connected;
         this.hookEvents();
@@ -651,8 +658,9 @@ export default class LoginViewModel extends BaseService {
       .catch((g) => {
         this.hasSignalConnection = SignalConnectionState.Notconnected;
         globalInfoService.sendMessage(<IInfo>{
-          msg: 'Start hub fails , status: ' + this.connection?.state?.toString(),
-          error: `hub fails ${JSON.stringify(g)}` ,
+          msg:
+            'Start hub fails , status: ' + this.connection?.state?.toString(),
+          error: `hub fails ${JSON.stringify(g)}`,
           type: InfoType.debug,
         });
         return this.connection;
@@ -708,6 +716,7 @@ export default class LoginViewModel extends BaseService {
                         globalInfoService.sendMessage(<IInfo>{
                           msg: 'Storing user fails',
                           error: r,
+                          type: InfoType.LoginError,
                         });
                       });
                   })
@@ -715,6 +724,7 @@ export default class LoginViewModel extends BaseService {
                     globalInfoService.sendMessage(<IInfo>{
                       msg: 'Init db fails',
                       error: e,
+                      type: InfoType.LoginError,
                     });
                     const request = indedbService.deleteDB();
                   });
@@ -724,6 +734,7 @@ export default class LoginViewModel extends BaseService {
               globalInfoService.sendMessage(<IInfo>{
                 msg: 'Getting Userdata fails',
                 error: e,
+                type: InfoType.LoginError,
               });
             });
         })
@@ -731,12 +742,12 @@ export default class LoginViewModel extends BaseService {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Login failed',
             error: e,
-            type: InfoType.finished,
+            type: InfoType.LoginError,
           });
           const request = indedbService.deleteDB();
         });
     } catch (ex) {
-      globalInfoService.sendMessage(<IInfo>{ msg: 'Login error', error: ex });
+      globalInfoService.sendMessage(<IInfo>{ msg: 'Login error', error: ex, type: InfoType.LoginError });
       const request = indedbService.deleteDB();
     }
   }
@@ -747,12 +758,11 @@ export default class LoginViewModel extends BaseService {
     }
   }
 
-  ongetConsole() : void
-  {
-  if (store.getters.user) {
-    router.push('/grid/console');
+  ongetConsole(): void {
+    if (store.getters.user) {
+      router.push('/grid/console');
+    }
   }
-}
 
   canShowLog(): boolean {
     return this.hasPermission('canShowLog');
@@ -790,6 +800,7 @@ export default class LoginViewModel extends BaseService {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Start server error',
           error: e,
+          type: InfoType.debug
         });
       });
   }
@@ -798,21 +809,16 @@ export default class LoginViewModel extends BaseService {
     return store.getters.user && store.getters.user.base_id_einstellungen > 0;
   }
 
-
   onLeute(): void {
-    router.push(
-      `/grid/userpermission`
-    );
+    router.push(`/grid/userpermission`);
   }
   onFelder(): void {
-    router.push(
-      `/grid/fieldnames`
-    );
+    router.push(`/grid/fieldnames`);
   }
 
   onEinstellungen(): void {
     router.push(
-      `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`
+      `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`,
     );
   }
 
@@ -828,6 +834,7 @@ export default class LoginViewModel extends BaseService {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Save backuped error',
           error: e,
+          type: InfoType.debug
         });
       });
   }
