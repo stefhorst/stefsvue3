@@ -11,6 +11,10 @@
         transition-hide="jump-up"
       >
         <q-card-section v-bind:class="textclass"  >
+          <div v-if="loading" class="text-center">
+            <q-spinner color="green" type="grow" label="Loading..."></q-spinner>
+          </div>
+
           <div >
             {{ viewmodel.msg }}
             <q-btn
@@ -51,7 +55,7 @@
             v-if="viewmodel.error.message != undefined"
             class="text-white bg-red-6"
           >
-            {{ viewmodel.error.message }}</q-banner
+            {{ viewmodel.error.message.join('\n') }}</q-banner
           >
           <q-banner
             rounded
@@ -65,11 +69,8 @@
       </q-intersection>
     </q-expansion-item>
   </div>
-  <div v-if="loading">
-    <q-spinner class=" absolute-center" color="amber-2" size="10rem" :thickness="4"
-      >loading</q-spinner
-    >
-  </div>
+
+
 </template>
 
 <script lang="ts">
@@ -84,24 +85,20 @@ export default defineComponent({
   created() {
 
     globalInfoService.getMessage().subscribe((i) => {
-      if (( ( i.type === InfoType.debug || i.type === InfoType.error || i.type === InfoType.LoginError  ) )) {
+      if (( ( i.type != InfoType.finished && i.type != InfoType.loading
+      ) )) {
         var err = store.getters.errors ?? [];
-        err.push(<IInfo>{ msg:  i.msg + " --- > " + JSON.stringify(i) });
+        err.unshift(<IInfo>{ msg: i.type ? InfoType[i.type] : 'error',  error:  i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));
         store.dispatch('errors', err);
       }
       if (i.type === InfoType.debug)  return;
       this.expand = true;
-      if (i.error && i.error.error instanceof Array && i.error.message && i.error.message instanceof Array )
+      if (i.error && i.error.error instanceof Array
+      && i.error.message && i.error.message instanceof Array )
       {
-          i.msg = i.msg ?? i.error.message[0];
-          if (i.type != InfoType.LoginError)
-          {
-            i.error = i.error.error[0];
-          } else
-          {
-            i.error = null;
-          }
+          i.msg = i.msg  ??  i.error.message.join('\n');
+
       }
        else if (i.error  && i.error.message &&  i.error.message.toLowerCase().indexOf( 'failed to fetch') > -1)
       {

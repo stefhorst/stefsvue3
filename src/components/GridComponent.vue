@@ -67,7 +67,8 @@ export default defineComponent({
 
           this.viewmodel = store.getters.errors;
           this.fields = [
-            { field: 'msg', align: 'left', label: 'Meldung' },
+            { field: 'msg', align: 'left', label: 'Type' },
+            { field: 'error', align: 'left', label: 'Meldung' },
           ];
 
         globalInfoService.sendMessage(<IInfo>{

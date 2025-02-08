@@ -129,6 +129,7 @@ import Titel from 'src/components/Titel.vue';
 import { computed, defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
 import { useRoute } from 'vue-router';
+import { indedbService } from 'src/api/indexdbService';
 
 export default defineComponent({
   components: { Intro, Titel },
@@ -275,16 +276,20 @@ export default defineComponent({
         .get<IUser>('Service/GetUserInfos')
         .then((us) => {
           this.user = user;
+          this.user.token = user.token
           store.dispatch('user', user);
           this.loadInnerlinks();
           this.loadOuterlinks();
         })
         .catch((e) => {
-          router.push('/login');
+          indedbService.deleteDB();
+          store.dispatch('user', <IUser>{});
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Getting Userdata fails',
             error: e,
+            type: InfoType.LoginError
           });
+          router.push('/login');
         });
 
       var url = 'Service/getTypen';
@@ -400,9 +405,10 @@ export default defineComponent({
     },
 
     clearSearch(e: any) {
-      this.searchInput = '';
+        this.searchInput = '';
       this.model = undefined;
       this.options = [...this.srchlist];
+      store.dispatch('favoritetypen', []);
     },
 
     searchEnter(e: any): void {
@@ -412,7 +418,9 @@ export default defineComponent({
         search: e.target.value,
         keyword: e.target.value,
         searchtype: SearchType.FullText,
+
       };
+
 
 
       this.search(model);
@@ -457,7 +465,9 @@ export default defineComponent({
             '/srch/' +
             searchItem.keyword +
             '/' +
-            searchItem.typnames.join('_') +
+            (searchItem.typnames && searchItem.typnames.length > 0
+              ? searchItem.typnames.join('_')
+              : 'all')           +
             '/' +
             searchItem.searchtype;
         } else if (
@@ -493,8 +503,9 @@ export default defineComponent({
             '/srch/' +
             searchItem.keyword +
             '/' +
-
-            searchItem.typnames.join("_") +
+            (searchItem.typnames && searchItem.typnames.length > 0
+              ? searchItem.typnames.join('_')
+              : 'all') +
             '/' +
             searchItem.searchtype;
         }  else if (

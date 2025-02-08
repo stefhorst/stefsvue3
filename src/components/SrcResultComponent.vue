@@ -95,6 +95,7 @@
     <q-table
       :rows="viewmodels"
       :columns="fields"
+      :loading="loading"
       row-key="id"
       auto-width
       v-model:pagination="pagination"
@@ -178,6 +179,7 @@ export default defineComponent({
     return {
       typen,
       loginViewModel,
+      loading: ref(false),
       selectedtypen,
       typenasString: typ,
       memo: ref(false),
@@ -432,7 +434,7 @@ export default defineComponent({
         error: null,
         type: InfoType.loading,
       });
-
+      this.loading = true;
       globalappcontrolService.sendMessage(<IAppControl>{
         searchmenuenabled: false,
       });
@@ -455,6 +457,7 @@ export default defineComponent({
       dataService
         .post<ISrchValue, IStrValue[]>('Service/GetValues', p)
         .then((d) => {
+          this.loading = false;
           if (d.length > 0
           ) {
             this.selectedtypen = new Array<string>();
@@ -508,7 +511,8 @@ export default defineComponent({
             msg: 'Sorry, Fehler beim Suchen ',
             error: e,
           });
-        });
+          this.loading = false;
+        })
     },
 
     getSearchIcon(): any {

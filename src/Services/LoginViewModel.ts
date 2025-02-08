@@ -670,7 +670,7 @@ export default class LoginViewModel extends BaseService {
   onLogin(event: any, to: string): void {
     try {
       console.info(`onlogin to  ${to}`);
-
+      store.dispatch('user', <IUser>{});
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Try login ',
         type: InfoType.Login,
@@ -705,10 +705,11 @@ export default class LoginViewModel extends BaseService {
                       .then((q) => {
                         db.close();
 
-                        if (to !== undefined && to.length > 0) {
+                        if (to !== undefined && to.length > 0 && !to.startsWith('/login') ) {
                           console.info(` goto > ${to}`);
                           router.push(to);
                         } else {
+                          console.info(` goto  /`);
                           router.push('/');
                         }
                       })
