@@ -31,13 +31,13 @@
         <q-card-section v-if="viewmodel.error != undefined">
           <q-banner
             rounded
-            v-if="viewmodel.error.length > 0"
+            v-if=" viewmodel.error && viewmodel.error.length > 0"
             v-bind:class="warnclass"
             >{{ viewmodel.error }}
           </q-banner>
           <q-banner
             rounded
-            v-if="viewmodel.error.statusText != undefined"
+            v-if=" viewmodel.error && viewmodel.error.statusText != undefined"
             v-bind:class="warnclass"
           >
             {{ viewmodel.error.statusText }}
@@ -52,7 +52,7 @@
 
           <q-banner
             rounded
-            v-if="viewmodel.error.message != undefined"
+            v-if="viewmodel.error.message != undefined && viewmodel.error.message instanceof Array"
             class="text-white bg-red-6"
           >
             {{ viewmodel.error.message.join('\n') }}</q-banner
