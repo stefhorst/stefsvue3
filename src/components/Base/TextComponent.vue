@@ -17,7 +17,7 @@
         </q-btn>
       </template>
     </q-input>
-    <div class="q-pa-md" style="max-height: 20rem; overflow: auto; width: 100%">
+    <div class="q-pa-xs" style="max-height: 20rem; overflow: auto; width: 100%" v-if="baseCompService.canShowMemo(thismodel)" >
       <MemoComponent :readonly="baseCompService.isReadonly(thismodel)" :modus="modus" v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
     </div>
   </div>

@@ -47,6 +47,7 @@ import { SignalConstants } from 'os';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
+
   timestamp: number;
 
   getPicture(): Promise<IBaseObjectResult> {
@@ -640,6 +641,16 @@ export default class LoginViewModel extends BaseService {
     });
   }
 
+  // https://endgrate.com/blog/using-the-webhook-api-to-push-data-in-javascript
+  // https://discordjs.guide/popular-topics/webhooks.html#fetching-a-single-webhook
+
+  initWebhook(user: IUser)
+  {
+    this.data.InitbyToken(user.token);
+
+
+  }
+
   initSignal(token: string): Promise<HubConnection> {
     this.connection = <HubConnection>{};
     this.connection = dataService.CreateConnection(token);
@@ -790,6 +801,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onNeuStart() {
+    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: '' });
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/restart';
     dataService
@@ -822,14 +834,36 @@ export default class LoginViewModel extends BaseService {
       `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`,
     );
   }
+x
+  onDataClean() {
+    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: '' });
+
+    dataService.InitbyToken(store.getters.user.token);
+    const url = 'Service/clearoldwhatsup';
+    dataService
+      .get<IBaseResult>(url)
+      .then((d) => {
+        globalInfoService.sendMessage(<IInfo>{ msg: d.message, error: null });
+      })
+      .catch((e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'clean error',
+          error: e,
+          type: InfoType.debug
+        });
+      });
+
+  }
+
 
   onDataSave() {
+    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: null });
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/backup';
     dataService
       .get<IBaseResult>(url)
       .then((d) => {
-        globalInfoService.sendMessage(<IInfo>{ msg: ' :) ', error: '' });
+        globalInfoService.sendMessage(<IInfo>{ msg: ' :) ', error: null });
       })
       .catch((e) => {
         globalInfoService.sendMessage(<IInfo>{

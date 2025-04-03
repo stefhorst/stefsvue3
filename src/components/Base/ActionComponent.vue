@@ -8,26 +8,30 @@
 
   <transition name="fade" enter-active-class="animated bounceInLeft" leave-active-class="animated bounceOutRight">
     <div @keydown.esc="showthisAction = false" v-if="showthisAction" class="q-gutter-y-xs q-ma-xs  ">
-      <div class="bg-lime-3    q-pa-xs row" outlined id="row">
+      <div class="bg-lime-3   q-pa-xs row" outlined id="row">
 
 
         <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
-        <span v-if="readonlyText" class=" col q-pa-xs text-green-9" > {{ readonlyText }} </span>
-        <div class=" col-6 bg-amber-1 q-pa-xs text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"
-          :id="'labelsecure' + thismodel.id.toString()" label-cols-sm="4" label-cols-lg="4" label="Kennung eingeben"
-          :label-for="'secure' + thismodel.id.toString()" title="Kennung">
-          <div class="row">
+        <span v-if="readonlyText" class=" col text-green-9" > {{ readonlyText }} </span>
+        <div class=" row col-6 bg-amber-1 text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"         >
+
             <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
-              <q-input class="q-pa-xs" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
-                type="password">
+              <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+                :type="showpswText ? 'text' : 'password'" label="Kennung" >
+                <template v-slot:append>
+                  <q-btn class="bg-white-1" rounded @click="showpswText = !showpswText"  size="0.75rem"
+                    v-model="showpswText">
+                    <q-icon :name="'help_outline'"></q-icon>
+                  </q-btn>
+                </template>
               </q-input>
             </div>
-            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-              <q-btn class="q-ma-xs text-amber-10" @click="decrypt()" rounded>Entschlüsseln</q-btn>
+            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto q-pt-md q-pl-md  ">
+              <q-btn class="text-amber-10 " @click="decrypt()" size="0.75rem" rounded>Entschlüsseln</q-btn>
             </div>
-          </div>
+
         </div>
 
         <q-btn v-if="isLocation()" @click="getLocation(thismodel)"
@@ -228,6 +232,7 @@ export default defineComponent({
     ) as BaseSubComponentService;
 
     const thismodel = ref({ ...props.model });
+    const showpswText = ref(false);
 
     const showthisAction = ref(false);
     const linkadd = ref(<IMediaDynamic>{});
@@ -236,7 +241,7 @@ export default defineComponent({
     const encryptcode = ref(<IEncrypt>{});
 
     const token = '';
-    const valuedecryptcode = '';
+    const valuedecryptcode = ref('');
 
     const urllink = ref(<any>{});
     const files = ref(<any>{});
@@ -256,6 +261,7 @@ export default defineComponent({
       files,
       loeschen,
       baseCompService,
+      showpswText,
       expand: ref(false),
       fileloeschen: ref(''),
       cryptojs,

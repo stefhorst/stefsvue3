@@ -23,7 +23,7 @@
         :options="typen"
         clearable
         deletable-chips
-        @update:model-value="changeClick"
+        @popup-hide="changeTypen"
         @clear="closetypen"
         label="Typen"
         multiple
@@ -396,11 +396,10 @@ export default defineComponent({
       return this.selectedtypen != undefined && this.selectedtypen.length == 1;
     },
 
-    changeClick(e: any): void {
+    changeTypen(e: any): void {
       if (this.selectedtypen == undefined || this.selectedtypen.length == 0) return;
-      if (e && e.length == 0) return;
       this.searchtype = SearchType.FullText;
-      this.search(e, 0);
+      this.search(this.selectedtypen, 0);
     },
 
     onRowSelected(evt: any, record: any, index: number) {

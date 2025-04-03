@@ -12,7 +12,7 @@
       >
         <q-card-section v-bind:class="textclass"  >
           <div v-if="loading" class="text-center">
-            <q-spinner color="green" type="grow" label="Loading..."></q-spinner>
+            <q-spinner :thickness="2" size="3em" color="green" type="grow" label="Loading..."></q-spinner>
           </div>
 
           <div >

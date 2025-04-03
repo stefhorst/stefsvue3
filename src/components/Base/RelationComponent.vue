@@ -1,34 +1,51 @@
 <template>
-  <div>
-    <q-input :label="baseCompService.getLabelText(thismodel)" :id="'text' + thismodel.id.toString()" readonly
-      class="font-weight-bold pt-0 center" :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
+
+
+    <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)"
+      :id="'text' + thismodel.id.toString()" readonly class="font-weight-bold pt-0 center"
+      :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
       <template v-slot:append>
         <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
         </q-btn>
+
         <q-btn class="bg-white text-green-7 float-right" outline rounded :disabled="!canNew(thismodel)"
           @click="newRelation">
           Neu...</q-btn>
-        <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
+
+        <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
+          :model="thismodel">
         </DeleteButton>
+
       </template>
     </q-input>
-    <ActionComponent :showAction="showAction" :model="thismodel" />
-    <div>
-      <q-expansion-item :label="thismodel.fieldname" class="full-width" v-model="expand">
-        <div class="q-qa-xs">
-          <div class="row col">
-            <q-btn rounded class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
-              :key="field.base_id">
-              [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
 
-              <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
-                :src="field.gif"></q-img>
-            </q-btn>
-          </div>
+
+    <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width" v-model="expand">
+      <template v-slot:header>
+        <div class="full-width">
+         {{ relations.length }}&nbsp; {{thismodel.fieldname}}
+          <q-btn class="bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)" @click="newRelation">
+            Neu...</q-btn>
+          <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
+            :model="thismodel">
+          </DeleteButton>
         </div>
-      </q-expansion-item>
-    </div>
-  </div>
+      </template>
+      <div class="q-qa-xs">
+        <div class="row col">
+          <q-btn rounded class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
+            :key="field.base_id">
+            [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
+
+            <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
+              :src="field.gif"></q-img>
+          </q-btn>
+        </div>
+      </div>
+    </q-expansion-item>
+    <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
+
+
 </template>
 
 <script lang="ts">
@@ -73,6 +90,9 @@ export default defineComponent({
   },
 
   methods: {
+    isRelation() {
+      return this.thismodel?.valuetyp.toLowerCase() == 'relation'
+    },
     hasPictures(): boolean {
       return this.thismodel.fieldname.toLowerCase() == 'bilder';
     },
@@ -102,7 +122,7 @@ export default defineComponent({
     newRelation(): void {
       router.push(
         '/dynchild/-1/create/' +
-        this.thismodel.fieldname +
+        (this.thismodel.inputtype != undefined && this.thismodel.inputtype.length > 0 ? this.thismodel.inputtype : this.thismodel.fieldname) +
         '/' +
         this.thismodel.id
       );

@@ -119,6 +119,9 @@ export default defineComponent({
   components: {
     Titel,
     TextComponent,
+    SecureComponent: defineAsyncComponent(
+      () => import('src/components/Base/SecureComponent.vue'),
+    ),
     PictureComponent: defineAsyncComponent(
       () => import('src/components/Base/PictureComponent.vue'),
     ),
@@ -653,6 +656,9 @@ export default defineComponent({
         return 'EmailComponent';
       } else if (data.valuetyp.toLowerCase() == 'file' || (data.fieldname && data.fieldname.toLowerCase() == 'datei')) {
         return 'FileComponent';
+      } else if (data.valuetyp.toLowerCase() === 'secure' )
+      {
+        return 'SecureComponent';
       }
 
       return 'TextComponent';

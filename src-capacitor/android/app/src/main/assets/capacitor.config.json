@@ -1,7 +1,6 @@
 {
 	"appId": "org.capacitor.quasar.app",
 	"appName": "stefswebapp",
-	"bundledWebRuntime": false,
 	"npmClient": "npm",
 	"webDir": "www"
 }

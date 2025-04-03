@@ -12,15 +12,19 @@
 
       </div>
 
-      <div class="row q-mt-md" v-if="viewmodel.canDataSave()">
-        <div class="col-4  q-mt-sm">Daten sichern</div>
-        <div class="col">
+      <div class="row q-mt-md" >
+        <div class="col-2  q-mt-sm">Daten bereinigen</div>
+        <div class="col-4">
+          <q-btn rounded class="form-control bg-blue-2" v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
+        </div>
+        <div v-if="viewmodel.canDataSave()"  class="col-2  q-mt-sm">Daten sichern</div>
+        <div v-if="viewmodel.canDataSave()" class="col-4">
           <q-btn rounded class="form-control bg-amber-2" v-on:click="viewmodel.onDataSave()">Daten sichern</q-btn>
         </div>
       </div>
 
       <div class="row q-mt-md" v-if="viewmodel.canNeuStart()">
-        <div class="col-4 q-mt-sm ">Neustart</div>
+        <div class="col-2 q-mt-sm ">Neustart</div>
         <div class="col">
           <ConfirmActionButton @doAction="viewmodel.onNeuStart" :actionLabel="'Serverneustart'" :model="undefined">
           </ConfirmActionButton>
@@ -28,13 +32,13 @@
       </div>
 
       <div class="row q-mt-md" v-if="viewmodel.canShowLog()">
-        <div class="col-4  q-mt-sm">Log</div>
+        <div class="col-2  q-mt-sm">Log</div>
         <div class="col">
           <q-btn rounded class="bg-blue-2" v-on:click="viewmodel.ongetLog()">Log</q-btn>
         </div>
       </div>
       <div class="row q-mt-md" v-if="viewmodel.canShowLog()">
-        <div class="col-4  q-mt-sm">Debug</div>
+        <div class="col-2  q-mt-sm">Debug</div>
         <div class="col">
           <q-btn rounded class="bg-blue-3" v-on:click="viewmodel.ongetConsole()">Console</q-btn>
         </div>
