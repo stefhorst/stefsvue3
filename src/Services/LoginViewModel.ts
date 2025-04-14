@@ -21,6 +21,7 @@ import {
   IKursPrediction,
   IRelation,
   SignalConnectionState,
+  PermissionModel,
 } from './Interfaces';
 import { indedbService } from '../api/indexdbService';
 import BaseService from './BaseService';
@@ -38,7 +39,7 @@ import {
   globalInnerLinkService,
 } from './GlobalService';
 
-import { InfoType } from './enums';
+import { ClassnameDefault, InfoType } from './enums';
 import { HubConnection } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
@@ -47,8 +48,8 @@ import { SignalConstants } from 'os';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
-
   timestamp: number;
+  trysetrights = new Array<PermissionModel>();
 
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
@@ -87,7 +88,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   logouterrorevent(logoutevent: Event): void {
-    store.dispatch('user', <IUser>{});
+    store.dispatch('clear');
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Logged out',
       error: 'Error while getting out here.',
@@ -259,11 +260,15 @@ export default class LoginViewModel extends BaseService {
         this.TryLogin()
           .then((user) => {
             store.dispatch('user', user);
-            globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.finished });
+            globalInfoService.sendMessage(<IInfo>{
+              msg: '',
+              type: InfoType.finished,
+            });
             globalUserService.sendMessage(user);
 
             if (user.token) {
               this.getTypen(user.token);
+              this.initRechte(user.email);
             }
             next();
           })
@@ -280,8 +285,7 @@ export default class LoginViewModel extends BaseService {
     });
 
     router.afterEach((g) => {
-    //  globalInfoService.sendMessage(<IInfo>{});
-
+      //  globalInfoService.sendMessage(<IInfo>{});
       /*  if (g.fullPath.indexOf('/') > -1) {
         globalappcontrolService.sendMessage(<IAppControl>{
           searchmenuenabled: true,
@@ -334,7 +338,7 @@ export default class LoginViewModel extends BaseService {
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Storing encypt key fails',
                   error: r,
-                  type: InfoType.debug
+                  type: InfoType.debug,
                 });
               });
           })
@@ -342,7 +346,7 @@ export default class LoginViewModel extends BaseService {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Reinigen store',
               error: de,
-              type: InfoType.debug
+              type: InfoType.debug,
             });
           });
       })
@@ -350,17 +354,78 @@ export default class LoginViewModel extends BaseService {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Init db fails',
           error: e,
-          type: InfoType.debug
+          type: InfoType.debug,
         });
       });
   }
 
-  hasPermission(permtext: string): boolean {
+  trysetPermissions() {
+    this.trysetrights.forEach((m) => {
+      setTimeout(() => {
+      // CreatePermission
+      var p = <PermissionModel>{};
+      p.Psw = '';
+      p.User_id = store.getters.user.email;
+      p.Functionname = m.Functionname;
+      p.Description = m.Description;
+      p.Classname = m.Classname;
+      p.PermissionName = m.PermissionName;
+      p.Appname = 'Adressen';
+      p.Group_Permission_id = 0; // ermitteln
+      var url = 'Rechte/SetPermissionofUser';
+      dataService.InitbyToken(store.getters.user.token);
+      dataService.post<PermissionModel, PermissionModel>(url, p).then(
+        (g) => {
+          this.initRechte(store.getters.user.email);
+        },
+        (e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Fehler beim Sichern von Rechten ',
+            error: e,
+          });
+        },
+      );
+    });
+  }, 8000);
+    this.trysetrights = [];
+  }
+
+  hasPermission(permissionnAME: string, classname: string, methodname: string, descript : string ): boolean {
+    var result = false;
     if (store.getters.user == undefined) return false;
     if (store.getters.user.email == undefined) return false;
-    if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com')
-      return true;
-    return false;
+    if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com') {
+      result = true;
+    }
+
+    var berechtigungen = store.getters.permissions as PermissionModel[];
+    if (
+      berechtigungen &&
+      berechtigungen.length > 0
+    ) {
+      var fd =
+        berechtigungen.find(
+          (p) => p.Functionname.toLowerCase() == methodname.toLowerCase() &&
+          p.Classname.toLowerCase() == classname.toLowerCase()
+          && p.PermissionName.toLowerCase() == permissionnAME.toLowerCase() ) != undefined;
+      if (
+        !fd && this.trysetrights.find((a) => a.PermissionName == permissionnAME
+        && a.Classname == classname
+        &&  a.Functionname == methodname) == undefined &&
+        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com'
+      ) {
+        this.trysetrights.push(<PermissionModel>
+          {
+            Classname : classname,
+            PermissionName : permissionnAME,
+            Functionname : methodname,
+            Description : descript
+          }
+        );
+      }
+      if (fd) return fd;
+    }
+    return result;
   }
 
   getEmails(token: string, cache: boolean): Promise<IEmail[]> {
@@ -386,7 +451,7 @@ export default class LoginViewModel extends BaseService {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Load Emails fails...',
         error: e,
-        type: InfoType.error
+        type: InfoType.error,
       });
     });
     return p;
@@ -410,7 +475,7 @@ export default class LoginViewModel extends BaseService {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Load Typen fails...',
             error: e,
-            type: InfoType.error
+            type: InfoType.error,
           });
           resolve([]);
         });
@@ -439,7 +504,7 @@ export default class LoginViewModel extends BaseService {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Menue load fails',
             error: e,
-            type: InfoType.error
+            type: InfoType.error,
           });
           resolve(this.naventries);
         });
@@ -495,6 +560,7 @@ export default class LoginViewModel extends BaseService {
                 db.put('Login', u)
                   .then((q) => {
                     this.getTypen(token);
+                    this.initRechte(u.email);
                     db.close();
                     resolve(u);
                   })
@@ -502,7 +568,7 @@ export default class LoginViewModel extends BaseService {
                     globalInfoService.sendMessage(<IInfo>{
                       msg: 'Storing user fails',
                       error: r,
-                      type: InfoType.debug
+                      type: InfoType.debug,
                     });
                   });
               })
@@ -510,7 +576,7 @@ export default class LoginViewModel extends BaseService {
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Init db fails',
                   error: e,
-                  type: InfoType.debug
+                  type: InfoType.debug,
                 });
               });
           })
@@ -641,14 +707,27 @@ export default class LoginViewModel extends BaseService {
     });
   }
 
+  initRechte(email: string) {
+    var url = 'Rechte/GetPermissionofUser/' + email + '/all';
+    dataService.InitbyToken(store.getters.user.token);
+    dataService.get<PermissionModel[]>(url).then(
+      (g) => {
+        store.dispatch('permissions', g);
+      },
+      (e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Getting permissions',
+          error: e,
+        });
+      },
+    );
+  }
+
   // https://endgrate.com/blog/using-the-webhook-api-to-push-data-in-javascript
   // https://discordjs.guide/popular-topics/webhooks.html#fetching-a-single-webhook
 
-  initWebhook(user: IUser)
-  {
+  initWebhook(user: IUser) {
     this.data.InitbyToken(user.token);
-
-
   }
 
   initSignal(token: string): Promise<HubConnection> {
@@ -681,7 +760,7 @@ export default class LoginViewModel extends BaseService {
   onLogin(event: any, to: string): void {
     try {
       console.info(`onlogin to  ${to}`);
-      store.dispatch('user', <IUser>{});
+      store.dispatch('clear');
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Try login ',
         type: InfoType.Login,
@@ -707,6 +786,7 @@ export default class LoginViewModel extends BaseService {
               this.initSignal(user.token).then((c) => {
                 this.connection = c;
               });
+              this.initRechte(user.email);
 
               if (result) {
                 const value = dbservice
@@ -716,7 +796,11 @@ export default class LoginViewModel extends BaseService {
                       .then((q) => {
                         db.close();
 
-                        if (to !== undefined && to.length > 0 && !to.startsWith('/login') ) {
+                        if (
+                          to !== undefined &&
+                          to.length > 0 &&
+                          !to.startsWith('/login')
+                        ) {
                           console.info(` goto > ${to}`);
                           router.push(to);
                         } else {
@@ -759,7 +843,11 @@ export default class LoginViewModel extends BaseService {
           const request = indedbService.deleteDB();
         });
     } catch (ex) {
-      globalInfoService.sendMessage(<IInfo>{ msg: 'Login error', error: ex, type: InfoType.LoginError });
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Login error',
+        error: ex,
+        type: InfoType.LoginError,
+      });
       const request = indedbService.deleteDB();
     }
   }
@@ -777,19 +865,19 @@ export default class LoginViewModel extends BaseService {
   }
 
   canShowLog(): boolean {
-    return this.hasPermission('canShowLog');
+    return this.hasPermission('Vue','Service', 'canShowLog',"Log darf angezeigt werden");
   }
 
   canDataSave(): boolean {
-    return this.hasPermission('CanDataSave');
+    return this.hasPermission('Vue','Service', 'CanDataSave',"Datensicherung durchführen");
   }
 
   canNeuStart() {
-    return this.hasPermission('CanNeuStart');
+    return this.hasPermission('Vue','Service', 'CanNeuStart','Miniserver wird neu gestartet');
   }
 
   AllowSaveEnccryptCode() {
-    return this.hasPermission('AllowSaveEnccryptCode');
+    return this.hasPermission('Vue','Service', 'AllowSaveEnccryptCode','Verschlüsselungscode festlegen');
   }
 
   goback() {
@@ -801,7 +889,11 @@ export default class LoginViewModel extends BaseService {
   }
 
   onNeuStart() {
-    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: '' });
+    globalInfoService.sendMessage(<IInfo>{
+      msg: '',
+      type: InfoType.loading,
+      error: '',
+    });
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/restart';
     dataService
@@ -813,7 +905,7 @@ export default class LoginViewModel extends BaseService {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Start server error',
           error: e,
-          type: InfoType.debug
+          type: InfoType.debug,
         });
       });
   }
@@ -822,8 +914,8 @@ export default class LoginViewModel extends BaseService {
     return store.getters.user && store.getters.user.base_id_einstellungen > 0;
   }
 
-  onLeute(): void {
-    router.push(`/grid/userpermission`);
+  onRechte(): void {
+    router.push(`/rechte`);
   }
   onFelder(): void {
     router.push(`/grid/fieldnames`);
@@ -834,9 +926,13 @@ export default class LoginViewModel extends BaseService {
       `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`,
     );
   }
-x
+  x;
   onDataClean() {
-    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: '' });
+    globalInfoService.sendMessage(<IInfo>{
+      msg: '',
+      type: InfoType.loading,
+      error: '',
+    });
 
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/clearoldwhatsup';
@@ -849,15 +945,17 @@ x
         globalInfoService.sendMessage(<IInfo>{
           msg: 'clean error',
           error: e,
-          type: InfoType.debug
+          type: InfoType.debug,
         });
       });
-
   }
 
-
   onDataSave() {
-    globalInfoService.sendMessage(<IInfo>{ msg: '', type: InfoType.loading, error: null });
+    globalInfoService.sendMessage(<IInfo>{
+      msg: '',
+      type: InfoType.loading,
+      error: null,
+    });
     dataService.InitbyToken(store.getters.user.token);
     const url = 'Service/DoCommand/backup';
     dataService
@@ -869,7 +967,7 @@ x
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Save backuped error',
           error: e,
-          type: InfoType.debug
+          type: InfoType.debug,
         });
       });
   }

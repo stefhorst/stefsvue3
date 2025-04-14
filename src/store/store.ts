@@ -1,5 +1,6 @@
 /* eslint-disable no-var */
 
+import { permission } from 'process';
 import { KursTypObject } from 'src/Services/enums';
 import {
   Einstellungen,
@@ -9,12 +10,14 @@ import {
   IDay,
   IEmail,
   IFullText,
+  IInfo,
   IKurs,
   IKursPrediction,
   IMedia,
   ITopNew,
   IUser,
   IWhatsup,
+  PermissionModel,
 } from 'src/Services/Interfaces';
 
 import Vuex from 'vuex';
@@ -46,6 +49,7 @@ export default new Vuex.Store({
     srchlist: new Array<IFullText>(),
     chatgroups:  {},
     errors: new Array<IInfo>(),
+    permissions: new Array<PermissionModel>()
   },
   getters: {
     einstellungen: (state) => state.einstellungen,
@@ -70,6 +74,7 @@ export default new Vuex.Store({
     user: (state) => state.user,
     chatgroups: (state) => state.chatgroups,
     errors: (state) => state.errors,
+    permissions: (state) => state.permissions,
   },
 
   actions: {
@@ -80,6 +85,7 @@ export default new Vuex.Store({
       context.commit('whatsups', []);
       context.commit('termine', []);
       context.commit('errors', []);
+      context.commit('permissions',[]);
       context.commit('typen', []);
       context.commit('medias', {});
       context.commit('chatgroups', {});
@@ -96,6 +102,11 @@ export default new Vuex.Store({
     errors(context, es: IInfo[]) {
       context.commit('errors', es);
     },
+    permissions(context, es: PermissionModel[]) {
+      context.commit('permissions', es);
+    },
+
+
     medias(context, es: { [key: number]: IMedia[] }) {
       context.commit('medias', es);
     },
@@ -231,6 +242,9 @@ export default new Vuex.Store({
 
     errors(state, r) {
       state.errors = r;
+    },
+    permissions(state, r) {
+      state.permissions = r;
     },
     days(state, r) {
       state.days = r;

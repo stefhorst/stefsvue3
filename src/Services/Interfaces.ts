@@ -1,24 +1,46 @@
 import { InfoType, KursType, SearchType } from './enums';
 
-export  interface WebhookSubscription
-{
-    Topic : string;
-    Callback : string;
+export class PermissionModel {
+  User_id: string;
+
+  Permission_id: number;
+
+  PermissionName: string;
+
+  Group_Permission_id: number;
+  Method_id: number;
+
+  Id: number;
+  Classname: string;
+
+  Functionname: string;
+
+  Description: string;
+
+  Message: string;
+  Appname: string;
+  Psw: string;
+
 }
 
+export interface Permission {
+  Permission_id: number;
+  PermissionName: string;
+}
 
-export interface IErrorResult
-{
+export interface WebhookSubscription {
+  Topic: string;
+  Callback: string;
+}
+
+export interface IErrorResult {
   Exception: any;
   Message: string;
-
 }
 
-export interface IdName
-{
+export interface IdName {
   id: number;
   name: string;
-
 }
 
 export interface IStefsLinkModel {
@@ -251,7 +273,6 @@ export interface IStrDetailValue extends IStrValue {
   pagesection: number;
   gif: string;
   // relations: IRelationBaseValue[];
-
 }
 
 export interface IRelation {
@@ -296,7 +317,6 @@ export interface IParentValue {
   base_identifier: string;
 }
 
-
 export interface fieldnamedefintion {
   allowdeleting: boolean;
   allowdublicates: boolean;
@@ -316,7 +336,7 @@ export interface fieldnamedefintion {
   typname: string;
   valuetyp: string;
   visibility: string;
-  joinTable:string,
+  joinTable: string;
 }
 
 export interface IStrValue {
@@ -362,12 +382,10 @@ export interface IStrValue {
   html: string;
 }
 
-export enum SignalConnectionState
-{
-    Connected,
-    Notconnected,
-    Initialise
-
+export enum SignalConnectionState {
+  Connected,
+  Notconnected,
+  Initialise,
 }
 
 export interface INav {

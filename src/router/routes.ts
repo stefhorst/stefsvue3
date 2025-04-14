@@ -60,6 +60,10 @@ const routes: RouteRecordRaw[] = [
         name: 'grid',
         component: () => import('components/GridComponent.vue'),
       },
+      {
+        path: '/rechte',
+        component: () => import('components/Rechte.vue'),
+      },
     ],
   },
   {
@@ -80,6 +84,8 @@ const routes: RouteRecordRaw[] = [
     path: '/gallery/:base_id',
     component: () => import('components/Gallery.vue'),
   },
+
+
 
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',

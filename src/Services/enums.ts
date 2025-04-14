@@ -1,3 +1,22 @@
+export enum FunctionnameDefault
+{
+  Aktualisieren = 'Aktualisieren',
+  Löschen = 'Löschen',
+  Anlegen = 'Anlegen'
+}
+
+
+export enum ClassnameDefault
+{
+  // webapi
+  DataService = 'DataService',
+  //Vue Service
+  Service = "Service"
+}
+
+
+
+
 export interface KursTypObject
 {
     KursType: KursType;
