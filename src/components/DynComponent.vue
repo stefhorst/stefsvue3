@@ -656,7 +656,7 @@ export default defineComponent({
         return 'EmailComponent';
       } else if (data.valuetyp.toLowerCase() == 'file' || (data.fieldname && data.fieldname.toLowerCase() == 'datei')) {
         return 'FileComponent';
-      } else if (data.valuetyp.toLowerCase() === 'secure' )
+      } else if (data.valuetyp.toLowerCase() === 'secure'  )
       {
         return 'SecureComponent';
       }

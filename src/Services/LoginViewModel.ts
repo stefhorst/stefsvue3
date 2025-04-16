@@ -359,38 +359,48 @@ export default class LoginViewModel extends BaseService {
       });
   }
 
-  trysetPermissions() {
+  trysetPermissions(user: string) {
     this.trysetrights.forEach((m) => {
       setTimeout(() => {
-      // CreatePermission
-      var p = <PermissionModel>{};
-      p.Psw = '';
-      p.User_id = store.getters.user.email;
-      p.Functionname = m.Functionname;
-      p.Description = m.Description;
-      p.Classname = m.Classname;
-      p.PermissionName = m.PermissionName;
-      p.Appname = 'Adressen';
-      p.Group_Permission_id = 0; // ermitteln
-      var url = 'Rechte/SetPermissionofUser';
-      dataService.InitbyToken(store.getters.user.token);
-      dataService.post<PermissionModel, PermissionModel>(url, p).then(
-        (g) => {
-          this.initRechte(store.getters.user.email);
-        },
-        (e) => {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Fehler beim Sichern von Rechten ',
-            error: e,
-          });
-        },
-      );
-    });
-  }, 8000);
+        // CreatePermission
+        var p = <PermissionModel>{};
+        p.Psw = '';
+        p.User_id = user;
+        p.Functionname = m.Functionname;
+        p.Description = m.Description;
+        p.Classname = m.Classname;
+        p.PermissionName = m.PermissionName;
+        p.Appname = 'Adressen';
+        p.Group_Permission_id = 0; // ermitteln
+        var url = 'Rechte/SetPermissionofUser';
+        dataService.InitbyToken(store.getters.user.token);
+        dataService.post<PermissionModel, PermissionModel>(url, p).then(
+          (g) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Speichern ' + m.PermissionName + ' ' + m.Functionname,
+              error: p,
+              type: InfoType.debug,
+            });
+          },
+          (e) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Fehler beim Sichern von Rechten ',
+              error: e,
+            });
+          },
+        );
+      });
+    }, 8000);
+    this.initRechte(store.getters.user.email);
     this.trysetrights = [];
   }
 
-  hasPermission(permissionnAME: string, classname: string, methodname: string, descript : string ): boolean {
+  hasPermission(
+    permissionnAME: string,
+    classname: string,
+    methodname: string,
+    descript: string,
+  ): boolean {
     var result = false;
     if (store.getters.user == undefined) return false;
     if (store.getters.user.email == undefined) return false;
@@ -399,29 +409,27 @@ export default class LoginViewModel extends BaseService {
     }
 
     var berechtigungen = store.getters.permissions as PermissionModel[];
-    if (
-      berechtigungen &&
-      berechtigungen.length > 0
-    ) {
+    if (berechtigungen && berechtigungen.length > 0) {
       var fd =
         berechtigungen.find(
-          (p) => p.Functionname.toLowerCase() == methodname.toLowerCase() &&
-          p.Classname.toLowerCase() == classname.toLowerCase()
-          && p.PermissionName.toLowerCase() == permissionnAME.toLowerCase() ) != undefined;
+          (p) =>
+            p.Functionname.toLowerCase() == methodname.toLowerCase() &&
+            p.Classname.toLowerCase() == classname.toLowerCase() &&
+            p.PermissionName.toLowerCase() == permissionnAME.toLowerCase(),
+        ) != undefined;
       if (
-        !fd && this.trysetrights.find((a) => a.PermissionName == permissionnAME
-        && a.Classname == classname
-        &&  a.Functionname == methodname) == undefined &&
-        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com'
-      ) {
-        this.trysetrights.push(<PermissionModel>
-          {
-            Classname : classname,
-            PermissionName : permissionnAME,
-            Functionname : methodname,
-            Description : descript
-          }
-        );
+        this.trysetrights.find(
+          (a) =>
+            a.PermissionName == permissionnAME &&
+            a.Classname == classname &&
+            a.Functionname == methodname,
+        ) == undefined   ) {
+        this.trysetrights.push(<PermissionModel>{
+          Classname: classname,
+          PermissionName: permissionnAME,
+          Functionname: methodname,
+          Description: descript,
+        });
       }
       if (fd) return fd;
     }
@@ -864,20 +872,40 @@ export default class LoginViewModel extends BaseService {
     }
   }
 
-  canShowLog(): boolean {
-    return this.hasPermission('Vue','Service', 'canShowLog',"Log darf angezeigt werden");
+  CanShowLog(): boolean {
+    return this.hasPermission(
+      'Vue',
+      'Service',
+      'CanShowLog',
+      'Log darf angezeigt werden',
+    );
   }
 
   canDataSave(): boolean {
-    return this.hasPermission('Vue','Service', 'CanDataSave',"Datensicherung durchführen");
+    return this.hasPermission(
+      'Vue',
+      'Service',
+      'CanDataSave',
+      'Datensicherung durchführen',
+    );
   }
 
   canNeuStart() {
-    return this.hasPermission('Vue','Service', 'CanNeuStart','Miniserver wird neu gestartet');
+    return this.hasPermission(
+      'Vue',
+      'Service',
+      'CanNeuStart',
+      'Miniserver wird neu gestartet',
+    );
   }
 
   AllowSaveEnccryptCode() {
-    return this.hasPermission('Vue','Service', 'AllowSaveEnccryptCode','Verschlüsselungscode festlegen');
+    return this.hasPermission(
+      'Vue',
+      'SichererText',
+      'AllowSaveEnccryptCode',
+      'Verschlüsselungscode festlegen',
+    );
   }
 
   goback() {
@@ -951,6 +979,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onDataSave() {
+    
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,

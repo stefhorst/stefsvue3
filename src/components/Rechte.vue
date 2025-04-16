@@ -58,9 +58,8 @@
 
       <div class="q-gutter-sm">
         <q-radio v-model="selectedclassname" val="DataService" label="DataService" @update:model-value="changeEmail({email: selectedemail.email})" />
-
         <q-radio v-model="selectedclassname" val="Service" label="Service" @update:model-value="changeEmail({email: selectedemail.email})" />
-
+        <q-radio v-model="selectedclassname" val="SichererText" label="SichererText" @update:model-value="changeEmail({email: selectedemail.email})" />
       </div>
       </div>
       <div class="col-4">
@@ -71,9 +70,9 @@
 
         <div class="q-gutter-sm">
 
-          <q-radio v-model="selectedFunction" val="Anlegen" label="Anlegen" />
+        <!--   <q-radio v-model="selectedFunction" val="Anlegen" label="Anlegen" />
           <q-radio v-model="selectedFunction" val="Aktualisieren" label="Aktualisieren" />
-          <q-radio v-model="selectedFunction" val="Löschen" label="Löschen" />
+          <q-radio v-model="selectedFunction" val="Löschen" label="Löschen" /> -->
         </div>
         </div>
 
@@ -81,13 +80,12 @@
         <div class="col"></div>
       <div class="col-1">
       <q-btn
-
-      class="bg-white text-green-7 float-right q-mt-md q-mr-md q-mb-xs  "
+      class="bg-white text-blue-8 float-right q-mt-md q-mr-md q-mb-xs  "
       outline
       rounded
-      :disabled="!canNew()"
-      @click="newRechte()"
-      >Neu
+      :disabled="!canSave()"
+      @click="saveRechte()"
+      >Save
     </q-btn>
 
       </div>
@@ -148,13 +146,13 @@ export default defineComponent({
         permissionmodels: ref(new Array<PermissionModel>()),
           fields: ref([
 
-            { field: 'Group_Permission_id', align: 'left', label: 'Group Permissionid', style: 'width: 2rem' },
-            { field: 'PermissionName', align: 'left', label: 'PermissionName' },
-            { field: 'Classname', align: 'left', label: 'Modul/Klasse' },
-            { field: 'Functionname', align: 'left', label: 'Funktion/Methode' },
-            { field: 'Description', align: 'left', label: 'Beschreibung' },
-            { field: 'Message', align: 'left', label: 'Meldung' },
-            { name: 'actions', label: 'Aktion' }
+            { name: 'Group_Permission_id', field: 'Group_Permission_id', align: 'left', label: 'Group Permissionid', style: 'width: 2rem' },
+            { name: 'PermissionName', field: 'PermissionName', align: 'left', label: 'PermissionName' },
+            { name: 'Classname',  field: 'Classname', align: 'left', label: 'Modul/Klasse' },
+            { name: 'Functionname',  field: 'Functionname', align: 'left', label: 'Funktion/Methode' },
+            { name: 'Description', field: 'Description', align: 'left', label: 'Beschreibung' },
+            { name: 'Message',  field: 'Message', align: 'left', label: 'Meldung' },
+            { name: 'actions', field:'actions', label: 'Aktion', align: 'right' }
           ])
     };
   },
@@ -184,12 +182,15 @@ export default defineComponent({
       }
     )
     },
-    canNew()
+    canSave()
     {
-      return this.selectedpermission != undefined;
+      return this.selectedemail && this.loginViewModel.trysetrights.length > 0;
     },
-    newRechte()
+    saveRechte()
     {
+      this.loginViewModel.trysetPermissions(this.selectedemail.email);
+
+      return ;
       var p = <PermissionModel> {};
       p.Psw = '';
       p.User_id = this.selectedemail.email;

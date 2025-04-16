@@ -15,8 +15,8 @@
           <q-icon name="close"></q-icon>
         </q-btn>
         <span v-if="readonlyText" class=" col text-green-9" > {{ readonlyText }} </span>
-        <div class=" row col-6 bg-amber-1 text-blue-8" v-if="IsSecureText() && encryptcode.key != undefined"         >
-
+        <div class=" row col-6 bg-amber-1 text-blue-8" v-if="loginViewModel.AllowSaveEnccryptCode() &&
+         IsSecureText() && encryptcode.key != undefined"         >
             <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
               <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
                 :type="showpswText ? 'text' : 'password'" label="Kennung" >
@@ -219,6 +219,7 @@ import { info } from 'console';
 import BaseSubComponentService from './BaseSubComponentService';
 import MediaService from 'src/Services/MediaService';
 import { MessageSendType } from '../Message.vue';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   name: 'ActionComponent',
@@ -246,8 +247,9 @@ export default defineComponent({
     const urllink = ref(<any>{});
     const files = ref(<any>{});
     const loeschen = ref('');
-
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
+      loginViewModel,
       expandMedias: ref(true),
       mediaservice,
       thismodel,
