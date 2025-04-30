@@ -75,7 +75,7 @@
         <q-route-tab to="/chatting" class="text-green-10 bg-white" icon="message">
           <q-tooltip>Nachrichten </q-tooltip>
         </q-route-tab>
-        <q-route-tab v-if="canKurse()" to="/kurse" icon="money" class="text-amber-10 bg-white">
+        <q-route-tab v-if="AllowKurse()" to="/kurse" icon="money" class="text-amber-10 bg-white">
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>
@@ -367,14 +367,8 @@ export default defineComponent({
       return '';
     },
     //sind welche da ??
-    canKurse(): boolean {
-      return (
-        store.getters.user &&
-        store.getters.user.email &&
-        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com' &&
-        store.getters.kurse &&
-        store.getters.kurse.length > 0
-      );
+    AllowKurse(): boolean {
+      return this.loginViewModel.AllowKurse();
     },
     canselectTypen(): boolean {
       return this.typen && this.typen.length > 0;

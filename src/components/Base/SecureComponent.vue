@@ -3,7 +3,7 @@
 <!-- eslint-disable vue/no-unused-components -->
 
 <template>
-  <div>
+  <div v-if="viewmodel.AllowSaveEnccryptCode()" >
     <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
     <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)" autogrow
@@ -22,6 +22,7 @@ import { IRef, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref, reactive, watch } from 'vue';
 import ActionComponent from './ActionComponent.vue';
 import BaseSubComponentService from './BaseSubComponentService';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   components: { ActionComponent },
@@ -37,14 +38,16 @@ export default defineComponent({
       'BaseSubComponentService'
     ) as BaseSubComponentService;
     if (baseCompService == undefined) {
-      new Error('Bassubcomponent not registered');
+      new Error('Basesubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
+    const viewmodel = ref(new LoginViewModel());
     watch(()=>props.model, (newVal) => {
       thismodel.value =  newVal;
         })
 
     return {
+      viewmodel,
       thismodel,
       baseCompService,
       isopen: ref(false),

@@ -147,6 +147,7 @@ thisstrmodel() : IStrDetailValue {
     const recMode = 'hold';
     const thisshowMessage = ref(props.showMessage);
 
+
     return {
       thisnewmodel,
       thisoldmodel,
@@ -165,8 +166,7 @@ thisstrmodel() : IStrDetailValue {
       this.thisnewmodel.To = email.strvalue;
     },
     cansendMail(model: IWhatsup): boolean {
-      return (store.getters.user?.email?.toLowerCase() == 'stefhorst@hotmail.com'
-      );
+      return this.loginViewModel.canSendEmail(model);
     },
     /**Send audio Data */
     onResult(data: any): void {

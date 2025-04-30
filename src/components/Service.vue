@@ -51,14 +51,14 @@
         <div class="row">
           <div class="col-2  col-md-2 q-mt-xs">Felder</div>
           <div class="col-10 col-md-4 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Vue', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
+            <q-btn rounded :disabled="!viewmodel.hasPermission('Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onFelder()">Bearbeiten</q-btn>
           </div>
         </div>
         <div class="row">
           <div class="col-2  col-md-2 q-mt-xs">Rechte</div>
           <div class="col-10 col-md-4 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Vue', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
+            <q-btn rounded :disabled="!viewmodel.hasPermission('Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
               class="bg-grey-2" v-on:click="viewmodel.onRechte()">Bearbeiten</q-btn>
           </div>
         </div>

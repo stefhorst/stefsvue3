@@ -60,7 +60,7 @@
 
       <q-space />
       <q-btn
-        v-if="canReport()"
+        v-if="AllowReport()"
         :disabled="!selectedtypen || selectedtypen.length > 1"
         rounded
         type="button"
@@ -81,7 +81,7 @@
         <q-icon name="book"></q-icon>Excel
       </q-btn>
       <q-btn
-        v-if="canPrint()"
+        v-if="AllowPrint()"
         :disabled="!selectedtypen || selectedtypen.length > 1"
         variant="success"
         rounded
@@ -217,28 +217,17 @@ export default defineComponent({
       this.selectedtypen = [];
       this.search(this.selectedtypen, 0);
     },
-    canPrint(): boolean {
-      if (store.getters.user == undefined) return false;
-      if (store.getters.user.email == undefined) return false;
-      return (
-        this.selectedtypen &&
-        this.selectedtypen.length == 1 &&
-        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com'
-      );
+    AllowPrint(): boolean {
+      return this.loginViewModel.AllowPrint();
     },
 
     canExcel(): boolean {
-      return this.canPrint();
+      return this.AllowPrint();
     },
 
-    canReport(): boolean {
-      if (store.getters.user == undefined) return false;
-      if (store.getters.user.email == undefined) return false;
-      return (
-        this.selectedtypen &&
-        this.selectedtypen.length == 1 &&
-        store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com'
-      );
+    AllowReport(): boolean {
+
+      return this.loginViewModel.AllowReport()
     },
 
     forward(): void {

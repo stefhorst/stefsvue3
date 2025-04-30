@@ -425,6 +425,7 @@ export default class LoginViewModel extends BaseService {
             a.Functionname == methodname,
         ) == undefined   ) {
         this.trysetrights.push(<PermissionModel>{
+          Appname: 'Adressen',
           Classname: classname,
           PermissionName: permissionnAME,
           Functionname: methodname,
@@ -874,7 +875,7 @@ export default class LoginViewModel extends BaseService {
 
   CanShowLog(): boolean {
     return this.hasPermission(
-      'Vue',
+      'Logging',
       'Service',
       'CanShowLog',
       'Log darf angezeigt werden',
@@ -883,7 +884,7 @@ export default class LoginViewModel extends BaseService {
 
   canDataSave(): boolean {
     return this.hasPermission(
-      'Vue',
+      'Admin',
       'Service',
       'CanDataSave',
       'Datensicherung durchführen',
@@ -892,17 +893,55 @@ export default class LoginViewModel extends BaseService {
 
   canNeuStart() {
     return this.hasPermission(
-      'Vue',
+      'Admin',
       'Service',
       'CanNeuStart',
       'Miniserver wird neu gestartet',
     );
   }
 
+  canSendEmail(model)
+  {
+    return this.hasPermission(
+      'Emails',
+      'Emails',
+      'Emails',
+      'Emails versenden ',
+    );
+  }
+  AllowReport()
+  {
+    return this.hasPermission(
+      'Reports',
+      'Service',
+      'AllowReport',
+      'Report erstellen',
+    );
+  }
+
+  AllowKurse()
+  {
+    return this.hasPermission(
+      'Reports',
+      'Service',
+      'AllowKurse',
+      'Aktienkures erstellen',
+    );
+  }
+
+  AllowPrint()
+  {
+    return this.hasPermission(
+      'Reports',
+      'Service',
+      'AllowPrint',
+      'Bericht drucken/ senden',
+    );
+  }
   AllowSaveEnccryptCode() {
     return this.hasPermission(
-      'Vue',
       'SichererText',
+      'Service',
       'AllowSaveEnccryptCode',
       'Verschlüsselungscode festlegen',
     );
@@ -979,7 +1018,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   onDataSave() {
-    
+
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,
