@@ -1,6 +1,6 @@
 <template>
   <Intro v-if="canIntro()"></Intro>
-  <q-card class="bg-green-2 text-dark q-ma-xl" transition-show="fade" transition-hide="jump-up">
+  <q-card class="bg-green-1 text-dark q-ma-xl" transition-show="fade" transition-hide="jump-up">
     <Titel title="Service"></Titel>
     <q-card-section>
       <div class="row">
@@ -19,7 +19,7 @@
             v-on:click="viewmodel.onDataClean()">Bereinigen</q-btn>
         </div>
         <div v-if="viewmodel.canDataSave()" class="col-5">
-          <q-btn rounded class="bg-amber-2" v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
+          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
         </div>
       </div>
 
@@ -34,32 +34,30 @@
       <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">
         <div class="col-2  q-mt-xs">Log</div>
         <div class="col">
-          <q-btn rounded class="bg-blue-2" v-on:click="viewmodel.ongetLog()">Log</q-btn>
+          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetLog()">Log</q-btn>
         </div>
       </div>
       <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">
         <div class="col-2  q-mt-xs">Debug</div>
         <div class="col">
-          <q-btn rounded class="bg-blue-3" v-on:click="viewmodel.ongetConsole()">Console</q-btn>
+          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetConsole()">Console</q-btn>
         </div>
       </div>
     </q-card-section>
     <hr>
-    <q-expansion-item append label="Rechte etc...." v-model="expanded">
+    <q-expansion-item append label="Felder, Rechte" v-model="expanded">
       <q-card-section>
 
         <div class="row">
-          <div class="col-2  col-md-2 q-mt-xs">Felder</div>
-          <div class="col-10 col-md-4 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
-              class="bg-blue-2" v-on:click="viewmodel.onFelder()">Bearbeiten</q-btn>
+          <div class="col-2  q-mt-xs">&nbsp;</div>
+
+          <div class="col-5   col-md-4 q-mt-xs">
+            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
+              class="bg-blue-2" v-on:click="viewmodel.onFelder()">Felder</q-btn>
           </div>
-        </div>
-        <div class="row">
-          <div class="col-2  col-md-2 q-mt-xs">Rechte</div>
-          <div class="col-10 col-md-4 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
-              class="bg-grey-2" v-on:click="viewmodel.onRechte()">Bearbeiten</q-btn>
+          <div class="col-5 col-md-4 q-mt-xs">
+            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
+              class="bg-blue-2" v-on:click="viewmodel.onRechte()">Rechte</q-btn>
           </div>
         </div>
 

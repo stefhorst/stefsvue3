@@ -82,7 +82,7 @@ export default class LoginViewModel extends BaseService {
       type: InfoType.info,
     });
 
-    store.dispatch('user', <IUser>{});
+    store.dispatch('clear');
     window.location.assign('http://stefhorst.de');
     indedbService.deleteDB();
   }
@@ -369,7 +369,7 @@ export default class LoginViewModel extends BaseService {
         p.Functionname = m.Functionname;
         p.Description = m.Description;
         p.Classname = m.Classname;
-        p.PermissionName = m.PermissionName;
+        p.Permissionname = m.Permissionname;
         p.Appname = 'Adressen';
         p.Group_Permission_id = 0; // ermitteln
         var url = 'Rechte/SetPermissionofUser';
@@ -377,7 +377,7 @@ export default class LoginViewModel extends BaseService {
         dataService.post<PermissionModel, PermissionModel>(url, p).then(
           (g) => {
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Speichern ' + m.PermissionName + ' ' + m.Functionname,
+              msg: 'Speichern ' + m.Permissionname + ' ' + m.Functionname,
               error: p,
               type: InfoType.debug,
             });
@@ -409,25 +409,26 @@ export default class LoginViewModel extends BaseService {
     }
 
     var berechtigungen = store.getters.permissions as PermissionModel[];
-    if (berechtigungen && berechtigungen.length > 0) {
+    if (berechtigungen && berechtigungen instanceof Array) {
       var fd =
         berechtigungen.find(
           (p) =>
             p.Functionname.toLowerCase() == methodname.toLowerCase() &&
             p.Classname.toLowerCase() == classname.toLowerCase() &&
-            p.PermissionName.toLowerCase() == permissionnAME.toLowerCase(),
+            p.Permissionname.toLowerCase() == permissionnAME.toLowerCase(),
         ) != undefined;
       if (
         this.trysetrights.find(
           (a) =>
-            a.PermissionName == permissionnAME &&
+            a.Permissionname == permissionnAME &&
             a.Classname == classname &&
             a.Functionname == methodname,
-        ) == undefined   ) {
+        ) == undefined
+      ) {
         this.trysetrights.push(<PermissionModel>{
           Appname: 'Adressen',
           Classname: classname,
-          PermissionName: permissionnAME,
+          Permissionname: permissionnAME,
           Functionname: methodname,
           Description: descript,
         });
@@ -606,7 +607,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   TryLogin(): Promise<IUser> {
-    store.dispatch('clear');
+     
     return new Promise<IUser>((resolve, reject) => {
       indedbService
         .db()
@@ -884,7 +885,7 @@ export default class LoginViewModel extends BaseService {
 
   canDataSave(): boolean {
     return this.hasPermission(
-      'Admin',
+      'Webserver-Admin',
       'Service',
       'CanDataSave',
       'Datensicherung durchführen',
@@ -893,15 +894,14 @@ export default class LoginViewModel extends BaseService {
 
   canNeuStart() {
     return this.hasPermission(
-      'Admin',
+      'Webserver-Admin',
       'Service',
       'CanNeuStart',
       'Miniserver wird neu gestartet',
     );
   }
 
-  canSendEmail(model)
-  {
+  canSendEmail(model) {
     return this.hasPermission(
       'Emails',
       'Emails',
@@ -909,8 +909,7 @@ export default class LoginViewModel extends BaseService {
       'Emails versenden ',
     );
   }
-  AllowReport()
-  {
+  AllowReport() {
     return this.hasPermission(
       'Reports',
       'Service',
@@ -919,18 +918,21 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  AllowKurse()
-  {
-    return this.hasPermission(
-      'Reports',
-      'Service',
-      'AllowKurse',
-      'Aktienkures erstellen',
+  AllowKurse() {
+    return (
+      store &&
+      store.getters.kurse &&
+      store.getters.kurse.length > 0 &&
+      this.hasPermission(
+        'Aktien',
+        'Service',
+        'AllowKurse',
+        'Aktienkurse Übersicht erstellen',
+      )
     );
   }
 
-  AllowPrint()
-  {
+  AllowPrint() {
     return this.hasPermission(
       'Reports',
       'Service',
@@ -1018,7 +1020,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   onDataSave() {
-
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,

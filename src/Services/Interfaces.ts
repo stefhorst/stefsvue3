@@ -1,11 +1,26 @@
 import { InfoType, KursType, SearchType } from './enums';
 
+
+
+export class PermissionMethod {
+  Id: number;
+  Group_Permission_id: number;
+  FunctionName: string;
+  ClassName: string;
+
+  Message: string;
+
+  Hideelement: boolean;
+  Description: string;
+}
+
 export class PermissionModel {
   User_id: string;
 
   Permission_id: number;
 
-  PermissionName: string;
+  Permissionname: string;
+  Permission_User_id: number;
 
   Group_Permission_id: number;
   Method_id: number;
@@ -20,13 +35,38 @@ export class PermissionModel {
   Message: string;
   Appname: string;
   Psw: string;
-
 }
 
+export class PermissionBaseModel {
+
+  Permission_id: number;
+
+  Permissionname: string;
+
+  Group_Permission_id: number;
+  Method_id: number;
+
+  Id: number;
+  Classname: string;
+
+  Functionname: string;
+
+  Description: string;
+
+  Message: string;
+  Appname: string;
+}
 export interface Permission {
   Permission_id: number;
-  PermissionName: string;
+  Permissionname: string;
 }
+
+export interface PermissionGroup {
+  Group_permission_id: number;
+  Permissionname: string;
+}
+
+
 
 export interface WebhookSubscription {
   Topic: string;

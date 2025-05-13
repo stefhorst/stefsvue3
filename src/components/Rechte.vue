@@ -32,13 +32,12 @@
         <q-tooltip >
           Berichtigung
         </q-tooltip>
-        <q-select v-model="selectedpermission" single option-label="PermissionName" style="min-width: 10%;" filled
-
+        <q-select v-model="selectedpermission" single option-label="Permissionname" style="min-width: 10%;" filled
           use-input :options="permissions" clearable label="Rechte">
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="select(scope.opt)">
               <q-item-section>
-                <q-item-label>{{ scope.opt.PermissionName }}
+                <q-item-label>{{ scope.opt.Permissionname }}
                   <q-tooltip v-if="scope.opt.Description" >
                     {{scope.opt.Description}}
                   </q-tooltip>
@@ -64,15 +63,15 @@
       </div>
       <div class="col-4">
         <q-tooltip >
-          Function/Methode
+          Grouppermission
         </q-tooltip>
 
 
         <div class="q-gutter-sm">
 
-        <!--   <q-radio v-model="selectedFunction" val="Anlegen" label="Anlegen" />
-          <q-radio v-model="selectedFunction" val="Aktualisieren" label="Aktualisieren" />
-          <q-radio v-model="selectedFunction" val="Löschen" label="Löschen" /> -->
+          <q-radio v-for="group in permissiongroups" v-model="selectedgrouppermission" :val="group.Group_permission_id"
+          :label="group.Permissionname" />
+
         </div>
         </div>
 
@@ -109,7 +108,7 @@
 </template>
 
 <script lang="ts">
-import { IPicture, IInfo, IAppControl, Permission, IEmail, PermissionModel } from '../Services/Interfaces';
+import { IPicture, IInfo, IAppControl, Permission, IEmail, PermissionModel, PermissionGroup } from '../Services/Interfaces';
 import {
   globalInfoService,
   globalappcontrolService,
@@ -132,6 +131,8 @@ export default defineComponent({
 
     return {
       selectedclassname: ref('DataService'),
+      selectedgrouppermission: ref<PermissionGroup>(null),
+      permissiongroups: ref(new Array<PermissionGroup>),
       selectedFunction : ref(FunctionnameDefault.Aktualisieren),
       selectedgroupId : ref(0),
       pagination: ref({
@@ -147,7 +148,7 @@ export default defineComponent({
           fields: ref([
 
             { name: 'Group_Permission_id', field: 'Group_Permission_id', align: 'left', label: 'Group Permissionid', style: 'width: 2rem' },
-            { name: 'PermissionName', field: 'PermissionName', align: 'left', label: 'PermissionName' },
+            { name: 'PermissionName', field: 'Permissionname', align: 'left', label: 'PermissionName' },
             { name: 'Classname',  field: 'Classname', align: 'left', label: 'Modul/Klasse' },
             { name: 'Functionname',  field: 'Functionname', align: 'left', label: 'Funktion/Methode' },
             { name: 'Description', field: 'Description', align: 'left', label: 'Beschreibung' },
@@ -184,21 +185,19 @@ export default defineComponent({
     },
     canSave()
     {
-      return this.selectedemail && this.loginViewModel.trysetrights.length > 0;
+      return this.selectedemail && this.selectedclassname && this.selectedpermission;
     },
     saveRechte()
     {
-      this.loginViewModel.trysetPermissions(this.selectedemail.email);
 
-      return ;
       var p = <PermissionModel> {};
       p.Psw = '';
       p.User_id = this.selectedemail.email;
       p.Functionname = this.selectedFunction;
       p.Classname = this.selectedclassname;
-      p.PermissionName = this.selectedpermission?.PermissionName;
+      p.Permissionname = this.selectedpermission?.Permissionname;
       p.Appname = "Adressen";
-      p.Group_Permission_id = 0; // ermitteln
+      p.Group_Permission_id = this.selectedgrouppermission ?? 0;
       var url = 'Rechte/SetPermissionofUser' ;
     dataService.InitbyToken(store.getters.user.token);
     dataService.post<PermissionModel, PermissionModel>(url, p).then(
@@ -264,9 +263,9 @@ export default defineComponent({
     dataService.InitbyToken(store.getters.user.token);
     dataService.get<Permission[]>(url).then(
       (g) => {
-        this.permissions = g.filter(f=> f.PermissionName.indexOf("@") == -1
-        && f.PermissionName.indexOf("System") == -1
-        && f.PermissionName.indexOf("Admin") == -1
+        this.permissions = g.filter(f=> f.Permissionname.indexOf("@") == -1
+        && f.Permissionname.indexOf("System") == -1
+        && f.Permissionname.indexOf("Admin") == -1
       );
       },
       (e) => {
@@ -280,6 +279,20 @@ export default defineComponent({
     this.changeEmail({ email: store.getters.user.email });
   });
 
+
+  var url = 'Rechte/GetPermissionGroups';
+    dataService.InitbyToken(store.getters.user.token);
+    dataService.get<PermissionGroup[]>(url).then(
+      (g) => {
+        this.permissiongroups = g;
+      },
+      (e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Getting permissionGroups',
+          error: e,
+        });
+      }
+    );
   }
 
 });
