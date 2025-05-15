@@ -2,7 +2,8 @@ export enum FunctionnameDefault
 {
   Aktualisieren = 'Aktualisieren',
   Löschen = 'Löschen',
-  Anlegen = 'Anlegen'
+  Anlegen = 'Anlegen',
+  Read = "Read"
 }
 
 

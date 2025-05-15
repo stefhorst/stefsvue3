@@ -6,7 +6,7 @@ export class PermissionMethod {
   Id: number;
   Group_Permission_id: number;
   FunctionName: string;
-  ClassName: string;
+  Classname: string;
 
   Message: string;
 

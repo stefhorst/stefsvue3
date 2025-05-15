@@ -7,7 +7,7 @@
     <Titel title="Rechte"></Titel>
     <div class="q-pa-md">
     <div class="row">
-      <div class="col-6">
+      <div class="col-4">
         <q-tooltip >
           User
         </q-tooltip>
@@ -28,7 +28,7 @@
 
         </q-select>
       </div>
-      <div class="col-6">
+      <div class="col-4">
         <q-tooltip >
           Berichtigung
         </q-tooltip>
@@ -38,6 +38,30 @@
             <q-item v-bind="scope.itemProps" @click="select(scope.opt)">
               <q-item-section>
                 <q-item-label>{{ scope.opt.Permissionname }}
+                  <q-tooltip v-if="scope.opt.Description" >
+                    {{scope.opt.Description}}
+                  </q-tooltip>
+
+                </q-item-label>
+              </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+      </div>
+       <div class="col-4">
+        <q-tooltip >
+          Methoden
+        </q-tooltip>
+        <q-select v-model="selectmethod" single option-label="Functionname" style="min-width: 10%;" filled
+          use-input :options="thismethods()" clearable label="Methoden">
+          <template v-slot:option="scope">
+            <q-item v-bind="scope.itemProps" @click="selectmethod(scope.opt)">
+            <!--   <q-item-section>
+              <q-item-label>{{ scope.opt.Group_Permission_id }}</q-item-label>
+              </q-item-section> -->
+              <q-item-section>
+
+                <q-item-label>{{ scope.opt.Functionname }}
                   <q-tooltip v-if="scope.opt.Description" >
                     {{scope.opt.Description}}
                   </q-tooltip>
@@ -70,6 +94,7 @@
         <div class="q-gutter-sm">
 
           <q-radio v-for="group in permissiongroups" v-model="selectedgrouppermission" :val="group.Group_permission_id"
+          @update:model-value="updategroupPermission"
           :label="group.Permissionname" />
 
         </div>
@@ -108,7 +133,7 @@
 </template>
 
 <script lang="ts">
-import { IPicture, IInfo, IAppControl, Permission, IEmail, PermissionModel, PermissionGroup } from '../Services/Interfaces';
+import { IPicture, IInfo, IAppControl, Permission, IEmail, PermissionModel, PermissionGroup, PermissionMethod } from '../Services/Interfaces';
 import {
   globalInfoService,
   globalappcontrolService,
@@ -131,7 +156,9 @@ export default defineComponent({
 
     return {
       selectedclassname: ref('DataService'),
-      selectedgrouppermission: ref<PermissionGroup>(null),
+      methods: ref([]),
+      selectmethod: ref(null),
+      selectedgrouppermission: ref<PermissionGroup>(0),
       permissiongroups: ref(new Array<PermissionGroup>),
       selectedFunction : ref(FunctionnameDefault.Aktualisieren),
       selectedgroupId : ref(0),
@@ -161,6 +188,24 @@ export default defineComponent({
 
   },
   methods: {
+
+    thismethods()
+    {
+        return [...new Set (this.methods.filter(f=> !this.selectedclassname ||  f.Classname == this.selectedclassname).map(m=> <any>{ Functionname: m.Functionname, Description: m.Description  }))];
+    },
+    updategroupPermission(e)
+    {
+        var grouppermissionname = this.permissiongroups.find(f=> f.Group_permission_id == this.selectedgrouppermission )?.Permissionname
+
+        var trypermissionnsingle = this.permissions.find(f=> f.Permissionname == grouppermissionname);
+        if ( trypermissionnsingle)
+        {
+          if (grouppermissionname)
+        {
+              this.selectedpermission = trypermissionnsingle;
+        }
+        }
+    },
     onDelete(e: PermissionModel)
     {
     var url = 'Rechte/DeletePermissionofUser';
@@ -190,7 +235,18 @@ export default defineComponent({
     saveRechte()
     {
 
+    var desc = ''
+     if (this.selectedclassname == 'DataService')
+     {
+        this.selectedFunction =  FunctionnameDefault.Read;
+        var grouppermissionname = this.permissiongroups.find(f=> f.Group_permission_id == this.selectedgrouppermission )?.Permissionname
+        desc = 'Lesen ' + grouppermissionname ;
+     } else
+     {
+        this.selectedFunction = this.selectmethod;
+     }
       var p = <PermissionModel> {};
+      p.Description = desc;
       p.Psw = '';
       p.User_id = this.selectedemail.email;
       p.Functionname = this.selectedFunction;
@@ -216,6 +272,10 @@ export default defineComponent({
     ,
     onRowSelected(evt: any, row: any, index: number) {
 
+    },
+    selectmethod(e)
+    {
+        this.selectmethod = e.Functionname;
     },
     changeEmail(e: any): void {
      this.selectedemail = this.options.find(f=> f.email == e.email);
@@ -257,16 +317,12 @@ export default defineComponent({
       this.emails = e;
       this.options = [...this.emails];
 
-
-
     var url = 'Rechte/getpermissionliste/' + 'Adressen';
     dataService.InitbyToken(store.getters.user.token);
     dataService.get<Permission[]>(url).then(
       (g) => {
         this.permissions = g.filter(f=> f.Permissionname.indexOf("@") == -1
-        && f.Permissionname.indexOf("System") == -1
-        && f.Permissionname.indexOf("Admin") == -1
-      );
+        && f.Permissionname.indexOf("System") == -1      );
       },
       (e) => {
         globalInfoService.sendMessage(<IInfo>{
@@ -279,6 +335,20 @@ export default defineComponent({
     this.changeEmail({ email: store.getters.user.email });
   });
 
+
+   var url = 'Rechte/GetPermissionMethods/' + 'Adressen';
+    dataService.InitbyToken(store.getters.user.token);
+    dataService.get<PermissionMethod[]>(url).then(
+      (g) => {
+        this.methods = g;
+      },
+      (e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Getting methoden',
+          error: e,
+        });
+      }
+    );
 
   var url = 'Rechte/GetPermissionGroups';
     dataService.InitbyToken(store.getters.user.token);
