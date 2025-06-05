@@ -49,14 +49,17 @@
       <q-card-section>
 
         <div class="row">
-          <div class="col-2  q-mt-xs">&nbsp;</div>
 
-          <div class="col-5   col-md-4 q-mt-xs">
+           <div class="col-4   col-md-3 q-mt-xs">
+            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"
+              class="bg-blue-2" v-on:click="viewmodel.onTypen()">Typen</q-btn>
+          </div>
+          <div class="col-4   col-md-3 q-mt-xs">
             <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onFelder()">Felder</q-btn>
           </div>
-          <div class="col-5 col-md-4 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
+          <div class="col-4 col-md-3 q-mt-xs">
+            <q-btn rounded v-if="viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onRechte()">Rechte</q-btn>
           </div>
         </div>

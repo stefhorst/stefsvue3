@@ -243,7 +243,7 @@ export default defineComponent({
         desc = 'Lesen ' + grouppermissionname ;
      } else
      {
-        this.selectedFunction = this.selectmethod;
+        this.selectedFunction = this.selectmethod.Functionname;
      }
       var p = <PermissionModel> {};
       p.Description = desc;
@@ -315,6 +315,7 @@ export default defineComponent({
     dataService.InitbyToken(store.getters.user.token);
     this.loginViewModel.getEmails(store.getters.user.token, false).then((e) => {
       this.emails = e;
+      this.emails.unshift(<IEmail> { email: 'Webuser', name : 'Webuser' })
       this.options = [...this.emails];
 
     var url = 'Rechte/getpermissionliste/' + 'Adressen';
@@ -322,7 +323,7 @@ export default defineComponent({
     dataService.get<Permission[]>(url).then(
       (g) => {
         this.permissions = g.filter(f=> f.Permissionname.indexOf("@") == -1
-        && f.Permissionname.indexOf("System") == -1      );
+         );
       },
       (e) => {
         globalInfoService.sendMessage(<IInfo>{

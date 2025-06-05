@@ -52,7 +52,7 @@
 
         <q-btn v-if="canSendtoOutlook()" @click="sendinvitaion()"
           class="col-4-lg col-md-6  col-sm-8 col-xs-auto text-blue-7 bg-white" outline rounded>an
-          Outlook-Kalender..</q-btn>
+          Mail-Kalender..</q-btn>
 
         <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="col-2-lg col-md-4  col-sm-6 text-green-7 bg-white"
           outline rounded>Antworten</q-btn>

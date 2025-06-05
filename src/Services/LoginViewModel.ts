@@ -82,13 +82,13 @@ export default class LoginViewModel extends BaseService {
       type: InfoType.info,
     });
 
-    store.dispatch('clear');
+    store.commit('clear');
     window.location.assign('http://stefhorst.de');
     indedbService.deleteDB();
   }
 
   logouterrorevent(logoutevent: Event): void {
-    store.dispatch('clear');
+    store.commit('clear');
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Logged out',
       error: 'Error while getting out here.',
@@ -554,7 +554,7 @@ export default class LoginViewModel extends BaseService {
   TryLoginwithToken(token: any): Promise<IUser> {
     return new Promise<IUser>((resolve, reject) => {
       {
-        store.dispatch('clear');
+        store.commit('clear');
         dataService.InitbyToken(token);
         dataService
           .get<IUser>('Service/GetUserInfos')
@@ -607,7 +607,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   TryLogin(): Promise<IUser> {
-     
     return new Promise<IUser>((resolve, reject) => {
       indedbService
         .db()
@@ -770,7 +769,7 @@ export default class LoginViewModel extends BaseService {
   onLogin(event: any, to: string): void {
     try {
       console.info(`onlogin to  ${to}`);
-      store.dispatch('clear');
+      store.commit('clear');
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Try login ',
         type: InfoType.Login,
@@ -799,24 +798,26 @@ export default class LoginViewModel extends BaseService {
               this.initRechte(user.email);
 
               if (result) {
+
+
                 const value = dbservice
                   .db()
                   .then((db) => {
                     db.put('Login', result)
                       .then((q) => {
                         db.close();
-
                         if (
-                          to !== undefined &&
-                          to.length > 0 &&
-                          !to.startsWith('/login')
-                        ) {
-                          console.info(` goto > ${to}`);
-                          router.push(to);
-                        } else {
-                          console.info(` goto  /`);
-                          router.push('/');
-                        }
+                  to !== undefined &&
+                  to.length > 0 &&
+                  to.startsWith('/') &&
+                  to.indexOf('login') == -1
+                ) {
+                  console.info(` goto > ${to}`);
+                  router.push(to);
+                } else {
+                  console.info(` goto  /`);
+                  router.push('/');
+                }
                       })
                       .catch((r) => {
                         globalInfoService.sendMessage(<IInfo>{
@@ -832,7 +833,6 @@ export default class LoginViewModel extends BaseService {
                       error: e,
                       type: InfoType.LoginError,
                     });
-                    const request = indedbService.deleteDB();
                   });
               }
             })
@@ -988,6 +988,10 @@ export default class LoginViewModel extends BaseService {
   }
   onFelder(): void {
     router.push(`/grid/fieldnames`);
+  }
+
+  onTypen(): void {
+    router.push(`/grid/typen`);
   }
 
   onEinstellungen(): void {

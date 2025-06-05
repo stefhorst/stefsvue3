@@ -78,19 +78,6 @@ export default new Vuex.Store({
   },
 
   actions: {
-    clear(context) {
-      context.commit('user', <IUser>{});
-      context.commit('days', new Array<IDay>());
-      context.commit('emails', new Array<IEmail>());
-      context.commit('whatsups', []);
-      context.commit('termine', []);
-      context.commit('errors', []);
-      context.commit('permissions',[]);
-      context.commit('typen', []);
-      context.commit('medias', {});
-      context.commit('chatgroups', {});
-      context.commit('srchtext', null);
-    },
     // SET_NAME : async (context, name) => {
 
     einstellungen(context, einst: Einstellungen) {
@@ -198,6 +185,25 @@ export default new Vuex.Store({
     },
   },
   mutations: {
+
+     clear(state) {
+      state.user=  <IUser>{};
+      state.kurse= [];
+       state.kursprediction= [];
+       state.kurstypen=[];
+
+      state.days=  new Array<IDay>();
+      state.emails=  new Array<IEmail>();
+      state.whatsups=  [];
+      state.termine=  [];
+      state.errors=  [];
+      state.permissions= [];
+      state.typen=  [];
+      state.medias=  {};
+      state.chatgroups=  {};
+      state.srchtext=  null;
+    },
+
 
     deletewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
