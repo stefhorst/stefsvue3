@@ -445,6 +445,8 @@ export default defineComponent({
               },
             )
             .then(() => {
+              if (this.modus != 'noedit')
+            {
               dataService.InitbyToken(user.token);
               var urlfieldnames = 'Service/GetUnusedFieldNamesFullmodel/' + this.baseid;
               dataService.get<fieldnamedefintion[]>(urlfieldnames).then(
@@ -459,7 +461,14 @@ export default defineComponent({
                         ? all[all.length - 1]
                         : this.fields[0];
                     this.setfocus(focusfld);
-                  } catch (e) { }
+                  } catch (e) {
+
+                     globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Felder laden und  setfocus',
+                    error: e, type : InfoType.debug
+                  });
+
+                   }
                 },
                 (e) => {
                   globalInfoService.sendMessage(<IInfo>{
@@ -468,6 +477,7 @@ export default defineComponent({
                   });
                 },
               );
+            }
             });
         }
       });

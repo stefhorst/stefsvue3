@@ -825,6 +825,7 @@ export default class LoginViewModel extends BaseService {
                           error: r,
                           type: InfoType.LoginError,
                         });
+                         router.push('/');
                       });
                   })
                   .catch((e) => {

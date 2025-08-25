@@ -158,7 +158,7 @@ export default defineComponent({
       selectedclassname: ref('DataService'),
       methods: ref([]),
       selectmethod: ref(null),
-      selectedgrouppermission: ref<PermissionGroup>(0),
+      selectedgrouppermission: ref<PermissionGroup>(),
       permissiongroups: ref(new Array<PermissionGroup>),
       selectedFunction : ref(FunctionnameDefault.Aktualisieren),
       selectedgroupId : ref(0),

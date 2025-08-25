@@ -1,49 +1,61 @@
 <template>
 
 
-    <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)"
-      :id="'text' + thismodel.id.toString()" readonly class="font-weight-bold pt-0 center"
-      :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
-      <template v-slot:append>
-        <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
-        </q-btn>
+  <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)" :id="'text' + thismodel.id.toString()"
+    readonly class="font-weight-bold pt-0 center" :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
+    <template v-slot:append>
+      <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
+      </q-btn>
 
-        <q-btn class="bg-white text-green-7 float-right" outline rounded :disabled="!canNew(thismodel)"
-          @click="newRelation">
-          Neu...</q-btn>
+      <q-btn class="bg-white text-green-7 float-right" outline rounded :disabled="!canNew(thismodel)"
+        @click="newRelation">
+        Neu...</q-btn>
 
-        <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
-          :model="thismodel">
-        </DeleteButton>
+      <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
+      </DeleteButton>
 
-      </template>
-    </q-input>
+    </template>
+  </q-input>
 
 
-    <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width" v-model="expand">
-      <template v-slot:header>
-        <div class="full-width">
-         {{ relations.length }}&nbsp; {{thismodel.fieldname}}
-          <q-btn class="bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)" @click="newRelation">
+  <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width" v-model="expand">
+    <template v-slot:header>
+      <div class="row col-12 ">
+
+        <div class="col-4">
+          <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
+            v-model="thismodel.strvalue" :label="'Bezeichnung'" :id="thismodel.id">
+          </q-input>
+        </div>
+        <div class="col-4 pl-2 "> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
+        <div class="col-2">
+          <q-btn class=" col-2 bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)"
+            @click="newRelation">
             Neu...</q-btn>
-          <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
+        </div>
+        <div class="col-2">
+
+          <DeleteButton class=" float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
             :model="thismodel">
           </DeleteButton>
         </div>
-      </template>
-      <div class="q-qa-xs">
-        <div class="row col">
-          <q-btn rounded class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
-            :key="field.base_id">
-            [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
-
-            <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
-              :src="field.gif"></q-img>
-          </q-btn>
-        </div>
       </div>
-    </q-expansion-item>
-    <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
+
+    </template>
+    <div class="q-qa-xs">
+      <div class="row col">
+
+        <q-btn rounded class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
+          :key="field.base_id">
+          [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
+
+          <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
+            :src="field.gif"></q-img>
+        </q-btn>
+      </div>
+    </div>
+  </q-expansion-item>
+  <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
 
 
 </template>
@@ -129,6 +141,7 @@ export default defineComponent({
     },
 
     onUpdate(model: any) {
+      model.crud = CrudType.updatestrvalue;
       this.$emit('onModelChanged', model);
       if (this.baseCompService.canUpdate(model)) {
         model.cr = CrudType.updatestrvalue;
