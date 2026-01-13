@@ -134,6 +134,7 @@ export default class BaseSubComponentService {
     return ( memovalue.toLowerCase().indexOf('<html') > -1
     || memovalue.toLowerCase().indexOf('html>') > -1
     || memovalue.toLowerCase().indexOf('<body') > -1
+    || (memovalue.toLowerCase().startsWith('<div') && memovalue.toLowerCase().indexOf('/div>') > -1 )
   );
   }
 

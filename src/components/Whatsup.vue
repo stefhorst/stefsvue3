@@ -83,8 +83,7 @@
             </q-item-label>
             <q-item-label v-if="item && item.Text && item.Typ &&
           item.Typ.toLowerCase() != 'mail' &&
-          item.Text.indexOf(item.Titel) == -1
-          "><span v-html="item.Text"></span></q-item-label>
+          item.Text.indexOf(item.Titel) == -1"><span v-html="item.Text"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>

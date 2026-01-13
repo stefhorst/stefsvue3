@@ -341,6 +341,20 @@ export default defineComponent({
 
       }
     },
+    
+    overwrideDefaults(flds: Array<IStrDetailValue>) {
+      var obj = store.getters.defaultvalues;
+      if (!obj) return;
+      Object.keys(obj).forEach(k => {
+        var v = flds.find(f => f.fieldname == k);
+        if (v) {
+          v.strvalue = obj[k];
+        }
+      }
+      )
+
+
+    },
     load(fld: string): void {
 
       this.loginViewModel.GetUser().then((user) => {
@@ -366,6 +380,7 @@ export default defineComponent({
                   this.classAction[t.id] = this.defaultClassAction;
                   t.crud = CrudType.create;
                 });
+                this.overwrideDefaults(g);
                 this.fields = g;
                 if (g.length > 0) {
                   this.basemodel = <IStrDetailValue>g[0];
@@ -445,39 +460,38 @@ export default defineComponent({
               },
             )
             .then(() => {
-              if (this.modus != 'noedit')
-            {
-              dataService.InitbyToken(user.token);
-              var urlfieldnames = 'Service/GetUnusedFieldNamesFullmodel/' + this.baseid;
-              dataService.get<fieldnamedefintion[]>(urlfieldnames).then(
-                (g) => {
-                  this.felder = g;
-                  try {
-                    var all = this.fields
-                      .filter((t) => t.fieldname === fld)
-                      .sort((t) => t.id);
-                    var focusfld =
-                      fld && all.length > 0
-                        ? all[all.length - 1]
-                        : this.fields[0];
-                    this.setfocus(focusfld);
-                  } catch (e) {
+              if (this.modus != 'noedit') {
+                dataService.InitbyToken(user.token);
+                var urlfieldnames = 'Service/GetUnusedFieldNamesFullmodel/' + this.baseid;
+                dataService.get<fieldnamedefintion[]>(urlfieldnames).then(
+                  (g) => {
+                    this.felder = g;
+                    try {
+                      var all = this.fields
+                        .filter((t) => t.fieldname === fld)
+                        .sort((t) => t.id);
+                      var focusfld =
+                        fld && all.length > 0
+                          ? all[all.length - 1]
+                          : this.fields[0];
+                      this.setfocus(focusfld);
+                    } catch (e) {
 
-                     globalInfoService.sendMessage(<IInfo>{
-                    msg: 'Felder laden und  setfocus',
-                    error: e, type : InfoType.debug
-                  });
+                      globalInfoService.sendMessage(<IInfo>{
+                        msg: 'Felder laden und  setfocus',
+                        error: e, type: InfoType.debug
+                      });
 
-                   }
-                },
-                (e) => {
-                  globalInfoService.sendMessage(<IInfo>{
-                    msg: 'Felder laden',
-                    error: e,
-                  });
-                },
-              );
-            }
+                    }
+                  },
+                  (e) => {
+                    globalInfoService.sendMessage(<IInfo>{
+                      msg: 'Felder laden',
+                      error: e,
+                    });
+                  },
+                );
+              }
             });
         }
       });
@@ -666,8 +680,7 @@ export default defineComponent({
         return 'EmailComponent';
       } else if (data.valuetyp.toLowerCase() == 'file' || (data.fieldname && data.fieldname.toLowerCase() == 'datei')) {
         return 'FileComponent';
-      } else if (data.valuetyp.toLowerCase() === 'secure'  )
-      {
+      } else if (data.valuetyp.toLowerCase() === 'secure') {
         return 'SecureComponent';
       }
 
@@ -697,7 +710,7 @@ export default defineComponent({
   created() {
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(400), takeUntil(this.destroy$))
+      .pipe(debounceTime(200), takeUntil(this.destroy$))
       .subscribe((update) => {
         this.onModelChanged(update);
         if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {

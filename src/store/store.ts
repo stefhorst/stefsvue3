@@ -49,9 +49,11 @@ export default new Vuex.Store({
     srchlist: new Array<IFullText>(),
     chatgroups:  {},
     errors: new Array<IInfo>(),
-    permissions: new Array<PermissionModel>()
+    permissions: new Array<PermissionModel>(),
+    defaultvalues: null,
   },
   getters: {
+    defaultvalues : (state) => state.defaultvalues,
     einstellungen: (state) => state.einstellungen,
     medias: (state) => state.medias,
     array: (state) => state.array,
@@ -80,6 +82,10 @@ export default new Vuex.Store({
   actions: {
     // SET_NAME : async (context, name) => {
 
+
+    defaultvalues(context, vals: any) {
+      context.commit('defaultvalues', vals);
+    },
     einstellungen(context, einst: Einstellungen) {
       context.commit('einstellungen', einst);
     },
@@ -202,6 +208,7 @@ export default new Vuex.Store({
       state.medias=  {};
       state.chatgroups=  {};
       state.srchtext=  null;
+      state.defaultvalues = {};
     },
 
 
@@ -244,6 +251,10 @@ export default new Vuex.Store({
 
     termine(state, r) {
       state.termine = r;
+    },
+
+    defaultvalues(state, r) {
+      state.defaultvalues = r;
     },
 
     errors(state, r) {

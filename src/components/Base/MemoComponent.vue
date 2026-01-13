@@ -3,6 +3,8 @@
 <!-- eslint-disable vue/no-unused-components -->
 <template>
   <div>
+
+
     <div v-if="!baseCompService.canEditMemo(thismodel, modus)" class="full-width">
       <span v-html="thismodel.memovalue"></span>
    </div>
