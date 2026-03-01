@@ -1,6 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable -->
+/* @vite-ignore */
 
 <template>
   <div class="q-pa-xs">
@@ -81,6 +82,8 @@ import TextComponent from 'src/components/Base/TextComponent.vue';
 import ActionComponent from 'src/components/Base/ActionComponent.vue';
 import CheckBoxComponent from 'src/components/Base/CheckBoxComponent.vue';
 import EmailComponent from 'src/components/Base/EmailComponent.vue';
+
+
 
 import {
   IStrDetailValue,
@@ -341,7 +344,7 @@ export default defineComponent({
 
       }
     },
-    
+
     overwrideDefaults(flds: Array<IStrDetailValue>) {
       var obj = store.getters.defaultvalues;
       if (!obj) return;
