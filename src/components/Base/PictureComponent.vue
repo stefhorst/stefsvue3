@@ -11,7 +11,7 @@
     </q-carousel>
     <q-img loading="lazy"  style="width: 20rem" v-if="thismedias && thismedias.length == 1" :src="getPicture(thismedias[0])" />
     <div class="text-blue-3" v-if="!thismedias || thismedias.length == 0">
-      Kein Bild
+      Kein Bild ...
     </div>
   </div>
 </template>
