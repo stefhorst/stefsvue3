@@ -210,12 +210,16 @@ export interface Iappointment {
 
 export interface IAlbum
 {
+  base_id: number;
+  gif: string;
   text: string;
+  date: Date;
   strdate:string;
   titel: string;
   ort: string;
   medias: IMedia[];
   typ: string;
+  bis: Date;
 }
 
 export interface IDay {

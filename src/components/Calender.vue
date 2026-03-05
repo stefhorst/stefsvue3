@@ -31,7 +31,7 @@
       </div>
     </div>
     <div class="row q-qa-xs">
-      <div class="col-10">
+      <div class="col-12">
         <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline>
           <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0" @click="goto(dayinit, 0, 0)">Tag</q-btn>
           <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
