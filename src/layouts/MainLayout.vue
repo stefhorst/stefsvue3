@@ -24,7 +24,7 @@
           <template v-slot:option="scope">
             <q-item v-bind="scope.itemProps" @click="search(scope.opt)">
               <q-item-section avatar>
-                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" />
+                <q-img :src="getImage(scope.opt.gif)" style="height: 40px; max-width: 30px" loading="lazy" />
               </q-item-section>
               <q-item-section>
                 <q-item-label>{{ scope.opt.search }}</q-item-label>

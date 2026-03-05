@@ -178,7 +178,7 @@ export interface IMedia {
   link: string;
   filename: string;
   name: string;
-  typ: string;
+  typ: 'movie' |'picture' |'video';
 }
 
 export interface IAppControl {
@@ -206,6 +206,16 @@ export interface Iappointment {
   to: string[];
   ergebnis: string;
   verhalten: string;
+}
+
+export interface IAlbum
+{
+  text: string;
+  strdate:string;
+  titel: string;
+  ort: string;
+  medias: IMedia[];
+  typ: string;
 }
 
 export interface IDay {

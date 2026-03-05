@@ -11,7 +11,7 @@
           <q-avatar @click="setcanAction(field)" v-if="modus != 'noedit'" v-bind:class="classAction[field.id]"
             @mouseover="              classAction[field.id] = 'q-mr-md float-right bg-light-green-6 '"
             @mouseleave="classAction[field.id] = defaultClassAction">
-            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded async
+            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded loading="lazy"
               :src="baseCompService.loadActionImage()" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}

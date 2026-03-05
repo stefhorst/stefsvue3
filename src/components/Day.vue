@@ -14,7 +14,7 @@
         >
           <q-item-section avatar>
             <q-avatar v-if="birth.gif">
-              <q-img
+              <q-img loading="lazy"
                 aspect-ratio="1.7"
                 max-width="15"
                 contain
@@ -34,7 +34,7 @@
         >
           <q-item-section avatar>
             <q-avatar v-if="whatsup.Gif">
-              <q-img
+              <q-img loading="lazy"
                 aspect-ratio="1.7"
                 max-width="15"
                 contain

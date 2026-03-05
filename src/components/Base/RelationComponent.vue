@@ -49,7 +49,7 @@
           :key="field.base_id">
           [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
 
-          <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
+          <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0" loading="lazy"
             :src="field.gif"></q-img>
         </q-btn>
       </div>

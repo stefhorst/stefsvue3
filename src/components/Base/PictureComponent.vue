@@ -9,7 +9,7 @@
         transition-show="jump-in">
       </q-carousel-slide>
     </q-carousel>
-    <q-img style="width: 20rem" v-if="thismedias && thismedias.length == 1" :src="getPicture(thismedias[0])" />
+    <q-img loading="lazy"  style="width: 20rem" v-if="thismedias && thismedias.length == 1" :src="getPicture(thismedias[0])" />
     <div class="text-blue-3" v-if="!thismedias || thismedias.length == 0">
       Kein Bild
     </div>
