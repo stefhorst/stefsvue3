@@ -133,7 +133,7 @@ import { computed, defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
 import { useRoute } from 'vue-router';
 import { indedbService } from 'src/api/indexdbService';
-import { biFullscreen } from '@quasar/extras/bootstrap-icons';
+
 
 export default defineComponent({
   components: { Intro, Titel },
@@ -211,6 +211,7 @@ export default defineComponent({
   },
 
   created() {
+    
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Router,

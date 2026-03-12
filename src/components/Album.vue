@@ -23,16 +23,19 @@
           </q-avatar>
         </q-btn>
       </div>
-      <div class="col-1">
-  <q-checkbox :label="'Quer'" :id="'check'" class="float-right" v-model="quer"></q-checkbox>
+      <div class="col-2">
+        <q-checkbox :label="'Quer'" :id="'check'" class="float-right" v-model="quer"></q-checkbox>
       </div>
-        <div class="col">
 
+      <div class="col-2">
+        <q-checkbox @click="load(dayinit, ansicht, direction)" :label="'Alle'" :id="'check'" class="float-right"
+          v-model="alle"></q-checkbox>
       </div>
-      <div class="col-4" v-if="startDate">
-        <span class=" text-blue float-right  text-weight-middle  ">
-        {{ startDate   }}-
-        {{ endDate   }}
+
+      <div class="col" v-if="startDate">
+        <span class=" text-blue-8 float-right ">
+          {{ startDate }}-
+          {{ endDate }}
         </span>
       </div>
 
@@ -41,11 +44,12 @@
     <q-virtual-scroll :virtual-scroll-horizontal="false" :style="stylevirtuell" :key="'id'" :items="albums" separator
       v-slot="{ item, index }">
 
-      <div v-bind:class="quer == true ? 'row q-pa-qs wrap' : 'q-pa-q'">
+      <div v-bind:class="quer == true ? 'row q-pa-qs wrap' : 'q-pa-qs'">
         <div v-bind:class="quer ? 'col-6' : ''">
-          <q-carousel v-model="currentPictures[index]" :autoplay="item.medias.length > 0" :key="index" infinite arrows
-            :style="fullscreens[index] ? '' : 'overflow: auto; height: 33vH; width: 100%'"
-            :navigation="!fullscreens[index]">
+          <q-carousel v-model="currentPictures[index]" :autoplay="item.medias.length > 0" :key="index"
+            :infinite="!hasmovies" :arrows="!hasmovies"
+            :style="getStyle(index)"
+           :navigation="!fullscreens[index]">
 
 
             <q-carousel-slide :name="alb" v-for="alb in item.medias.filter(f => f.typ == 'picture')"
@@ -62,6 +66,9 @@
 
             <template v-slot:control>
               <q-carousel-control position="bottom-right" :offset="[18, 18]" :key="index">
+                <q-btn v-if="haspictures" text-color="green-8" color="white" class=" q-pr-md  " rounded dense push
+                  @click="doDiashow(item.base_id)">Diashow</q-btn>
+
                 <q-btn push round dense color="white" text-color="primary"
                   :icon="fullscreens[index] ? 'fullscreen_exit' : 'fullscreen'"
                   @click="fullscreens[index] = !fullscreens[index]" />
@@ -73,17 +80,14 @@
             Kein Bild, wirklich schade !
           </div>
         </div>
-        <div v-bind:class="quer ? 'col-6' : ''">
+        <div v-bind:class="quer ? 'col-6 vertical-middle' : ''">
 
-          <q-item-label class="text-bold">{{ item?.strdate }}</q-item-label>
+          <q-item-label class="text-bold h6">{{ item?.strdate }}</q-item-label>
           <q-item-label>{{ item?.text }}</q-item-label>
           <q-item-label>{{ item?.ort }}</q-item-label>
-            <q-btn text-color="blue-8" class=" bg-grey-1 full-width relative-position bottom" @click="gotoLink(item)">{{
-            item?.titel }}</q-btn>
-             <q-btn text-color="green-8" class=" bg-grey-0 full-width "
-            @click="doDiashow(item.base_id)">Diashow</q-btn>
-
-
+          <q-btn text-color="blue-8" class="text-bold bg-grey-1 full-width relative-position bottom"
+            @click="gotoLink(item)">{{
+              item?.titel }}</q-btn>
         </div>
 
       </div>
@@ -101,7 +105,7 @@ import {
 } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
 import router from '../router';
-
+import { useQuasar } from 'quasar'
 import { defineComponent, ref } from 'vue';
 import store from 'src/store/store';
 import { InfoType } from 'src/Services/enums';
@@ -118,6 +122,9 @@ export default defineComponent({
 
   setup: () => {
 
+    const $q = useQuasar()
+
+    const ismobile = ref($q.platform.is.mobile);
     var d = new Date();
     const startcalendar =
       d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -129,51 +136,65 @@ export default defineComponent({
     const direction = ref(0);
     return {
       title,
+      ismobile,
       quer: ref(true),
       fullscreens: ref({}),
       currentPictures: ref<any>({}),
       dayinit,
       horizontal: ref(false),
+      alle: ref(false),
       ansicht, direction,
       Album,
     };
   },
 
   computed: {
+
+    haspictures:
+    {
+      get() {
+        return this.albums.find(f => f.medias.find(m => m.typ == 'picture')) != undefined;
+      }
+    },
+    hasmovies:
+    {
+      get() {
+        return this.albums.find(f => f.medias.find(m => m.typ == 'movie')) != undefined;
+      }
+    },
     albums:
     {
-      get(): IAlbum[]
-      {
+      get(): IAlbum[] {
+
         return this.Album.filter(f => f.medias && f.medias.length > 0 &&
-            f.medias.find(l => l.link &&
-              l.id != "notfound")) as IAlbum[];
+          f.medias.find(l => l.link &&
+            l.id != "notfound")) as IAlbum[];
       }
 
     },
     startDate:
     {
-      get(): string
-      {
+      get(): string {
         try {
-        var result =  Math.min(this.albums.map(f=> new Date(f.date).getTime()));
-        if (result == 0) return null;
-        return new Date(result).toLocaleDateString();
-        } catch (e)
-        {
+
+          if (this.albums.length == 0) return null;
+          var result = Math.min(...this.albums.map(f => new Date(f.date).getTime()));
+          if (result == 0) return null;
+          return new Date(result).toLocaleDateString();
+        } catch (e) {
           return null;
         }
       }
     },
-      endDate:
+    endDate:
     {
-      get(): string
-      {
+      get(): string {
         try {
-       var result =  Math.max(this.albums.map(f=> new Date(f.date).getTime()));
-        if (result == 0) return null;
-        return new Date(result).toLocaleDateString();
-        } catch (e)
-        {
+          if (this.albums.length == 0) return null;
+          var result = Math.max(...this.albums.map(f => new Date(f.date).getTime()));
+          if (result == 0) return null;
+          return new Date(result).toLocaleDateString();
+        } catch (e) {
           return null;
         }
       }
@@ -181,19 +202,35 @@ export default defineComponent({
     stylevirtuell:
     {
       get(): string {
-        return this.horizontal && this.horizontal == true ? '' : 'max-height: 95vh';
+        return this.horizontal && this.horizontal == true ? '' : 'max-height: 195vh';
       },
       set(value: string) {
         //
       },
-    },
+    }
   },
 
   methods: {
 
+    /*funktioniert*/
+    getStyle(index: number) {
+      if (this.ismobile) {
+
+        return this.fullscreens[index] ? '' :
+          (this.quer ? 'overflow: auto; height: 30vH; width: 100%' :
+            'overflow: auto; width: 100%')
+
+      } else {
+        return this.fullscreens[index] ? '' :
+          (this.quer ? 'overflow: auto; height: 70vH; width: 100%' :
+            'overflow: auto;  width: 70vH;  ')
+      }
+    },
+
     go(step: number): void {
-      this.direction = this.direction + step;
-      this.load(this.dayinit, this.ansichttoggle, this.direction);
+      this.direction = (Number(this.direction) + step).toString();
+      router.push('/album/' + this.dayinit + '/' + this.ansicht + '/' + this.direction + "/" + this.horizontal.toString());
+      this.load(this.dayinit, this.ansicht, this.direction);
     },
     getZurueckImage() {
       return new URL('../assets/zurueck.png', import.meta.url).href;
@@ -232,8 +269,11 @@ export default defineComponent({
         });
       }
 
+      this.dayinit = day;
+      this.ansicht = ansicht;
+      this.direction = direction;
       dataService.InitbyToken(store.getters.user.token);
-      var url = 'Service/GetAlbumAnsicht/' + day + '/' + ansicht + '/' + direction;
+      var url = 'Service/GetAlbumAnsicht/' + day + '/' + ansicht + '/' + direction + "/" + this.alle;
       dataService.InitbyToken(store.getters.user.token);
 
 
@@ -262,12 +302,6 @@ export default defineComponent({
 
 
 
-  created(): void {
-
-  },
-
-
-
   mounted() {
     this.dayinit = this.$route.params.day.toString();
     this.ansicht = Number(this.$route.params.ansicht);
@@ -281,3 +315,5 @@ export default defineComponent({
 
 })
 </script>
+
+<style scoped></style>

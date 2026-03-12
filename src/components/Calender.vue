@@ -27,7 +27,7 @@
             @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
       </div>
       <div class="col-2">
-        <q-btn class=" bg-white text-green-7" outline rounded @click="newTermin()">Neu</q-btn>
+        <q-btn class=" bg-white text-green-7 float-right " outline rounded @click="newTermin()">Neu</q-btn>
       </div>
     </div>
     <div class="row q-qa-xs">
