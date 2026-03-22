@@ -23,7 +23,7 @@
 
       </div>
        <div class="col-3">
-         <q-btn  rounded class=" text-blue-6" outline
+         <q-btn  rounded class=" text-yellow-8" outline
             @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
       </div>
       <div class="col-2">

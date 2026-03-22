@@ -121,13 +121,15 @@ import { IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
-import { useQuasar } from 'quasar';
+import { useQuasar , Notify} from 'quasar';
+
+
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
 
 export default defineComponent({
+  name: 'Whatsup',
   setup() {
-    const $q = useQuasar();
 
     const today = new Date();
     const blankWhatsup = ref(<IWhatsup>{});
@@ -291,6 +293,7 @@ export default defineComponent({
                 terms[index] = w;
               }
           } else {
+          
             terms.unshift(w);
             if (this.getTimeClass(w)) {
               // Vibrieren , da steht ein Termin an
@@ -821,7 +824,7 @@ export default defineComponent({
             datatime.getTime() > todaytimevor15min.getTime() &&
             todaytimenach15min.getTime() > datatime.getTime()
           ) {
-            return 'bg-blue-3 ';
+            return 'bg-blue-2 ';
           }
         }
       } catch (e) {
@@ -842,7 +845,7 @@ export default defineComponent({
       if (item.ergebnis == 'erledigt') return 'bg-green-1';
       if (item.ergebnis == 'verschoben') return 'bg-amber-2';
       if (item.ergebnis == 'verpasst') return 'bg-grey-1';
-      if (item.ergebnis == 'wunderbar') return 'bg-green-3';
+      if (item.ergebnis == 'wunderbar') return 'bg-green-2';
       if (item.verhalten == 'zurückhaltend') return 'bg-grey-1';
       if (item.verhalten == 'fordernd') return 'bg-amber-4';
 

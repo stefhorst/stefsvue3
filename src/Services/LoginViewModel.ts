@@ -95,7 +95,7 @@ export default class LoginViewModel extends BaseService {
     });
   }
   vibrate(): void {
-    navigator.vibrate(200);
+    navigator.vibrate(500);
   }
 
   async share(shareData: ShareData) {
@@ -703,6 +703,13 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
       globalWhatsUpService.sendMessage(details);
+        details.forEach(w=> {
+        globalInfoService.sendMessage(<IInfo>{
+              msg: w.Titel  ,
+              type: InfoType.notify,
+              styleColor: w.crud =='delete' ? 'red-3' :  'blue-3'
+            })
+        })
     });
 
     this.connection.on('updateDetails', (details: IStrDetailValue[]) => {
@@ -713,6 +720,8 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateTermine', (details: Iappointment[]) => {
       globalAppointmentService.sendMessage(<Iappointment[]>details);
+
+
     });
   }
 

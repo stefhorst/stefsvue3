@@ -1,0 +1,1 @@
+var e=function(e){return e[e.Kurs=0]=`Kurs`,e[e.Ki=1]=`Ki`,e}({}),t=function(e){return e[e.Connected=0]=`Connected`,e[e.Notconnected=1]=`Notconnected`,e[e.Initialise=2]=`Initialise`,e}({});export{t as n,e as t};

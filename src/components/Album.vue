@@ -1,4 +1,4 @@
-<!-- eslint-disable quotes -->
+
 
 <template>
   <div class="q-pa-md">
@@ -32,10 +32,9 @@
           v-model="alle"></q-checkbox>
       </div>
 
-      <div class="col" v-if="startDate">
+      <div class="col" v-if="startDate && startDate != endDate">
         <span class=" text-blue-8 float-right ">
-          {{ startDate }}-
-          {{ endDate }}
+          {{ startDate }} - {{ endDate }}
         </span>
       </div>
 
@@ -47,16 +46,20 @@
       <div v-bind:class="quer == true ? 'row q-pa-qs wrap' : 'q-pa-qs'">
         <div v-bind:class="quer ? 'col-6' : ''">
           <q-carousel v-model="currentPictures[index]" :autoplay="item.medias.length > 0" :key="index"
-            :infinite="!hasmovies" :arrows="!hasmovies"
-            :style="getStyle(index)"
-           :navigation="!fullscreens[index]">
+            :infinite="cntpictures(item) > 1"
+            :arrows="cntpictures(item) > 1" :style="getStyle(index)"
+            :navigation="!fullscreens[index]">
 
 
-            <q-carousel-slide :name="alb" v-for="alb in item.medias.filter(f => f.typ == 'picture')"
-              :key="item.id + index" reverse-transition="fade" :ratio="0" transition-show="jump-in">
+            <q-carousel-slide :name="alb" v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
+              :key="item.id + albindex" reverse-transition="fade" :ratio="getRatio" transition-show="jump-in">
+              <q-img spinner-color="yellow" loading-show-delay="true" spinner-size="1rem"
 
-              <q-img spinner-color="success" loading="lazy" :src="getPicture(alb.link)" class="img-responsive"
-                :fit="fullscreens[index] ? 'cover' : 'fill'"></q-img>
+                :loading="Number(albindex) < 2 ? 'eager': 'lazy'" :src="alb.link" class="img-responsive"
+                :fetchpriority=" Number(albindex) < 2 ? 'high': 'low'"
+
+                :fit="getFit(index)"></q-img>
+
             </q-carousel-slide>
 
             <q-carousel-slide :name="alb + 'video'" v-for="alb in item.medias.filter(f => f.typ == 'movie')"
@@ -66,8 +69,8 @@
 
             <template v-slot:control>
               <q-carousel-control position="bottom-right" :offset="[18, 18]" :key="index">
-                <q-btn v-if="haspictures" text-color="green-8" color="white" class=" q-pr-md  " rounded dense push
-                  @click="doDiashow(item.base_id)">Diashow</q-btn>
+                <q-btn v-if="cntpictures(item) > 1" text-color="green-8" color="white" class=" q-pr-md  " rounded dense
+                  push @click="doDiashow(item.base_id)">Diashow</q-btn>
 
                 <q-btn push round dense color="white" text-color="primary"
                   :icon="fullscreens[index] ? 'fullscreen_exit' : 'fullscreen'"
@@ -83,7 +86,7 @@
         <div v-bind:class="quer ? 'col-6 vertical-middle' : ''">
 
           <q-item-label class="text-bold h6">{{ item?.strdate }}</q-item-label>
-          <q-item-label>{{ item?.text }}</q-item-label>
+          <q-item-label> <span v-html="item.text"></span> </q-item-label>
           <q-item-label>{{ item?.ort }}</q-item-label>
           <q-btn text-color="blue-8" class="text-bold bg-grey-1 full-width relative-position bottom"
             @click="gotoLink(item)">{{
@@ -99,7 +102,7 @@
 
 </template>
 
-<script lang="ts">
+<script  lang="ts">
 import {
   globalInfoService,
 } from '../Services/GlobalService';
@@ -117,12 +120,13 @@ import {
 import Titel from 'src/components/Titel.vue';
 
 export default defineComponent({
+
   name: 'Album',
   components: { Titel },
+props: {},
+  setup: (props) => {
 
-  setup: () => {
-
-    const $q = useQuasar()
+    const $q = useQuasar();
 
     const ismobile = ref($q.platform.is.mobile);
     var d = new Date();
@@ -150,31 +154,26 @@ export default defineComponent({
 
   computed: {
 
-    haspictures:
+    getRatio()
     {
-      get() {
-        return this.albums.find(f => f.medias.find(m => m.typ == 'picture')) != undefined;
-      }
+        if (this.ismobile) {
+          return 1;
+        } else {
+          return 1.7777
+        }
+
     },
-    hasmovies:
+
+    albums()
     {
-      get() {
-        return this.albums.find(f => f.medias.find(m => m.typ == 'movie')) != undefined;
-      }
-    },
-    albums:
-    {
-      get(): IAlbum[] {
 
         return this.Album.filter(f => f.medias && f.medias.length > 0 &&
           f.medias.find(l => l.link &&
             l.id != "notfound")) as IAlbum[];
-      }
 
     },
-    startDate:
+    startDate()
     {
-      get(): string {
         try {
 
           if (this.albums.length == 0) return null;
@@ -184,11 +183,10 @@ export default defineComponent({
         } catch (e) {
           return null;
         }
-      }
+
     },
-    endDate:
+    endDate()
     {
-      get(): string {
         try {
           if (this.albums.length == 0) return null;
           var result = Math.max(...this.albums.map(f => new Date(f.date).getTime()));
@@ -197,33 +195,48 @@ export default defineComponent({
         } catch (e) {
           return null;
         }
-      }
     },
-    stylevirtuell:
+    stylevirtuell()
     {
-      get(): string {
         return this.horizontal && this.horizontal == true ? '' : 'max-height: 195vh';
-      },
-      set(value: string) {
-        //
-      },
     }
   },
 
   methods: {
 
+    cntpictures(item: IAlbum): number {
+      var alb = this.albums.find(f => item && f.base_id == item.base_id);
+      if (!alb ) return 0;
+      return alb.medias.filter(m => m.typ == 'picture').length;
+
+    },
+    cntmovies(item: IAlbum): number {
+      var alb = this.albums.find(f => item && f.base_id == item.base_id);
+      if (!alb ) return 0;
+      return alb.medias.filter(m => m.typ == 'movie').length;
+
+    },
+    getFit(index: number): any {
+      if (this.ismobile) {
+        return this.fullscreens[index] ? 'cover' : 'fill';
+      } else {
+        return this.fullscreens[index] ? 'cover' : 'scale-down';
+      }
+    },
     /*funktioniert*/
     getStyle(index: number) {
       if (this.ismobile) {
 
+        //sehr gut
         return this.fullscreens[index] ? '' :
           (this.quer ? 'overflow: auto; height: 30vH; width: 100%' :
             'overflow: auto; width: 100%')
 
       } else {
+
         return this.fullscreens[index] ? '' :
-          (this.quer ? 'overflow: auto; height: 70vH; width: 100%' :
-            'overflow: auto;  width: 70vH;  ')
+          (this.quer ? 'overflow: auto; width: 100%;' :
+            'overflow: auto; height: 60vH;  ')
       }
     },
 
@@ -276,7 +289,6 @@ export default defineComponent({
       var url = 'Service/GetAlbumAnsicht/' + day + '/' + ansicht + '/' + direction + "/" + this.alle;
       dataService.InitbyToken(store.getters.user.token);
 
-
       dataService.get<IAlbum[]>(url).then(
         (g) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -310,10 +322,5 @@ export default defineComponent({
     this.load(this.dayinit, this.ansicht, direction);
   }
 
-
-
-
 })
 </script>
-
-<style scoped></style>

@@ -537,6 +537,7 @@ export interface IInfo {
   type: InfoType;
   loading: boolean;
   link: string;
+  styleColor?: string;
 }
 
 export interface ISendWhatsup {

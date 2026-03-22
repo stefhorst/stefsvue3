@@ -129,7 +129,9 @@ export default defineConfig((ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: [
+         'Notify'
+      ],
     },
 
     // animations: 'all', // --- includes all animations
@@ -216,7 +218,7 @@ export default defineConfig((ctx) => {
       builder: {
         // https://www.electron.build/configuration/configuration
 
-        appId: 'stefs-webapp',
+        appId: 'stefs-app',
       },
     },
 
