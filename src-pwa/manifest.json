@@ -1,6 +1,7 @@
 {
-  "orientation": "natural ",
+  "orientation": "any",
   "background_color": "#ffffff",
+  "display": "browser",
   "theme_color": "#027be3",
   "icons": [
     {

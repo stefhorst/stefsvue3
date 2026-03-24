@@ -203,7 +203,7 @@ var require_quasar_config = __commonJS({
           },
           builder: {
             // https://www.electron.build/configuration/configuration
-            appId: "stefs-webapp"
+            appId: "stefs-app"
           }
         },
         // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-browser-extensions/configuring-bex

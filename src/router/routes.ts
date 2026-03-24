@@ -42,6 +42,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('components/Calender.vue'),
       },
       {
+        path: '/album/:day/:ansicht/:direction/:horizontal',
+        name: 'album',
+        component: () => import('components/Album.vue'),
+      },
+      {
         path: '/chatting',
         name: 'chatting',
         component: () => import('components/Chatting.vue'),

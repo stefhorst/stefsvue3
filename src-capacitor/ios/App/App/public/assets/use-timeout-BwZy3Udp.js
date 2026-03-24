@@ -1,0 +1,1 @@
+import{E as e,O as t,v as n}from"./runtime-core.esm-bundler-Ch0mKyYm.js";import{s as r}from"./use-router-link-MxgsKtFO.js";function i(){let i=null,a=n();function o(){i!==null&&(clearTimeout(i),i=null)}return t(o),e(o),{removeTimeout:o,registerTimeout(e,t){o(),r(a)===!1&&(i=setTimeout(()=>{i=null,e()},t))}}}export{i as t};

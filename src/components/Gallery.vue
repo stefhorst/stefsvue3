@@ -10,7 +10,7 @@
         v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2">
         <q-carousel-slide  :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
           transition-show="fade">
-          <q-img :src="getPicture(item)" class="" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
+          <q-img :src="getPicture(item)" loading="lazy" class="" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
         </q-carousel-slide>
         <template v-slot:navigation-icon="{   onClick, index }">
           <q-btn @click="onClick">

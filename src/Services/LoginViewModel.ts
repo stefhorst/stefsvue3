@@ -82,20 +82,20 @@ export default class LoginViewModel extends BaseService {
       type: InfoType.info,
     });
 
-    store.dispatch('user', <IUser>{});
+    store.commit('clear');
     window.location.assign('http://stefhorst.de');
     indedbService.deleteDB();
   }
 
   logouterrorevent(logoutevent: Event): void {
-    store.dispatch('clear');
+    store.commit('clear');
     globalInfoService.sendMessage(<IInfo>{
       msg: 'Logged out',
       error: 'Error while getting out here.',
     });
   }
   vibrate(): void {
-    navigator.vibrate(200);
+    navigator.vibrate(500);
   }
 
   async share(shareData: ShareData) {
@@ -369,7 +369,7 @@ export default class LoginViewModel extends BaseService {
         p.Functionname = m.Functionname;
         p.Description = m.Description;
         p.Classname = m.Classname;
-        p.PermissionName = m.PermissionName;
+        p.Permissionname = m.Permissionname;
         p.Appname = 'Adressen';
         p.Group_Permission_id = 0; // ermitteln
         var url = 'Rechte/SetPermissionofUser';
@@ -377,7 +377,7 @@ export default class LoginViewModel extends BaseService {
         dataService.post<PermissionModel, PermissionModel>(url, p).then(
           (g) => {
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Speichern ' + m.PermissionName + ' ' + m.Functionname,
+              msg: 'Speichern ' + m.Permissionname + ' ' + m.Functionname,
               error: p,
               type: InfoType.debug,
             });
@@ -409,24 +409,26 @@ export default class LoginViewModel extends BaseService {
     }
 
     var berechtigungen = store.getters.permissions as PermissionModel[];
-    if (berechtigungen && berechtigungen.length > 0) {
+    if (berechtigungen && berechtigungen instanceof Array) {
       var fd =
         berechtigungen.find(
           (p) =>
             p.Functionname.toLowerCase() == methodname.toLowerCase() &&
             p.Classname.toLowerCase() == classname.toLowerCase() &&
-            p.PermissionName.toLowerCase() == permissionnAME.toLowerCase(),
+            p.Permissionname.toLowerCase() == permissionnAME.toLowerCase(),
         ) != undefined;
       if (
         this.trysetrights.find(
           (a) =>
-            a.PermissionName == permissionnAME &&
+            a.Permissionname == permissionnAME &&
             a.Classname == classname &&
             a.Functionname == methodname,
-        ) == undefined   ) {
+        ) == undefined
+      ) {
         this.trysetrights.push(<PermissionModel>{
+          Appname: 'Adressen',
           Classname: classname,
-          PermissionName: permissionnAME,
+          Permissionname: permissionnAME,
           Functionname: methodname,
           Description: descript,
         });
@@ -552,7 +554,7 @@ export default class LoginViewModel extends BaseService {
   TryLoginwithToken(token: any): Promise<IUser> {
     return new Promise<IUser>((resolve, reject) => {
       {
-        store.dispatch('clear');
+        store.commit('clear');
         dataService.InitbyToken(token);
         dataService
           .get<IUser>('Service/GetUserInfos')
@@ -605,7 +607,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   TryLogin(): Promise<IUser> {
-    store.dispatch('clear');
     return new Promise<IUser>((resolve, reject) => {
       indedbService
         .db()
@@ -702,6 +703,13 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
       globalWhatsUpService.sendMessage(details);
+        details.forEach(w=> {
+        globalInfoService.sendMessage(<IInfo>{
+              msg: w.Titel  ,
+              type: InfoType.notify,
+              styleColor: w.crud =='delete' ? 'red-3' :  'blue-3'
+            })
+        })
     });
 
     this.connection.on('updateDetails', (details: IStrDetailValue[]) => {
@@ -712,6 +720,8 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateTermine', (details: Iappointment[]) => {
       globalAppointmentService.sendMessage(<Iappointment[]>details);
+
+
     });
   }
 
@@ -768,7 +778,7 @@ export default class LoginViewModel extends BaseService {
   onLogin(event: any, to: string): void {
     try {
       console.info(`onlogin to  ${to}`);
-      store.dispatch('clear');
+      store.commit('clear');
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Try login ',
         type: InfoType.Login,
@@ -797,24 +807,26 @@ export default class LoginViewModel extends BaseService {
               this.initRechte(user.email);
 
               if (result) {
+
+
                 const value = dbservice
                   .db()
                   .then((db) => {
                     db.put('Login', result)
                       .then((q) => {
                         db.close();
-
                         if (
-                          to !== undefined &&
-                          to.length > 0 &&
-                          !to.startsWith('/login')
-                        ) {
-                          console.info(` goto > ${to}`);
-                          router.push(to);
-                        } else {
-                          console.info(` goto  /`);
-                          router.push('/');
-                        }
+                  to !== undefined &&
+                  to.length > 0 &&
+                  to.startsWith('/') &&
+                  to.indexOf('login') == -1
+                ) {
+                  console.info(` goto > ${to}`);
+                  router.push(to);
+                } else {
+                  console.info(` goto  /`);
+                  router.push('/');
+                }
                       })
                       .catch((r) => {
                         globalInfoService.sendMessage(<IInfo>{
@@ -822,6 +834,7 @@ export default class LoginViewModel extends BaseService {
                           error: r,
                           type: InfoType.LoginError,
                         });
+                         router.push('/');
                       });
                   })
                   .catch((e) => {
@@ -830,7 +843,6 @@ export default class LoginViewModel extends BaseService {
                       error: e,
                       type: InfoType.LoginError,
                     });
-                    const request = indedbService.deleteDB();
                   });
               }
             })
@@ -874,7 +886,7 @@ export default class LoginViewModel extends BaseService {
 
   CanShowLog(): boolean {
     return this.hasPermission(
-      'Vue',
+      'Logging',
       'Service',
       'CanShowLog',
       'Log darf angezeigt werden',
@@ -883,7 +895,7 @@ export default class LoginViewModel extends BaseService {
 
   canDataSave(): boolean {
     return this.hasPermission(
-      'Vue',
+      'Webserver-Admin',
       'Service',
       'CanDataSave',
       'Datensicherung durchführen',
@@ -892,17 +904,56 @@ export default class LoginViewModel extends BaseService {
 
   canNeuStart() {
     return this.hasPermission(
-      'Vue',
+      'Webserver-Admin',
       'Service',
       'CanNeuStart',
       'Miniserver wird neu gestartet',
     );
   }
 
+  canSendEmail(model) {
+    return this.hasPermission(
+      'Emails',
+      'Emails',
+      'Emails',
+      'Emails versenden ',
+    );
+  }
+  AllowReport() {
+    return this.hasPermission(
+      'Reports',
+      'Service',
+      'AllowReport',
+      'Report erstellen',
+    );
+  }
+
+  AllowKurse() {
+    return (
+      store &&
+      store.getters.kurse &&
+      store.getters.kurse.length > 0 &&
+      this.hasPermission(
+        'Aktien',
+        'Service',
+        'AllowKurse',
+        'Aktienkurse Übersicht erstellen',
+      )
+    );
+  }
+
+  AllowPrint() {
+    return this.hasPermission(
+      'Reports',
+      'Service',
+      'AllowPrint',
+      'Bericht drucken/ senden',
+    );
+  }
   AllowSaveEnccryptCode() {
     return this.hasPermission(
-      'Vue',
       'SichererText',
+      'Service',
       'AllowSaveEnccryptCode',
       'Verschlüsselungscode festlegen',
     );
@@ -949,6 +1000,10 @@ export default class LoginViewModel extends BaseService {
     router.push(`/grid/fieldnames`);
   }
 
+  onTypen(): void {
+    router.push(`/grid/typen`);
+  }
+
   onEinstellungen(): void {
     router.push(
       `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`,
@@ -979,7 +1034,6 @@ export default class LoginViewModel extends BaseService {
   }
 
   onDataSave() {
-    
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,

@@ -2,7 +2,8 @@ export enum FunctionnameDefault
 {
   Aktualisieren = 'Aktualisieren',
   Löschen = 'Löschen',
-  Anlegen = 'Anlegen'
+  Anlegen = 'Anlegen',
+  Read = "Read"
 }
 
 
@@ -89,5 +90,6 @@ export enum InfoType {
   warning=5,
   success=6,
   Login=7,
-  LoginError=8
+  LoginError=8,
+  notify
 }

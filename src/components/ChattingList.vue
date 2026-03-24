@@ -119,12 +119,14 @@ export default defineComponent({
     this.toemail = this.$route.query.email
       ? this.$route.query.email.toString()
       : '';
-      this.messageType = this.$route.query.messageType ?  Number(this.$route.query.messageType) : MessageSendType.New;
-    this.newmodel = <IWhatsup>{
+      this.messageType = (this.oldbaseid > 0 ? MessageSendType.Answer : this.$route.query.messageType ?  Number(this.$route.query.messageType) :   MessageSendType.New);
+
+      this.newmodel = <IWhatsup>{
       From: user.email,
       To: this.toemail,
       Text: '',
       Titel: '',
+      
     };
 
 

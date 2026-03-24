@@ -1,5 +1,6 @@
 <template>
   <div>
+
     <q-input v-model="strvalue" debounce="300" :ref="'ref' + thismodel.id.toString()" @focus="focus(strvalue)"
       :label="baseCompService.getLabelText(thismodel)">
       <template v-slot:append>
@@ -10,13 +11,15 @@
     </q-input>
 
     <div v-if="Open">
-      <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setListModel(scope)">
-        <q-item-section>
-          <q-item-label>{{ scope.search }}</q-item-label>
-          <q-item-label caption>{{ scope.typnames && scope.typnames.length > 0 ? scope.typnames.join(';') : '' }}
-          </q-item-label>
-        </q-item-section>
-      </q-item>
+      <q-scroll-area style="height: 20vH ">
+        <q-item clickable v-for="scope in options" :key="scope.base_id" @click="setListModel(scope)">
+          <q-item-section>
+            <q-item-label>{{ scope.search }}</q-item-label>
+            <q-item-label caption>{{ scope.typnames && scope.typnames.length > 0 ? scope.typnames.join(';') : '' }}
+            </q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-scroll-area>
     </div>
 
 

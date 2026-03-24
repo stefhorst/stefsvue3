@@ -1,11 +1,26 @@
 import { InfoType, KursType, SearchType } from './enums';
 
+
+
+export class PermissionMethod {
+  Id: number;
+  Group_Permission_id: number;
+  FunctionName: string;
+  Classname: string;
+
+  Message: string;
+
+  Hideelement: boolean;
+  Description: string;
+}
+
 export class PermissionModel {
   User_id: string;
 
   Permission_id: number;
 
-  PermissionName: string;
+  Permissionname: string;
+  Permission_User_id: number;
 
   Group_Permission_id: number;
   Method_id: number;
@@ -20,13 +35,38 @@ export class PermissionModel {
   Message: string;
   Appname: string;
   Psw: string;
-
 }
 
+export class PermissionBaseModel {
+
+  Permission_id: number;
+
+  Permissionname: string;
+
+  Group_Permission_id: number;
+  Method_id: number;
+
+  Id: number;
+  Classname: string;
+
+  Functionname: string;
+
+  Description: string;
+
+  Message: string;
+  Appname: string;
+}
 export interface Permission {
   Permission_id: number;
-  PermissionName: string;
+  Permissionname: string;
 }
+
+export interface PermissionGroup {
+  Group_permission_id: number;
+  Permissionname: string;
+}
+
+
 
 export interface WebhookSubscription {
   Topic: string;
@@ -138,7 +178,7 @@ export interface IMedia {
   link: string;
   filename: string;
   name: string;
-  typ: string;
+  typ: 'movie' |'picture' |'video';
 }
 
 export interface IAppControl {
@@ -166,6 +206,20 @@ export interface Iappointment {
   to: string[];
   ergebnis: string;
   verhalten: string;
+}
+
+export interface IAlbum
+{
+  base_id: number;
+  gif: string;
+  text: string;
+  date: Date;
+  strdate:string;
+  titel: string;
+  ort: string;
+  medias: IMedia[];
+  typ: string;
+  bis: Date;
 }
 
 export interface IDay {
@@ -483,6 +537,7 @@ export interface IInfo {
   type: InfoType;
   loading: boolean;
   link: string;
+  styleColor?: string;
 }
 
 export interface ISendWhatsup {

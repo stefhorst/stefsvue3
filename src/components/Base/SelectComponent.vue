@@ -1,6 +1,7 @@
 <template>
   <div>
-    <q-select closable append-to-body v-model="autovalue" :options="entries" attach chips style="height: 65%"
+    
+    <q-select closable append-to-body v-model="autovalue" :options="entries" attach chips style="max-height: 60vH"
       deletable-chips option-label="name" @update:model-value="onPropertyChanged" :label="thismodel.fieldname"
       :readonly="!baseCompService.canEdit(thismodel, modus)" single></q-select>
   </div>

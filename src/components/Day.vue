@@ -1,7 +1,7 @@
 <template>
   <div class="days">
     <q-card v-bind:key="source.id" style="overflow: auto; max-height: 70vH"  >
-      <q-card-section v-bind:class="getClass(source)"       >
+      <q-card-section v-bind:class="getClass(source)"   @click="clickDay(source)"    >
         {{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
       </q-card-section>
 
@@ -14,7 +14,7 @@
         >
           <q-item-section avatar>
             <q-avatar v-if="birth.gif">
-              <q-img
+              <q-img loading="lazy"
                 aspect-ratio="1.7"
                 max-width="15"
                 contain
@@ -34,7 +34,7 @@
         >
           <q-item-section avatar>
             <q-avatar v-if="whatsup.Gif">
-              <q-img
+              <q-img loading="lazy"
                 aspect-ratio="1.7"
                 max-width="15"
                 contain
@@ -81,6 +81,7 @@
 import { QCard } from 'quasar';
 import router from 'src/router';
 import { Iappointment, IWhatsup, IDay } from 'src/Services/Interfaces';
+import store from 'src/store/store';
 import { defineComponent, ref } from 'vue';
 
 export default defineComponent({
@@ -143,6 +144,12 @@ export default defineComponent({
       router.push('/dyn/' + e + '/update/termine');
     },
 
+    clickDay(e)
+    {
+      var obj = {};
+      obj["Datum"] = e.shortdate   ;
+      store.dispatch('defaultvalues', obj);
+    },
     getWhatsupClass(item: IWhatsup) {
       var thisclass = '   ';
       if (item.crud == 'update') return 'full-width bg-blue-2';

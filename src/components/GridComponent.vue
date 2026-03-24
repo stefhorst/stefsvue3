@@ -8,8 +8,7 @@
     <Titel title="Datenblatt"></Titel>
     <div class="row" v-if="canSearch">
       <div class="col-6">
-        <q-input class="full-width" v-model="srchtext"  placeholder="Filtern" dense clearable
-          @keydown.enter="search()">
+        <q-input class="full-width" v-model="srchtext" placeholder="Filtern" dense clearable @keydown.enter="search()">
           <template v-slot:before>
             <q-icon name="search" @click="search()" />
           </template>
@@ -25,7 +24,7 @@
 <script lang="ts">
 import { defineComponent, ref } from 'vue';
 
-import {globalInfoService } from '../Services/GlobalService';
+import { globalInfoService } from '../Services/GlobalService';
 import { IInfo, IStrDetailValue } from '../Services/Interfaces';
 import { InfoType } from '../Services/enums';
 import { dataService } from '../Services/DataServices';
@@ -65,16 +64,16 @@ export default defineComponent({
 
       if (this.typ.toLowerCase() == 'console') {
 
-          this.viewmodel = store.getters.errors;
-          this.fields = [
-            { field: 'msg', align: 'left', label: 'Type' },
-            { field: 'error', align: 'left', label: 'Meldung' },
-          ];
+        this.viewmodel = store.getters.errors;
+        this.fields = [
+          { field: 'msg', align: 'left', label: 'Type' },
+          { field: 'error', align: 'left', label: 'Meldung' },
+        ];
 
         globalInfoService.sendMessage(<IInfo>{
-              error: null,
-              type: InfoType.finished,
-            })
+          error: null,
+          type: InfoType.finished,
+        })
       }
       else if (this.typ.toLowerCase() == 'log') {
         dataService.InitbyToken(store.getters.user.token);
@@ -149,7 +148,41 @@ export default defineComponent({
               type: InfoType.error
             })
           });
-      } else {
+      } else if (this.typ.toLowerCase() == 'typen') {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IStrDetailValue[]>(`ServiceTable/GetValues/${this.srchtext ?? '*'}/${this.typ}`)
+          .then((result) => {
+            if (result.length == 0 && this.srchtext && this.srchtext.indexOf("*") == -1) {
+              this.srchtext += "*";
+            }
+            this.viewmodel = result;
+            this.fields = [
+              { field: 'base_identifier', align: 'left', label: 'Kategorie' },
+              {
+                align: 'left',
+                field: 'strvalue',
+                label: 'Permission',
+                style: 'word-braak: break-all;  width: 50%',
+              },
+              { field: 'typname', align: 'left', label: 'Typ', visible: false },
+
+            ];
+            globalInfoService.sendMessage(<IInfo>{
+              type: InfoType.finished
+            })
+          }).catch(e => {
+
+            globalInfoService.sendMessage(<IInfo>{
+              error: e,
+              msg: 'Laden --> Daten für ' + this.typ + " ",
+              type: InfoType.error
+            })
+          });
+      }
+
+
+      else {
         globalInfoService.sendMessage(<IInfo>{
 
           msg: 'Unbekannt --> Daten für ' + this.typ + " ",
@@ -162,7 +195,9 @@ export default defineComponent({
     },
     onRowSelected(evt: any, row: any, index: number) {
       if (row.base_id == undefined || row.base_id < 0) return;
-      if (row.typname.toLowerCase() == 'fieldnames') {
+       if (this.typ.toLowerCase() == 'typen') {
+        router.push(`/static/${row.base_id}/update/` + this.typ);
+      } else     if (row.typname.toLowerCase() == 'fieldnames') {
         router.push(`/static/${row.base_id}/update/` + row.typname);
       } else {
         router.push(`/dyn/${row.base_id}/update/` + row.typname);
@@ -170,18 +205,21 @@ export default defineComponent({
     },
 
     edit(baseid: number): void {
-      if (this.typ.toLowerCase() == 'fieldnames') {
+      if (this.typ.toLowerCase() == 'typen') {
         router.push(`/static/${baseid}/update/` + this.typ);
-      } else {
-        router.push('/dyn/' + baseid + '/update');
-      }
+      } else    if (this.typ.toLowerCase() == 'fieldnames') {
+          router.push(`/static/${baseid}/update/` + this.typ);
+        } else {
+          router.push('/dyn/' + baseid + '/update');
+        }
     },
   },
 
   computed: {
 
     canSearch(): boolean {
-      return this.typ != undefined && this.typ.toLowerCase() == 'fieldnames';
+      return this.typ != undefined && (this.typ.toLowerCase() == 'fieldnames'
+        || this.typ.toLowerCase() == 'typen');
     }
   },
   mounted() {

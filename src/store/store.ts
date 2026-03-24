@@ -49,9 +49,11 @@ export default new Vuex.Store({
     srchlist: new Array<IFullText>(),
     chatgroups:  {},
     errors: new Array<IInfo>(),
-    permissions: new Array<PermissionModel>()
+    permissions: new Array<PermissionModel>(),
+    defaultvalues: null,
   },
   getters: {
+    defaultvalues : (state) => state.defaultvalues,
     einstellungen: (state) => state.einstellungen,
     medias: (state) => state.medias,
     array: (state) => state.array,
@@ -78,21 +80,12 @@ export default new Vuex.Store({
   },
 
   actions: {
-    clear(context) {
-      context.commit('user', <IUser>{});
-      context.commit('days', new Array<IDay>());
-      context.commit('emails', new Array<IEmail>());
-      context.commit('whatsups', []);
-      context.commit('termine', []);
-      context.commit('errors', []);
-      context.commit('permissions',[]);
-      context.commit('typen', []);
-      context.commit('medias', {});
-      context.commit('chatgroups', {});
-      context.commit('srchtext', null);
-    },
     // SET_NAME : async (context, name) => {
 
+
+    defaultvalues(context, vals: any) {
+      context.commit('defaultvalues', vals);
+    },
     einstellungen(context, einst: Einstellungen) {
       context.commit('einstellungen', einst);
     },
@@ -199,6 +192,26 @@ export default new Vuex.Store({
   },
   mutations: {
 
+     clear(state) {
+      state.user=  <IUser>{};
+      state.kurse= [];
+       state.kursprediction= [];
+       state.kurstypen=[];
+
+      state.days=  new Array<IDay>();
+      state.emails=  new Array<IEmail>();
+      state.whatsups=  [];
+      state.termine=  [];
+      state.errors=  [];
+      state.permissions= [];
+      state.typen=  [];
+      state.medias=  {};
+      state.chatgroups=  {};
+      state.srchtext=  null;
+      state.defaultvalues = {};
+    },
+
+
     deletewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
       if (index > -1) {
@@ -238,6 +251,10 @@ export default new Vuex.Store({
 
     termine(state, r) {
       state.termine = r;
+    },
+
+    defaultvalues(state, r) {
+      state.defaultvalues = r;
     },
 
     errors(state, r) {
