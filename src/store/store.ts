@@ -4,6 +4,7 @@ import { permission } from 'process';
 import { KursTypObject } from 'src/Services/enums';
 import {
   Einstellungen,
+  fieldnamedefintion,
   Iappointment,
   IBaseObjectResult,
   IChatGroup,
@@ -30,6 +31,7 @@ export default new Vuex.Store({
   state: {
     version: '1.0.0', // a simple property.
     emails: new Array<IEmail>(),
+    felder: {},
     einstellungen: <Einstellungen>{},
     user: <IUser>{},
     favoritetypen: <string[]>[],
@@ -55,6 +57,7 @@ export default new Vuex.Store({
   getters: {
     defaultvalues : (state) => state.defaultvalues,
     einstellungen: (state) => state.einstellungen,
+    felder: (state) => state.felder,
     medias: (state) => state.medias,
     array: (state) => state.array,
     columns: (state) => state.array,
@@ -85,6 +88,9 @@ export default new Vuex.Store({
 
     defaultvalues(context, vals: any) {
       context.commit('defaultvalues', vals);
+    },
+    felder(context, felder: any) {
+      context.commit('felder', felder);
     },
     einstellungen(context, einst: Einstellungen) {
       context.commit('einstellungen', einst);
@@ -197,7 +203,7 @@ export default new Vuex.Store({
       state.kurse= [];
        state.kursprediction= [];
        state.kurstypen=[];
-
+      state.felder ={};
       state.days=  new Array<IDay>();
       state.emails=  new Array<IEmail>();
       state.whatsups=  [];
@@ -241,6 +247,10 @@ export default new Vuex.Store({
     },
     medias(state, m) {
       state.medias = m;
+    },
+
+    felder(state, felder) {
+      state.felder = felder;
     },
     topnews(state, top) {
       state.topnews = top;

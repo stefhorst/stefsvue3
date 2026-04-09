@@ -75,6 +75,28 @@ export default defineComponent({
           type: InfoType.finished,
         })
       }
+      else if (this.typ.toLowerCase() == 'serverinfos') {
+        dataService.InitbyToken(store.getters.user.token);
+        dataService
+          .get<IStrDetailValue[]>(`Service/GetServerInfos`)
+          .then((result) => {
+            this.viewmodel = result;
+            this.fields = [
+              { field: 'base_identifier', align: 'left', label: 'Identifier' },
+              {
+                align: 'left',
+                field: 'strvalue',
+                label: 'Memory',
+                style: 'word-braak: break-all;  width: 50%',
+              }
+            ];
+          }).finally(() => {
+            globalInfoService.sendMessage(<IInfo>{
+              error: null,
+              type: InfoType.finished,
+            })
+          });
+      }
       else if (this.typ.toLowerCase() == 'log') {
         dataService.InitbyToken(store.getters.user.token);
         dataService

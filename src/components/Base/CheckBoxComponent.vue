@@ -1,36 +1,50 @@
 <template>
-  <div>
-    <div v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' &&
-      (!thismodel.listvalues || thismodel.listvalues.length == 0)
-      ">
-      <q-checkbox :label="baseCompService.getLabelText(thismodel)" :id="'check' + thismodel.id"
-        :ref="'ref' + thismodel.id.toString()" class="float-left" :style="'width: 100%; '" v-model="checked"
-        :disable="!baseCompService.canEdit(thismodel, modus)" @update:model-value="onCheckboxChange"></q-checkbox>
-    </div>
-    <div v-else>
-      <div class="bg-grey-1 rounded-borders">
-        <span class="">{{ baseCompService.getLabelText(thismodel) }}</span>
-        <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" @update:model-value="onOptionChange"
-          :options="getList(thismodel)" color="primary" inline />
-      </div>
-    </div>
+
+  <div v-if="thismodel.valuetyp.toLowerCase() === 'checkbox' &&
+    (!thismodel.listvalues || thismodel.listvalues.length == 0)">
+    <q-checkbox :label="baseCompService.getLabelText(thismodel)" :id="'check' + thismodel.id"
+      :ref="'ref' + thismodel.id.toString()" class="float-left" :style="'width: 100%; '" v-model="checked"
+      :disable="!baseCompService.canEdit(thismodel, modus)" @update:model-value="onCheckboxChange"></q-checkbox>
   </div>
+  <div v-else>
+      <q-expansion-item   v-model="expandMemo" class="bg-grey-1"
+        style="max-height: 20rem; overflow: hidden; width: 100%" >
+        <template v-slot:header >
+            <!-- <span class="">{{ baseCompService.getLabelText(thismodel) }}</span> -->
+             <div class="q-pa-xs">
+            <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""
+              @update:model-value="onOptionChange" :options="getList(thismodel)" color="green" inline />
+              </div>
+        </template>
+         <div class="q-pa-xs">
+            <MemoComponent :dense="true" :readonly="baseCompService.isReadonly(thismodel)" :modus="modus"
+            :canGrow="false" v-if="canMemo(thismodel, modus)"
+              :showLabel="false" :model="thismodel"></MemoComponent>
+              <div class="text-grey-6"  v-else>Kein Memo erlaubt..</div>
+</div>
+            </q-expansion-item>
+
+  </div>
+
+
 </template>
 
 <script lang="ts">
-import { IStrDetailValue } from '../../Services/Interfaces';
+import { fieldnamedefintion, IStrDetailValue } from '../../Services/Interfaces';
 
-import { CrudType } from '../../Services/enums';
+import { CrudType, ModusEnum } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import ActionComponent from './ActionComponent.vue';
+import store from 'src/store/store';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
+import MemoComponent from './MemoComponent.vue';
 
 export default defineComponent({
   name: 'CheckBoxComponent',
-  emits: ["onModelChanged","childRefs"],
-  components: { ActionComponent, BaseSubComponentService },
+  emits: ["onModelChanged", "childRefs"],
+  components: { ActionComponent, BaseSubComponentService, MemoComponent },
   props: {
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
@@ -47,8 +61,10 @@ export default defineComponent({
     const thismodel = reactive({ ...props.model });
 
     const checked = ref(props.model.strvalue == '-1');
+    const hasmemo = ref(props.model.memovalue && props.model.memovalue.length > 0);
 
     return {
+      expandMemo: ref(hasmemo),
       thismodel,
       baseCompService,
       checked,
@@ -64,6 +80,14 @@ export default defineComponent({
   },
 
   methods: {
+    canMemo(field: IStrDetailValue, modus: string) {
+      if (modus != ModusEnum.update) return;
+      let typname = field.typname.toLowerCase();
+      var felder = store.getters.felder[typname];
+      if (felder == undefined) return false;
+      var thisfld = felder.find((f: fieldnamedefintion) => f.fieldname == field.fieldname);
+      return thisfld && thisfld.enablememo == true;
+    },
     getList(field: IStrDetailValue): any[] {
       if (field.valuetyp.toLowerCase() == 'checkbox') {
       }

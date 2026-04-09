@@ -14,11 +14,15 @@
 
       <div class="row q-mt-md">
         <div class="col-2  q-mt-xs">Daten</div>
-        <div class="col-5">
+        <div class="col-3">
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
-            v-on:click="viewmodel.onDataClean()">Bereinigen</q-btn>
+            v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
         </div>
-        <div v-if="viewmodel.canDataSave()" class="col-5">
+         <div class="col-3">
+          <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
+            v-on:click="viewmodel.onDataClean()"Daten >bereinigen</q-btn>
+        </div>
+        <div v-if="viewmodel.canDataSave()" class="col-3">
           <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
         </div>
       </div>
@@ -31,10 +35,14 @@
         </div>
       </div>
 
+
       <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">
         <div class="col-2  q-mt-xs">Log</div>
-        <div class="col">
+        <div class="col-3">
           <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetLog()">Log</q-btn>
+        </div>
+        <div class="col-3">
+          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetServerinfos()">Serverinfos</q-btn>
         </div>
       </div>
       <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">

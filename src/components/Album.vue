@@ -52,10 +52,10 @@
 
 
             <q-carousel-slide :name="alb" v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
-              :key="item.id + albindex" reverse-transition="fade" :ratio="getRatio" transition-show="jump-in">
+              :key="item.id + albindex" :ratio="getRatio" >
               <q-img spinner-color="yellow" loading-show-delay="true" spinner-size="1rem"
 
-                :loading="Number(albindex) < 2 ? 'eager': 'lazy'" :src="alb.link" class="img-responsive"
+                :loading="'lazy'" :src="alb.link" class="img-responsive"
                 :fetchpriority=" Number(albindex) < 2 ? 'high': 'low'"
 
                 :fit="getFit(index)"></q-img>
@@ -69,7 +69,7 @@
 
             <template v-slot:control>
               <q-carousel-control position="bottom-right" :offset="[18, 18]" :key="index">
-                <q-btn v-if="cntpictures(item) > 1" text-color="green-8" color="white" class=" q-pr-md  " rounded dense
+                <q-btn v-if="cntpictures(item) > 0" text-color="green-8" color="white" class=" q-pr-md  " rounded dense
                   push @click="doDiashow(item.base_id)">Diashow</q-btn>
 
                 <q-btn push round dense color="white" text-color="primary"

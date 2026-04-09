@@ -65,7 +65,15 @@ export enum EntwicklungsType {
   steigt = 2,
 }
 
-export enum CrudType {
+export enum ModusEnum {
+  update='update',
+  create='create',
+  noedit='noedit',
+}
+
+
+
+export enum CrudType   {
   update='update',
   create='create',
   noedit='noedit',

@@ -2,18 +2,17 @@
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable vue/no-unused-components -->
 <template>
-  <div>
-
 
     <div v-if="!baseCompService.canEditMemo(thismodel, modus)" class="full-width">
       <span v-html="thismodel.memovalue"></span>
    </div>
-  <q-input v-else @update:modelValue="onUpdate(thismodel)"
+  <q-input v-else @update:modelValue="onUpdate(thismodel)" :dense="dense"
     :label="showLabel ? baseCompService.getLabelText(thismodel) : ''" class="inputfieldtextarea" type="textarea"
+    :placeholder="thismodel.fieldlabel"
     :ref="'ref' + thismodel.id.toString()" autogrow :style="'width: 100%; font-size: ' + fontsize + 'px;'"
     :rows="textarearows" v-model="thismodel.memovalue" :key="thismodel.id">
-    <template v-slot:append>
-      <q-btn dense class="bg-blue-1" @click="setfontsize(1)">
+    <template v-slot:append v-if="canGrow">
+      <q-btn dense class="bg-blue-1" @click="setfontsize(1)"  >
         <q-icon name="expand_less"></q-icon>
       </q-btn>
       <q-btn dense class="bg-amber-1" @click="setfontsize(-1)">
@@ -21,7 +20,7 @@
       </q-btn>
     </template>
   </q-input>
-  </div>
+
 </template>
 
 <script lang="ts">
@@ -41,6 +40,8 @@ export default defineComponent({
     showLabel: { default: true },
     readonly: { default: true },
     labelsize: {},
+    dense: {default: false},
+    canGrow: {default: true}
   },
   setup(props) {
     const baseCompService = inject(

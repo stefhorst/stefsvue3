@@ -22,6 +22,7 @@ import {
   IRelation,
   SignalConnectionState,
   PermissionModel,
+  fieldnamedefintion,
 } from './Interfaces';
 import { indedbService } from '../api/indexdbService';
 import BaseService from './BaseService';
@@ -492,6 +493,27 @@ export default class LoginViewModel extends BaseService {
     });
   }
 
+  getFelder(typname: string, token: string) {
+    typname = typname.toLowerCase();
+    var obj = store.getters.felder;
+    if (obj[typname] != undefined) return;
+    dataService.InitbyToken(token);
+    var urlfieldnames = 'Service/GetFields/' + typname;
+    dataService.get<fieldnamedefintion[]>(urlfieldnames).then((g) => {
+      var obj = store.getters.felder;
+      obj[typname] = g;
+      store.dispatch('felder', obj);
+    }).catch(e=>
+    {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Felder laden geht nich...',
+            error: e,
+            type: InfoType.error,
+          });
+    }
+    );
+  }
+
   createNaventries(user: IUser): Promise<INav[]> {
     return new Promise<INav[]>((resolve, reject) => {
       const url = 'Service/GetValues?str_value=[Favorit=Ja]&typname=Links';
@@ -703,13 +725,13 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
       globalWhatsUpService.sendMessage(details);
-        details.forEach(w=> {
+      details.forEach((w) => {
         globalInfoService.sendMessage(<IInfo>{
-              msg: w.Titel  ,
-              type: InfoType.notify,
-              styleColor: w.crud =='delete' ? 'red-3' :  'blue-3'
-            })
-        })
+          msg: w.Titel,
+          type: InfoType.notify,
+          styleColor: w.crud == 'delete' ? 'red-3' : 'blue-3',
+        });
+      });
     });
 
     this.connection.on('updateDetails', (details: IStrDetailValue[]) => {
@@ -720,8 +742,6 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateTermine', (details: Iappointment[]) => {
       globalAppointmentService.sendMessage(<Iappointment[]>details);
-
-
     });
   }
 
@@ -807,8 +827,6 @@ export default class LoginViewModel extends BaseService {
               this.initRechte(user.email);
 
               if (result) {
-
-
                 const value = dbservice
                   .db()
                   .then((db) => {
@@ -816,17 +834,17 @@ export default class LoginViewModel extends BaseService {
                       .then((q) => {
                         db.close();
                         if (
-                  to !== undefined &&
-                  to.length > 0 &&
-                  to.startsWith('/') &&
-                  to.indexOf('login') == -1
-                ) {
-                  console.info(` goto > ${to}`);
-                  router.push(to);
-                } else {
-                  console.info(` goto  /`);
-                  router.push('/');
-                }
+                          to !== undefined &&
+                          to.length > 0 &&
+                          to.startsWith('/') &&
+                          to.indexOf('login') == -1
+                        ) {
+                          console.info(` goto > ${to}`);
+                          router.push(to);
+                        } else {
+                          console.info(` goto  /`);
+                          router.push('/');
+                        }
                       })
                       .catch((r) => {
                         globalInfoService.sendMessage(<IInfo>{
@@ -834,7 +852,7 @@ export default class LoginViewModel extends BaseService {
                           error: r,
                           type: InfoType.LoginError,
                         });
-                         router.push('/');
+                        router.push('/');
                       });
                   })
                   .catch((e) => {
@@ -869,6 +887,12 @@ export default class LoginViewModel extends BaseService {
         type: InfoType.LoginError,
       });
       const request = indedbService.deleteDB();
+    }
+  }
+
+  ongetServerinfos(): void {
+    if (store.getters.user) {
+      router.push('/grid/serverinfos');
     }
   }
 
@@ -1009,8 +1033,8 @@ export default class LoginViewModel extends BaseService {
       `/dyn/${store.getters.user.base_id_einstellungen}/update/Einstellungen`,
     );
   }
-  x;
-  onDataClean() {
+
+  onWhatsupClean() {
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,
@@ -1049,6 +1073,28 @@ export default class LoginViewModel extends BaseService {
       .catch((e) => {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Save backuped error',
+          error: e,
+          type: InfoType.debug,
+        });
+      });
+  }
+
+  onDataClean() {
+    globalInfoService.sendMessage(<IInfo>{
+      msg: '',
+      type: InfoType.loading,
+      error: null,
+    });
+    dataService.InitbyToken(store.getters.user.token);
+    const url = 'Service/DoCommand/clean';
+    dataService
+      .get<IBaseResult>(url)
+      .then((d) => {
+        globalInfoService.sendMessage(<IInfo>{ msg: ' :) ', error: null });
+      })
+      .catch((e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Clean error',
           error: e,
           type: InfoType.debug,
         });

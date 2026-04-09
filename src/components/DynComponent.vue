@@ -363,7 +363,7 @@ export default defineComponent({
 
       this.loginViewModel.GetUser().then((user) => {
         store.dispatch('user', user);
-
+        this.loginViewModel.getFelder(this.typ, user.token);
         this.fieldname = '';
         dataService.InitbyToken(user.token);
 

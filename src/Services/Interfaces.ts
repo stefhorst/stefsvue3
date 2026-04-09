@@ -377,7 +377,7 @@ export interface fieldnamedefintion {
   allownulls: boolean;
   defaultvalue: string;
   defaultvaluetyp: string;
-  enablememo: string;
+  enablememo: boolean;
   fieldname: string;
   fieldlabel: string;
   forcenewvalue: boolean;
