@@ -80,6 +80,7 @@ export default defineComponent({
         dataService
           .get<IStrDetailValue[]>(`Service/GetServerInfos`)
           .then((result) => {
+            
             this.viewmodel = result;
             this.fields = [
               { field: 'base_identifier', align: 'left', label: 'Identifier' },

@@ -47,7 +47,7 @@ import { defineComponent, ref } from 'vue';
 
 import type { IInfo } from '../Services/Interfaces';
 import store from 'src/store/store';
-import { Notify, useQuasar } from 'quasar';
+import {  useQuasar } from 'quasar';
 export default defineComponent({
   name: 'Intro',
   created() {
@@ -125,6 +125,7 @@ export default defineComponent({
   },
   methods:
   {
+    //obsolet ??
     sendNotifiy(mess: IInfo) {
        this.q.notify(
        {

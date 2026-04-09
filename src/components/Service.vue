@@ -12,17 +12,17 @@
 
       </div>
 
-      <div class="row q-mt-md">
-        <div class="col-2  q-mt-xs">Daten</div>
-        <div class="col-3">
+      <div class="row  q-mt-md gutter ">
+        <div class="col-md-2 col-xs-6   q-mt-xs">Daten</div>
+        <div class="col-md-3 col-xs-6">
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
             v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
         </div>
-         <div class="col-3">
+         <div class="col-md-3 col-xs-6">
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
-            v-on:click="viewmodel.onDataClean()"Daten >bereinigen</q-btn>
+            v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
         </div>
-        <div v-if="viewmodel.canDataSave()" class="col-3">
+        <div v-if="viewmodel.canDataSave()" class="col-md-3 col-xs-6">
           <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
         </div>
       </div>
@@ -36,7 +36,7 @@
       </div>
 
 
-      <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">
+      <div class="row wrap q-mt-md" v-if="viewmodel.CanShowLog()">
         <div class="col-2  q-mt-xs">Log</div>
         <div class="col-3">
           <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetLog()">Log</q-btn>
@@ -56,7 +56,7 @@
     <q-expansion-item append label="Felder, Rechte" v-model="expanded">
       <q-card-section>
 
-        <div class="row">
+        <div class="row wrap">
 
            <div class="col-4   col-md-3 q-mt-xs">
             <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"

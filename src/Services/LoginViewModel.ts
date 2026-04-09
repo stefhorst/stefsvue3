@@ -725,13 +725,6 @@ export default class LoginViewModel extends BaseService {
 
     this.connection.on('updateWhatsups', (details: IWhatsup[]) => {
       globalWhatsUpService.sendMessage(details);
-      details.forEach((w) => {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: w.Titel,
-          type: InfoType.notify,
-          styleColor: w.crud == 'delete' ? 'red-3' : 'blue-3',
-        });
-      });
     });
 
     this.connection.on('updateDetails', (details: IStrDetailValue[]) => {
