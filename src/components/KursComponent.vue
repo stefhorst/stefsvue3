@@ -8,7 +8,7 @@
     <q-linear-progress v-if="isLoading" :value="progress" class="q-mt-sm" />
     <q-card class="bg-white full-width" v-if="kurse != undefined && kurse.length > 0">
 
-      <q-card-section class="bg-blue-9">
+      <q-card-section class="bg-blue-7">
         <div class="row items-center no-wrap">
           <div class="col">
             <div class="text-h6 text-white text-center">Aktien Charts</div>
@@ -17,9 +17,9 @@
       </q-card-section>
 
       <q-card-section v-if="guv">
-        <div v-html="guv.HtmlText"></div>
+        <div class="text-center flex flex-center full-width"   v-html="guv.HtmlText"></div>
       </q-card-section>
-
+      </hr>
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
         <Suspense>
           <KursDetailComponent :kursdata="kurs" :stefcharts="stefCharts"></KursDetailComponent>

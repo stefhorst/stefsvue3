@@ -7,17 +7,20 @@
           : thismodel.strvalue
         " style="width: 100%" :input-style="{'color': 'darkblue'}" >
       <template v-slot:append>
-        <q-btn v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)" @click="memomodus = !memomodus">
+        <q-btn v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)" @click="memomodus = !memomodus" dense >
           <q-icon color="green" name="arrow_circle_down"></q-icon>
         </q-btn>
-        <q-btn class="q-ml-md" v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)">
+        <q-btn class="q-ml-md" v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)" dense >
           <q-icon color="secondary" name="forward"></q-icon>
         </q-btn>
       </template>
     </q-input>
+
+
     <div v-if="baseCompService.canEdit(thismodel, modus) && memomodus" style="width: 100%">
       <MemoComponent :modus="modus" :showLabel="false" :model="thismodel"></MemoComponent>
     </div>
+
   </div>
 </template>
 

@@ -524,6 +524,7 @@ export default defineComponent({
             : routparams.srchtext.toString();
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
+          this.selectedtypen = ['Adresse','Whatsup','Termine','Links'];
           this.srchtext = '%';
         } else if (this.searchtype != SearchType.Defined && !this.srchtext)
          {

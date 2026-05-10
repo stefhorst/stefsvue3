@@ -11,7 +11,7 @@
       :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
       :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded @click="isopen = !isopen"
+        <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded @click="isopen = !isopen" dense
           v-model="isopen">
           <q-icon :name="!isopen ? 'menu' : 'close'"></q-icon>
         </q-btn>

@@ -4,8 +4,10 @@
       :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
       :label="baseCompService.getLabelText(thismodel)" @blur="onblurUpdate(thismodel)">
       <template v-slot:append>
-        <q-icon @click="vis = !vis" name="menu"></q-icon>
-
+         <q-btn dense  class="bg-blue-1 float-right " rounded @click="vis = !vis"
+          v-model="vis">
+          <q-icon :name="!vis ? 'menu' : 'close'"></q-icon>
+        </q-btn>
       </template>
     </q-input>
   </div>
@@ -13,7 +15,7 @@
     <q-date v-if="vis" today-btn v-bind:key="thismodel.id" :locale="myLocale" minimal append-to-body v-model="isodate"
       @update:model-value="onPropertyChanged" no-title>
       <div class="row items-center justify-end q-gutter-sm">
-        <q-btn label="...schließen" color="primary" flat @click="vis = false" />
+        <q-btn label="...Schließen" color="primary" flat @click="vis = false" />
       </div>
     </q-date>
   </div>

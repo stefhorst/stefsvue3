@@ -7,24 +7,29 @@
       :disable="!baseCompService.canEdit(thismodel, modus)" @update:model-value="onCheckboxChange"></q-checkbox>
   </div>
   <div v-else>
-      <q-expansion-item   v-model="expandMemo" class="bg-grey-1"
-        style="max-height: 20rem; overflow: hidden; width: 100%" >
-        <template v-slot:header >
-            <!-- <span class="">{{ baseCompService.getLabelText(thismodel) }}</span> -->
-             <div class="q-pa-xs">
-            <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""
-              @update:model-value="onOptionChange" :options="getList(thismodel)" color="green" inline />
-              </div>
-        </template>
-         <div class="q-pa-xs">
-            <MemoComponent :dense="true" :readonly="baseCompService.isReadonly(thismodel)" :modus="modus"
-            :canGrow="false" v-if="canMemo(thismodel, modus)"
-              :showLabel="false" :model="thismodel"></MemoComponent>
-              <div class="text-grey-6"  v-else>Kein Memo erlaubt..</div>
-</div>
-            </q-expansion-item>
+    <!-- <span class="">{{ baseCompService.getLabelText(thismodel) }}</span> -->
+    <div class="q-pa-xs row ">
+      <div class="col">
+        <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""
+          @update:model-value="onOptionChange" :options="getList(thismodel)" color="green" inline> </q-option-group>
+      </div>
+      <div class="col-2" v-if="canMemo(thismodel, modus)" >
+        <q-btn dense  class="bg-blue-1 float-right " rounded @click="expandMemo = !expandMemo"
+          v-model="expandMemo">
+          <q-icon :name="!expandMemo ? 'menu' : 'close'"></q-icon>
+        </q-btn>
+      </div>
+    </div>
+
+    <div class="q-pa-xs" v-if="expandMemo == true && canMemo(thismodel, modus)">
+      <MemoComponent :dense="true" :readonly="baseCompService.isReadonly(thismodel)" :modus="modus" :canGrow="false"
+        :showLabel="false" :model="thismodel"></MemoComponent>
+    </div>
 
   </div>
+
+
+
 
 
 </template>
@@ -61,7 +66,7 @@ export default defineComponent({
     const thismodel = reactive({ ...props.model });
 
     const checked = ref(props.model.strvalue == '-1');
-    const hasmemo = ref(props.model.memovalue && props.model.memovalue.length > 0);
+    const hasmemo = ref(props.model.memovalue != undefined && props.model.memovalue.length > 0);
 
     return {
       expandMemo: ref(hasmemo),
@@ -82,6 +87,7 @@ export default defineComponent({
   methods: {
     canMemo(field: IStrDetailValue, modus: string) {
       if (modus != ModusEnum.update) return;
+
       let typname = field.typname.toLowerCase();
       var felder = store.getters.felder[typname];
       if (felder == undefined) return false;

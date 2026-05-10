@@ -643,7 +643,10 @@ export default defineComponent({
         data.memovalue.length > 0 &&
         data.memovalue.indexOf('iframe') > -1
       ) {
-        if (data.crud && data.crud.toLowerCase() == 'update') {
+
+        if (data.crud && (data.crud.toLowerCase() == 'update' ||
+        data.crud.toLowerCase() == 'updatestrvalue' ||
+        data.crud.toLowerCase() == 'updatememovalue') ) {
           return 'UriComponent';
         } else {
           return 'IFrameComponent';

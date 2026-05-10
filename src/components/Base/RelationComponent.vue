@@ -22,20 +22,20 @@
     <template v-slot:header>
       <div class="row col-12 ">
 
-        <div class="col-4">
+        <div class="col">
           <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
             v-model="thismodel.strvalue" :label="'Bezeichnung'" :id="thismodel.id">
           </q-input>
         </div>
         <div class="col-4 pl-2 "> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
         <div class="col-2">
-          <q-btn class=" col-2 bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)"
+          <q-btn  dense  class=" col-2 bg-white text-green-7 float-right q-mr-xs pa-xs " outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
-            Neu...</q-btn>
+            <q-icon name="add"></q-icon>
+            </q-btn>
         </div>
-        <div class="col-2">
-
-          <DeleteButton class=" float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'"
+        <div class="col-2" v-if="canDelete(thismodel)" >
+          <DeleteButton class=" float-right sm"  :functionName="'deletevalue'"
             :model="thismodel">
           </DeleteButton>
         </div>
@@ -45,7 +45,7 @@
     <div class="q-qa-xs">
       <div class="row col">
 
-        <q-btn rounded class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
+        <q-btn rounded dense class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
           :key="field.base_id">
           [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
 

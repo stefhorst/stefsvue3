@@ -6,12 +6,11 @@
 
         <canvas :id="'line-chart' + kurs.base_id"></canvas>
         <q-card-section label v-if="kurs.HtmlText">
-          <q-btn rounded ripple @click="gotoInnerLink(kurs.base_id)" >
+          <span class="full-width text-center flex flex-center" >{{kurs.Name}}</span>
+          <q-btn class="full-width" rounded ripple @click="gotoInnerLink(kurs.base_id)" >
             <div v-html="kurs.HtmlText"></div>
           </q-btn>
         </q-card-section>
-
-
   </div>
 </template>
 

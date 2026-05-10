@@ -4,7 +4,7 @@
       :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ?   ' -> ' + selectedemail?.name : '')" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
       :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)">
+        <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
           <q-icon name="email"  ></q-icon>
           <q-menu transition-show="fade" transition-hide="scale" :key="model.id"  >
             <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"

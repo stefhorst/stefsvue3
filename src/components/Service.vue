@@ -18,7 +18,7 @@
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
             v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
         </div>
-         <div class="col-md-3 col-xs-6">
+         <div class="col-md-3 col-xs-6" v-if="viewmodel.canDataSave()" >
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
             v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
         </div>

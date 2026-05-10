@@ -54,8 +54,8 @@
 
             <q-item-label caption>
               {{ item.ort }}&ensp;{{ item.strdate }}&ensp;{{
-          item.zeit
-        }}</q-item-label>
+                item.zeit
+              }}</q-item-label>
           </q-item-section>
         </q-item>
       </q-slide-item>
@@ -69,7 +69,7 @@
 
         <template v-slot:right>
           <q-icon
-            :name="( item && item.Typ && item.Typ.toLowerCase() == 'whatsup' || item && item.Typ && item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
+            :name="(item && item.Typ && item.Typ.toLowerCase() == 'whatsup' || item && item.Typ && item.Typ.toLowerCase() == 'mail') ? 'reply' : 'upgrade'" />
         </template>
 
         <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
@@ -82,8 +82,8 @@
             <q-item-label><span class="" v-html="item.Titel"></span>
             </q-item-label>
             <q-item-label v-if="item && item.Text && item.Typ &&
-          item.Typ.toLowerCase() != 'mail' &&
-          item.Text.indexOf(item.Titel) == -1"><span v-html="item.Text"></span></q-item-label>
+              item.Typ.toLowerCase() != 'mail' &&
+              item.Text.indexOf(item.Titel) == -1"><span v-html="item.Text"></span></q-item-label>
             <q-item-label caption>{{ item.FromName }}</q-item-label>
           </q-item-section>
         </q-item>
@@ -121,7 +121,7 @@ import { IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
-import { useQuasar , Notify} from 'quasar';
+import { useQuasar, Notify } from 'quasar';
 
 
 import LoginViewModel from 'src/Services/LoginViewModel';
@@ -205,8 +205,7 @@ export default defineComponent({
               error: null,
               type: InfoType.finished,
             });
-            this.viewmodel = d;
-            store.dispatch('whatsups', d);
+            this.addWhatsup(d);
           })
           .catch((ex) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -264,81 +263,12 @@ export default defineComponent({
       }
     });
 
-    globalAppointmentService.getMessage().subscribe((terms: Iappointment[]) => {
-      try {
-        var oldtermine = terms as Iappointment[];
-        oldtermine.forEach((element) => {
-          if (element.expires && new Date(element.expires) < new Date()) {
-            var index = oldtermine.findIndex(
-              (t) => t.base_id === element.base_id
-            );
-            if (index > -1) {
-              element.crud = 'delete';
-              oldtermine[index] = element;
-            }
-          }
-        });
-
-        terms.forEach((w) => {
-          var index = terms.findIndex(
-            (g: { base_id: any }) => g.base_id === w.base_id
-          );
-          if (index > -1) {
-            if (w.verhalten == 'zurückhaltend') {
-              terms.splice(index, 1);
-            } else
-              if (w.crud == 'delete') {
-                terms.splice(index, 1);
-              } else {
-                terms[index] = w;
-              }
-          } else {
-          
-            terms.unshift(w);
-            if (this.getTimeClass(w)) {
-              // Vibrieren , da steht ein Termin an
-              this.loginViewModel.vibrate();
-            }
-          }
-        });
-        store.dispatch('termine', terms);
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Termin updaten ging nicht',
-          error: e,
-        });
-      }
+    globalAppointmentService.getMessage().subscribe((newtermine: Iappointment[]) => {
+      this.addTermine(newtermine);
     });
 
     globalWhatsUpService.getMessage().subscribe((ws) => {
-      try {
-        if (ws == undefined) return;
-        let viewmodel = store.getters.whatsups;
-        ws.forEach((w) => {
-          var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
-
-          if (index > -1) {
-            if (w.crud === 'delete') {
-              viewmodel.splice(index, 1);
-            } else if (w.crud === 'truncate') {
-              viewmodel.splice(index, 1);
-            } else {
-              viewmodel[index] = w;
-            }
-          } else {
-            w.crud = 'create';
-            viewmodel.unshift(w);
-            this.canNew = false;
-          }
-        });
-
-        store.dispatch('whatsups', viewmodel);
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Es gibt einen Aktualisierungsfehler whatsup Fehler',
-          error: e,
-        });
-      }
+      this.addWhatsup(ws);
     });
 
     document.addEventListener("visibilitychange", (event) => {
@@ -349,23 +279,9 @@ export default defineComponent({
           error: null,
           type: InfoType.debug,
         });
-        var vs = [...this.viewmodel.filter(f => f.Expired == undefined
-          || (f.Expired && f.Expired > new Date())
-        )] as IWhatsup[];
-        if (vs.length < this.viewmodel.length) {
-          store.dispatch('whatsups', vs);
-          this.viewmodel = vs;
-        }
-        var ts = [...this.termine.filter(f => f.expires == undefined
-          || (f.expires && f.expires > new Date())
-        )] as Iappointment[];
-        if (ts.length < this.termine.length) {
-          store.dispatch('termine', ts);
-        }
 
 
-
-         this.load();
+        this.load();
       }
     });
 
@@ -413,6 +329,102 @@ export default defineComponent({
   },
 
   methods: {
+    addTermine(newtermine: Iappointment[]) {
+      try {
+        var oldtermine = store.getters.termine != null ? store.getters.termine as Iappointment[] : [];
+        oldtermine.forEach((element) => {
+          if (element.expires && new Date(element.date).getTime() < new Date().getTime() && new Date(element.expires).getTime() < new Date().getTime()) {
+            var index = oldtermine.findIndex(
+              (t) => t.base_id === element.base_id
+            );
+            if (index > -1) {
+              element.crud = 'delete';
+              oldtermine[index] = element;
+            }
+          }
+        });
+
+        newtermine.forEach((w) => {
+          var index = oldtermine.findIndex(
+            (g: { base_id: any }) => g.base_id === w.base_id
+          );
+          if (index > -1) {
+            if (w.verhalten == 'zurückhaltend') {
+              oldtermine.splice(index, 1);
+            } else
+              if (w.crud == 'delete') {
+                oldtermine.splice(index, 1);
+              } else {
+                oldtermine[index] = w;
+              }
+          } else {
+
+            oldtermine.unshift(w);
+            if (this.getTimeClass(w)) {
+              // Vibrieren , da steht ein Termin an
+              this.loginViewModel.vibrate();
+            }
+          }
+        });
+        store.dispatch('termine', oldtermine);
+      } catch (e) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Termin updaten ging nicht',
+          error: e,
+        });
+      }
+    },
+    addWhatsup(ws: IWhatsup[]) {
+      try {
+        if (ws == undefined) return;
+        let viewmodel = store.getters.whatsups ?? [];
+
+        viewmodel.forEach((element: IWhatsup) => {
+          if (element.expires && new Date(element.date).getTime() < new Date().getTime()
+            && new Date(element.expires).getTime() < new Date().getTime()) {
+            var index = viewmodel.findIndex(
+              (t) => t.Id === element.Id
+            );
+            if (index > -1) {
+              element.crud = 'delete';
+              viewmodel[index] = element;
+            }
+          }
+        });
+
+
+        ws.forEach((w) => {
+          var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
+
+          if (index > -1) {
+            if (w.crud === 'delete') {
+              viewmodel.splice(index, 1);
+            } else if (w.crud === 'truncate') {
+              viewmodel.splice(index, 1);
+            } else {
+              viewmodel[index] = w;
+            }
+          } else {
+            if (ws.length == 1)
+          {
+            viewmodel.unshift(w);
+            this.canNew = false;
+          } else
+          {
+            viewmodel.push(w);
+          }
+          }
+        });
+
+        store.dispatch('whatsups', viewmodel);
+
+      } catch (e) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Es gibt einen Aktualisierungsfehler whatsup Fehler',
+          error: e,
+        });
+      }
+    },
     reload(user: IUser): void {
       if (user == undefined || user.token == undefined) return;
       dataService.InitbyToken(user.token);
@@ -430,8 +442,7 @@ export default defineComponent({
             error: null,
             type: InfoType.finished,
           });
-
-          store.dispatch('whatsups', d);
+          this.addWhatsup(d);
         })
         .catch((e) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -443,7 +454,8 @@ export default defineComponent({
       dataService
         .get<Iappointment[]>('Service/GetTermine')
         .then((d) => {
-          store.dispatch('termine', d);
+          this.addTermine(d);
+
           globalInfoService.sendMessage(<IInfo>{
             msg: '',
             error: null,
@@ -559,7 +571,7 @@ export default defineComponent({
 
     canAction(item: any): boolean {
       return (
-        ( item && item.hasOwnProperty('Typ') &&
+        (item && item.hasOwnProperty('Typ') &&
           item.Typ &&
           item.Typ.toLowerCase() == 'whatsup') ||
         item.Typ.toLowerCase() == 'mail'
@@ -646,7 +658,7 @@ export default defineComponent({
             this.setRead(item);
           } else if (side == 2) {
             // nach links
-            if ( item && item.Typ && (item.Typ.toLowerCase() == 'whatsup' ||  item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email)) {
+            if (item && item.Typ && (item.Typ.toLowerCase() == 'whatsup' || item.Typ.toLowerCase() == 'mail' && item.From != store.getters.user.email)) {
               router
                 .push({
                   path: '/chatting/list/',
@@ -670,7 +682,7 @@ export default defineComponent({
 
           }
         } else {
-          if ( item &&
+          if (item &&
             item.Typ &&
             (item.Typ.toLowerCase() == 'topnews' ||
               item.Typ.toLowerCase() == 'kursinfo')
@@ -690,7 +702,7 @@ export default defineComponent({
             if (index > -1) {
               this.viewmodel.splice(index, 1);
             }
-          } else if ( item &&
+          } else if (item &&
             item.Typ &&
             item.Typ.toLowerCase() == 'kurse' &&
             store.getters.kurse
@@ -722,7 +734,7 @@ export default defineComponent({
 
     /**Kann eine Message geschrieben ider beantworet werden */
     canMessage(item: IWhatsup): boolean {
-      return ( item &&
+      return (item &&
         item.crud != 'create' &&
         item.Typ != undefined &&
         (item.Typ.toLowerCase() == 'whatsup' ||
@@ -802,7 +814,7 @@ export default defineComponent({
     getTimeClass(item: Iappointment): string {
       try {
         var today = new Date();
-        if (item == undefined || item.date == undefined) return;
+        if (item == undefined || item.date == undefined) return '';
         today.setHours(0, 0, 0, 0);
         var todaytimevor15min = new Date();
         todaytimevor15min.setMinutes(todaytimevor15min.getMinutes() - 15);
@@ -839,7 +851,9 @@ export default defineComponent({
 
     termineClass(item: Iappointment): string {
       if (!item) return '';
-
+      if (item.to && item.to.find(f => this.user.email != f)) {
+        //
+      }
       if (item.ergebnis == 'schlecht') return 'bg-red-3';
       if (item.ergebnis == 'abgesagt') return 'bg-red-1';
       if (item.ergebnis == 'erledigt') return 'bg-green-1';
