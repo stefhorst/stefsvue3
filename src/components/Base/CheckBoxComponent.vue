@@ -7,7 +7,7 @@
       :disable="!baseCompService.canEdit(thismodel, modus)" @update:model-value="onCheckboxChange"></q-checkbox>
   </div>
   <div v-else>
-    <!-- <span class="">{{ baseCompService.getLabelText(thismodel) }}</span> -->
+    <span class="">{{ baseCompService.getLabelText(thismodel) }}</span>
     <div class="q-pa-xs row ">
       <div class="col">
         <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""

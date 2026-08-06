@@ -66,8 +66,9 @@ export default defineComponent({
 
         this.viewmodel = store.getters.errors;
         this.fields = [
-          { field: 'msg', align: 'left', label: 'Type' },
+       //   { field: 'msg', align: 'left', label: 'Type' },
           { field: 'error', align: 'left', label: 'Meldung' },
+          { field: 'strdate',  align: 'right', label: 'Zeit' },
         ];
 
         globalInfoService.sendMessage(<IInfo>{
@@ -80,7 +81,7 @@ export default defineComponent({
         dataService
           .get<IStrDetailValue[]>(`Service/GetServerInfos`)
           .then((result) => {
-            
+
             this.viewmodel = result;
             this.fields = [
               { field: 'base_identifier', align: 'left', label: 'Identifier' },
@@ -109,10 +110,10 @@ export default defineComponent({
               {
                 align: 'left',
                 field: 'strvalue',
-                label: 'Text',
+                label: 'Log',
                 style: 'word-braak: break-all;  width: 50%',
-              },
-              { align: 'right', field: 'verdate', label: 'verändert' },
+              }
+             // { align: 'right', field: 'verdate', label: 'verändert' },
             ];
           }).finally(() => {
             globalInfoService.sendMessage(<IInfo>{

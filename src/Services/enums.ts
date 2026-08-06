@@ -83,7 +83,8 @@ export enum CrudType   {
   deletebase='deletebase',
   // VErknüpfung
   updatechildbaseid='updatechildbaseid',
-  deletechildbaseid='deletechildbaseid'
+  deletechildbaseid='deletechildbaseid',
+  updatefieldvalue = "updatefieldvalue"
 }
 
 

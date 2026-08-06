@@ -393,6 +393,13 @@ export interface fieldnamedefintion {
   joinTable: string;
 }
 
+export  interface IBaseValue
+{
+    base_id: number;
+     fieldname: string;
+     typname: string;
+
+}
 export interface IStrValue {
   token: string;
 
@@ -538,6 +545,7 @@ export interface IInfo {
   loading: boolean;
   link: string;
   styleColor?: string;
+  strdate?: string;
 }
 
 export interface ISendWhatsup {

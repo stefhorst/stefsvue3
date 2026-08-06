@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md">
     <Titel :title="getTitle">
-          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%, float: right;"
+          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%"
            @keydown.enter="freetextsearch" v-model="srchtext" >
           </q-input>
             <q-btn rounded dense
@@ -562,9 +562,10 @@ export default defineComponent({
     },
   },
 
-  beforeRouteUpdate(to, from, next) {
+  beforeRouteUpdate(to, from) {
     this.loadbyParam(to.params);
-    next();
+    return true;
+
   },
   watch: {
 

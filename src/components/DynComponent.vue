@@ -1,6 +1,8 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <!-- eslint-disable @typescript-eslint/no-unused-vars -->
 <!-- eslint-disable -->
+
+<!-- @vite-ignore -->
 /* @vite-ignore */
 
 <template>
@@ -695,14 +697,15 @@ export default defineComponent({
     },
   },
 
-  beforeRouteUpdate(to, from, next) {
+  beforeRouteUpdate(to, from) {
     this.baseid = Number(to.params.base_id);
     this.modus = to.params.modus.toString();
     this.typ = to.params.typ.toString();
     this.value_id = Number(to.params.value_id);
 
     this.load('');
-    next();
+    return true;
+
   },
 
   mounted() {
@@ -717,10 +720,31 @@ export default defineComponent({
   created() {
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(200), takeUntil(this.destroy$))
+      .pipe(debounceTime(200))
       .subscribe((update) => {
         this.onModelChanged(update);
-        if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
+    if (update.crud.toLowerCase() == CrudType.updatefieldvalue) {
+        dataService.InitbyToken(store.getters.user.token);
+      dataService
+        .get<IBaseResult>('Service/UpdateFieldValuebyBaseId/' + update.base_id + '/'+ update.fieldname + '/' + update.strvalue )
+        .then((d) => {
+          if (d.error) {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: update.base_identifier  + ' konnte nicht aktualisiert werden',
+              error: d.error,
+              type: InfoType.warning,
+            });
+          } else
+          {
+              globalInfoService.sendMessage(<IInfo>{
+              msg: update.base_identifier  + ' aktualisiert',
+              error: null,
+              type: InfoType.debug,
+            });
+          }
+        });
+
+      } else if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
           dataService.InitbyToken(store.getters.user.token);
           dataService
             .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)

@@ -58,14 +58,14 @@
                 :fit="getFit(index)"></q-img>
             </q-carousel-slide>
 
-            <q-carousel-slide :name="alb + 'video'" v-for="alb in item.medias.filter(f => f.typ == 'movie')"
+            <q-carousel-slide :name="alb + 'video'" v-for="alb in item.medias.filter( (f: IMedia) => f && f.typ == 'movie')"
               :key="item.id + index + 'video'">
               <q-video class="absolute-full" :src="alb.link" />
             </q-carousel-slide>
 
             <template v-slot:control>
               <q-carousel-control position="bottom-right" :offset="[18, 18]" :key="index">
-                <q-btn v-if="cntpictures(item) > 0" text-color="green-8" color="white" class=" q-pr-md  " rounded dense
+                <q-btn v-if="cntpictures(item) > 0" text-color="green-8" color="white" class=" q-pr-md q-pl-md  " rounded dense
                   push @click="doDiashow(item.base_id)">Diashow</q-btn>
 
                 <q-btn push round dense color="white" text-color="primary"

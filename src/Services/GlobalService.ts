@@ -1,7 +1,8 @@
 import { Subject, Observable } from 'rxjs';
 import {
   IInfo, IWhatsup, IUser, IStrDetailValue, IGrid, IAppControl, Iappointment, IKurs, IFullText,
-  IMedia, IMediaConvert, ITopNew, IKursPrediction, IRelation
+  IMedia, IMediaConvert, ITopNew, IKursPrediction, IRelation,
+  IBaseValue
 } from './Interfaces';
 
 
@@ -39,6 +40,7 @@ export const globalTopNewsReceiveService = new GlobalService<ITopNew>();
 export const globalappcontrolService = new GlobalService<IAppControl>();
 export const globalAppointmentService = new GlobalService<Iappointment[]>();
 
+export const globalDeleteService = new GlobalService<IBaseValue>();
 
 
 export const globalLastSrchService = new GlobalService<IFullText>();

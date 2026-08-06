@@ -56,7 +56,8 @@ export default defineComponent({
       if (((i.type != InfoType.finished && i.type != InfoType.loading
       ))) {
         var err = store.getters.errors ?? [];
-        err.unshift(<IInfo>{ msg: i.type ? InfoType[i.type] : 'error', error: i.msg + " --- > " + JSON.stringify(i) });
+        err.unshift(<IInfo>{ strdate: new Date().toLocaleString(),  msg: i.type ? InfoType[i.type] : 'error',
+          error: i.msg + " --- > " + JSON.stringify(i) });
         console.debug(JSON.stringify(i));
         store.dispatch('errors', err);
       }

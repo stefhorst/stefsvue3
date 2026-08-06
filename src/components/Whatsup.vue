@@ -28,7 +28,7 @@
         <q-item clickable @click="goto(item)">
           <q-item-section avatar>
             <q-avatar>
-              <img async :src="getImage(item)" draggable="false" />
+              <img async :src="getWhatsupImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -46,7 +46,7 @@
         <q-item @click="edit(item.base_id)" clickable v-bind:class="termineClass(item)">
           <q-item-section avatar>
             <q-avatar>
-              <img :src="item.gif" async draggable="false" />
+              <img :src="getTerminImage(item)" async draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -75,7 +75,7 @@
         <q-item clickable v-bind:class="whatsupClass(item)" @click="edit(item.Id)">
           <q-item-section avatar>
             <q-avatar>
-              <img async :src="getImage(item)" draggable="false" />
+              <img async :src="getWhatsupImage(item)" draggable="false" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -103,6 +103,7 @@ import {
   Iappointment,
   SignalConnectionState,
   WebhookSubscription,
+  IBaseValue,
 } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -114,10 +115,11 @@ import {
   globalKurseUpService,
   globalAppointmentService,
   globalKursePredictionService,
+  globalDeleteService,
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
-import { IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
+import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
 import router from 'src/router';
@@ -263,6 +265,34 @@ export default defineComponent({
       }
     });
 
+    globalDeleteService.getMessage().subscribe((baseop: IBaseValue) => {
+      try {
+      var termine = store.getters.termine;
+      let idx  = termine.findIndex(f=> f.base_id == baseop.base_id);
+      if (idx > -1)
+        {
+          termine[idx].crud =  'delete';
+          store.dispatch("termine",termine);
+        }
+
+      var ws = store.getters.whatsups;
+      let id = ws.findIndex(f=> f.base_id == baseop.base_id);
+      if (id > -1  )
+      {
+        ws[id].crud = 'delete';
+        store.dispatch("whatsups",ws);
+      }
+
+      } catch (e)
+      {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Delete Item Error',
+            error: e,
+          });
+      }
+
+    });
+
     globalAppointmentService.getMessage().subscribe((newtermine: Iappointment[]) => {
       this.addTermine(newtermine);
     });
@@ -271,15 +301,32 @@ export default defineComponent({
       this.addWhatsup(ws);
     });
 
+
+    window.addEventListener("offline", (event) => {
+    globalInfoService.sendMessage(<IInfo>{
+          msg: 'offline ',
+          error: null,
+          type: InfoType.info,
+        });
+});
+    window.addEventListener("online", (event) => {
+    globalInfoService.sendMessage(<IInfo>{
+          msg: 'online ',
+          error: null,
+          type: InfoType.finished,
+        });
+      this.load();
+
+    });
+
     document.addEventListener("visibilitychange", (event) => {
       if (document.visibilityState === "visible") {
-        if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Initialise) return;
+        if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) return;
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
           error: null,
           type: InfoType.debug,
         });
-
 
         this.load();
       }
@@ -292,7 +339,8 @@ export default defineComponent({
 
     this.typen = [
       <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
-      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' },
+
+        <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' },
       <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
@@ -319,7 +367,7 @@ export default defineComponent({
     },
     viewmodel: {
       get() {
-        return store.getters.whatsups;
+        return store.getters.whatsups as IWhatsup[];
       },
 
       set(arr: Array<IWhatsup>) {
@@ -333,7 +381,7 @@ export default defineComponent({
       try {
         var oldtermine = store.getters.termine != null ? store.getters.termine as Iappointment[] : [];
         oldtermine.forEach((element) => {
-          if (element.expires && new Date(element.date).getTime() < new Date().getTime() && new Date(element.expires).getTime() < new Date().getTime()) {
+          if (element.expires &&  new Date(element.expires).getTime() < new Date().getTime()) {
             var index = oldtermine.findIndex(
               (t) => t.base_id === element.base_id
             );
@@ -380,8 +428,8 @@ export default defineComponent({
         let viewmodel = store.getters.whatsups ?? [];
 
         viewmodel.forEach((element: IWhatsup) => {
-          if (element.expires && new Date(element.date).getTime() < new Date().getTime()
-            && new Date(element.expires).getTime() < new Date().getTime()) {
+          if (element.Expired
+            && new Date(element.Expired).getTime() < new Date().getTime()) {
             var index = viewmodel.findIndex(
               (t) => t.Id === element.Id
             );
@@ -527,7 +575,7 @@ export default defineComponent({
     setRead(item: IWhatsup) {
       dataService.InitbyToken(this.user.token);
       dataService
-        .get<IBaseResult>('Service/UpdateFieldValue/' + item.Id + '/Read/-1')
+        .get<IBaseResult>('Service/UpdateFieldValuebyBaseId/' + item.Id + '/Read/-1')
         .then((d) => {
           if (d.error) {
             globalInfoService.sendMessage(<IInfo>{
@@ -540,12 +588,33 @@ export default defineComponent({
             (t: { Id: any }) => t.Id == item.Id
           );
           if (index > -1) {
-            this.viewmodel.splice(index, 1);
+            this.viewmodel.splice(index,1);
+            store.dispatch("whatsups",this.viewmodel);
           }
-        });
+        }).catch(e=>{
+            globalInfoService.sendMessage(<IInfo>{
+              msg: item.Titel + ' konnte nicht deaktiviert werden',
+              error: e,
+              type: InfoType.warning,
+            });
+        })
     },
-    getImage(item: IWhatsup): string {
-      return item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
+
+    getTerminImage(item: Iappointment): string  {
+      if (item.picture != null && item.picture.length > 0)
+      {
+          console.debug(item.picture);
+          return new URL(item.picture, import.meta.url).href;
+      }
+      if (item.gif == null) return '';
+      return new URL(item.gif, import.meta.url).href;
+    },
+
+
+    getWhatsupImage(item: IWhatsup): string | undefined {
+      var src =  item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
+      if (src == null) return undefined;
+      return new URL(src, import.meta.url).href;
     },
 
     formatDateToTime(date: Date): string {
@@ -563,9 +632,10 @@ export default defineComponent({
 
     whatsupClass(item: any): string {
       if (!item) return '';
+
       if (item.crud == 'update') return 'bg-grey-1';
       if (item.crud == 'create') return 'bg-blue-2';
-      if (item.crud == 'delete') return 'bg-amber-2';
+      if (item.crud == 'delete'   ) return 'bg-amber-2';
       return '';
     },
 
@@ -671,7 +741,8 @@ export default defineComponent({
                 (t: { Id: any }) => t.Id == item.Id
               );
               if (index > -1) {
-                this.viewmodel.splice(index, 1);
+                 this.viewmodel.splice(index, 1);
+
               }
             } else {
               globalInfoService.sendMessage(<IInfo>{
@@ -701,6 +772,7 @@ export default defineComponent({
             );
             if (index > -1) {
               this.viewmodel.splice(index, 1);
+
             }
           } else if (item &&
             item.Typ &&

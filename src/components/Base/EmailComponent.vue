@@ -1,8 +1,28 @@
 <template>
   <div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
       :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ?   ' -> ' + selectedemail?.name : '')" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
-      :ref="'ref' + thismodel.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
+      :ref="'ref' + thismodel?.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
           <q-icon name="email"  ></q-icon>
@@ -91,6 +111,7 @@ export default defineComponent({
   methods: {
 
     filterFn(val: any, update: any, abort: any) {
+
       update(() => {
         if (!val) {
           this.options = this.emails;

@@ -33,13 +33,13 @@
           v-bind:key="whatsup.Id"
         >
           <q-item-section avatar>
-            <q-avatar v-if="whatsup.Gif">
+            <q-avatar v-if="getWhatsupImage(whatsup)">
               <q-img loading="lazy"
                 aspect-ratio="1.7"
                 max-width="15"
                 contain
                 left
-                :src="whatsup.Gif"
+                :src="getWhatsupImage(whatsup)"
               ></q-img>
             </q-avatar>
           </q-item-section>
@@ -54,13 +54,14 @@
           v-bind:key="apps.base_id"
         >
           <q-item-section avatar>
-            <q-avatar v-if="apps.gif">
+            <q-avatar v-if="getTerminImage(apps)">
               <q-img
+                loading="lazy"
                 aspect-ratio="1.7"
-                :max-width="getgifappswidth(apps)"
+                :max-width="15"
                 contain
                 left
-                :src="apps.gif"
+                :src="getTerminImage(apps)"
               ></q-img>
             </q-avatar>
           </q-item-section>
@@ -113,8 +114,23 @@ export default defineComponent({
   },
 
   methods: {
-    getgifappswidth(wh: Iappointment): number {
-      if (!wh.gif) return 0;
+
+     getWhatsupImage(item: IWhatsup): string  {
+      if (item && item.Gif == null && item.Bild == null) return '';
+      return new URL(item.Bild ?? item.Gif, import.meta.url).href;
+    },
+
+  getTerminImage(item: Iappointment): string  {
+      if (item.picture != null && item.picture.length > 0)
+      {
+           return new URL(item.picture, import.meta.url).href;
+      }
+      if (item.gif == null) return '';
+      return new URL(item.gif, import.meta.url).href;
+    },
+
+    getgifappswidth(wh: Iappointment): number |null {
+      if (!wh.gif) return 15;
       return wh.gif.toLowerCase().endsWith('png') ||
         wh.gif.toLowerCase().endsWith('gif')
         ? 15
@@ -146,7 +162,7 @@ export default defineComponent({
 
     clickDay(e)
     {
-      var obj = {};
+      var obj = {} as any;
       obj["Datum"] = e.shortdate   ;
       store.dispatch('defaultvalues', obj);
     },

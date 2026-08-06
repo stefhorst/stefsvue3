@@ -134,6 +134,10 @@ export default defineComponent({
   },
 
   methods: {
+     getImage(item: Iappointment): string | null {
+      if (item && item.gif == null) return null;
+      return new URL(item.gif, import.meta.url).href;
+    },
     getZurueckImage() {
       return new URL('../assets/zurueck.png', import.meta.url).href;
     },
@@ -327,14 +331,15 @@ export default defineComponent({
     });
   },
 
-  beforeRouteUpdate(to, from, next) {
+  beforeRouteUpdate(to, from) {
     this.dayinit = to.params.day.toString();
     this.ansicht = Number(to.params.ansicht);
     var direction = Number(to.params.direction);
 
     this.load(this.dayinit, this.ansicht, direction);
 
-    next();
+    return true;
+
   },
   unmounted() {
     var ein = store.getters.einstellungen ?? <Einstellungen>{};

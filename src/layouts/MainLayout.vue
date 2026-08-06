@@ -52,6 +52,11 @@
           direction="down">
           <q-fab-action v-if="canShare()" external-label class="bg-white text-black" @click="share" icon="share"
             label="Teilen.." label-position="left" />
+
+          <q-fab-action v-if="newandroidversion != null" external-label class="bg-amber-3 text-green-10" fade-in
+            @click="newversion" icon="alarm" :label="newandroidversion.message" label-position="left" />
+
+
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
             :icon="loggedin ? 'check' : 'login'" label-position="left"
             :label="loggedin ? 'Loggedin' : 'Bitte anmelden...'" />
@@ -106,14 +111,16 @@
 
 <script lang="ts">
 import { AppFullscreen } from 'quasar'
+import { useQuasar } from 'quasar'
 import router from 'src/router';
 import { dataService } from 'src/Services/DataServices';
-import { InfoType, SearchType } from 'src/Services/enums';
+import { CrudType, InfoType, SearchType } from 'src/Services/enums';
 import {
   globalappcontrolService,
   globalInfoService,
   globalInnerLinkService,
   globalLastSrchService,
+  globalUpdateDetailService,
 } from 'src/Services/GlobalService';
 import {
   IAppControl,
@@ -187,6 +194,7 @@ export default defineComponent({
       picture,
       typen,
       isLoading: false,
+      newandroidversion: ref<IBaseObjectResult | null>(null),
       startcalendar,
 
       searchInput: ref(''),
@@ -211,7 +219,18 @@ export default defineComponent({
   },
 
   created() {
-    
+
+
+
+    const $q = useQuasar();
+
+    if ($q.platform.is.ios) {
+      this.loginViewModel.iOs = true;
+    } else if ($q.platform.is.android) {
+      this.loginViewModel.isAndroid = true;
+    } else if ($q.platform.is.desktop) {
+      this.loginViewModel.isDesktop = true;
+    }
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Router,
@@ -342,14 +361,66 @@ export default defineComponent({
             error: r,
           });
         });
+      var url = 'Service/HasNewAndroidVersion';
+      dataService.InitbyToken(user.token);
+      var promise = dataService
+        .get<IBaseObjectResult>(url)
+        .then((p) => {
+          if (p.result) {
+            this.newandroidversion = p;
+          }
+        })
+        .catch((r) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Versionsupdate... ',
+            error: r,
+          });
+        });
     });
+
+
+
   },
 
   mounted() {
     this.leftDrawerOpen = false;
+
   },
 
   methods: {
+    newversion() {
+      try {
+        if (this.loginViewModel.isAndroid != true) {
+
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät installiert werden ..(',
+            error: null,
+            type: InfoType.info,
+            styleColor: 'green'
+          });
+          this.newandroidversion = null;
+          return;
+        }
+        window.open(this.newandroidversion?.result, '_new', 'noreferrer');
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Neue Version wird runtergeladen... und muss manuell installiert werden',
+          error: null,
+          type: InfoType.finished
+        });
+        globalUpdateDetailService.sendMessage(<IStrDetailValue>{
+          crud: CrudType.updatefieldvalue,
+          base_id: this.user.base_id_einstellungen,
+          fieldname: 'androidversion',
+          strvalue: new Date().toLocaleDateString()
+        })
+        this.newandroidversion = null;
+      } catch (e) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Download neue Version ...',
+          error: e,
+        });
+      }
+    },
     fulltoggle() {
       this.fullisActive = !this.fullisActive;
       AppFullscreen.toggle();

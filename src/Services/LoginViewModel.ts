@@ -51,6 +51,9 @@ import { SignalConstants } from 'os';
 export default class LoginViewModel extends BaseService {
   timestamp: number;
   trysetrights = new Array<PermissionModel>();
+  iOs: boolean = false;
+  isAndroid: boolean= false;
+  isDesktop: boolean= false;
 
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
@@ -187,6 +190,9 @@ export default class LoginViewModel extends BaseService {
 
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
+
+
+
 
     router
       .isReady()
