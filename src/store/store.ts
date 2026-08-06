@@ -1,6 +1,5 @@
 /* eslint-disable no-var */
 
-import { permission } from 'process';
 import { KursTypObject } from 'src/Services/enums';
 import {
   Einstellungen,
@@ -35,7 +34,7 @@ export default new Vuex.Store({
     einstellungen: <Einstellungen>{},
     user: <IUser>{},
     favoritetypen: <string[]>[],
-    typen:  <string[]>[],
+    typen: <string[]>[],
     srchtext: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),
@@ -49,13 +48,13 @@ export default new Vuex.Store({
     array: <any>[],
     columns: <any>[],
     srchlist: new Array<IFullText>(),
-    chatgroups:  {},
+    chatgroups: {},
     errors: new Array<IInfo>(),
     permissions: new Array<PermissionModel>(),
     defaultvalues: null,
   },
   getters: {
-    defaultvalues : (state) => state.defaultvalues,
+    defaultvalues: (state) => state.defaultvalues,
     einstellungen: (state) => state.einstellungen,
     felder: (state) => state.felder,
     medias: (state) => state.medias,
@@ -85,7 +84,6 @@ export default new Vuex.Store({
   actions: {
     // SET_NAME : async (context, name) => {
 
-
     defaultvalues(context, vals: any) {
       context.commit('defaultvalues', vals);
     },
@@ -105,13 +103,10 @@ export default new Vuex.Store({
       context.commit('permissions', es);
     },
 
-
     medias(context, es: { [key: number]: IMedia[] }) {
       context.commit('medias', es);
     },
-    chatgroups(context, groups : { [key: number]: IChatGroup[] } )
-    {
-
+    chatgroups(context, groups: { [key: number]: IChatGroup[] }) {
       context.commit('chatgroups', groups);
     },
     emails(context, es: IEmail[]) {
@@ -157,7 +152,7 @@ export default new Vuex.Store({
         const day = days[indexday];
 
         var index = day.appointments.findIndex(
-          (g: Iappointment) => g.base_id == w.base_id
+          (g: Iappointment) => g.base_id == w.base_id,
         );
 
         if (index > -1) {
@@ -197,31 +192,29 @@ export default new Vuex.Store({
     },
   },
   mutations: {
-
-     clear(state) {
-      state.user=  <IUser>{};
-      state.kurse= [];
-       state.kursprediction= [];
-       state.kurstypen=[];
-      state.felder ={};
-      state.days=  new Array<IDay>();
-      state.emails=  new Array<IEmail>();
-      state.whatsups=  [];
-      state.termine=  [];
-      state.errors=  [];
-      state.permissions= [];
-      state.typen=  [];
-      state.medias=  {};
-      state.chatgroups=  {};
-      state.srchtext=  null;
+    clear(state) {
+      state.user = <IUser>{};
+      state.kurse = [];
+      state.kursprediction = [];
+      state.kurstypen = [];
+      state.felder = {};
+      state.days = new Array<IDay>();
+      state.emails = new Array<IEmail>();
+      state.whatsups = [];
+      state.termine = [];
+      state.errors = [];
+      state.permissions = [];
+      state.typen = [];
+      state.medias = {};
+      state.chatgroups = {};
+      state.srchtext = null;
       state.defaultvalues = {};
     },
-
 
     deletewhatsup(state, w: IWhatsup) {
       const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
       if (index > -1) {
-        state.whatsups.splice(index, 0);
+        state.whatsups.splice(index, 1);
       }
     },
     changewhatsup(state, w: IWhatsup) {
@@ -233,9 +226,8 @@ export default new Vuex.Store({
           w.crud = clientwhatsup.crud == 'create' ? 'update' : 'create';
           state.whatsups[index] = w;
         } else if (w.crud === 'delete') {
-          state.whatsups.splice(index, 0);
+          state.whatsups.splice(index, 1);
           // state.whatsups[index] = w;
-
         } else {
           w.crud = 'update';
           state.whatsups[index] = w;
@@ -284,10 +276,9 @@ export default new Vuex.Store({
     kursprediction(state, k) {
       state.kursprediction = k;
     },
-  chatgroups (state, g)
-  {
+    chatgroups(state, g) {
       state.chatgroups = g;
-  },
+    },
     kurstypen(state, k) {
       state.kurstypen = k;
     },

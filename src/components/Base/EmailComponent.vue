@@ -21,16 +21,16 @@
 
 
     <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ?   ' -> ' + selectedemail?.name : '')" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
-      :ref="'ref' + thismodel?.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
+      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
+      class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
+      v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
-          <q-icon name="email"  ></q-icon>
-          <q-menu transition-show="fade" transition-hide="scale" :key="model.id"  >
+          <q-icon name="email"></q-icon>
+          <q-menu transition-show="fade" transition-hide="scale" :key="thismodel.id">
             <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-              clearable
-              :options="options" options-dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
-              label="Email" single map-options>
+              clearable :options="options" options-dense attach chips deletable-chips option-label="name"
+              @update:model-value="changeEmail" label="Email" single map-options>
               <template v-slot:selected>
                 {{ selectedemail?.name }}
               </template>
@@ -54,28 +54,22 @@ import { IStrDetailValue, IEmail, IRef, IInfo } from '../../Services/Interfaces'
 import {
   globalInfoService,
   globalUpdateDetailService,
-  globalUserService,
 } from '../../Services/GlobalService';
 
 import { CrudType, InfoType } from '../../Services/enums';
 
-import { inject, defineComponent, ref, reactive, SetupContext, watch } from 'vue';
+import { inject, defineComponent, ref, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   name: 'EmailComponent',
   props: {
-    model: { default: <IStrDetailValue>{strvalue: ''} },
+    model: { default: <IStrDetailValue>{ strvalue: '' } },
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
-  watch: {
-    model(changedModel, old) {
-      this.thismodel = changedModel;
-    }
-  },
-  emits: ['childRefs','onChange'],
+  emits: ['childRefs', 'onChange'],
   setup(props) {
 
 
@@ -87,12 +81,12 @@ export default defineComponent({
       'BaseSubComponentService'
     ) as BaseSubComponentService;
     if (baseCompService == undefined) {
-      new Error('Bassubcomponent not registered');
+      throw new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
-    watch(()=>props.model, (newValue, oldValue) => {
-      thismodel.value =  newValue;
-        })
+    watch(() => props.model, (newValue, oldValue) => {
+      thismodel.value = newValue;
+    })
 
     const emails = ref();
     const options = ref(new Array<IEmail>());
@@ -100,7 +94,7 @@ export default defineComponent({
     return {
       thismodel,
       baseCompService,
-      selectedemail: ref(<IEmail>{}),
+      selectedemail: ref<IEmail | null>(null),
       loginViewModel,
       emails,
       options,
@@ -119,12 +113,13 @@ export default defineComponent({
         }
         const needle = val.toString().toLowerCase();
         this.options = this.emails.filter(
-          (v: IEmail) => v.name.toString().toLowerCase().indexOf(needle) > -1
+          (v: IEmail) => v.name?.toString().toLowerCase().indexOf(needle) > -1
         );
       });
     },
 
-    changeEmail(e: any): void {
+    changeEmail(e: IEmail | null): void {
+      if (!e) return;
       this.thismodel.strvalue = e.email;
       this.onUpdate(this.thismodel);
     },
@@ -146,25 +141,12 @@ export default defineComponent({
     CanEmailSelect(model: IStrDetailValue): boolean {
       if (this.modus == 'noedit') return false;
       if (model == undefined) return false;
-      if (model.fieldname.toLowerCase() == 'to' || model.fieldname.toLowerCase() == 'email' ) {
+      if (model.fieldname.toLowerCase() == 'to' || model.fieldname.toLowerCase() == 'email') {
         return true;
       }
       if (model.crud == 'noedit') return false;
       if (model.crud == 'create') return true;
       return false;
-    },
-
-    getHint(e: IEmail): string {
-      if (!this.emails) return '';
-      var email = e.email == undefined ? <any>e : e.email;
-      var filtertxte = this.emails.filter((t: any) => t.email == email);
-      if (filtertxte.length > 0) return filtertxte[0].name;
-      return e.email == undefined ? <any>e : e.name;
-    },
-
-    changed(e: IEmail): void {
-      this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
-      this.onUpdate(this.thismodel);
     },
 
     onUpdate(model: IStrDetailValue): void {
@@ -176,14 +158,12 @@ export default defineComponent({
     },
   },
 
-  mounted() {
+  async mounted() {
     try {
-      this.loginViewModel.GetUser().then((user) => {
-        this.loginViewModel.getEmails(user.token, false).then((e) => {
-          this.emails = e;
-          this.options = [...this.emails];
-        });
-      });
+      const user = await this.loginViewModel.GetUser();
+      const emails = await this.loginViewModel.getEmails(user.token, false);
+      this.emails = emails;
+      this.options = [...emails];
       this.$emit('childRefs', <IRef>{
         ref: this.$refs['ref' + this.model.id.toString()],
         id: this.model.id,

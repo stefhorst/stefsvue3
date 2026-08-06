@@ -5,20 +5,16 @@ class indexdbService {
 
   name = 'stefsdb';
 
-  public clear() {
-    const db1 = openDB(this.name, this.version);
-    db1
-      .then((d) => {
-        d.clear('Login');
-        d.clear('Cache');
-        d.clear('Kennung');
-        d.close();
-      })
-      .catch((e) => {
-
-        console.error(e);
-        
-      });
+  public async clear() {
+    try {
+      const d = await openDB(this.name, this.version);
+      await d.clear('Login');
+      await d.clear('Cache');
+      await d.clear('Kennung');
+      d.close();
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   public deleteDB() {
@@ -31,7 +27,6 @@ class indexdbService {
     }
 
     const db0 = openDB(this.name, this.version, {
-
       upgrade(o, n, t) {
         const store0 = o.createObjectStore('Login', {
           keyPath: 'base_id',

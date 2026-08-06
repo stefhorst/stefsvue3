@@ -8,14 +8,9 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-
-import { defineConfig } from '#q-app/wrappers'
-
-
+import { defineConfig } from '#q-app/wrappers';
 
 export default defineConfig((ctx) => {
-
-
   return {
     eslint: {
       // fix: true,
@@ -62,7 +57,7 @@ export default defineConfig((ctx) => {
       },
       //  rollupOptions.external
       vueRouterMode: 'hash', // available values: 'hash', 'history'
-      devtool: 'source-map',
+      devtool: ctx.dev ? 'source-map' : false,
       // vueRouterBase,
       // vueDevtools,
       // vueOptionsAPI: false,
@@ -93,8 +88,8 @@ export default defineConfig((ctx) => {
       port: 9004,
       proxy: {
         '/api': {
-            target: 'https://m.stefhorst.de/core',
-         // target: 'http://localhost:44371',
+          target: 'https://m.stefhorst.de/core',
+          // target: 'http://localhost:44371',
           secure: false,
           ws: false,
           changeOrigin: false,
@@ -104,8 +99,8 @@ export default defineConfig((ctx) => {
           },
         },
         '/stefshub': {
-            target: 'https://m.stefhorst.de/core/',
-         // target: 'http://localhost:44371',
+          target: 'https://m.stefhorst.de/core/',
+          // target: 'http://localhost:44371',
           changeOrigin: false,
           secure: false,
         },
@@ -129,9 +124,7 @@ export default defineConfig((ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [
-         'Notify'
-      ],
+      plugins: ['Notify'],
     },
 
     // animations: 'all', // --- includes all animations
