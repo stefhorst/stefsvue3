@@ -1,29 +1,19 @@
 <template>
-  <div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
+    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)" debounce="300"
       :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
       class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
       v-model="thismodel.strvalue" :id="thismodel.id">
+      <q-menu v-model="showSuggest" no-focus no-refocus no-parent-event fit auto-close>
+        <q-list dense>
+          <q-item clickable v-close-popup v-for="s in suggestions" :key="s.email" @click="changeEmail(s)">
+            <q-item-section>
+              <q-item-label>{{ s.name }}</q-item-label>
+              <q-item-label caption>{{ s.email }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-menu>
       <template v-slot:append>
         <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
           <q-icon name="email"></q-icon>
@@ -46,7 +36,6 @@
         </q-btn>
       </template>
     </q-input>
-  </div>
 </template>
 
 <script lang="ts">
@@ -98,6 +87,8 @@ export default defineComponent({
       loginViewModel,
       emails,
       options,
+      suggestions: ref(new Array<IEmail>()),
+      showSuggest: ref(false),
     };
 
   },
@@ -120,8 +111,29 @@ export default defineComponent({
 
     changeEmail(e: IEmail | null): void {
       if (!e) return;
+      this.selectedemail = e;
       this.thismodel.strvalue = e.email;
-      this.onUpdate(this.thismodel);
+      this.suggestions = [];
+      this.showSuggest = false;
+      this.emit(this.thismodel);
+    },
+
+    suggest(model: IStrDetailValue): void {
+      const needle = (model?.strvalue ?? '').toString().toLowerCase().trim();
+      if (!this.emails || needle.length < 3) {
+        this.suggestions = [];
+        this.showSuggest = false;
+        return;
+      }
+      this.suggestions = this.emails
+        .filter(
+          (v: IEmail) =>
+            v.email?.toString().toLowerCase().startsWith(needle) ||
+            v.name?.toString().toLowerCase().startsWith(needle)
+        )
+        .slice(0, 10);
+      this.showSuggest =
+        this.suggestions.length > 0 && this.CanEmailEdit(this.thismodel);
     },
 
     CanEmailEdit(model: IStrDetailValue): boolean {
@@ -150,6 +162,11 @@ export default defineComponent({
     },
 
     onUpdate(model: IStrDetailValue): void {
+      this.suggest(model);
+      this.emit(model);
+    },
+
+    emit(model: IStrDetailValue): void {
       if (this.baseCompService.canUpdate(model)) {
         model.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
