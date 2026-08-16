@@ -1,41 +1,41 @@
 <template>
 
-    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)" debounce="300"
-      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
-      class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
-      v-model="thismodel.strvalue" :id="thismodel.id">
-      <q-menu v-model="showSuggest" no-focus no-refocus no-parent-event fit auto-close>
-        <q-list dense>
-          <q-item clickable v-close-popup v-for="s in suggestions" :key="s.email" @click="changeEmail(s)">
-            <q-item-section>
-              <q-item-label>{{ s.name }}</q-item-label>
-              <q-item-label caption>{{ s.email }}</q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
-      <template v-slot:append>
-        <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
-          <q-icon name="email"></q-icon>
-          <q-menu transition-show="fade" transition-hide="scale" :key="thismodel.id">
-            <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-              clearable :options="options" options-dense attach chips deletable-chips option-label="name"
-              @update:model-value="changeEmail" label="Email" single map-options>
-              <template v-slot:selected>
-                {{ selectedemail?.name }}
-              </template>
-              <template v-slot:after-options>
-                <q-item class="text-secondary" clickable v-close-popup>
-                  <q-item-section>Schließen</q-item-section>
-                </q-item>
-                <q-separator />
-              </template>
+  <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)" debounce="300"
+    :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
+    class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
+    v-model="thismodel.strvalue" :id="thismodel.id">
+    <q-menu v-model="showSuggest" no-focus no-refocus no-parent-event fit auto-close>
+      <q-list dense>
+        <q-item clickable v-close-popup v-for="s in suggestions" :key="s.email" @click="changeEmail(s)">
+          <q-item-section>
+            <q-item-label>{{ s.name }}</q-item-label>
+            <q-item-label caption>{{ s.email }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-menu>
+    <template v-slot:append>
+      <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
+        <q-icon name="email"></q-icon>
+        <q-menu transition-show="fade" transition-hide="scale" :key="thismodel.id">
+          <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
+            clearable :options="options" options-dense attach chips deletable-chips option-label="name"
+            @update:model-value="changeEmail" label="Email" single map-options>
+            <template v-slot:selected>
+              {{ selectedemail?.name }}
+            </template>
+            <template v-slot:after-options>
+              <q-item class="text-secondary" clickable v-close-popup>
+                <q-item-section>Schließen</q-item-section>
+              </q-item>
+              <q-separator />
+            </template>
 
-            </q-select>
-          </q-menu>
-        </q-btn>
-      </template>
-    </q-input>
+          </q-select>
+        </q-menu>
+      </q-btn>
+    </template>
+  </q-input>
 </template>
 
 <script lang="ts">

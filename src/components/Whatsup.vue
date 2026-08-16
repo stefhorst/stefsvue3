@@ -119,6 +119,8 @@ import {
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
 
 import store from 'src/store/store';
@@ -145,6 +147,7 @@ export default defineComponent({
       throw new Error('inject Error loginViewModel');
 
     const user = ref(store.getters.user);
+    const destroy$ = new Subject<boolean>();
 
     return {
       today,
@@ -155,6 +158,7 @@ export default defineComponent({
       user,
       loginViewModel,
       connection,
+      destroy$,
       guv: ref(null),
       kursprediction: store.getters.kursprediction,
       canNew: ref(false),
@@ -167,7 +171,7 @@ export default defineComponent({
   },
   created() {
 
-    globalTopNewsReceiveService.getMessage().subscribe((w) => {
+    globalTopNewsReceiveService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((w) => {
       try {
         let topnews = store.getters.topnews;
         if (!topnews) {
@@ -189,7 +193,7 @@ export default defineComponent({
       }
     });
 
-    globalUserService.getMessage().subscribe((user) => {
+    globalUserService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((user) => {
 
       this.blankWhatsup.To = user.email;
       globalInfoService.sendMessage(<IInfo>{
@@ -218,7 +222,7 @@ export default defineComponent({
       }
     });
 
-    globalKursePredictionService.getMessage().subscribe((kursprediction) => {
+    globalKursePredictionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((kursprediction) => {
       try {
         store.dispatch('kursprediction', kursprediction);
         // this.setKursprediction(kursprediction);
@@ -230,7 +234,7 @@ export default defineComponent({
       }
     });
 
-    globalKurseUpService.getMessage().subscribe((kurse) => {
+    globalKurseUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((kurse) => {
       try {
         if (kurse.length == 0) return;
         var kurstypen = store.getters.kurstypen as KursTypObject[];
@@ -265,73 +269,50 @@ export default defineComponent({
       }
     });
 
-    globalDeleteService.getMessage().subscribe((baseop: IBaseValue) => {
+    globalDeleteService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((baseop: IBaseValue) => {
       try {
-      var termine = store.getters.termine;
-      let idx  = termine.findIndex(f=> f.base_id == baseop.base_id);
-      if (idx > -1)
-        {
-          termine[idx].crud =  'delete';
-          store.dispatch("termine",termine);
+        var termine = store.getters.termine as Iappointment[];
+        let idx = termine.findIndex((f) => f.base_id == baseop.base_id);
+        if (idx > -1) {
+          termine[idx].crud = 'delete';
+          store.dispatch("termine", termine);
         }
 
-      var ws = store.getters.whatsups;
-      let id = ws.findIndex(f=> f.base_id == baseop.base_id);
-      if (id > -1  )
-      {
-        ws[id].crud = 'delete';
-        store.dispatch("whatsups",ws);
-      }
+        var ws = store.getters.whatsups as IWhatsup[];
+        let id = ws.findIndex((f) => f.Id == baseop.base_id);
+        if (id > -1) {
+          ws[id].crud = 'delete';
+          store.dispatch("whatsups", ws);
+        }
 
-      } catch (e)
-      {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Delete Item Error',
-            error: e,
-          });
+      } catch (e) {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Delete Item Error',
+          error: e,
+        });
       }
 
     });
 
-    globalAppointmentService.getMessage().subscribe((newtermine: Iappointment[]) => {
+    globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((newtermine: Iappointment[]) => {
       this.addTermine(newtermine);
     });
 
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       this.addWhatsup(ws);
     });
 
+    window.addEventListener('offline', this.onOffline);
+    window.addEventListener('online', this.onOnline);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+  },
 
-    window.addEventListener("offline", (event) => {
-    globalInfoService.sendMessage(<IInfo>{
-          msg: 'offline ',
-          error: null,
-          type: InfoType.info,
-        });
-});
-    window.addEventListener("online", (event) => {
-    globalInfoService.sendMessage(<IInfo>{
-          msg: 'online ',
-          error: null,
-          type: InfoType.finished,
-        });
-      this.load();
-
-    });
-
-    document.addEventListener("visibilitychange", (event) => {
-      if (document.visibilityState === "visible") {
-        if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) return;
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
-          error: null,
-          type: InfoType.debug,
-        });
-
-        this.load();
-      }
-    });
-
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+    window.removeEventListener('offline', this.onOffline);
+    window.removeEventListener('online', this.onOnline);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
 
 
@@ -340,7 +321,7 @@ export default defineComponent({
     this.typen = [
       <IMenu>{ label: 'Nachricht', typ: 'WhatsUp', to: '/chatting/list/?email=' + store.getters.user.email },
 
-        <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' },
+      <IMenu>{ label: 'Adresse', typ: 'Adresse', to: '/dyn/0/create/Adresse' },
       <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
@@ -377,20 +358,39 @@ export default defineComponent({
   },
 
   methods: {
+    onOffline() {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'offline ',
+        error: null,
+        type: InfoType.info,
+      });
+    },
+
+    onOnline() {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'online ',
+        error: null,
+        type: InfoType.finished,
+      });
+      this.load();
+    },
+
+    onVisibilityChange() {
+      if (document.visibilityState !== 'visible') return;
+      if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) return;
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
+        error: null,
+        type: InfoType.debug,
+      });
+      this.load();
+    },
+
     addTermine(newtermine: Iappointment[]) {
       try {
-        var oldtermine = store.getters.termine != null ? store.getters.termine as Iappointment[] : [];
-        oldtermine.forEach((element) => {
-          if (element.expires &&  new Date(element.expires).getTime() < new Date().getTime()) {
-            var index = oldtermine.findIndex(
-              (t) => t.base_id === element.base_id
-            );
-            if (index > -1) {
-              element.crud = 'delete';
-              oldtermine[index] = element;
-            }
-          }
-        });
+        const now = Date.now();
+        var oldtermine = (store.getters.termine != null ? store.getters.termine as Iappointment[] : [])
+          .filter((t) => !t.expires || new Date(t.expires).getTime() >= now);
 
         newtermine.forEach((w) => {
           var index = oldtermine.findIndex(
@@ -425,21 +425,9 @@ export default defineComponent({
     addWhatsup(ws: IWhatsup[]) {
       try {
         if (ws == undefined) return;
-        let viewmodel = store.getters.whatsups ?? [];
-
-        viewmodel.forEach((element: IWhatsup) => {
-          if (element.Expired
-            && new Date(element.Expired).getTime() < new Date().getTime()) {
-            var index = viewmodel.findIndex(
-              (t) => t.Id === element.Id
-            );
-            if (index > -1) {
-              element.crud = 'delete';
-              viewmodel[index] = element;
-            }
-          }
-        });
-
+        const now = Date.now();
+        let viewmodel = ((store.getters.whatsups ?? []) as IWhatsup[])
+          .filter((e) => !e.Expired || new Date(e.Expired).getTime() >= now);
 
         ws.forEach((w) => {
           var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
@@ -453,14 +441,12 @@ export default defineComponent({
               viewmodel[index] = w;
             }
           } else {
-            if (ws.length == 1)
-          {
-            viewmodel.unshift(w);
-            this.canNew = false;
-          } else
-          {
-            viewmodel.push(w);
-          }
+            if (ws.length == 1) {
+              viewmodel.unshift(w);
+              this.canNew = false;
+            } else {
+              viewmodel.push(w);
+            }
           }
         });
 
@@ -588,23 +574,22 @@ export default defineComponent({
             (t: { Id: any }) => t.Id == item.Id
           );
           if (index > -1) {
-            this.viewmodel.splice(index,1);
-            store.dispatch("whatsups",this.viewmodel);
+            this.viewmodel.splice(index, 1);
+            store.dispatch("whatsups", this.viewmodel);
           }
-        }).catch(e=>{
-            globalInfoService.sendMessage(<IInfo>{
-              msg: item.Titel + ' konnte nicht deaktiviert werden',
-              error: e,
-              type: InfoType.warning,
-            });
+        }).catch(e => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: item.Titel + ' konnte nicht deaktiviert werden',
+            error: e,
+            type: InfoType.warning,
+          });
         })
     },
 
-    getTerminImage(item: Iappointment): string  {
-      if (item.picture != null && item.picture.length > 0)
-      {
-          console.debug(item.picture);
-          return new URL(item.picture, import.meta.url).href;
+    getTerminImage(item: Iappointment): string {
+      if (item.picture != null && item.picture.length > 0) {
+        console.debug(item.picture);
+        return new URL(item.picture, import.meta.url).href;
       }
       if (item.gif == null) return '';
       return new URL(item.gif, import.meta.url).href;
@@ -612,7 +597,7 @@ export default defineComponent({
 
 
     getWhatsupImage(item: IWhatsup): string | undefined {
-      var src =  item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
+      var src = item.Bild && item.Bild.length > 0 ? item.Bild : item.Gif;
       if (src == null) return undefined;
       return new URL(src, import.meta.url).href;
     },
@@ -635,7 +620,7 @@ export default defineComponent({
 
       if (item.crud == 'update') return 'bg-grey-1';
       if (item.crud == 'create') return 'bg-blue-2';
-      if (item.crud == 'delete'   ) return 'bg-amber-2';
+      if (item.crud == 'delete') return 'bg-amber-2';
       return '';
     },
 
@@ -741,7 +726,7 @@ export default defineComponent({
                 (t: { Id: any }) => t.Id == item.Id
               );
               if (index > -1) {
-                 this.viewmodel.splice(index, 1);
+                this.viewmodel.splice(index, 1);
 
               }
             } else {
