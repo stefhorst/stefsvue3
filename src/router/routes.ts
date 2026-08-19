@@ -8,93 +8,91 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     redirect: undefined,
-    component: () => import('layouts/MainLayout.vue'),
+    component: () => import('../layouts/MainLayout.vue'),
     children: [
       {
         path: '',
-        component: () => import('components/Whatsup.vue'),
+        component: () => import('../components/Whatsup.vue'),
       },
       {
         path: '/dyn/:base_id/:modus/:typ',
-        component: () => import('components/DynComponent.vue'),
+        component: () => import('../components/DynComponent.vue'),
       },
       {
         path: '/static/:base_id/:modus/:typ',
-        component: () => import('components/StaticTableComponent.vue'),
+        component: () => import('../components/StaticTableComponent.vue'),
       },
       {
         path: '/service',
         name: 'Einstellungen',
-        component: () => import('components/Service.vue'),
+        component: () => import('../components/Service.vue'),
       },
       {
         path: '/feeds/:base_id',
-        component: () => import('components/Feeds.vue'),
+        component: () => import('../components/Feeds.vue'),
       },
       {
         path: '/srch/:srchtext/:typ/:searchtype',
         name: 'linksrch',
-        component: () => import('components/SrcResultComponent.vue'),
+        component: () => import('../components/SrcResultComponent.vue'),
       },
       {
         path: '/days/:day/:ansicht/:direction/:horizontal',
         name: 'days',
-        component: () => import('components/Calender.vue'),
+        component: () => import('../components/Calender.vue'),
       },
       {
         path: '/album/:day/:ansicht/:direction/:horizontal',
         name: 'album',
-        component: () => import('components/Album.vue'),
+        component: () => import('../components/Album.vue'),
       },
       {
         path: '/chatting',
         name: 'chatting',
-        component: () => import('components/Chatting.vue'),
+        component: () => import('../components/Chatting.vue'),
       },
       {
         path: '/chatting/list',
         name: 'list',
-        component: () => import('components/ChattingList.vue'),
+        component: () => import('../components/ChattingList.vue'),
       },
       {
         path: '/kurse',
-        component: () => import('components/KursComponent.vue'),
+        component: () => import('../components/KursComponent.vue'),
       },
       {
         path: '/grid/:typ',
         name: 'grid',
-        component: () => import('components/GridComponent.vue'),
+        component: () => import('../components/GridComponent.vue'),
       },
       {
         path: '/rechte',
-        component: () => import('components/Rechte.vue'),
+        component: () => import('../components/Rechte.vue'),
       },
     ],
   },
   {
     path: '/login',
     name: 'Login',
-    component: () => import('components/Login.vue'),
+    component: () => import('../components/Login.vue'),
   },
   { path: '/anmelden', name: 'Neu anmelden', redirect: '/login' },
   {
     path: '/whatsup',
     name: 'whatsup',
-    component: () => import('components/Whatsup.vue'),
+    component: () => import('../components/Whatsup.vue'),
   },
 
   { path: '/wasistlos', name: 'Was ist los', redirect: '/' },
 
   {
     path: '/gallery/:base_id',
-    component: () => import('components/Gallery.vue'),
+    component: () => import('../components/Gallery.vue'),
   },
-
-
 
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',
-    component: () => import('src/components/DynComponent.vue'),
+    component: () => import('../components/DynComponent.vue'),
     props: true,
   },
 
@@ -115,7 +113,7 @@ const routes: RouteRecordRaw[] = [
   // but you can also remove it
   {
     path: '/:catchAll(.*)*',
-    component: () => import('pages/ErrorNotFound.vue'),
+    component: () => import('../pages/ErrorNotFound.vue'),
   },
 ];
 

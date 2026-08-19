@@ -195,7 +195,7 @@ export interface Iappointment {
   expires: Date;
   crud: string;
   strdate: string;
-  date: any;
+  date: Date;
   titel: string;
   base_id: number;
   gif: string;

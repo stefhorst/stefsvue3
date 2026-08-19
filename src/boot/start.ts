@@ -1,9 +1,9 @@
 // import { boot } from 'quasar/wrappers';
-import BaseSubComponentService from 'src/components/Base/BaseSubComponentService';
-import LoginViewModel from 'src/Services/LoginViewModel';
+import BaseSubComponentService from '../components/Base/BaseSubComponentService';
+import LoginViewModel from '../Services/LoginViewModel';
 /* eslint-disable */
 import cryptojs from 'crypto-js';
-import MediaService from 'src/Services/MediaService';
+import MediaService from '../Services/MediaService';
 import { boot } from 'quasar/wrappers';
 
 // "async" is optional;

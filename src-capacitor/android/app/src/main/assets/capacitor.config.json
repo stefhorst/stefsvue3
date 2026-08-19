@@ -1,6 +1,6 @@
 {
 	"appId": "org.capacitor.quasar.app",
-	"appName": "stefswebapp",
+	"appName": "stefs-app",
 	"npmClient": "npm",
 	"webDir": "www",
 	"android": {

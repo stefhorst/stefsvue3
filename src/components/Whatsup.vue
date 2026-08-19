@@ -275,6 +275,9 @@ export default defineComponent({
         let idx = termine.findIndex((f) => f.base_id == baseop.base_id);
         if (idx > -1) {
           termine[idx].crud = 'delete';
+          if (termine[idx].expires == undefined) {
+            termine[idx].expires = new Date(Date.now() + 5 * 60 * 1000);
+          }
           store.dispatch("termine", termine);
         }
 
@@ -282,6 +285,9 @@ export default defineComponent({
         let id = ws.findIndex((f) => f.Id == baseop.base_id);
         if (id > -1) {
           ws[id].crud = 'delete';
+          if (ws[id].Expired == null) {
+            ws[id].Expired = new Date(Date.now() + 5 * 60 * 1000);
+          }
           store.dispatch("whatsups", ws);
         }
 
@@ -389,8 +395,18 @@ export default defineComponent({
     addTermine(newtermine: Iappointment[]) {
       try {
         const now = Date.now();
-        var oldtermine = (store.getters.termine != null ? store.getters.termine as Iappointment[] : [])
-          .filter((t) => !t.expires || new Date(t.expires).getTime() >= now);
+        var oldtermine = (store.getters.termine != null ? store.getters.termine as Iappointment[] : []);
+        oldtermine.forEach((t) => {
+          if (t.date && new Date(t.date).getTime() < now) {
+            var index = oldtermine.findIndex(
+              (g: { base_id: any }) => g.base_id === t.base_id
+            );
+            if (index > -1) {
+              t.expires = t.expires ?? new Date(now + 5 * 60 * 1000);
+            }
+          }
+        });
+        oldtermine =   oldtermine.filter((t) => !t.expires || new Date(t.expires).getTime() > now);
 
         newtermine.forEach((w) => {
           var index = oldtermine.findIndex(
@@ -401,7 +417,12 @@ export default defineComponent({
               oldtermine.splice(index, 1);
             } else
               if (w.crud == 'delete') {
-                oldtermine.splice(index, 1);
+                if (!w.expires || new Date(w.expires).getTime() > now) {
+                  w.expires = w.expires ?? new Date(now + 5 * 60 * 1000);
+                  oldtermine[index] = w;
+                } else {
+                  oldtermine.splice(index, 1);
+                }
               } else {
                 oldtermine[index] = w;
               }
@@ -427,20 +448,25 @@ export default defineComponent({
         if (ws == undefined) return;
         const now = Date.now();
         let viewmodel = ((store.getters.whatsups ?? []) as IWhatsup[])
-          .filter((e) => !e.Expired || new Date(e.Expired).getTime() >= now);
+          .filter((e) => !e.Expired || new Date(e.Expired).getTime() > now);
 
         ws.forEach((w) => {
           var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
 
           if (index > -1) {
             if (w.crud === 'delete') {
-              viewmodel.splice(index, 1);
+              if (!w.Expired || new Date(w.Expired).getTime() > now) {
+                w.Expired = w.Expired ?? new Date(now + 5 * 60 * 1000);
+                viewmodel[index] = w;
+              } else {
+                viewmodel.splice(index, 1);
+              }
             } else if (w.crud === 'truncate') {
               viewmodel.splice(index, 1);
             } else {
               viewmodel[index] = w;
             }
-          } else {
+          } else if (store.getters.whatsups.findIndex((g: any) => g.Id == w.Id) == -1) {
             if (ws.length == 1) {
               viewmodel.unshift(w);
               this.canNew = false;

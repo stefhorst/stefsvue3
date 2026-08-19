@@ -52,8 +52,8 @@ export default class LoginViewModel extends BaseService {
   timestamp: number;
   trysetrights = new Array<PermissionModel>();
   iOs: boolean = false;
-  isAndroid: boolean= false;
-  isDesktop: boolean= false;
+  isAndroid: boolean = false;
+  isDesktop: boolean = false;
 
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
@@ -191,9 +191,6 @@ export default class LoginViewModel extends BaseService {
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
-
-
-
     router
       .isReady()
       .then((r) => {
@@ -234,60 +231,57 @@ export default class LoginViewModel extends BaseService {
         });
       });
 
-    router.beforeEach((to, from, next) => {
+    router.beforeEach(async (to) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
-        this.TryLoginwithToken(to.query.token)
-          .then((us) => {
-            if (to.query && to.query.token) {
-              const user = store.getters.user;
-              user.token = to.query.token.toString();
-              store.dispatch('user', user);
-            }
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Hi ' + us.name,
-              error: '',
-              type: InfoType.success,
-            });
-            next({
-              path: '/whatsup',
-              query: {},
-            });
-          })
-          .catch((g) => {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: 'Anmeldung ist abgelaufen....',
-              error: g,
-            });
-            next({
-              path: '/login',
-              query: { to: to.fullPath },
-            });
-          });
-      } else if (!this.loggedin() && to.path !== '/login') {
-        this.TryLogin()
-          .then((user) => {
+        try {
+          const us = await this.TryLoginwithToken(to.query.token);
+          if (to.query && to.query.token) {
+            const user = store.getters.user;
+            user.token = to.query.token.toString();
             store.dispatch('user', user);
-            globalInfoService.sendMessage(<IInfo>{
-              msg: '',
-              type: InfoType.finished,
-            });
-            globalUserService.sendMessage(user);
-
-            if (user.token) {
-              this.getTypen(user.token);
-              this.initRechte(user.email);
-            }
-            next();
-          })
-          .catch((g) => {
-            console.info(`before fullpath to ${to.fullPath}`);
-            next({
-              path: '/login',
-              query: { to: to.fullPath, token: to.query.token },
-            });
+          }
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Hi ' + us.name,
+            error: '',
+            type: InfoType.success,
           });
+          return {
+            path: '/whatsup',
+            query: {},
+          };
+        } catch (g) {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Anmeldung ist abgelaufen....',
+            error: g,
+          });
+          return {
+            path: '/login',
+            query: { to: to.fullPath },
+          };
+        }
+      } else if (!this.loggedin() && to.path !== '/login') {
+        try {
+          const user = await this.TryLogin();
+          store.dispatch('user', user);
+          globalInfoService.sendMessage(<IInfo>{
+            msg: '',
+            type: InfoType.finished,
+          });
+          globalUserService.sendMessage(user);
+
+          if (user.token) {
+            this.getTypen(user.token);
+            this.initRechte(user.email);
+          }
+        } catch (g) {
+          console.info(`before fullpath to ${to.fullPath}`);
+          return {
+            path: '/login',
+            query: { to: to.fullPath, token: to.query.token },
+          };
+        }
       } else {
-        next();
+        return;
       }
     });
 
@@ -505,19 +499,20 @@ export default class LoginViewModel extends BaseService {
     if (obj[typname] != undefined) return;
     dataService.InitbyToken(token);
     var urlfieldnames = 'Service/GetFields/' + typname;
-    dataService.get<fieldnamedefintion[]>(urlfieldnames).then((g) => {
-      var obj = store.getters.felder;
-      obj[typname] = g;
-      store.dispatch('felder', obj);
-    }).catch(e=>
-    {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Felder laden geht nich...',
-            error: e,
-            type: InfoType.error,
-          });
-    }
-    );
+    dataService
+      .get<fieldnamedefintion[]>(urlfieldnames)
+      .then((g) => {
+        var obj = store.getters.felder;
+        obj[typname] = g;
+        store.dispatch('felder', obj);
+      })
+      .catch((e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Felder laden geht nich...',
+          error: e,
+          type: InfoType.error,
+        });
+      });
   }
 
   createNaventries(user: IUser): Promise<INav[]> {
@@ -934,7 +929,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  canSendEmail(model) {
+  canSendEmail(model: IWhatsup): boolean {
     return this.hasPermission(
       'Emails',
       'Emails',
