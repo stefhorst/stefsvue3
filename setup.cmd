@@ -1,5 +1,6 @@
 echo call npm installquasar
-call npx npm-check-updates -u
+rem Run `npx npm-check-updates` manually and review updates before changing package.json.
+call npm install
 call npm install -g npm@
 rem call npm install --legacy-peer-deps
 Call quasar build -m pwa

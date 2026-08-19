@@ -7,7 +7,7 @@
         <q-space />
         <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">
           <img :src="stefsIcon" />
-          <q-tooltip>{{ getAppInfo() }}</q-tooltip>
+          <q-tooltip>{{ appInfo }}</q-tooltip>
         </q-icon>
         <q-space />
         <q-select style="max-height: 60vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input
@@ -48,9 +48,8 @@
         </q-select>
 
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
-          :label="getMenueLabel()" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left"
-          direction="down">
-          <q-fab-action v-if="canShare()" external-label class="bg-white text-black" @click="share" icon="share"
+          :label="menuLabel" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
+          <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
             label="Teilen.." label-position="left" />
 
           <q-fab-action v-if="newandroidversion != null" external-label class="bg-amber-3 text-green-10" fade-in
@@ -80,7 +79,7 @@
         <q-route-tab to="/chatting" class="text-green-10 bg-white" icon="message">
           <q-tooltip>Nachrichten </q-tooltip>
         </q-route-tab>
-        <q-route-tab v-if="AllowKurse()" to="/kurse" icon="money" class="text-amber-10 bg-white">
+        <q-route-tab v-if="allowKurse" to="/kurse" icon="money" class="text-amber-10 bg-white">
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>
@@ -136,7 +135,7 @@ import {
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
-import { computed, defineComponent, inject, ref } from 'vue';
+import { defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
 import { useRoute } from 'vue-router';
 import { indedbService } from 'src/api/indexdbService';
@@ -208,14 +207,31 @@ export default defineComponent({
   },
 
   computed: {
-
-
     currentRoute() {
       return this.route.path;
     },
     loggedin() {
       return this.loginViewModel.loggedin();
-    }
+    },
+    canShare() {
+      return typeof navigator.canShare === 'function';
+    },
+    bandwidth() {
+      const connection = (<any>navigator)['connection'] as any;
+      if (connection && connection.downlink) {
+        return connection.effectiveType + ', ' + connection.downlink + ' mbit/sec';
+      }
+      return '';
+    },
+    menuLabel() {
+      return this.bandwidth ? 'Netz ' + this.bandwidth : '';
+    },
+    allowKurse() {
+      return this.loginViewModel.AllowKurse();
+    },
+    appInfo() {
+      return store.getters.user?.name;
+    },
   },
 
   created() {
@@ -425,36 +441,11 @@ export default defineComponent({
       this.fullisActive = !this.fullisActive;
       AppFullscreen.toggle();
     },
-    canShare() {
-      return navigator.canShare;
-    },
     updateListItem(e: any): void {
       console.debug("FFFF");
     },
-    /**Netzinformationen*/
-    getBandBreite(): string {
-      if (navigator == undefined) return '';
-      var connection = (<any>navigator)['connection'] as any;
-      if (connection && connection.downlink) {
-        return (
-          connection.effectiveType + ', ' + connection.downlink + ' mbit/sec'
-        );
-      }
-      return '';
-    },
-    getMenueLabel(): string {
-      if (this.getBandBreite()) return 'Netz ' + this.getBandBreite();
-      return '';
-    },
-    //sind welche da ??
-    AllowKurse(): boolean {
-      return this.loginViewModel.AllowKurse();
-    },
     canselectTypen(): boolean {
       return this.typen && this.typen.length > 0;
-    },
-    getAppInfo(): string {
-      return store.getters.user?.name;
     },
     filterFn(val: any, update: any, abort: any) {
       if (val == '') {
