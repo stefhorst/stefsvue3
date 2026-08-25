@@ -162,7 +162,8 @@ export default defineComponent({
       typ: ref('WhatsUp'),
       kurstypen: ref(store.getters.kurstypen),
       kursetoggled: ref(new Array<KursTypObject>()),
-      toggledwhatsup: ref(new Array<IWhatsup>())
+      toggledwhatsup: ref(new Array<IWhatsup>()),
+      loading: ref(false),
     };
   },
   created() {
@@ -474,8 +475,8 @@ export default defineComponent({
         });
       }
     },
-    reload(user: IUser): void {
-      if (user == undefined || user.token == undefined) return;
+    reload(user: IUser): Promise<void> {
+      if (user == undefined || user.token == undefined) return Promise.resolve();
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -483,7 +484,7 @@ export default defineComponent({
         type: InfoType.loading,
       });
 
-      dataService
+      const whatsupsRequest = dataService
         .get<IWhatsup[]>('Service/GetWhatsupsObjects')
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -500,7 +501,7 @@ export default defineComponent({
           });
         });
 
-      dataService
+      const termineRequest = dataService
         .get<Iappointment[]>('Service/GetTermine')
         .then((d) => {
           this.replaceTermine(d);
@@ -517,6 +518,8 @@ export default defineComponent({
             error: e,
           });
         });
+
+      return Promise.all([whatsupsRequest, termineRequest]).then(() => undefined);
     },
 
     replaceWhatsups(items: IWhatsup[]): void {
@@ -542,31 +545,28 @@ export default defineComponent({
     },
 
     load() {
+      if (this.loading) {
+        return;
+      }
+      this.loading = true;
+
       this.loginViewModel
         .GetUser()
-        .then((user) => {
+        .then(async (user) => {
           if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
 
-            this.loginViewModel
-              .refreshonServer(user)
-              .then((g) => {
-                if (g.error && g.error.length > 0) {
-                  var v = this.reload(user);
-                }
-              })
-              .catch((e) => {
-                // try again
-                this.loginViewModel.initSignal(user.token).then((c) => {
-                  this.connection = c;
-                  this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
-                });
-              });
+            const result = await this.loginViewModel.refreshonServer(user);
+            if (result.error && result.error.length > 0) {
+              await this.reload(user);
+            }
+            if (this.loginViewModel.connection?.state === 'Connected') {
+              this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
+            }
           } else {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
             this.loginViewModel.initSignal(user.token).then((c) => {
               this.connection = c;
-              this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
               console.debug(this.loginViewModel.connection.state);
             }).catch(e => {
               globalInfoService.sendMessage(<IInfo>{
@@ -576,7 +576,7 @@ export default defineComponent({
               });
             })
 
-            this.reload(user);
+            await this.reload(user);
           }
         })
         .catch((e) => {
@@ -587,6 +587,9 @@ export default defineComponent({
               type: InfoType.warning,
             });
           });
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
     onNewClick(menu: IMenu) {

@@ -675,6 +675,9 @@ export default class LoginViewModel extends BaseService {
       )
       .then(
         (result) => {
+          if (this.connection?.state === 'Connected') {
+            this.hasSignalConnection = SignalConnectionState.Connected;
+          }
           globalInfoService.sendMessage(<IInfo>{
             msg: `${result?.error} ${result?.message}`,
             type: InfoType.debug,
