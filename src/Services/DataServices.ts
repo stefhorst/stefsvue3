@@ -44,22 +44,18 @@ export default class DataServices extends BaseService implements IDataServices {
         ? 'https://m.stefhorst.de/core/stefshub'
         : 'http://localhost:9004/stefshub';
 
-    return (
-      new HubConnectionBuilder()
-        .withUrl(`${url}?Token=${token}`, {
-          accessTokenFactory: () => this.gettoken(),
-          transport: HttpTransportType.WebSockets,
-          skipNegotiation: true,
-        })
-        .configureLogging(
-          process.env.NODE_ENV === 'production'
-            ? LogLevel.Error
-            : LogLevel.Debug,
-        )
-        //      .withAutomaticReconnect()
+    return new HubConnectionBuilder()
+      .withUrl(`${url}?Token=${token}`, {
+        accessTokenFactory: () => this.gettoken(),
+        transport: HttpTransportType.WebSockets,
+        skipNegotiation: true,
+      })
+      .configureLogging(
+        process.env.NODE_ENV === 'production' ? LogLevel.Error : LogLevel.Debug,
+      )
+      .withAutomaticReconnect()
 
-        .build()
-    );
+      .build();
   }
 
   baseurl?: string = '';
@@ -200,9 +196,8 @@ export default class DataServices extends BaseService implements IDataServices {
           var httperror = HttpCodes.codes.find(
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
-          if (httperror)
-          {
-            return response.json().then(f=>  Promise.reject( f ));
+          if (httperror) {
+            return response.json().then((f) => Promise.reject(f));
           }
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
@@ -235,9 +230,8 @@ export default class DataServices extends BaseService implements IDataServices {
           var httperror = HttpCodes.codes.find(
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
-          if (httperror)
-          {
-            return response.json().then(f=>  Promise.reject( f ));
+          if (httperror) {
+            return response.json().then((f) => Promise.reject(f));
           }
           return Promise.reject(response.bodyUsed ? response.json() : response);
         }
@@ -269,9 +263,8 @@ export default class DataServices extends BaseService implements IDataServices {
         var httperror = HttpCodes.codes.find(
           (f) => f.code.toLowerCase() == response.status.toLocaleString(),
         );
-        if (httperror)
-        {
-          return response.json().then(f=>  Promise.reject( f ));
+        if (httperror) {
+          return response.json().then((f) => Promise.reject(f));
         }
         return Promise.reject(response.bodyUsed ? response.json() : response);
       }
@@ -318,8 +311,8 @@ export default class DataServices extends BaseService implements IDataServices {
             (f) => f.code.toLowerCase() == response.status.toLocaleString(),
           );
           if (httperror) {
-            return response.json().then(f=>  Promise.reject( f ));
-/*
+            return response.json().then((f) => Promise.reject(f));
+            /*
             return Promise.reject(<IBaseResult>{
               message: httperror.phrase,
               error: httperror.description,

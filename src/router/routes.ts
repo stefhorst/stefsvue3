@@ -1,72 +1,69 @@
-import {
-  RouteLocationPathRaw,
-  RouteRecordRaw,
-  RouteRecordRedirectOption,
-} from 'vue-router';
+import { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: undefined,
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
+        alias: '/whatsup',
+        name: 'whatsup',
         component: () => import('components/Whatsup.vue'),
       },
       {
-        path: '/dyn/:base_id/:modus/:typ',
+        path: 'dyn/:base_id/:modus/:typ',
         component: () => import('components/DynComponent.vue'),
       },
       {
-        path: '/static/:base_id/:modus/:typ',
+        path: 'static/:base_id/:modus/:typ',
         component: () => import('components/StaticTableComponent.vue'),
       },
       {
-        path: '/service',
+        path: 'service',
         name: 'Einstellungen',
         component: () => import('components/Service.vue'),
       },
       {
-        path: '/feeds/:base_id',
+        path: 'feeds/:base_id',
         component: () => import('components/Feeds.vue'),
       },
       {
-        path: '/srch/:srchtext/:typ/:searchtype',
+        path: 'srch/:srchtext/:typ/:searchtype',
         name: 'linksrch',
         component: () => import('components/SrcResultComponent.vue'),
       },
       {
-        path: '/days/:day/:ansicht/:direction/:horizontal',
+        path: 'days/:day/:ansicht/:direction/:horizontal',
         name: 'days',
         component: () => import('components/Calender.vue'),
       },
       {
-        path: '/album/:day/:ansicht/:direction/:horizontal',
+        path: 'album/:day/:ansicht/:direction/:horizontal',
         name: 'album',
         component: () => import('components/Album.vue'),
       },
       {
-        path: '/chatting',
+        path: 'chatting',
         name: 'chatting',
         component: () => import('components/Chatting.vue'),
       },
       {
-        path: '/chatting/list',
+        path: 'chatting/list',
         name: 'list',
         component: () => import('components/ChattingList.vue'),
       },
       {
-        path: '/kurse',
+        path: 'kurse',
         component: () => import('components/KursComponent.vue'),
       },
       {
-        path: '/grid/:typ',
+        path: 'grid/:typ',
         name: 'grid',
         component: () => import('components/GridComponent.vue'),
       },
       {
-        path: '/rechte',
+        path: 'rechte',
         component: () => import('components/Rechte.vue'),
       },
     ],
@@ -77,20 +74,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('components/Login.vue'),
   },
   { path: '/anmelden', name: 'Neu anmelden', redirect: '/login' },
-  {
-    path: '/whatsup',
-    name: 'whatsup',
-    component: () => import('components/Whatsup.vue'),
-  },
-
   { path: '/wasistlos', name: 'Was ist los', redirect: '/' },
 
   {
     path: '/gallery/:base_id',
     component: () => import('components/Gallery.vue'),
   },
-
-
 
   {
     path: '/dynchild/:base_id/:modus/:typ/:value_id',

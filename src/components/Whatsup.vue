@@ -207,7 +207,7 @@ export default defineComponent({
               error: null,
               type: InfoType.finished,
             });
-            this.addWhatsup(d);
+            this.replaceWhatsups(d);
           })
           .catch((ex) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -268,17 +268,19 @@ export default defineComponent({
     globalDeleteService.getMessage().subscribe((baseop: IBaseValue) => {
       try {
         var termine = store.getters.termine;
-        let idx = termine.findIndex(f => f.base_id == baseop.base_id);
+        let idx = termine.findIndex((f: Iappointment) => f.base_id == baseop.base_id);
         if (idx > -1) {
-          termine[idx].crud = 'delete';
-          store.dispatch("termine", termine);
+          termine.splice(idx, 1);
+          store.dispatch('termine', termine);
         }
 
         var ws = store.getters.whatsups;
-        let id = ws.findIndex(f => f.base_id == baseop.base_id);
+        let id = ws.findIndex((f: IWhatsup & { base_id?: number }) =>
+          f.Id == baseop.base_id || f.base_id == baseop.base_id
+        );
         if (id > -1) {
-          ws[id].crud = 'delete';
-          store.dispatch("whatsups", ws);
+          ws.splice(id, 1);
+          store.dispatch('whatsups', ws);
         }
 
       } catch (e) {
@@ -394,6 +396,10 @@ export default defineComponent({
           var index = oldtermine.findIndex(
             (g: { base_id: any }) => g.base_id === w.base_id
           );
+          if (w.crud == 'delete') {
+            if (index > -1) oldtermine.splice(index, 1);
+            return;
+          }
           if (index > -1) {
             if (w.verhalten == 'zurückhaltend') {
               oldtermine.splice(index, 1);
@@ -439,14 +445,13 @@ export default defineComponent({
         ws.forEach((w) => {
           var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
 
+          if (w.crud === 'delete' || w.crud === 'truncate') {
+            if (index > -1) viewmodel.splice(index, 1);
+            return;
+          }
+
           if (index > -1) {
-            if (w.crud === 'delete') {
-              viewmodel.splice(index, 1);
-            } else if (w.crud === 'truncate') {
-              viewmodel.splice(index, 1);
-            } else {
-              viewmodel[index] = w;
-            }
+            viewmodel[index] = w;
           } else {
             if (ws.length == 1) {
               viewmodel.unshift(w);
@@ -486,7 +491,7 @@ export default defineComponent({
             error: null,
             type: InfoType.finished,
           });
-          this.addWhatsup(d);
+          this.replaceWhatsups(d);
         })
         .catch((e) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -498,7 +503,7 @@ export default defineComponent({
       dataService
         .get<Iappointment[]>('Service/GetTermine')
         .then((d) => {
-          this.addTermine(d);
+          this.replaceTermine(d);
 
           globalInfoService.sendMessage(<IInfo>{
             msg: '',
@@ -512,6 +517,28 @@ export default defineComponent({
             error: e,
           });
         });
+    },
+
+    replaceWhatsups(items: IWhatsup[]): void {
+      const active = (items ?? []).filter((item) =>
+        !item.Expired || new Date(item.Expired).getTime() >= Date.now()
+      );
+      store.dispatch('whatsups', active);
+    },
+
+    replaceTermine(items: Iappointment[]): void {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const active = (items ?? []).filter((item) => {
+        const expires = item.expires
+          ? new Date(item.expires).getTime()
+          : Infinity;
+        const date = item.date
+          ? new Date(item.date).setHours(0, 0, 0, 0)
+          : Infinity;
+        return expires >= Date.now() && date >= today.getTime();
+      });
+      store.dispatch('termine', active);
     },
 
     load() {
