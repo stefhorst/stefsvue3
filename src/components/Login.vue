@@ -82,7 +82,7 @@ export default defineComponent({
     return {
       title: 'Login',
       loading: false,
-      to: '',
+      to: '/',
       token: '',
     };
   },

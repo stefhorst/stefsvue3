@@ -796,6 +796,7 @@ export default class LoginViewModel extends BaseService {
 
   onLogin(event: any, to: string): void {
     try {
+      to = to || '/';
       console.info(`onlogin to  ${to}`);
       store.commit('clear');
       globalInfoService.sendMessage(<IInfo>{
