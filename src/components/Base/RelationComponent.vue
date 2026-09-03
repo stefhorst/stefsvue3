@@ -7,11 +7,11 @@
       <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
       </q-btn>
 
-      <q-btn class="bg-white text-green-7 float-right q-mr-md" outline rounded :disabled="!canNew(thismodel)"
+      <q-btn class="bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)"
         @click="newRelation">
         Neu...</q-btn>
 
-      <DeleteButton class="float-right sm" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
+      <DeleteButton class="float-right" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
       </DeleteButton>
 
     </template>
@@ -22,14 +22,14 @@
     <template v-slot:header>
       <div class="row col-12 ">
 
-        <div class="col">
+        <div class="col-4">
           <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
             v-model="thismodel.strvalue" :label="'Bezeichnung'" :id="thismodel.id">
           </q-input>
         </div>
-        <div class="col-4 pl-2 "> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
-        <div class="col-2">
-          <q-btn  dense  class=" col-2 bg-white text-green-7 float-right q-mr-md " outline rounded :disabled="!canNew(thismodel)"
+        <div class="col"> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
+        <div class="col-1">
+          <q-btn  dense  class=" bg-white text-green-7 " outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
             <q-icon name="add"></q-icon>
             </q-btn>
