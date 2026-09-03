@@ -14,24 +14,12 @@
     </template>
     <template #selected-item="scope">
       <q-chip :removable="baseCompService.canEditMemo(thismodel, modus)" @remove="scope.removeAtIndex(scope.index)">
-        {{ scope.opt }}
-        <q-btn v-if="baseCompService.canEditMemo(thismodel, modus)" dense flat round icon="edit" size="xs"
-          @click.stop="editChip(scope.index)" />
+        <q-input v-if="editingChipIndex === scope.index" v-model="editedChip" dense autofocus @blur="saveChip"
+          @click.stop @keyup.enter="saveChip" @keyup.esc="cancelChipEdit" />
+        <span v-else @click.stop="editChip(scope.index)">{{ scope.opt }}</span>
       </q-chip>
     </template>
   </q-select>
-
-  <q-dialog v-model="isEditingChip">
-    <q-card style="min-width: 18rem">
-      <q-card-section>
-        <q-input v-model="editedChip" autofocus @keyup.enter="saveChip" />
-      </q-card-section>
-      <q-card-actions align="right">
-        <q-btn flat label="Abbrechen" v-close-popup />
-        <q-btn color="primary" flat label="Speichern" @click="saveChip" />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
 
 </template>
 
@@ -61,7 +49,6 @@ export default defineComponent({
     );
     const editedChip = ref('');
     const editingChipIndex = ref(-1);
-    const isEditingChip = ref(false);
     const hideSelected = ref(false);
 
     return {
@@ -70,7 +57,6 @@ export default defineComponent({
       chips,
       editedChip,
       editingChipIndex,
-      isEditingChip,
       hideSelected,
     };
   },
@@ -85,17 +71,24 @@ export default defineComponent({
       }
     },
     editChip(index: number) {
+      if (!this.baseCompService.canEditMemo(this.thismodel, this.modus)) return;
       this.editingChipIndex = index;
       this.editedChip = this.chips[index];
-      this.isEditingChip = true;
+    },
+    cancelChipEdit() {
+      this.editingChipIndex = -1;
     },
     saveChip() {
       const chip = this.editedChip.trim();
-      if (this.editingChipIndex < 0 || !chip) return;
+      if (this.editingChipIndex < 0) return;
+      if (!chip) {
+        this.cancelChipEdit();
+        return;
+      }
 
       const updatedChips = [...this.chips];
       updatedChips[this.editingChipIndex] = chip;
-      this.isEditingChip = false;
+      this.editingChipIndex = -1;
       this.onUpdate(updatedChips);
     },
     addPastedChips(event: ClipboardEvent) {

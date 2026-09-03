@@ -7,7 +7,7 @@
       <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
       </q-btn>
 
-      <q-btn class="bg-white text-green-7 float-right" outline rounded :disabled="!canNew(thismodel)"
+      <q-btn class="bg-white text-green-7 float-right q-mr-md" outline rounded :disabled="!canNew(thismodel)"
         @click="newRelation">
         Neu...</q-btn>
 
@@ -29,7 +29,7 @@
         </div>
         <div class="col-4 pl-2 "> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
         <div class="col-2">
-          <q-btn  dense  class=" col-2 bg-white text-green-7 float-right q-mr-xs pa-xs " outline rounded :disabled="!canNew(thismodel)"
+          <q-btn  dense  class=" col-2 bg-white text-green-7 float-right q-mr-md " outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
             <q-icon name="add"></q-icon>
             </q-btn>

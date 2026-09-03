@@ -853,8 +853,8 @@ export default class LoginViewModel extends BaseService {
                           console.info(` goto > ${to}`);
                           router.push(to);
                         } else {
-                          console.info(` goto  /`);
-                          router.push('/');
+                          console.info(` goto  /whatsup`);
+                          router.push('/whatsup');
                         }
                       })
                       .catch((r) => {
@@ -863,7 +863,7 @@ export default class LoginViewModel extends BaseService {
                           error: r,
                           type: InfoType.LoginError,
                         });
-                        router.push('/');
+                        router.push('/whatsup');
                       });
                   })
                   .catch((e) => {
