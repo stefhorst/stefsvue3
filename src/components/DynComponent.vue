@@ -14,8 +14,7 @@
           <q-avatar @click="setcanAction(field)" v-if="modus != 'noedit'" v-bind:class="classAction[field.id]"
             @mouseover="              classAction[field.id] = 'q-mr-md float-right bg-light-green-6 '"
             @mouseleave="classAction[field.id] = defaultClassAction">
-            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded async
-            loading="lazy"
+            <q-img v-if="modus != 'noedit'" height="1.2rem" width="1.2rem" rounded async loading="lazy"
               :src="baseCompService.loadActionImage()" />
             <q-tooltip v-if="field.tooltip">
               {{ field.tooltip }}
@@ -151,6 +150,9 @@ export default defineComponent({
     ),
     MemoComponent: defineAsyncComponent(
       () => import('src/components/Base/MemoComponent.vue'),
+    ),
+    ChipComponent: defineAsyncComponent(
+      () => import('src/components/Base/ChipComponent.vue'),
     ),
 
     ActionComponent: defineAsyncComponent(
@@ -606,7 +608,7 @@ export default defineComponent({
       dataService.InitbyToken(store.getters.user.token);
       var urlfieldnames = 'Service/NewField/' + this.baseid + '/' + fieldname;
       dataService.get<any>(urlfieldnames).then(
-        () => {
+        (g) => {
           this.load(fieldname);
         },
         (e) => {
@@ -647,8 +649,8 @@ export default defineComponent({
       ) {
 
         if (data.crud && (data.crud.toLowerCase() == 'update' ||
-        data.crud.toLowerCase() == 'updatestrvalue' ||
-        data.crud.toLowerCase() == 'updatememovalue') ) {
+          data.crud.toLowerCase() == 'updatestrvalue' ||
+          data.crud.toLowerCase() == 'updatememovalue')) {
           return 'UriComponent';
         } else {
           return 'IFrameComponent';
@@ -664,6 +666,13 @@ export default defineComponent({
         data.valuetyp.toLowerCase() === 'questionanswer'
       ) {
         return 'TextComponent';
+      } else if (
+        data.valuetyp &&
+        data.valuetyp.toLowerCase() === 'string' &&
+        data.inputtype &&
+        data.inputtype.toLowerCase() === 'chips'
+      ) {
+        return 'ChipComponent';
       } else if (
         data.valuetyp &&
         data.valuetyp.toLowerCase() === 'string' &&
@@ -723,28 +732,27 @@ export default defineComponent({
       .pipe(debounceTime(200))
       .subscribe((update) => {
         this.onModelChanged(update);
-    if (update.crud.toLowerCase() == CrudType.updatefieldvalue) {
-        dataService.InitbyToken(store.getters.user.token);
-      dataService
-        .get<IBaseResult>('Service/UpdateFieldValuebyBaseId/' + update.base_id + '/'+ update.fieldname + '/' + update.strvalue )
-        .then((d) => {
-          if (d.error) {
-            globalInfoService.sendMessage(<IInfo>{
-              msg: update.base_identifier  + ' konnte nicht aktualisiert werden',
-              error: d.error,
-              type: InfoType.warning,
+        if (update.crud.toLowerCase() == CrudType.updatefieldvalue) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/UpdateFieldValuebyBaseId/' + update.base_id + '/' + update.fieldname + '/' + update.strvalue)
+            .then((d) => {
+              if (d.error) {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: update.base_identifier + ' konnte nicht aktualisiert werden',
+                  error: d.error,
+                  type: InfoType.warning,
+                });
+              } else {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: update.base_identifier + ' aktualisiert',
+                  error: null,
+                  type: InfoType.debug,
+                });
+              }
             });
-          } else
-          {
-              globalInfoService.sendMessage(<IInfo>{
-              msg: update.base_identifier  + ' aktualisiert',
-              error: null,
-              type: InfoType.debug,
-            });
-          }
-        });
 
-      } else if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
+        } else if (update.crud.toLowerCase() == CrudType.deletechildbaseid) {
           dataService.InitbyToken(store.getters.user.token);
           dataService
             .get<IBaseResult>('Service/DeleteBaseValue/' + update.child_base_id)

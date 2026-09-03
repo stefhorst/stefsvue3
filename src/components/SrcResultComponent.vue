@@ -439,7 +439,7 @@ export default defineComponent({
             this.srchtext == '*' ||
             this.srchtext == '%'
             ? 100 * 10
-            : ( selectedtypen.length == 0 ? 100 : 1000),
+            : ( selectedtypen.length == 1  ? 1000 : 10),
       };
       dataService.InitbyToken(store.getters.user.token);
       dataService
