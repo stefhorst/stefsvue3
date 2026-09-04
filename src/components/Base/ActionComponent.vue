@@ -14,23 +14,23 @@
         <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
-        <span v-if="readonlyText" class=" col text-green-9" > {{ readonlyText }} </span>
+        <span v-if="readonlyText" class=" col text-green-9"> {{ readonlyText }} </span>
         <div class=" row col-6 bg-amber-1 text-blue-8" v-if="loginViewModel.AllowSaveEnccryptCode() &&
-         IsSecureText() && encryptcode.key != undefined"         >
-            <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
-              <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
-                :type="showpswText ? 'text' : 'password'" label="Kennung" >
-                <template v-slot:append>
-                  <q-btn class="bg-white-1" rounded @click="showpswText = !showpswText"  size="0.75rem"
-                    v-model="showpswText">
-                    <q-icon :name="'help_outline'"></q-icon>
-                  </q-btn>
-                </template>
-              </q-input>
-            </div>
-            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto q-pt-md q-pl-md  ">
-              <q-btn class="text-amber-10 " @click="decrypt()" size="0.75rem" rounded>Entschlüsseln</q-btn>
-            </div>
+          IsSecureText() && encryptcode.key != undefined">
+          <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
+            <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+              :type="showpswText ? 'text' : 'password'" label="Kennung">
+              <template v-slot:append>
+                <q-btn class="bg-white-1" rounded @click="showpswText = !showpswText" size="0.75rem"
+                  v-model="showpswText">
+                  <q-icon :name="'help_outline'"></q-icon>
+                </q-btn>
+              </template>
+            </q-input>
+          </div>
+          <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto q-pt-md q-pl-md  ">
+            <q-btn class="text-amber-10 " @click="decrypt()" size="0.75rem" rounded>Entschlüsseln</q-btn>
+          </div>
 
         </div>
 
@@ -57,8 +57,13 @@
         <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="col-2-lg col-md-4  col-sm-6 text-green-7 bg-white"
           outline rounded>Antworten</q-btn>
 
-        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white"
-          outline rounded>Nachricht..</q-btn>
+        <q-btn v-if="canSendNachricht()" @click="sendNachricht()"
+          class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white" outline rounded>Nachricht..</q-btn>
+
+        <q-btn v-if="canFullscreen()" @click="openFullscreen()" class="bg-white text-blue-7 col-1-lg col-md-1  col-sm-1"
+          outline rounded icon="open_in_full">
+          <q-tooltip>nur Feld anzeigen</q-tooltip>
+        </q-btn>
 
         <!--       <q-btn
           class="q-ml-md"
@@ -73,8 +78,7 @@
           :model="model"></DeleteButton>
 
         <q-uploader class="col-2-lg col-md-4  q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
-          @failed="onFailed"
-          @rejected="onRejected" :accept="acceptable()" :headers="[
+          @failed="onFailed" @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
             {
@@ -92,7 +96,8 @@
 
 
         <div v-if="canExpand" class="col ">
-          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right q-qr-xs " />
+          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand"
+            class="bg-blue-1 float-right q-qr-xs " />
         </div>
 
       </div>
@@ -119,7 +124,7 @@
             (t: any) => t.typ && t.typ.toLowerCase() == 'audio')">
 
             <div class="col-4 col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-              <audio controls >
+              <audio controls>
                 <source :src="getAudio(file)" type="audio/mpeg" />
                 Your browser does not support the audio element.
               </audio>
@@ -532,6 +537,18 @@ export default defineComponent({
         this.thismodel.inputtype != undefined &&
         this.thismodel.inputtype.toLocaleLowerCase() == 'textarea'
       );
+    },
+
+    canFullscreen(): boolean {
+      const valueType = this.thismodel?.valuetyp?.toLowerCase();
+      const inputType = this.thismodel?.inputtype?.toLowerCase();
+      return valueType === 'string' && (inputType === 'chips' || inputType === 'textarea');
+    },
+
+    openFullscreen(): void {
+      router.push({
+        path: '/fullscreen/' + this.thismodel.base_id + '/' + this.thismodel.id + '/' + this.thismodel.inputtype,
+      });
     },
 
     groesser(): void {

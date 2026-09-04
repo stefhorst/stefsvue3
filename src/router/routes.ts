@@ -16,6 +16,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('components/DynComponent.vue'),
       },
       {
+        path: 'fullscreen/:base_id/:field_id/:inputtype',
+        name: 'fullscreen-field',
+        component: () => import('components/FullscreenField.vue'),
+      },
+      {
         path: 'static/:base_id/:modus/:typ',
         component: () => import('components/StaticTableComponent.vue'),
       },
