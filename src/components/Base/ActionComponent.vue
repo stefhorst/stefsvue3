@@ -542,7 +542,8 @@ export default defineComponent({
     canFullscreen(): boolean {
       const valueType = this.thismodel?.valuetyp?.toLowerCase();
       const inputType = this.thismodel?.inputtype?.toLowerCase();
-      return valueType === 'string' && (inputType === 'chips' || inputType === 'textarea');
+      return valueType === 'relation' ||
+        (valueType === 'string' && (inputType === 'chips' || inputType === 'textarea'));
     },
 
     openFullscreen(): void {

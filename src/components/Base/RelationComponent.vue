@@ -29,14 +29,13 @@
         </div>
         <div class="col"> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
         <div class="col-1">
-          <q-btn  dense  class=" bg-white text-green-7 " outline rounded :disabled="!canNew(thismodel)"
+          <q-btn dense class=" bg-white text-green-7 " outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
             <q-icon name="add"></q-icon>
-            </q-btn>
+          </q-btn>
         </div>
-        <div class="col-2" v-if="canDelete(thismodel)" >
-          <DeleteButton class=" float-right sm"  :functionName="'deletevalue'"
-            :model="thismodel">
+        <div class="col-2" v-if="canDelete(thismodel)">
+          <DeleteButton class=" float-right sm" :functionName="'deletevalue'" :model="thismodel">
           </DeleteButton>
         </div>
       </div>
@@ -45,7 +44,7 @@
     <div class="q-qa-xs">
       <div class="row col">
 
-        <q-btn rounded dense class="bg-blue-1" @click="edit(field.child_base_id)" v-for="field in relations"
+        <q-btn rounded dense class="bg-blue-1 q-ma-xs" @click="edit(field.child_base_id)" v-for="field in relations"
           :key="field.base_id">
           [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
 
@@ -81,6 +80,7 @@ export default defineComponent({
     model: { default: <IStrDetailValue>{} },
     showAction: { default: false },
     modus: { default: 'noedit' },
+    fullscreen: { default: false },
   },
   emits: ['onModelChanged', "childRefs"],
   setup(props) {
@@ -96,7 +96,7 @@ export default defineComponent({
       thismodel,
       baseCompService,
       isopen: ref(false),
-      expand: ref(false),
+      expand: ref(props.fullscreen),
       relations
     };
   },

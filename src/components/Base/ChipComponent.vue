@@ -6,7 +6,7 @@
     :hide-selected="hideSelected" use-chips use-input multiple new-value-mode="add-unique" @paste="addPastedChips"
     @new-value="addChip" @update:model-value="onUpdate">
     <template #append>
-      <q-badge color="grey-6" text-color="white">{{ chips.length }}</q-badge>
+      <q-badge color="grey-6" text-color="white">{{ chipWordCount }}</q-badge>
       <q-btn dense flat round :icon="hideSelected ? 'visibility' : 'visibility_off'"
         @click.stop="hideSelected = !hideSelected">
         <q-tooltip>{{ hideSelected ? 'Chips anzeigen' : 'Chips ausblenden' }}</q-tooltip>
@@ -14,9 +14,7 @@
     </template>
     <template #selected-item="scope">
       <q-chip :removable="baseCompService.canEditMemo(thismodel, modus)" @remove="scope.removeAtIndex(scope.index)">
-        <q-input v-if="editingChipIndex === scope.index" v-model="editedChip" dense autofocus @blur="saveChip"
-          @click.stop @keyup.enter="saveChip" @keyup.esc="cancelChipEdit" />
-        <span v-else @click.stop="editChip(scope.index)">{{ scope.opt }}</span>
+        <span>{{ scope.opt }}</span>
       </q-chip>
     </template>
   </q-select>
@@ -27,7 +25,7 @@
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { IStrDetailValue } from '../../Services/Interfaces';
-import { defineComponent, inject, reactive, ref } from 'vue';
+import { computed, defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -47,49 +45,33 @@ export default defineComponent({
         ? [...new Set(props.model.memovalue.split('\n').map((chip) => chip.trim()).filter(Boolean))]
         : []
     );
-    const editedChip = ref('');
-    const editingChipIndex = ref(-1);
     const hideSelected = ref(false);
+
+    const chipWordCount = computed(() =>
+      chips.value
+        .flatMap((chip) => chip.split(/[,;\r\n]+|\b(?:und|oder)\b/iu))
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 2)
+        .length
+    );
 
     return {
       baseCompService,
       thismodel,
       chips,
-      editedChip,
-      editingChipIndex,
       hideSelected,
+      chipWordCount,
     };
   },
   methods: {
     saveLabel() {
       this.thismodel.strvalue = this.thismodel.strvalue.trim();
+      this.thismodel.crud = CrudType.updatestrvalue;
       this.$emit('onModelChanged', this.thismodel);
 
       if (this.baseCompService.canUpdate(this.thismodel)) {
-        this.thismodel.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(this.thismodel);
       }
-    },
-    editChip(index: number) {
-      if (!this.baseCompService.canEditMemo(this.thismodel, this.modus)) return;
-      this.editingChipIndex = index;
-      this.editedChip = this.chips[index];
-    },
-    cancelChipEdit() {
-      this.editingChipIndex = -1;
-    },
-    saveChip() {
-      const chip = this.editedChip.trim();
-      if (this.editingChipIndex < 0) return;
-      if (!chip) {
-        this.cancelChipEdit();
-        return;
-      }
-
-      const updatedChips = [...this.chips];
-      updatedChips[this.editingChipIndex] = chip;
-      this.editingChipIndex = -1;
-      this.onUpdate(updatedChips);
     },
     addPastedChips(event: ClipboardEvent) {
       const text = event.clipboardData?.getData('text/plain') || '';

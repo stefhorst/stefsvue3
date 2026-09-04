@@ -6,7 +6,7 @@
       <q-spinner size="2rem" />
     </div>
     <component v-else-if="field" :is="fieldComponent" :model="field" modus="update" :showLabel="false"
-      @onModelChanged="onModelChanged" />
+      :fullscreen="true" @onModelChanged="onModelChanged" />
   </q-page>
 </template>
 
@@ -17,11 +17,12 @@ import { IStrDetailValue } from 'src/Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import ChipComponent from './Base/ChipComponent.vue';
 import MemoComponent from './Base/MemoComponent.vue';
+import RelationComponent from './Base/RelationComponent.vue';
 import Titel from './Titel.vue';
 
 export default defineComponent({
   name: 'FullscreenField',
-  components: { ChipComponent, MemoComponent, Titel },
+  components: { ChipComponent, MemoComponent, RelationComponent, Titel },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
@@ -45,7 +46,11 @@ export default defineComponent({
         return dataService.get<IStrDetailValue[]>('Service/GetDetailValuesFast/' + baseId);
       }).then((fields) => {
         this.field = fields.find((item) => Number(item.id) === fieldId) || null;
-        this.fieldComponent = inputType === 'chips' ? 'ChipComponent' : 'MemoComponent';
+        this.fieldComponent = this.field?.valuetyp?.toLowerCase() === 'relation'
+          ? 'RelationComponent'
+          : inputType === 'chips'
+            ? 'ChipComponent'
+            : 'MemoComponent';
       }).finally(() => {
         this.loading = false;
       });
