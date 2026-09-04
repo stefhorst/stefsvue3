@@ -1,13 +1,13 @@
 <template>
-  <q-page class="fullscreen-field q-pa-md">
+   <div class="q-pa-xs full-width full-height">
     <Titel :title="field ? (field.fieldlabel || field.fieldname) : ''" />
 
     <div v-if="loading" class="flex flex-center q-pa-xl">
       <q-spinner size="2rem" />
     </div>
-    <component v-else-if="field" :is="fieldComponent" :model="field" modus="update" :showLabel="false"
+    <component v-else-if="field" :is="fieldComponent" :model="field" modus="update" :showLabel="true"
       :fullscreen="true" @onModelChanged="onModelChanged" />
-  </q-page>
+   </div>
 </template>
 
 <script lang="ts">
@@ -63,7 +63,5 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.fullscreen-field {
-  min-height: 100vh;
-}
+
 </style>

@@ -1,17 +1,19 @@
 <template>
   <q-input class="q-pa-xs" v-model="thismodel.strvalue" :placeholder="baseCompService.getLabelText(thismodel)"
-    :readonly="!baseCompService.canEdit(thismodel, modus)" @blur="saveLabel" />
-
-  <q-select class="chip-select q-pt-xs" v-model="chips" :readonly="!baseCompService.canEditMemo(thismodel, modus)"
-    :hide-selected="hideSelected" use-chips use-input multiple new-value-mode="add-unique" @paste="addPastedChips"
-    @new-value="addChip" @update:model-value="onUpdate">
+    :readonly="!baseCompService.canEdit(thismodel, modus)" @blur="saveLabel">
     <template #append>
-      <q-badge color="grey-6" text-color="white">{{ chipWordCount }}</q-badge>
-      <q-btn dense flat round :icon="hideSelected ? 'visibility' : 'visibility_off'"
+      <q-badge class="q-mr-xs" color="green-7 " text-color="white">{{ chipWordCount }}</q-badge>
+      <q-btn dense flat round :icon="hideSelected ? 'expand_more' : 'expand_less'"
+        :class="hideSelected ? 'bg-green-1  q-mr-xs ' : 'bg-blue-1  q-mr-xs'"
         @click.stop="hideSelected = !hideSelected">
         <q-tooltip>{{ hideSelected ? 'Chips anzeigen' : 'Chips ausblenden' }}</q-tooltip>
       </q-btn>
     </template>
+  </q-input>
+
+  <q-select class="chip-select q-pt-xs" v-model="chips" :readonly="!baseCompService.canEditMemo(thismodel, modus)"
+    :hide-selected="hideSelected" hide-dropdown-icon use-chips use-input multiple new-value-mode="add-unique"
+    @paste="addPastedChips" @new-value="addChip" @update:model-value="onUpdate">
     <template #selected-item="scope">
       <q-chip :removable="baseCompService.canEditMemo(thismodel, modus)" @remove="scope.removeAtIndex(scope.index)">
         <span>{{ scope.opt }}</span>

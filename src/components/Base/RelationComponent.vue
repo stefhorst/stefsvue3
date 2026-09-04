@@ -21,22 +21,22 @@
   <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width" v-model="expand">
     <template v-slot:header>
       <div class="row col-12 ">
-
-        <div class="col-4">
+        <div class="col-6">
           <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
-            v-model="thismodel.strvalue" :label="'Bezeichnung'" :id="thismodel.id">
+            v-model="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
           </q-input>
         </div>
-        <div class="col"> {{ relations.length }}&nbsp; {{ thismodel.fieldname }}</div>
-        <div class="col-1">
+        <div class="col-2"> {{ relations.length }}</div>
+
+        <div class="col" >
+          <DeleteButton v-if="canDelete(thismodel)" class=" float-right sm" :functionName="'deletevalue'" :model="thismodel">
+          </DeleteButton>
+        </div>
+         <div class="col-1">
           <q-btn dense class=" bg-white text-green-7 " outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
             <q-icon name="add"></q-icon>
           </q-btn>
-        </div>
-        <div class="col-2" v-if="canDelete(thismodel)">
-          <DeleteButton class=" float-right sm" :functionName="'deletevalue'" :model="thismodel">
-          </DeleteButton>
         </div>
       </div>
 
