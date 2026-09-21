@@ -4,8 +4,7 @@
     <template #append>
       <q-badge class="q-mr-xs" color="green-7 " text-color="white">{{ chipWordCount }}</q-badge>
       <q-btn dense flat round :icon="hideSelected ? 'expand_more' : 'expand_less'"
-        :class="hideSelected ? 'bg-green-1  q-mr-xs ' : 'bg-blue-1  q-mr-xs'"
-        @click.stop="hideSelected = !hideSelected">
+        :class="hideSelected ? 'bg-green-1 q-mr-xs' : 'bg-blue-1 q-mr-xs'" @click.stop="hideSelected = !hideSelected">
         <q-tooltip>{{ hideSelected ? 'Chips anzeigen' : 'Chips ausblenden' }}</q-tooltip>
       </q-btn>
     </template>

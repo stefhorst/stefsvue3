@@ -7,18 +7,19 @@
     <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
     <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)"
-      :readonly="baseCompService.isReadonly(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
-      :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
+      :readonly="baseCompService.isReadonly(thismodel)" :label="baseCompService.getLabelText(thismodel)"
+      class="inputfield" v-model="thismodel.strvalue" :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1" rounded @click="isopen = !isopen" dense
-          v-model="isopen">
+        <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1 q-mr-xs" rounded @click="isopen = !isopen"
+          dense v-model="isopen">
           <q-icon :name="!isopen ? 'menu' : 'close'"></q-icon>
         </q-btn>
       </template>
     </q-input>
-    <div class="q-pa-xs" style="max-height: 20rem; overflow: auto; width: 100%" v-if="baseCompService.canShowMemo(thismodel)" >
-      <MemoComponent :readonly="baseCompService.isReadonly(thismodel)" :modus="modus" v-if="isopen" :showLabel="false" :model="thismodel"></MemoComponent>
+    <div class="q-pa-xs" style="max-height: 20rem; overflow: auto; width: 100%"
+      v-if="baseCompService.canShowMemo(thismodel)">
+      <MemoComponent :readonly="baseCompService.isReadonly(thismodel)" :modus="modus" v-if="isopen" :showLabel="false"
+        :model="thismodel"></MemoComponent>
     </div>
   </div>
 </template>
@@ -49,9 +50,9 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
-    watch(()=>props.model, (newVal) => {
-      thismodel.value =  newVal;
-        })
+    watch(() => props.model, (newVal) => {
+      thismodel.value = newVal;
+    })
 
     return {
       thismodel,

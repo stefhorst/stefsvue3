@@ -11,7 +11,7 @@
       <div class="bg-lime-3   q-pa-xs row" outlined id="row">
 
 
-        <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
+        <q-btn class="bg-blue-1 q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
         <span v-if="readonlyText" class=" col text-green-9"> {{ readonlyText }} </span>
@@ -21,7 +21,7 @@
             <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
               :type="showpswText ? 'text' : 'password'" label="Kennung">
               <template v-slot:append>
-                <q-btn class="bg-white-1" rounded @click="showpswText = !showpswText" size="0.75rem"
+                <q-btn class="bg-white-1 q-mr-xs" rounded @click="showpswText = !showpswText" size="0.75rem"
                   v-model="showpswText">
                   <q-icon :name="'help_outline'"></q-icon>
                 </q-btn>
@@ -60,9 +60,14 @@
         <q-btn v-if="canSendNachricht()" @click="sendNachricht()"
           class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white" outline rounded>Nachricht..</q-btn>
 
-        <q-btn v-if="canFullscreen()" @click="openFullscreen()" class="bg-white text-blue-7 col-1-lg col-md-1  col-sm-1"
-          outline rounded icon="open_in_full">
+        <q-btn v-if="canFullscreen()" @click="openFullscreen()"
+          class="bg-white text-blue-7 col-1-lg col-md-1 col-sm-1 q-mr-xs" outline rounded icon="open_in_full">
           <q-tooltip>nur Feld anzeigen</q-tooltip>
+        </q-btn>
+
+        <q-btn v-if="canCopyMemoValue()" @click="copyMemoValue()"
+          class="bg-white text-green-7 col-1-lg col-md-1 col-sm-1 q-mr-xs" outline rounded icon="content_copy">
+          <q-tooltip>Text kopieren</q-tooltip>
         </q-btn>
 
         <!--       <q-btn
@@ -97,7 +102,7 @@
 
         <div v-if="canExpand" class="col ">
           <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand"
-            class="bg-blue-1 float-right q-qr-xs " />
+            class="bg-blue-1 float-right q-mr-xs" />
         </div>
 
       </div>
@@ -544,6 +549,54 @@ export default defineComponent({
       const inputType = this.thismodel?.inputtype?.toLowerCase();
       return valueType === 'relation' ||
         (valueType === 'string' && (inputType === 'chips' || inputType === 'textarea'));
+    },
+
+    canCopyMemoValue(): boolean {
+      const valueType = this.thismodel?.valuetyp?.toLowerCase();
+      const inputType = this.thismodel?.inputtype?.toLowerCase();
+      return (valueType === 'feed' || inputType === 'chips' || inputType === 'textarea') &&
+        typeof this.thismodel?.memovalue === 'string' &&
+        this.thismodel.memovalue.length > 0;
+    },
+
+    copyMemoValue(): void {
+      if (!this.canCopyMemoValue()) return;
+
+      const text = this.thismodel.memovalue;
+      const copied = () => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Text in Zwischenablage kopiert',
+          type: InfoType.finished,
+          error: null,
+        });
+      };
+      const failed = (e: any) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Text konnte nicht kopiert werden',
+          type: InfoType.error,
+          error: e,
+        });
+      };
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(copied).catch(failed);
+        return;
+      }
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const isCopied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        isCopied ? copied() : failed('Copy command failed');
+      } catch (e) {
+        failed(e);
+      }
     },
 
     openFullscreen(): void {

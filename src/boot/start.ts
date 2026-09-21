@@ -5,10 +5,23 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import cryptojs from 'crypto-js';
 import MediaService from 'src/Services/MediaService';
 import { boot } from 'quasar/wrappers';
+import { InfoType } from 'src/Services/enums';
+import { globalInfoService } from 'src/Services/GlobalService';
+import { IInfo } from 'src/Services/Interfaces';
 
 // "async" is optional;
 // more info on params: https://v2.quasar.dev/quasar-cli/boot-files
 export default boot(async ({ app }) => {
+  const originalConsoleError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    originalConsoleError(...args);
+    globalInfoService.sendMessage(<IInfo>{
+      msg: 'Console Error',
+      type: InfoType.debug,
+      error: args,
+    });
+  };
+
   app.provide('loginViewModel', new LoginViewModel());
   app.provide('BaseSubComponentService', new BaseSubComponentService());
   app.provide('MediaService', new MediaService());

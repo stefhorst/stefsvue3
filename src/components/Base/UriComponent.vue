@@ -3,14 +3,15 @@
     <q-input :id="'url' + thismodel.id" :label="baseCompService.getLabelText(thismodel)" type="text"
       :readonly="!baseCompService.canEdit(thismodel, modus)" :ref="'ref' + thismodel.id.toString()"
       @update:model-value="change($event)" :model-value="thismodel.strvalue == undefined || thismodel.strvalue.length == 0
-          ? thismodel.memovalue
-          : thismodel.strvalue
-        " style="width: 100%" :input-style="{'color': 'darkblue'}" >
+        ? thismodel.memovalue
+        : thismodel.strvalue
+        " style="width: 100%" :input-style="{ 'color': 'darkblue' }">
       <template v-slot:append>
-        <q-btn v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)" @click="memomodus = !memomodus" dense >
+        <q-btn class="q-mr-xs" v-if="thismodel.memovalue && baseCompService.canEdit(thismodel, modus)"
+          @click="memomodus = !memomodus" dense>
           <q-icon color="green" name="arrow_circle_down"></q-icon>
         </q-btn>
-        <q-btn class="q-ml-md" v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)" dense >
+        <q-btn class="q-ml-md q-mr-xs" v-if="thismodel.memovalue" @click="goto(thismodel.memovalue)" dense>
           <q-icon color="secondary" name="forward"></q-icon>
         </q-btn>
       </template>

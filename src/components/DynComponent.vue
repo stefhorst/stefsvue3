@@ -34,7 +34,7 @@
     <q-bar class="bg-grey-2" v-if="!modus || modus != 'noedit'">
       <q-btn v-if="modus && modus.toLowerCase() === 'create'" class="bg-green-2 text-blue" :disabled="!canSave()"
         v-on:click="save()" rounded>Speichern</q-btn>
-      <q-btn :disabled="!canField()" class="cursor-pointer bg-grey-2 text-blue-10">
+      <q-btn :disabled="!canField()" class="cursor-pointer bg-grey-2 text-blue-10 q-mr-xs">
         <q-icon name="add"></q-icon>
         <q-menu transition-show="fade" transition-hide="fade">
           <q-list bordered separator style="width: 100%">
@@ -271,18 +271,7 @@ export default defineComponent({
       var res = this.canAction[fld.id] == true ? false : true;
       this.canAction[fld.id] = res;
     },
-    /**Impport dynamisches Laden */
-    importBaseComponent(name: string) {
-      try {
-        return () => import('./Base/' + name + '.vue');
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Fehler Laden Komponente',
-          error: e,
-        });
-      }
-    },
-
+    
     loadbyKategorie(kat: any): void {
       {
         // this.selectedkategorie = 'laden.';

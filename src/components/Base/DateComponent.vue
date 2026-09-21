@@ -1,11 +1,10 @@
 <template>
   <div>
-    <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text" style="width: 100%"
-      :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
+    <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text"
+      style="width: 100%" :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
       :label="baseCompService.getLabelText(thismodel)" @blur="onblurUpdate(thismodel)">
       <template v-slot:append>
-         <q-btn dense  class="bg-blue-1 float-right " rounded @click="vis = !vis"
-          v-model="vis">
+        <q-btn dense class="bg-blue-1 float-right q-mr-xs" rounded @click="vis = !vis" v-model="vis">
           <q-icon :name="!vis ? 'menu' : 'close'"></q-icon>
         </q-btn>
       </template>

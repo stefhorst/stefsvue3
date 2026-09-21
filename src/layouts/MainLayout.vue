@@ -2,7 +2,7 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
+        <q-btn class="q-mr-xs" flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
         </q-btn>
         <q-space />
         <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">

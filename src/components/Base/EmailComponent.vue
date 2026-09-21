@@ -21,16 +21,16 @@
 
 
     <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ?   ' -> ' + selectedemail?.name : '')" class="inputfield" :readonly="!CanEmailEdit(thismodel)"
-      :ref="'ref' + thismodel?.id.toString()" v-model="thismodel.strvalue" :id="thismodel.id">
+      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
+      class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
+      v-model="thismodel.strvalue" :id="thismodel.id">
       <template v-slot:append>
-        <q-btn class="cursor-pointer bg-grey-2 text-blue-10" v-if="CanEmailSelect(thismodel)" dense>
-          <q-icon name="email"  ></q-icon>
-          <q-menu transition-show="fade" transition-hide="scale" :key="model.id"  >
+        <q-btn class="cursor-pointer bg-grey-2 text-blue-10 q-mr-xs" v-if="CanEmailSelect(thismodel)" dense>
+          <q-icon name="email"></q-icon>
+          <q-menu transition-show="fade" transition-hide="scale" :key="model.id">
             <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-              clearable
-              :options="options" options-dense attach chips deletable-chips option-label="name" @update:model-value="changeEmail"
-              label="Email" single map-options>
+              clearable :options="options" options-dense attach chips deletable-chips option-label="name"
+              @update:model-value="changeEmail" label="Email" single map-options>
               <template v-slot:selected>
                 {{ selectedemail?.name }}
               </template>
@@ -66,7 +66,7 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 export default defineComponent({
   name: 'EmailComponent',
   props: {
-    model: { default: <IStrDetailValue>{strvalue: ''} },
+    model: { default: <IStrDetailValue>{ strvalue: '' } },
     showAction: { default: false },
     modus: { default: 'noedit' },
   },
@@ -75,7 +75,7 @@ export default defineComponent({
       this.thismodel = changedModel;
     }
   },
-  emits: ['childRefs','onChange'],
+  emits: ['childRefs', 'onChange'],
   setup(props) {
 
 
@@ -90,9 +90,9 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
-    watch(()=>props.model, (newValue, oldValue) => {
-      thismodel.value =  newValue;
-        })
+    watch(() => props.model, (newValue, oldValue) => {
+      thismodel.value = newValue;
+    })
 
     const emails = ref();
     const options = ref(new Array<IEmail>());
@@ -146,7 +146,7 @@ export default defineComponent({
     CanEmailSelect(model: IStrDetailValue): boolean {
       if (this.modus == 'noedit') return false;
       if (model == undefined) return false;
-      if (model.fieldname.toLowerCase() == 'to' || model.fieldname.toLowerCase() == 'email' ) {
+      if (model.fieldname.toLowerCase() == 'to' || model.fieldname.toLowerCase() == 'email') {
         return true;
       }
       if (model.crud == 'noedit') return false;

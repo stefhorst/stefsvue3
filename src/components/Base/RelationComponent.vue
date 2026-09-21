@@ -1,6 +1,6 @@
 <template>
 
-
+<div class="q-pa-xs">
   <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)" :id="'text' + thismodel.id.toString()"
     readonly class="font-weight-bold pt-0 center" :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
     <template v-slot:append>
@@ -18,26 +18,28 @@
   </q-input>
 
 
-  <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width" v-model="expand">
-    <template v-slot:header>
-      <div class="row col-12 ">
-        <div class="col-6">
+  <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width " v-model="expand">
+    <template v-slot:header >
+      <div class="row col-12 q-qa-xs">
+        <div class="col">
           <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
             v-model="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
           </q-input>
         </div>
-        <div class="col-2"> {{ relations.length }}</div>
+        <div class="col-1"> {{ relations.length }}</div>
 
-        <div class="col" >
-          <DeleteButton v-if="canDelete(thismodel)" class=" float-right sm" :functionName="'deletevalue'" :model="thismodel">
+        <div class="col-3">
+          <DeleteButton v-if="canDelete(thismodel)" class=" float-right q-mr-xs" :functionName="'deletevalue'"
+            :model="thismodel">
           </DeleteButton>
         </div>
-         <div class="col-1">
-          <q-btn dense class=" bg-white text-green-7 " outline rounded :disabled="!canNew(thismodel)"
+        <div class="col-2">
+          <q-btn dense class="float-right bg-white text-green-7 q-ml-xs q-mr-md" outline rounded :disabled="!canNew(thismodel)"
             @click="newRelation">
             <q-icon name="add"></q-icon>
           </q-btn>
         </div>
+
       </div>
 
     </template>
@@ -57,6 +59,7 @@
   <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
 
 
+</div>
 </template>
 
 <script lang="ts">

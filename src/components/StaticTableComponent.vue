@@ -232,17 +232,7 @@ export default defineComponent({
       var res = this.canAction[fld.id] == true ? false : true;
       this.canAction[fld.id] = res;
     },
-    /**Impport dynamisches Laden */
-    importBaseComponent(name: string) {
-      try {
-        return () => import('./Base/' + name + '.vue');
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Fehler Laden Komponente',
-          error: e,
-        });
-      }
-    },
+   
 
 
 

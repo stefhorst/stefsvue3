@@ -13,8 +13,8 @@
         <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""
           @update:model-value="onOptionChange" :options="getList(thismodel)" color="green" inline> </q-option-group>
       </div>
-      <div class="col-2" v-if="canMemo(thismodel, modus)" >
-        <q-btn dense  class="bg-blue-1 float-right " rounded @click="expandMemo = !expandMemo"
+      <div class="col-2" v-if="canMemo(thismodel, modus)">
+        <q-btn dense class="bg-blue-1 float-right q-mr-xs" rounded @click="expandMemo = !expandMemo"
           v-model="expandMemo">
           <q-icon :name="!expandMemo ? 'menu' : 'close'"></q-icon>
         </q-btn>
