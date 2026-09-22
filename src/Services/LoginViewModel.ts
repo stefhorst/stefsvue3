@@ -995,6 +995,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   goback() {
+    store.dispatch('stepmodels', null);
     window.history.back();
   }
 

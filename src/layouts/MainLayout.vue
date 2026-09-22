@@ -530,7 +530,7 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (searchItem.typnames && searchItem.typnames.length > 0
               ? searchItem.typnames.join('_')
@@ -568,7 +568,7 @@ export default defineComponent({
           store.dispatch('favoritetypen', []);
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (searchItem.typnames && searchItem.typnames.length > 0
               ? searchItem.typnames.join('_')
@@ -594,7 +594,7 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (inSRchRout &&
               store.getters.favoritetypen != undefined &&
@@ -610,7 +610,7 @@ export default defineComponent({
               store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
-          routdas = '/srch/' + srch + '/' + typ + '/6';
+          routdas = '/srch/' + encodeURIComponent(srch) + '/' + typ + '/6';
         } else if (this.searchInput) {
           var srch = this.searchInput;
           var typ =
@@ -618,7 +618,7 @@ export default defineComponent({
               store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
-          routdas = '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype;
+          routdas = '/srch/' + encodeURIComponent(srch) + '/' + typ + '/' + searchItem.searchtype;
         } else {
           this.isLoading = false;
           globalInfoService.sendMessage(<IInfo>{

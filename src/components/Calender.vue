@@ -3,13 +3,11 @@
 <template>
   <div class="q-pa-md">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
-
-
     <div class="row q-pa-xs">
       <div class="col-4">
         <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1^">
           <q-avatar size="30px">
-            <img :src="getZurueckImage()         " />
+            <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
 
@@ -22,9 +20,8 @@
       <div class="col">
 
       </div>
-       <div class="col-3">
-         <q-btn  rounded class=" text-yellow-8" outline
-            @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
+      <div class="col-3">
+        <q-btn rounded class=" text-yellow-8" outline @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
       </div>
       <div class="col-2">
         <q-btn class=" bg-white text-green-7 float-right " outline rounded @click="newTermin()">Neu</q-btn>
@@ -33,12 +30,14 @@
     <div class="row q-qa-xs">
       <div class="col-12">
         <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline>
-          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0" @click="goto(dayinit, 0, 0)">Tag</q-btn>
+          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0"
+            @click="goto(dayinit, 0, 0)">Tag</q-btn>
           <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
             @click="goto(dayinit, 1, 0)">Woche</q-btn>
           <q-btn :color="ansichttoggle == 2 ? 'secondary' : 'primary'" value="2"
             @click="goto(dayinit, 2, 0)">Monat</q-btn>
-          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3" @click="goto(dayinit, 3, 0)">Jahr</q-btn>
+          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3"
+            @click="goto(dayinit, 3, 0)">Jahr</q-btn>
         </q-btn-group>
 
         <q-checkbox :label="'Quer'" :id="'check'" class="float-left" v-model="horizontal"></q-checkbox>
@@ -47,9 +46,9 @@
 
     </div>
     <div class="q-qa-xs">
-      <q-virtual-scroll :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days" separator
-        v-slot="{ item, index }">
-        <Day :key="index" :day="item" :index="index"></Day>
+      <q-virtual-scroll :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days"
+        separator v-slot="{ item, index }">
+        <Day :key="item.id ?? item.date ?? index" :day="item" :index="index"></Day>
       </q-virtual-scroll>
     </div>
   </div>
@@ -98,8 +97,8 @@ export default defineComponent({
     const direction = ref(0);
     const modelintern = ref(<IStrDetailValue>{});
     const Days = ref(new Array<IDay>());
-  const Album = ref(new Array<IAlbum>());
-   return {
+    const Album = ref(new Array<IAlbum>());
+    return {
       title,
       dayinit,
       ansicht,
@@ -134,7 +133,7 @@ export default defineComponent({
   },
 
   methods: {
-     getImage(item: Iappointment): string | null {
+    getImage(item: Iappointment): string | null {
       if (item && item.gif == null) return null;
       return new URL(item.gif, import.meta.url).href;
     },
@@ -163,8 +162,7 @@ export default defineComponent({
       router.push('/dyn/0/create/Termine');
     },
 
-    album(day, ansicht, direction)
-    {
+    album(day, ansicht, direction) {
       router.push('/album/' + day + '/' + ansicht + '/' + direction + "/" + this.horizontal.toString());
     },
     goto(day: string, ansicht: number, direction: number): void {
@@ -300,8 +298,8 @@ export default defineComponent({
 
     globalAppointmentService.getMessage().subscribe((termine) => {
       try {
-        if  (  !this.Days  || !( this.Days instanceof Array)) return;
-        if (!( termine instanceof Array)) return;
+        if (!this.Days || !(this.Days instanceof Array)) return;
+        if (!(termine instanceof Array)) return;
 
         termine.forEach((w) => {
           var day = this.Days.filter((t) => t.date == w.date)[0] as IDay;

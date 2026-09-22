@@ -1,6 +1,9 @@
 import { InfoType, KursType, SearchType } from './enums';
 
-
+export interface StepModel {
+  step: number;
+  data: IStrValue[];
+}
 
 export class PermissionMethod {
   Id: number;
@@ -38,7 +41,6 @@ export class PermissionModel {
 }
 
 export class PermissionBaseModel {
-
   Permission_id: number;
 
   Permissionname: string;
@@ -65,8 +67,6 @@ export interface PermissionGroup {
   Group_permission_id: number;
   Permissionname: string;
 }
-
-
 
 export interface WebhookSubscription {
   Topic: string;
@@ -178,7 +178,7 @@ export interface IMedia {
   link: string;
   filename: string;
   name: string;
-  typ: 'movie' |'picture' |'video';
+  typ: 'movie' | 'picture' | 'video';
 }
 
 export interface IAppControl {
@@ -208,13 +208,12 @@ export interface Iappointment {
   verhalten: string;
 }
 
-export interface IAlbum
-{
+export interface IAlbum {
   base_id: number;
   gif: string;
   text: string;
   date: Date;
-  strdate:string;
+  strdate: string;
   titel: string;
   ort: string;
   medias: IMedia[];
@@ -393,12 +392,10 @@ export interface fieldnamedefintion {
   joinTable: string;
 }
 
-export  interface IBaseValue
-{
-    base_id: number;
-     fieldname: string;
-     typname: string;
-
+export interface IBaseValue {
+  base_id: number;
+  fieldname: string;
+  typname: string;
 }
 export interface IStrValue {
   token: string;

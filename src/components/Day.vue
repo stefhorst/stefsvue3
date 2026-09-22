@@ -1,75 +1,39 @@
 <template>
   <div class="days">
-    <q-card v-bind:key="source.id" style="overflow: auto; max-height: 70vH"  >
-      <q-card-section v-bind:class="getClass(source)"   @click="clickDay(source)"    >
+    <q-card v-bind:key="source.id" style="overflow: auto; max-height: 70vH">
+      <q-card-section v-bind:class="getClass(source)" @click="clickDay(source)">
         {{ source.strdate + (source.holiday ? ' ' + source.holiday : '') }}
       </q-card-section>
 
-      <q-list  >
-        <q-item
-          clickable
-          @click="edit(birth.base_id)"
-          v-for="birth in source.birthdays"
-          v-bind:key="birth.base_id"
-        >
+      <q-list>
+        <q-item clickable @click="edit(birth.base_id)" v-for="birth in source.birthdays" v-bind:key="birth.base_id">
           <q-item-section avatar>
             <q-avatar v-if="birth.gif">
-              <q-img loading="lazy"
-                aspect-ratio="1.7"
-                max-width="15"
-                contain
-                left
-                :src="birth.gif"
-              ></q-img>
+              <q-img loading="lazy" aspect-ratio="1.7" max-width="15" contain left :src="birth.gif"></q-img>
             </q-avatar>
           </q-item-section>
           <q-item-label><span v-html="birth.titel"></span></q-item-label>
         </q-item>
 
-        <q-item
-          clickable
-          @click="edit(whatsup.Id)"
-          v-for="whatsup in source.whatsups"
-          v-bind:key="whatsup.Id"
-        >
+        <q-item clickable @click="edit(whatsup.Id)" v-for="whatsup in source.whatsups" v-bind:key="whatsup.Id">
           <q-item-section avatar>
             <q-avatar v-if="getWhatsupImage(whatsup)">
-              <q-img loading="lazy"
-                aspect-ratio="1.7"
-                max-width="15"
-                contain
-                left
-                :src="getWhatsupImage(whatsup)"
-              ></q-img>
+              <q-img loading="lazy" aspect-ratio="1.7" max-width="15" contain left
+                :src="getWhatsupImage(whatsup)"></q-img>
             </q-avatar>
           </q-item-section>
-          <q-item-label v-bind:class="getWhatsupClass(whatsup)" ><span v-html="whatsup.Titel"></span  ></q-item-label>
+          <q-item-label v-bind:class="getWhatsupClass(whatsup)"><span v-html="whatsup.Titel"></span></q-item-label>
         </q-item>
 
-        <q-item
-          v-bind:class="getAppointmentClass(apps)"
-          clickable
-          @click="edit(apps.base_id)"
-          v-for="apps in source.appointments"
-          v-bind:key="apps.base_id"
-        >
+        <q-item v-bind:class="getAppointmentClass(apps)" clickable @click="edit(apps.base_id)"
+          v-for="apps in source.appointments" v-bind:key="apps.base_id">
           <q-item-section avatar>
             <q-avatar v-if="getTerminImage(apps)">
-              <q-img
-                loading="lazy"
-                aspect-ratio="1.7"
-                :max-width="15"
-                contain
-                left
-                :src="getTerminImage(apps)"
-              ></q-img>
+              <q-img loading="lazy" aspect-ratio="1.7" :max-width="15" contain left :src="getTerminImage(apps)"></q-img>
             </q-avatar>
           </q-item-section>
           <q-item-label>
-            <span
-              >{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}</span
-            ></q-item-label
-          >
+            <span>{{ apps.titel }} {{ apps.zeit }} {{ apps.ort }}</span></q-item-label>
         </q-item>
       </q-list>
 
@@ -83,7 +47,7 @@ import { QCard } from 'quasar';
 import router from 'src/router';
 import { Iappointment, IWhatsup, IDay } from 'src/Services/Interfaces';
 import store from 'src/store/store';
-import { defineComponent, ref } from 'vue';
+import { defineComponent, ref, toRef } from 'vue';
 
 export default defineComponent({
   name: 'day',
@@ -102,9 +66,8 @@ export default defineComponent({
     const vorzurück = ref(2);
     const ansichttoggle = ref(1);
     const direction = ref(0);
-    const source = ref(props.day);
     return {
-      source,
+      source: toRef(props, 'day'),
       dayinit,
       ansicht,
       vorzurück,
@@ -115,21 +78,20 @@ export default defineComponent({
 
   methods: {
 
-     getWhatsupImage(item: IWhatsup): string  {
+    getWhatsupImage(item: IWhatsup): string {
       if (item && item.Gif == null && item.Bild == null) return '';
       return new URL(item.Bild ?? item.Gif, import.meta.url).href;
     },
 
-  getTerminImage(item: Iappointment): string  {
-      if (item.picture != null && item.picture.length > 0)
-      {
-           return new URL(item.picture, import.meta.url).href;
+    getTerminImage(item: Iappointment): string {
+      if (item.picture != null && item.picture.length > 0) {
+        return new URL(item.picture, import.meta.url).href;
       }
       if (item.gif == null) return '';
       return new URL(item.gif, import.meta.url).href;
     },
 
-    getgifappswidth(wh: Iappointment): number |null {
+    getgifappswidth(wh: Iappointment): number | null {
       if (!wh.gif) return 15;
       return wh.gif.toLowerCase().endsWith('png') ||
         wh.gif.toLowerCase().endsWith('gif')
@@ -160,10 +122,9 @@ export default defineComponent({
       router.push('/dyn/' + e + '/update/termine');
     },
 
-    clickDay(e)
-    {
+    clickDay(e) {
       var obj = {} as any;
-      obj["Datum"] = e.shortdate   ;
+      obj["Datum"] = e.shortdate;
       store.dispatch('defaultvalues', obj);
     },
     getWhatsupClass(item: IWhatsup) {
