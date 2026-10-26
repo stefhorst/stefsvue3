@@ -40,7 +40,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'days/:day/:ansicht/:direction/:horizontal',
-        name: 'days',
+        name: '',
         component: () => import('components/Calender.vue'),
       },
       {

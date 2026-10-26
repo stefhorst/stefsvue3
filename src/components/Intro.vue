@@ -92,7 +92,7 @@ export default defineComponent({
         this.loading = false;
         setTimeout(() => {
           this.viewmodel.msg = "";
-        }, 5000);
+        }, 3000);
       } else if (i.type && i.type === InfoType.warning) {
         this.warnclass = 'text-white bg-purple';
       } else if (i.type && i.error) {

@@ -272,7 +272,7 @@ props: {},
 
     load(day: string, ansicht: number, direction: number) {
 
-      if (Number(ansicht) > 1) {
+      if (Number(ansicht) > 0) {
         globalInfoService.sendMessage(<IInfo>{
           type: InfoType.loading,
         });

@@ -9,7 +9,8 @@
     <span v-if="title" class="text-blue text-h5 text-weight-middle q-ml-md">
       {{ title }}
     </span>
-    <slot></slot>
+    <slot ></slot>
+
     <q-linear-progress v-if="!title" indeterminate color="light-blue-2 bg-grey-1" class="q-pl-md q-pr-md" />
     <q-btn-group v-if="hasStepmodel" rounded class="q-ml-auto float-right">
       <q-btn :disable="isFirstStep" dense icon="arrow_upward" aria-label="Nach oben"
