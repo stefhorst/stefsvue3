@@ -64,6 +64,8 @@ import { dataService } from '../Services/DataServices';
 import router from '../router';
 
 import { defineComponent, ref, reactive } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import store from 'src/store/store';
 import { InfoType } from 'src/Services/enums';
 import {
@@ -99,6 +101,7 @@ export default defineComponent({
     const Days = ref(new Array<IDay>());
     const Album = ref(new Array<IAlbum>());
     return {
+      destroy$: new Subject<boolean>(),
       title,
       dayinit,
       ansicht,
@@ -257,7 +260,7 @@ export default defineComponent({
   },
 
   created(): void {
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       try {
         if (!(this.Days instanceof Array)) return;
         if (ws == undefined) return;
@@ -296,7 +299,7 @@ export default defineComponent({
       }
     });
 
-    globalAppointmentService.getMessage().subscribe((termine) => {
+    globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((termine) => {
       try {
         if (!this.Days || !(this.Days instanceof Array)) return;
         if (!(termine instanceof Array)) return;
@@ -340,6 +343,8 @@ export default defineComponent({
 
   },
   unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
     var ein = store.getters.einstellungen ?? <Einstellungen>{};
     ein.horizontal = this.horizontal;
     store.dispatch("einstellungen", ein)

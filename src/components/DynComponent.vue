@@ -271,7 +271,7 @@ export default defineComponent({
       var res = this.canAction[fld.id] == true ? false : true;
       this.canAction[fld.id] = res;
     },
-    
+
     loadbyKategorie(kat: any): void {
       {
         // this.selectedkategorie = 'laden.';
@@ -718,7 +718,7 @@ export default defineComponent({
   created() {
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(200))
+      .pipe(debounceTime(200), takeUntil(this.destroy$))
       .subscribe((update) => {
         this.onModelChanged(update);
         if (update.crud.toLowerCase() == CrudType.updatefieldvalue) {

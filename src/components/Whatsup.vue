@@ -37,7 +37,7 @@
           </q-item-section>
         </q-item>
       </q-slide-item>
-      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionnextDay($event, item)">
+      <q-slide-item v-for="item in termine" :key="'termin' + item.base_id" @action="transitionnextDay($event, item)">
 
         <template v-slot:left>
           <q-icon name="arrow_right" />
@@ -128,6 +128,8 @@ import { useQuasar, Notify } from 'quasar';
 
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'Whatsup',
@@ -145,8 +147,10 @@ export default defineComponent({
       throw new Error('inject Error loginViewModel');
 
     const user = ref(store.getters.user);
+    const destroy$ = new Subject<boolean>();
 
     return {
+      destroy$,
       today,
       iconWidth,
       imageWidth,
@@ -164,11 +168,19 @@ export default defineComponent({
       kursetoggled: ref(new Array<KursTypObject>()),
       toggledwhatsup: ref(new Array<IWhatsup>()),
       loading: ref(false),
+      reloadPending: ref(false),
     };
+  },
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+    window.removeEventListener('offline', this.onOffline);
+    window.removeEventListener('online', this.onOnline);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
   created() {
 
-    globalTopNewsReceiveService.getMessage().subscribe((w) => {
+    globalTopNewsReceiveService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((w) => {
       try {
         let topnews = store.getters.topnews;
         if (!topnews) {
@@ -190,7 +202,7 @@ export default defineComponent({
       }
     });
 
-    globalUserService.getMessage().subscribe((user) => {
+    globalUserService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((user) => {
 
       this.blankWhatsup.To = user.email;
       globalInfoService.sendMessage(<IInfo>{
@@ -219,7 +231,7 @@ export default defineComponent({
       }
     });
 
-    globalKursePredictionService.getMessage().subscribe((kursprediction) => {
+    globalKursePredictionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((kursprediction) => {
       try {
         store.dispatch('kursprediction', kursprediction);
         // this.setKursprediction(kursprediction);
@@ -231,7 +243,7 @@ export default defineComponent({
       }
     });
 
-    globalKurseUpService.getMessage().subscribe((kurse) => {
+    globalKurseUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((kurse) => {
       try {
         if (kurse.length == 0) return;
         var kurstypen = store.getters.kurstypen as KursTypObject[];
@@ -266,7 +278,7 @@ export default defineComponent({
       }
     });
 
-    globalDeleteService.getMessage().subscribe((baseop: IBaseValue) => {
+    globalDeleteService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((baseop: IBaseValue) => {
       try {
         var termine = store.getters.termine;
         let idx = termine.findIndex((f: Iappointment) => f.base_id == baseop.base_id);
@@ -293,45 +305,17 @@ export default defineComponent({
 
     });
 
-    globalAppointmentService.getMessage().subscribe((newtermine: Iappointment[]) => {
+    globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((newtermine: Iappointment[]) => {
       this.addTermine(newtermine);
     });
 
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       this.addWhatsup(ws);
     });
 
-
-    window.addEventListener("offline", (event) => {
-      globalInfoService.sendMessage(<IInfo>{
-        msg: 'offline ',
-        error: null,
-        type: InfoType.info,
-      });
-    });
-    window.addEventListener("online", (event) => {
-      globalInfoService.sendMessage(<IInfo>{
-        msg: 'online ',
-        error: null,
-        type: InfoType.finished,
-      });
-      this.load();
-
-    });
-
-    document.addEventListener("visibilitychange", (event) => {
-      if (document.visibilityState === "visible") {
-        if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) return;
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
-          error: null,
-          type: InfoType.debug,
-        });
-
-        this.load();
-      }
-    });
-
+    window.addEventListener('offline', this.onOffline);
+    window.addEventListener('online', this.onOnline);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
   },
 
 
@@ -377,6 +361,32 @@ export default defineComponent({
   },
 
   methods: {
+    onOffline() {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'offline ',
+        error: null,
+        type: InfoType.info,
+      });
+    },
+    onOnline() {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'online ',
+        error: null,
+        type: InfoType.finished,
+      });
+      // After offline the socket may still report Connected, so fetch via HTTP.
+      this.load(true);
+    },
+    onVisibilityChange() {
+      if (document.visibilityState !== 'visible') return;
+      if (this.loginViewModel.isSignalConnected()) return;
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
+        error: null,
+        type: InfoType.debug,
+      });
+      this.load();
+    },
     addTermine(newtermine: Iappointment[]) {
       try {
         const today = new Date();
@@ -544,8 +554,9 @@ export default defineComponent({
       store.dispatch('termine', active);
     },
 
-    load() {
+    load(forceReload = false) {
       if (this.loading) {
+        if (forceReload) this.reloadPending = true;
         return;
       }
       this.loading = true;
@@ -553,11 +564,11 @@ export default defineComponent({
       this.loginViewModel
         .GetUser()
         .then(async (user) => {
-          if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
+          if (this.loginViewModel.isSignalConnected()) {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
 
             const result = await this.loginViewModel.refreshonServer(user);
-            if (result.error && result.error.length > 0) {
+            if (forceReload || (result.error && result.error.length > 0)) {
               await this.reload(user);
             }
             if (this.loginViewModel.connection?.state === 'Connected') {
@@ -590,6 +601,10 @@ export default defineComponent({
         })
         .finally(() => {
           this.loading = false;
+          if (this.reloadPending) {
+            this.reloadPending = false;
+            this.load(true);
+          }
         });
     },
     onNewClick(menu: IMenu) {
@@ -899,7 +914,13 @@ export default defineComponent({
 
 
     edit(baseid: number): void {
-      router.push('/dyn/' + baseid + '/update/record');
+      router.push('/dyn/' + baseid + '/update/record').catch((e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Navigation fehlgeschlagen',
+          error: e,
+          type: InfoType.warning,
+        });
+      });
 
       //var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
 

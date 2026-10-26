@@ -224,6 +224,8 @@ import DeleteButton from '../Controls/DeleteButton.vue';
 import { dataService } from '../../Services/DataServices';
 import ConfirmActionButton from '../Controls/ConfirmActionButton.vue';
 import { defineComponent, inject, ref, reactive } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { isFile } from '@babel/types';
 import { info } from 'console';
 import BaseSubComponentService from './BaseSubComponentService';
@@ -259,6 +261,7 @@ export default defineComponent({
     const loeschen = ref('');
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
+      destroy$: new Subject<boolean>(),
       loginViewModel,
       expandMedias: ref(true),
       mediaservice,
@@ -905,14 +908,19 @@ export default defineComponent({
     },
   },
 
+  unmounted(): void {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
+
   created(): void {
-    globalInfoActionService.getMessage().subscribe((g) => {
+    globalInfoActionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((g) => {
       if (g.id == this.thismodel.id) {
         this.info = g;
       }
     });
 
-    globalUpdateDetailService.getMessage().subscribe(data => {
+    globalUpdateDetailService.getMessage().pipe(takeUntil(this.destroy$)).subscribe(data => {
       if (data && data.id && this.thismodel.id == data.id) {
         this.thismodel = data;
       }

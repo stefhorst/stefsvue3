@@ -41,7 +41,7 @@ import {
 } from './GlobalService';
 
 import { ClassnameDefault, InfoType } from './enums';
-import { HubConnection } from '@microsoft/signalr';
+import { HubConnection, HubConnectionState } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
 import { resolve } from 'dns';
@@ -175,6 +175,10 @@ export default class LoginViewModel extends BaseService {
   typen: Array<string>;
 
   connection: HubConnection;
+
+  private signalStart: Promise<HubConnection> | null = null;
+
+  private resumeHooked = false;
 
   constructor() {
     super();
@@ -768,30 +772,73 @@ export default class LoginViewModel extends BaseService {
     this.data.InitbyToken(user.token);
   }
 
+  isSignalConnected(): boolean {
+    return this.connection?.state === HubConnectionState.Connected;
+  }
+
+  /** Reconnects SignalR after the app comes back to foreground or online. */
+  resumeSignal(): void {
+    if (this.isSignalConnected()) return;
+    const user = store.getters.user as IUser;
+    if (!user?.token) return;
+    globalInfoService.sendMessage(<IInfo>{
+      msg: 'Resume -> signalr state ' + (this.connection?.state ?? 'none'),
+      type: InfoType.debug,
+    });
+    this.initSignal(user.token).then((c) => {
+      if (c.state === HubConnectionState.Connected) {
+        this.refreshonServer(user);
+      }
+    });
+  }
+
+  private hookResume(): void {
+    if (this.resumeHooked) return;
+    this.resumeHooked = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.resumeSignal();
+    });
+    window.addEventListener('online', () => this.resumeSignal());
+  }
+
   initSignal(token: string): Promise<HubConnection> {
-    this.connection = <HubConnection>{};
-    this.connection = dataService.CreateConnection(token);
-    return this.connection
-      .start()
-      .then((g: any) => {
-        globalInfoService.sendMessage(<IInfo>{
-          type: InfoType.debug,
-          msg: 'signalr connected ' + this.connection.state.toString(),
-        });
-        console.debug(`hub started ${this.connection.state.toString()}`);
-        this.hasSignalConnection = SignalConnectionState.Connected;
-        this.hookEvents();
-        this.connection.onreconnecting(() => {
-          this.hasSignalConnection = SignalConnectionState.Notconnected;
-        });
-        this.connection.onreconnected(() => {
+    this.hookResume();
+    if (this.isSignalConnected()) return Promise.resolve(this.connection);
+    // Share a running start so parallel callers don't open duplicate connections.
+    if (this.signalStart) return this.signalStart;
+
+    const old = this.connection;
+    const stopOld =
+      old && typeof old.stop === 'function'
+        ? old.stop().catch(() => undefined)
+        : Promise.resolve();
+
+    this.signalStart = stopOld
+      .then(() => {
+        const conn = dataService.CreateConnection(token);
+        this.connection = conn;
+        return conn.start().then(() => {
+          globalInfoService.sendMessage(<IInfo>{
+            type: InfoType.debug,
+            msg: 'signalr connected ' + conn.state.toString(),
+          });
           this.hasSignalConnection = SignalConnectionState.Connected;
-          this.refreshonServer({ ...store.getters.user, token });
+          this.hookEvents();
+          conn.onreconnecting(() => {
+            if (conn === this.connection)
+              this.hasSignalConnection = SignalConnectionState.Notconnected;
+          });
+          conn.onreconnected(() => {
+            if (conn !== this.connection) return;
+            this.hasSignalConnection = SignalConnectionState.Connected;
+            this.refreshonServer({ ...store.getters.user, token });
+          });
+          conn.onclose(() => {
+            if (conn === this.connection)
+              this.hasSignalConnection = SignalConnectionState.Notconnected;
+          });
+          return conn;
         });
-        this.connection.onclose(() => {
-          this.hasSignalConnection = SignalConnectionState.Notconnected;
-        });
-        return this.connection;
       })
       .catch((g) => {
         this.hasSignalConnection = SignalConnectionState.Notconnected;
@@ -802,7 +849,11 @@ export default class LoginViewModel extends BaseService {
           type: InfoType.debug,
         });
         return this.connection;
+      })
+      .finally(() => {
+        this.signalStart = null;
       });
+    return this.signalStart;
   }
 
   onLogin(event: any, to: string): void {

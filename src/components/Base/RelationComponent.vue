@@ -1,65 +1,63 @@
 <template>
+  <div class="q-pa-xs">
+    <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)"
+      :id="'text' + thismodel.id.toString()" readonly class="font-weight-bold pt-0 center"
+      :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
+      <template v-slot:append>
+        <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
+        </q-btn>
 
-<div class="q-pa-xs">
-  <q-input v-if="!isRelation()" :label="baseCompService.getLabelText(thismodel)" :id="'text' + thismodel.id.toString()"
-    readonly class="font-weight-bold pt-0 center" :ref="'ref' + thismodel.id.toString()" v-model="relations.length">
-    <template v-slot:append>
-      <q-btn class="float-right sm" v-if="hasPictures()" color="blue-4" outline @click="startGallery">Gallery
-      </q-btn>
+        <q-btn class="bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)"
+          @click="newRelation">
+          Neu...</q-btn>
 
-      <q-btn class="bg-white text-green-7 float-right q-mr-xs" outline rounded :disabled="!canNew(thismodel)"
-        @click="newRelation">
-        Neu...</q-btn>
+        <DeleteButton class="float-right" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
+        </DeleteButton>
 
-      <DeleteButton class="float-right" v-if="canDelete(thismodel)" :functionName="'deletevalue'" :model="thismodel">
-      </DeleteButton>
-
-    </template>
-  </q-input>
+      </template>
+    </q-input>
 
 
-  <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width " v-model="expand">
-    <template v-slot:header >
-      <div class="row col-12 q-qa-xs">
-        <div class="col">
-          <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
-            v-model="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
-          </q-input>
+    <q-expansion-item v-if="isRelation()" :label="thismodel.fieldname" class="full-width " v-model="expand">
+      <template v-slot:header>
+        <div class="row col-12 q-qa-xs">
+          <div class="col">
+            <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
+              v-model="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
+            </q-input>
+          </div>
+          <div class="col-1"> {{ relations.length }}</div>
+
+          <div class="col-3">
+            <DeleteButton v-if="canDelete(thismodel)" class=" float-right q-mr-xs" :functionName="'deletevalue'"
+              :model="thismodel">
+            </DeleteButton>
+          </div>
+          <div class="col-2">
+            <q-btn dense class="float-right bg-white text-green-7 q-ml-xs q-mr-md" outline rounded
+              :disabled="!canNew(thismodel)" @click="newRelation">
+              <q-icon name="add"></q-icon>
+            </q-btn>
+          </div>
         </div>
-        <div class="col-1"> {{ relations.length }}</div>
+      </template>
+      <div class="q-qa-xs">
+        <div class="row col">
 
-        <div class="col-3">
-          <DeleteButton v-if="canDelete(thismodel)" class=" float-right q-mr-xs" :functionName="'deletevalue'"
-            :model="thismodel">
-          </DeleteButton>
-        </div>
-        <div class="col-2">
-          <q-btn dense class="float-right bg-white text-green-7 q-ml-xs q-mr-md" outline rounded :disabled="!canNew(thismodel)"
-            @click="newRelation">
-            <q-icon name="add"></q-icon>
+          <q-btn rounded dense class="bg-blue-1 q-ma-xs" @click="edit(field.child_base_id)" v-for="field in relations"
+            :key="field.base_id">
+            [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
+
+            <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0"
+              loading="lazy" :src="field.gif"></q-img>
           </q-btn>
         </div>
-
       </div>
-
-    </template>
-    <div class="q-qa-xs">
-      <div class="row col">
-
-        <q-btn rounded dense class="bg-blue-1 q-ma-xs" @click="edit(field.child_base_id)" v-for="field in relations"
-          :key="field.base_id">
-          [{{ field.count }}] &ensp; {{ field.child_base_identifier }}
-
-          <q-img aspect-ratio="1.7" max-width="40" contain left v-if="field.gif && field.gif.length > 0" loading="lazy"
-            :src="field.gif"></q-img>
-        </q-btn>
-      </div>
-    </div>
-  </q-expansion-item>
-  <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
+    </q-expansion-item>
+    <!-- <ActionComponent :showAction="showAction" :model="thismodel" /> -->
 
 
-</div>
+  </div>
 </template>
 
 <script lang="ts">
@@ -130,7 +128,8 @@ export default defineComponent({
     canDelete(thismodel: IStrDetailValue): boolean {
       return (
         thismodel != undefined &&
-        (!this.relations || this.relations.length == 0)
+        thismodel.id > 0 &&
+        thismodel.visibility?.toLowerCase() != 'readonly'
       );
     },
 

@@ -2,81 +2,41 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
-    <Titel :title="'Gesprächsrunden ' "></Titel>
+    <Titel :title="'Gesprächsrunden '"></Titel>
 
     <div class="row">
       <div class="col">
-        <q-btn
-          v-bind:class="
-            messageType == 1
-              ? 'bg-white text-amber-10 float-right'
-              : 'bg-white text-green-5 float-right'
-          "
-          outline
-          rounded
-          @click="newWhatsup()"
-          >{{ messageType == 2 ? 'Neu' : 'Antworten' }}</q-btn
-        >
+        <q-btn v-bind:class="messageType == 1
+            ? 'bg-white text-amber-10 float-right'
+            : 'bg-white text-green-5 float-right'
+          " outline rounded @click="newWhatsup()">{{ messageType == 2 ? 'Neu' : 'Antworten' }}</q-btn>
       </div>
     </div>
 
     <div>
       <div class="row">
-      <div class="col-6 text-left q-pa-xs">
-        <span class="" >  {{ oldmodel?.FromName }}</span>
+        <div class="col-6 text-left q-pa-xs">
+          <span class=""> {{ oldmodel?.FromName }}</span>
+        </div>
+        <div class="col-6">&ensp;</div>
       </div>
-      <div class="col-6">&ensp;</div>
-    </div>
 
-      <Message
-        :simple="true"
-        id="newmessage1"
-        :showMessage="true"
-        :newmodel="thisnewmodel"
-        :oldmodel="oldmodel"
-        :messageType="messageType"
-        @onSent="onSent"
-        :label="'Nachricht'"
-      ></Message>
+      <Message :simple="true" id="newmessage1" :showMessage="true" :newmodel="thisnewmodel" :oldmodel="oldmodel"
+        :messageType="messageType" @onSent="onSent" :label="'Nachricht'"></Message>
     </div>
 
     <q-list>
-      <q-card
-        v-for="item in details"
-        :key="item.Id"
-        rounded
-        clickable
-        v-bind:class="chattClass(item)"
-        @click="clickChatGroupItem(item)"
-      >
+      <q-card v-for="item in details" :key="item.Id" rounded clickable v-bind:class="chattClass(item)"
+        @click="clickChatGroupItem(item)">
         <q-card-section>
           <div class="row">
             <div class="col-10 rounded-borders" v-html="item.Titel"></div>
             <div class="col-2">
-              <q-btn
-                v-if="canExpand(item)"
-                class=" q-ml-xs  "
-                size="12px"
-                dense
-                round
-                icon="expand"
-                @click="setExpand($event, item)"
-              />
-              <q-btn
-                  class="  q-ml-xs "
-                size="12px"
-                round
-                dense
-                icon="edit"
-                @click="edit( item)"
-              />
+              <q-btn v-if="canExpand(item)" class=" q-ml-xs  " size="12px" dense round icon="expand"
+                @click="setExpand($event, item)" />
+              <q-btn class="  q-ml-xs " size="12px" round dense icon="edit" @click="edit(item)" />
 
-              <q-checkbox
-                class="  q-mt-xs float-right"
-                dense
-                :model-value="isRead(item)"
-                readonly
-              ></q-checkbox>
+              <q-checkbox class="  q-mt-xs float-right" dense :model-value="isRead(item)" readonly></q-checkbox>
 
             </div>
           </div>
@@ -100,6 +60,8 @@ import {
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { InfoType } from '../Services/enums';
 
 import store from 'src/store/store';
@@ -119,14 +81,14 @@ export default defineComponent({
     this.toemail = this.$route.query.email
       ? this.$route.query.email.toString()
       : '';
-      this.messageType = (this.oldbaseid > 0 ? MessageSendType.Answer : this.$route.query.messageType ?  Number(this.$route.query.messageType) :   MessageSendType.New);
+    this.messageType = (this.oldbaseid > 0 ? MessageSendType.Answer : this.$route.query.messageType ? Number(this.$route.query.messageType) : MessageSendType.New);
 
-      this.newmodel = <IWhatsup>{
+    this.newmodel = <IWhatsup>{
       From: user.email,
       To: this.toemail,
       Text: '',
       Titel: '',
-      
+
     };
 
 
@@ -135,8 +97,7 @@ export default defineComponent({
 
   computed: {
 
-    thisnewmodel() : any
-    {
+    thisnewmodel(): any {
       return this.newmodel;
     }
 
@@ -159,6 +120,7 @@ export default defineComponent({
     });
 
     return {
+      destroy$: new Subject<boolean>(),
       today,
 
       loginViewModel,
@@ -175,8 +137,12 @@ export default defineComponent({
     };
   },
 
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
   created() {
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       try {
         if (ws == undefined) return;
         let viewmodel = this.details;
@@ -305,9 +271,8 @@ export default defineComponent({
         )
         .then((d) => {
           this.details = d;
-          if (this.messageType == MessageSendType.Answer)
-          {
-            this.oldmodel = this.oldbaseid ?  this.details.filter((f) => ( this.oldbaseid  && f.Id == this.oldbaseid  ))[0] : this.details[0];
+          if (this.messageType == MessageSendType.Answer) {
+            this.oldmodel = this.oldbaseid ? this.details.filter((f) => (this.oldbaseid && f.Id == this.oldbaseid))[0] : this.details[0];
           }
         })
         .catch((ex) => {
@@ -323,19 +288,16 @@ export default defineComponent({
         });
     },
     clickChatGroupItem(item: IWhatsup): void {
-      if ( store.getters.user.email == item.To)
-      {
-      this.oldmodel = this.details.filter((f) => ( this.oldbaseid  && f.Id == this.oldbaseid  ) ||  f.Id == item.Id)[0];
-      } else
-      {
+      if (store.getters.user.email == item.To) {
+        this.oldmodel = this.details.filter((f) => (this.oldbaseid && f.Id == this.oldbaseid) || f.Id == item.Id)[0];
+      } else {
         this.oldmodel = undefined;
       }
 
     },
- edit(item: IWhatsup)
- {
- router.push('/dyn/' + item.Id + '/update/record');
- },
+    edit(item: IWhatsup) {
+      router.push('/dyn/' + item.Id + '/update/record');
+    },
     textwrapStyle(): string {
       return 'word-break: break-word;';
     },
