@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1068971278978",
+    "project_id": "stefswebsite-94caa",
+    "storage_bucket": "stefswebsite-94caa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1068971278978:android:d18b12f3c9f3418be22a9b",
+        "android_client_info": {
+          "package_name": "org.capacitor.stefsquasar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3lAnbXXn5Z8VqVp2FHsGoCjNfkEgzbHk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

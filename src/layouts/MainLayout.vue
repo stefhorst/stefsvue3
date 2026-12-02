@@ -238,15 +238,7 @@ export default defineComponent({
 
 
 
-    const $q = useQuasar();
-
-    if ($q.platform.is.ios) {
-      this.loginViewModel.iOs = true;
-    } else if ($q.platform.is.android) {
-      this.loginViewModel.isAndroid = true;
-    } else if ($q.platform.is.desktop) {
-      this.loginViewModel.isDesktop = true;
-    }
+   
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Router,

@@ -7,8 +7,8 @@
     <div class="row">
       <div class="col">
         <q-btn v-bind:class="messageType == 1
-            ? 'bg-white text-amber-10 float-right'
-            : 'bg-white text-green-5 float-right'
+          ? 'bg-white text-amber-10 float-right'
+          : 'bg-white text-green-5 float-right'
           " outline rounded @click="newWhatsup()">{{ messageType == 2 ? 'Neu' : 'Antworten' }}</q-btn>
       </div>
     </div>
@@ -18,7 +18,7 @@
         <div class="col-6 text-left q-pa-xs">
           <span class=""> {{ oldmodel?.FromName }}</span>
         </div>
-        <div class="col-6">&ensp;</div>
+        <div class="col">&ensp;</div>
       </div>
 
       <Message :simple="true" id="newmessage1" :showMessage="true" :newmodel="thisnewmodel" :oldmodel="oldmodel"
@@ -26,22 +26,30 @@
     </div>
 
     <q-list>
-      <q-card v-for="item in details" :key="item.Id" rounded clickable v-bind:class="chattClass(item)"
-        @click="clickChatGroupItem(item)">
-        <q-card-section>
+      <q-card v-for="item in details" :key="item.Id" rounded clickable
+v-bind:class="chattClass(item)"
+      @click="clickChatGroupItem(item)">
+        <q-card-section class="q-pa-xs">
           <div class="row">
-            <div class="col-10 rounded-borders" v-html="item.Titel"></div>
-            <div class="col-2">
-              <q-btn v-if="canExpand(item)" class=" q-ml-xs  " size="12px" dense round icon="expand"
+            <div class="col rounded-borders" v-html="item.Titel"></div>
+          </div>
+          <div class="row">
+            <div class="col-3">
+              <q-btn v-if="canExpand(item)" class="q-ml-xs" size="12px" dense round icon="expand"
                 @click="setExpand($event, item)" />
-              <q-btn class="  q-ml-xs " size="12px" round dense icon="edit" @click="edit(item)" />
-
-              <q-checkbox class="  q-mt-xs float-right" dense :model-value="isRead(item)" readonly></q-checkbox>
-
+            </div>
+            <div class="col"></div>
+            <div class="col-3">
+              <q-btn class="q-ml-xs" size="12px" round dense icon="edit" @click="edit(item)" />
+            </div>
+            <div class="col-3">
+              <q-checkbox class="q-mt-xs float-right" dense :model-value="isRead(item)" @click.stop
+                @update:model-value="onCheckboxChange(item, $event)"></q-checkbox>
             </div>
           </div>
-          <div class="row" v-if="expand && expand == item.Id && item.Text">
-            <span class="col" v-html="item.Text"></span>
+        </q-card-section>
+        <q-card-section class="q-pa-none" v-if="expand[item.Id] && item.Text">
+          <div class="scrollable" v-html="item.Text">
           </div>
         </q-card-section>
       </q-card>
@@ -50,7 +58,7 @@
 </template>
 
 <script lang="ts">
-import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
+import { IBaseResult, IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import {
@@ -122,7 +130,6 @@ export default defineComponent({
     return {
       destroy$: new Subject<boolean>(),
       today,
-
       loginViewModel,
       details: ref(new Array<IWhatsup>()),
       oldbaseid: ref(0),
@@ -131,7 +138,7 @@ export default defineComponent({
       selectedTab: ref(null),
       splitter: ref(20),
       newmodel: ref(<IWhatsup>{}),
-      expand: ref(-1),
+      expand: ref<Record<number, boolean>>({}),
       toemail: ref(''),
       messageType: ref(MessageSendType.New)
     };
@@ -176,9 +183,33 @@ export default defineComponent({
       }
     });
   },
+
   methods: {
-    isRead(item: IWhatsup): boolean {
-      return item.crud == 'delete';
+
+
+
+    isRead(item: IWhatsup | undefined): boolean {
+      return item?.crud == 'delete';
+    },
+
+    onCheckboxChange(item: IWhatsup, value: boolean): void {
+      const isNowRead = Boolean(value);
+      dataService.InitbyToken(store.getters.user.token);
+      dataService
+        .get<IBaseResult>(
+          `Service/UpdateFieldValuebyBaseId/${item.Id}/Read/${isNowRead ? '-1' : '0'}`,
+        )
+        .then((result) => {
+          if (result.error) throw new Error(result.error);
+          item.crud = isNowRead ? 'delete' : item.crud == 'delete' ? '' : item.crud;
+        })
+        .catch((error) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: item.Titel + ' Lesestatus konnte nicht aktualisiert werden',
+            error,
+            type: InfoType.warning,
+          });
+        });
     },
 
     thisanswer() {
@@ -198,11 +229,7 @@ export default defineComponent({
     setExpand(e: any, item: IWhatsup): void {
       e.preventDefault();
       e.stopPropagation();
-      if (this.expand < 1) {
-        this.expand = item.Id;
-      } else {
-        this.expand = -1;
-      }
+      this.expand[item.Id] = !this.expand[item.Id];
     },
 
     getImage(item: IWhatsup): string {
@@ -293,7 +320,6 @@ export default defineComponent({
       } else {
         this.oldmodel = undefined;
       }
-
     },
     edit(item: IWhatsup) {
       router.push('/dyn/' + item.Id + '/update/record');
@@ -329,5 +355,12 @@ export default defineComponent({
 .right {
   float: right;
   width: 60%;
+}
+
+.scrollable {
+  max-height: 20vH;
+  overflow-x: auto;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 </style>

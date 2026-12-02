@@ -5,11 +5,16 @@
     <q-card-section>
       <div class="row">
         <div class="col-2 q-mt-xs">Einstellungen</div>
-        <div class="col-10 q-mt-xs">
+        <div class="col-md-3 col-xs-6">
           <q-btn rounded :disabled="!viewmodel.canEinstellungen()" class="bg-blue-2"
             v-on:click="viewmodel.onEinstellungen()">Bearbeiten</q-btn>
+</div>
+            <div v-if="validToken" class="col-md-3 col-xs-6">
+          <q-btn rounded class="bg-blue-2 "
+            :to="{ path: '/changepassword', query: currentEmail ? { email: currentEmail } : {} }">
+            Passwort ändern
+          </q-btn>
         </div>
-
       </div>
 
       <div class="row  q-mt-md gutter ">
@@ -79,7 +84,12 @@
 
 <script lang="ts">
 import LoginViewModel from 'src/Services/LoginViewModel';
-import { defineComponent, inject, ref } from 'vue';
+import DataServices from 'src/Services/DataServices';
+import { InfoType } from 'src/Services/enums';
+import { globalInfoService } from 'src/Services/GlobalService';
+import { IInfo, IUser } from 'src/Services/Interfaces';
+import store from 'src/store/store';
+import { computed, defineComponent, inject, ref, watch } from 'vue';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import ConfirmActionButton from 'src/components/Controls/ConfirmActionButton.vue';
@@ -92,8 +102,39 @@ export default defineComponent({
   },
   setup() {
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    const validToken = ref(false);
+    const tokenService = new DataServices();
+
+    watch(
+      () => store.state.user.token,
+      (token, _previousToken, onCleanup) => {
+        let current = true;
+        onCleanup(() => { current = false; });
+        validToken.value = false;
+        if (!token) return;
+
+        tokenService.InitbyToken(token);
+        tokenService.get<IUser>('Service/GetUserInfos')
+          .then(() => {
+            if (current) validToken.value = true;
+          })
+          .catch((error) => {
+            if (current) {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Tokenprüfung fehlgeschlagen',
+                type: InfoType.error,
+                error,
+              });
+            }
+          });
+      },
+      { immediate: true },
+    );
+
     return {
       viewmodel: loginViewModel,
+      validToken,
+      currentEmail: computed(() => store.state.user.email),
       tab: ref('user'),
       expanded: ref(true)
     };

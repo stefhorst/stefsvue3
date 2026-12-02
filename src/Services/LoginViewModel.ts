@@ -46,14 +46,17 @@ import store from 'src/store/store';
 import router from 'src/router';
 import { resolve } from 'dns';
 import { SignalConstants } from 'os';
+import { Platform } from 'quasar';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
-  timestamp: number;
+  timestamp: number = 0;
   trysetrights = new Array<PermissionModel>();
   iOs: boolean = false;
   isAndroid: boolean = false;
   isDesktop: boolean = false;
+
+
 
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
@@ -164,6 +167,10 @@ export default class LoginViewModel extends BaseService {
 
   psw: string;
 
+  kennnummer: string = '';
+
+  kennnummerEnabled: boolean = false;
+
   title: string = '';
 
   encryptcode: string;
@@ -194,6 +201,14 @@ export default class LoginViewModel extends BaseService {
 
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
+
+    if (Platform.is.ios) {
+      this.iOs = true;
+    } else if (Platform.is.android) {
+      this.isAndroid = true;
+    } else if (Platform.is.desktop) {
+      this.isDesktop = true;
+    }
 
     router
       .isReady()
@@ -856,6 +871,14 @@ export default class LoginViewModel extends BaseService {
     return this.signalStart;
   }
 
+  /** Zur Passwort-vergessen-Seite wechseln */
+  onForgotPassword(event: any): void {
+    router.push({
+      path: '/forgotpassword',
+      query: this.email ? { email: this.email } : {},
+    });
+  }
+
   onLogin(event: any, to: string): void {
     try {
       to = to || '/';
@@ -869,7 +892,10 @@ export default class LoginViewModel extends BaseService {
       const dbservice = indedbService;
 
       this.title = 'Log in';
-      this.data.Init(this.email, this.psw);
+      // mit zugeschickter Kennnummer statt Passwort anmelden
+      const psw =
+        this.kennnummerEnabled && this.kennnummer ? this.kennnummer : this.psw;
+      this.data.Init(this.email, psw);
 
       this.data
         .get<IToken>('Service/InitbyEmail')

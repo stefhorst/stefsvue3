@@ -19,6 +19,7 @@
           IsSecureText() && encryptcode.key != undefined">
           <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
             <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+              autocomplete="new-password"
               :type="showpswText ? 'text' : 'password'" label="Kennung">
               <template v-slot:append>
                 <q-btn class="bg-white-1 q-mr-xs" rounded @click="showpswText = !showpswText" size="0.75rem"

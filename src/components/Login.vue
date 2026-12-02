@@ -15,11 +15,23 @@
             <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%" autocomplete="stefpasswort"
               v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
           </div>
+          <div class="row" v-if="viewmodel.kennnummerEnabled">
+            <q-input label="Kennnummer" v-model="viewmodel.kennnummer" style="width: 100%" autocomplete="off"
+              v-on:keyup.enter="viewmodel.onLogin($event, to)" id="KennnummerBox" type="password"
+              hint="Mit der zugeschickten Kennnummer anmelden" />
+          </div>
+
         </form>
         <br />
         <q-btn rounded class="bg-green-4 q-ma-xs" v-bind:disable="!viewmodel.email"
           v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
         <q-btn  rounded class="bg-amber-2 q-ma-xs" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
+
+            <q-btn aria-label="passwort_vergessen" dense class=" float-right text-blue-5 center q-ma-xs" rounded id="PasswordBox"
+              @click="viewmodel.onForgotPassword($event)"            >
+              Passwort vergessen?
+            </q-btn>
+
         <!-- <q-btn icon="arrow_left" rounded class="bg-blue-2 q-ma-xs" v-on:click="viewmodel.goback()">Zurück</q-btn> -->
       </q-card-section>
         <div v-if="viewmodel.AllowSaveEnccryptCode()" >
@@ -90,6 +102,12 @@ export default defineComponent({
     this.viewmodel.title = 'Login';
     if (this.$route.query && this.$route.query.to) {
       this.to = this.$route.query.to.toString();
+    }
+    if (this.$route.query && this.$route.query.email) {
+      this.viewmodel.email = this.$route.query.email.toString();
+    }
+    if (this.$route.query && this.$route.query.kennnummer) {
+      this.viewmodel.kennnummerEnabled = true;
     }
     if (this.$route.query && this.$route.query.token) {
       this.token = this.$route.query.token.toString();

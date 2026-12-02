@@ -78,6 +78,18 @@ const routes: RouteRecordRaw[] = [
     name: 'Login',
     component: () => import('components/Login.vue'),
   },
+  {
+    path: '/forgotpassword',
+    name: 'Passwort vergessen',
+    component: () => import('components/ForgotPassword.vue'),
+    props: { changePassword: false },
+  },
+  {
+    path: '/changepassword',
+    name: 'Passwort ändern',
+    component: () => import('components/ForgotPassword.vue'),
+    props: { changePassword: true },
+  },
   { path: '/anmelden', name: 'Neu anmelden', redirect: '/login' },
   { path: '/wasistlos', name: 'Was ist los', redirect: '/' },
 

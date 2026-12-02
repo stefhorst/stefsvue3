@@ -1,5 +1,5 @@
 {
-  "appId": "org.capacitor.quasar.app",
+  "appId": "org.capacitor.stefsquasar.app",
   "appName": "stefs-app",
   "npmClient": "npm",
   "webDir": "www",
