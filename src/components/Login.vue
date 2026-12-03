@@ -12,7 +12,8 @@
             <q-input label="Email" v-model="viewmodel.email" style="width: 100%"  id="Email" type="email" v-on:keyup.enter="viewmodel.onLogin($event, to)"  />
           </div>
           <div class="row">
-            <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%" autocomplete="stefpasswort"
+            <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%"
+            :autocomplete="autocompletepsw"
               v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
           </div>
           <div class="row" v-if="viewmodel.kennnummerEnabled">
@@ -27,9 +28,9 @@
           v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
         <q-btn  rounded class="bg-amber-2 q-ma-xs" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
 
-            <q-btn aria-label="passwort_vergessen" dense class=" float-right text-blue-5 center q-ma-xs" rounded id="PasswordBox"
+            <q-btn aria-label="passwort_vergessen" dense class=" float-right text-blue-5 center q-pa-xs" rounded id="PasswordBox" :disable="!viewmodel.email"
               @click="viewmodel.onForgotPassword($event)"            >
-              Passwort vergessen?
+              Passwort vergessen ?
             </q-btn>
 
         <!-- <q-btn icon="arrow_left" rounded class="bg-blue-2 q-ma-xs" v-on:click="viewmodel.goback()">Zurück</q-btn> -->
@@ -88,6 +89,7 @@ export default defineComponent({
 
     return {
       viewmodel,
+      autocompletepsw: ref('stefpasswort')
     };
   },
   data() {
@@ -97,6 +99,17 @@ export default defineComponent({
       to: '/',
       token: '',
     };
+  },
+  watch: {
+    '$route.query.clearpsw': {
+      handler(clearpsw: unknown): void {
+        if (clearpsw === 'true') {
+          this.viewmodel.psw = '';
+          this.autocompletepsw = 'new-password';
+        }
+      },
+      immediate: true,
+    },
   },
   mounted(): void {
     this.viewmodel.title = 'Login';

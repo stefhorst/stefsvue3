@@ -32,7 +32,6 @@
           v-bind:disable="!email || !kennung || !newpsw || loading" v-on:click="onSavePassword()">
           Passwort speichern
         </q-btn>
-        <q-btn rounded class="bg-amber-2 q-ma-xs" v-on:click="onBack()">Zurück</q-btn>
       </q-card-section>
     </q-card>
   </div>
@@ -127,7 +126,7 @@ export default defineComponent({
             msg: result?.message || 'Neues Passwort gespeichert',
             type: InfoType.info,
           });
-          router.push({ path: '/login', query: { email: this.email } });
+          router.push({ path: '/login', query: { email: this.email, clearpsw: true } });
         })
         .catch((e) => {
           this.loading = false;
@@ -137,10 +136,7 @@ export default defineComponent({
             error: e,
           });
         });
-    },
-    onBack(): void {
-      router.push(this.changePassword ? '/service' : '/login');
-    },
+    }
   },
 });
 </script>

@@ -56,8 +56,6 @@ export default class LoginViewModel extends BaseService {
   isAndroid: boolean = false;
   isDesktop: boolean = false;
 
-
-
   getPicture(): Promise<IBaseObjectResult> {
     if (store.state.picture !== undefined) {
       return Promise.resolve(store.state.picture);
@@ -202,6 +200,12 @@ export default class LoginViewModel extends BaseService {
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
+    const redirectToLogin = () => {
+      if (router.currentRoute.value.path !== '/forgotpassword') {
+        router.push('/login');
+      }
+    };
+
     if (Platform.is.ios) {
       this.iOs = true;
     } else if (Platform.is.android) {
@@ -224,7 +228,7 @@ export default class LoginViewModel extends BaseService {
                 });
               })
               .catch((e) => {
-                router.push('/login');
+                redirectToLogin();
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Noch nicht angemeldet....',
                   error: e,
@@ -233,7 +237,7 @@ export default class LoginViewModel extends BaseService {
               });
           })
           .catch((e) => {
-            router.push('/login');
+            redirectToLogin();
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Noch nicht angemeldet....',
               error: e,
@@ -242,7 +246,7 @@ export default class LoginViewModel extends BaseService {
           });
       })
       .catch((e) => {
-        router.push('/login');
+        redirectToLogin();
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Noch nicht angemeldet....',
           error: e,
@@ -279,7 +283,11 @@ export default class LoginViewModel extends BaseService {
               query: { to: to.fullPath },
             });
           });
-      } else if (!this.loggedin() && to.path !== '/login') {
+      } else if (
+        !this.loggedin() &&
+        to.path !== '/login' &&
+        to.path !== '/forgotpassword'
+      ) {
         this.TryLogin()
           .then((user) => {
             store.dispatch('user', user);
