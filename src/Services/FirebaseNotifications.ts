@@ -1,10 +1,10 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { FirebaseMessagingPlugin } from '@capacitor-firebase/messaging';
-import { Notify } from 'quasar';
 import store from 'src/store/store';
 import { dataService } from './DataServices';
-import { globalNotificationActionService } from './GlobalService';
-import type { INotificationAction } from './Interfaces';
+import { InfoType } from './enums';
+import { globalInfoService, globalNotificationActionService } from './GlobalService';
+import type { IInfo, INotificationAction } from './Interfaces';
 
 let registration = Promise.resolve();
 let unregisteringSession = '';
@@ -13,7 +13,11 @@ const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessa
 
 function reportError(error: unknown): void {
   console.error('Firebase-Benachrichtigungen:', error);
-  Notify.create({ type: 'negative', message: 'Firebase-Benachrichtigungen konnten nicht eingerichtet werden.' });
+  globalInfoService.sendMessage(<IInfo>{
+    type: InfoType.error,
+    msg: 'Firebase-Benachrichtigungen konnten nicht eingerichtet werden.',
+    error,
+  });
 }
 
 async function updateServer(operation: 'register' | 'remove', deviceToken: string, sessionToken: string): Promise<void> {
@@ -33,7 +37,10 @@ function queueRegistration(sessionToken: string, deviceToken?: string): void {
       ? await FirebaseMessaging.requestPermissions()
       : permission;
     if (result.receive !== 'granted') {
-      Notify.create({ type: 'warning', message: 'Benachrichtigungen sind nicht erlaubt.' });
+      globalInfoService.sendMessage(<IInfo>{
+        type: InfoType.warning,
+        msg: 'Benachrichtigungen sind nicht erlaubt.',
+      });
       return;
     }
     const token = deviceToken ?? (await FirebaseMessaging.getToken()).token;
@@ -75,7 +82,10 @@ export async function startFirebaseNotifications(): Promise<void> {
     if (sessionToken) queueRegistration(sessionToken, token);
   });
   await FirebaseMessaging.addListener('notificationReceived', ({ notification }) => {
-    Notify.create({ type: 'positive', message: notification.body ?? notification.title ?? 'Neue Benachrichtigung' });
+    globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.success,
+      msg: notification.body ?? notification.title ?? 'Neue Benachrichtigung',
+    });
   });
   await FirebaseMessaging.addListener('notificationActionPerformed', ({ notification }) => {
     const action = <INotificationAction>{

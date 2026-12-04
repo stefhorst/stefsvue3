@@ -47,7 +47,6 @@ import { defineComponent, ref } from 'vue';
 
 import type { IInfo } from '../Services/Interfaces';
 import store from 'src/store/store';
-import {  useQuasar } from 'quasar';
 export default defineComponent({
   name: 'Intro',
   created() {
@@ -62,9 +61,6 @@ export default defineComponent({
         store.dispatch('errors', err);
       }
       if (i.type === InfoType.debug) return;
-      if (i.type == InfoType.notify) {
-        this.sendNotifiy(i);
-      }
       this.expand = true;
       if (i.error && i.error.error instanceof Array
         && i.error.message && i.error.message instanceof Array) {
@@ -110,39 +106,16 @@ export default defineComponent({
 
   setup() {
 
-    const q = useQuasar()
-
     const loading = ref(false);
     const viewmodel = ref({} as IInfo);
     const warnclass = ref('text-white bg-red-5');
     const textclass = ref('text-black bg-blue-1');
     return {
-      q,
       loading,
       viewmodel,
       warnclass, textclass,
       expand: ref(true)
     };
-  },
-  methods:
-  {
-    //obsolet ??
-    sendNotifiy(mess: IInfo) {
-       this.q.notify(
-       {
-          position: 'top',
-          message: mess.msg,
-          type: 'positive',
-          color: mess.styleColor ?? 'green-5',
-          icon: 'announcement',
-           actions: [
-      {
-        icon: 'close',
-        // for individual action (button):
-        'aria-label': 'Dismiss'
-      }]
-        });
-    }
   },
 });
 </script>

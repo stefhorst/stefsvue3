@@ -100,5 +100,4 @@ export enum InfoType {
   success=6,
   Login=7,
   LoginError=8,
-  notify
 }

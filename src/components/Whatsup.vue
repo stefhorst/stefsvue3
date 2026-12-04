@@ -125,7 +125,6 @@ import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/
 
 import store from 'src/store/store';
 import router from 'src/router';
-import { useQuasar, Notify } from 'quasar';
 
 
 import LoginViewModel from 'src/Services/LoginViewModel';
@@ -355,9 +354,9 @@ export default defineComponent({
         error: null,
         type: InfoType.debug,
       });
-      Notify.create({
-        type: 'info',
-        message: action.body ?? action.title ?? 'Benachrichtigung',
+      globalInfoService.sendMessage(<IInfo>{
+        type: InfoType.info,
+        msg: action.body ?? action.title ?? 'Benachrichtigung',
       });
       // Fetch the latest messages the notification announced.
       this.load(true);
