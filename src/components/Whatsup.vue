@@ -104,6 +104,7 @@ import {
   SignalConnectionState,
   WebhookSubscription,
   IBaseValue,
+  INotificationAction,
 } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -115,7 +116,9 @@ import {
   globalAppointmentService,
   globalKursePredictionService,
   globalDeleteService,
+  globalNotificationActionService,
 } from '../Services/GlobalService';
+import { consumePendingNotificationAction } from '../Services/FirebaseNotifications';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
@@ -290,6 +293,10 @@ export default defineComponent({
       this.addWhatsup(ws);
     });
 
+    globalNotificationActionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((action) => {
+      this.onNotificationAction(action);
+    });
+
     window.addEventListener('offline', this.onOffline);
     window.addEventListener('online', this.onOnline);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
@@ -305,6 +312,10 @@ export default defineComponent({
       <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
+
+    // App was started/resumed by tapping a notification before this component existed.
+    const pending = consumePendingNotificationAction();
+    if (pending) this.onNotificationAction(pending);
 
   },
   computed: {
@@ -338,6 +349,19 @@ export default defineComponent({
   },
 
   methods: {
+    onNotificationAction(action: INotificationAction) {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Benachrichtigung angetippt: ' + (action.title ?? ''),
+        error: null,
+        type: InfoType.debug,
+      });
+      Notify.create({
+        type: 'info',
+        message: action.body ?? action.title ?? 'Benachrichtigung',
+      });
+      // Fetch the latest messages the notification announced.
+      this.load(true);
+    },
     onOffline() {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'offline ',

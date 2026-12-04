@@ -8,8 +8,8 @@
         <div class="col-md-3 col-xs-6">
           <q-btn rounded :disabled="!viewmodel.canEinstellungen()" class="bg-blue-2"
             v-on:click="viewmodel.onEinstellungen()">Bearbeiten</q-btn>
-</div>
-            <div v-if="validToken" class="col-md-3 col-xs-6">
+        </div>
+        <div v-if="validToken" class="col-md-3 col-xs-6">
           <q-btn rounded class="bg-blue-2 "
             :to="{ path: '/changepassword', query: currentEmail ? { email: currentEmail } : {} }">
             Passwort ändern
@@ -23,7 +23,7 @@
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
             v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
         </div>
-         <div class="col-md-3 col-xs-6" v-if="viewmodel.canDataSave()" >
+        <div class="col-md-3 col-xs-6" v-if="viewmodel.canDataSave()">
           <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
             v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
         </div>
@@ -63,16 +63,19 @@
 
         <div class="row wrap">
 
-           <div class="col-4   col-md-3 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"
+          <div class="col-4   col-md-3 q-mt-xs">
+            <q-btn rounded
+              :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onTypen()">Typen</q-btn>
           </div>
           <div class="col-4   col-md-3 q-mt-xs">
-            <q-btn rounded :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
+            <q-btn rounded
+              :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onFelder()">Felder</q-btn>
           </div>
           <div class="col-4 col-md-3 q-mt-xs">
-            <q-btn rounded v-if="viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
+            <q-btn rounded
+              v-if="viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
               class="bg-blue-2" v-on:click="viewmodel.onRechte()">Rechte</q-btn>
           </div>
         </div>

@@ -397,6 +397,11 @@ export interface IBaseValue {
   fieldname: string;
   typname: string;
 }
+export interface INotificationAction {
+  title?: string;
+  body?: string;
+  data?: Record<string, unknown>;
+}
 export interface IStrValue {
   token: string;
 

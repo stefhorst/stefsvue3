@@ -3,9 +3,12 @@ import type { FirebaseMessagingPlugin } from '@capacitor-firebase/messaging';
 import { Notify } from 'quasar';
 import store from 'src/store/store';
 import { dataService } from './DataServices';
+import { globalNotificationActionService } from './GlobalService';
+import type { INotificationAction } from './Interfaces';
 
 let registration = Promise.resolve();
 let unregisteringSession = '';
+let pendingNotificationAction: INotificationAction | null = null;
 const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessaging');
 
 function reportError(error: unknown): void {
@@ -58,6 +61,13 @@ export function resumeFirebaseRegistration(sessionToken: string): void {
   queueRegistration(sessionToken);
 }
 
+/** Returns the notification tap that arrived before a consumer subscribed (cold start) and clears it. */
+export function consumePendingNotificationAction(): INotificationAction | null {
+  const action = pendingNotificationAction;
+  pendingNotificationAction = null;
+  return action;
+}
+
 export async function startFirebaseNotifications(): Promise<void> {
   if (Capacitor.getPlatform() !== 'android') return;
   await FirebaseMessaging.addListener('tokenReceived', ({ token }) => {
@@ -66,6 +76,15 @@ export async function startFirebaseNotifications(): Promise<void> {
   });
   await FirebaseMessaging.addListener('notificationReceived', ({ notification }) => {
     Notify.create({ type: 'positive', message: notification.body ?? notification.title ?? 'Neue Benachrichtigung' });
+  });
+  await FirebaseMessaging.addListener('notificationActionPerformed', ({ notification }) => {
+    const action = <INotificationAction>{
+      title: notification.title,
+      body: notification.body,
+      data: notification.data as Record<string, unknown> | undefined,
+    };
+    pendingNotificationAction = action;
+    globalNotificationActionService.sendMessage(action);
   });
   store.watch(
     (state) => state.user.token,
