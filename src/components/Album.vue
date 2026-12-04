@@ -45,7 +45,8 @@
 
       <div v-bind:class="quer == true ? 'row q-pa-qs wrap' : 'q-pa-qs'">
         <div v-bind:class="quer ? 'col-6' : ''">
-          <q-carousel v-model="currentPictures[index]" :autoplay="item.medias.length > 0" :key="index"
+          <q-carousel v-model="currentPictures[index]" :autoplay="item.medias.length > 0 && !picClicked" :key="index"
+            @click="gotoLink(item)"
             :infinite="cntpictures(item) > 1"
             :arrows="cntpictures(item) > 1" :style="getStyle(index)"
             :navigation="!fullscreens[index]">
@@ -145,6 +146,7 @@ props: {},
       alle: ref(false),
       ansicht, direction,
       Album,
+      picClicked: ref(false),
     };
   },
 
@@ -200,6 +202,9 @@ props: {},
 
   methods: {
 
+    gotoLink(item: any) {
+      this.picClicked = true;
+    },
     cntpictures(item: IAlbum): number {
       var alb = this.albums.find(f => item && f.base_id == item.base_id);
       if (!alb ) return 0;

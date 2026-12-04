@@ -2,7 +2,9 @@
   <div style="width: 100%">
     <q-carousel v-if="IsMultiPictures()" infinite v-model="currentPicture"
       transition-prev="scale" transition-next="scale"
-      :ref="'ref' + thismodel.id.toString()" center swipeable animated :autoplay="thismedias && thismedias.length > 1" control-color="white" padding
+      :ref="'ref' + thismodel.id.toString()" center swipeable animated :autoplay="thismedias && thismedias.length > 1 && !picClicked"
+      @click="picClicked = true"
+      control-color="white" padding
       height="15rem" arrows>
       <q-carousel-slide class="img-responsive" :ratio="0" :name="item.link" v-on:click="doDiashow()"
         v-for="item in thismedias" :key="item.link" style="width: 15rem" :img-src="item.link" reverse-transition="fade"
@@ -35,7 +37,7 @@ import router from 'src/router';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
-import { dataService } from 'src/Services/DataServices';
+
 import store from 'src/store/store';
 import MediaService from 'src/Services/MediaService';
 
@@ -73,6 +75,7 @@ export default defineComponent({
       canAction,
       baseCompService,
       currentPicture: ref(null),
+      picClicked: ref(false),
     };
   },
 

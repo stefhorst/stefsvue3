@@ -8,6 +8,7 @@ import { boot } from 'quasar/wrappers';
 import { InfoType } from 'src/Services/enums';
 import { globalInfoService } from 'src/Services/GlobalService';
 import { IInfo } from 'src/Services/Interfaces';
+import { startFirebaseNotifications } from 'src/Services/FirebaseNotifications';
 
 // "async" is optional;
 // more info on params: https://v2.quasar.dev/quasar-cli/boot-files
@@ -26,4 +27,7 @@ export default boot(async ({ app }) => {
   app.provide('BaseSubComponentService', new BaseSubComponentService());
   app.provide('MediaService', new MediaService());
   app.provide('cryptojs', cryptojs);
+  startFirebaseNotifications().catch((error) => {
+    console.error('Firebase-Benachrichtigungen konnten nicht gestartet werden:', error);
+  });
 });

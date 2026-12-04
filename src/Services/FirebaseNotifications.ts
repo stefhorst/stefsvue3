@@ -1,0 +1,75 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import type { FirebaseMessagingPlugin } from '@capacitor-firebase/messaging';
+import { Notify } from 'quasar';
+import store from 'src/store/store';
+import { dataService } from './DataServices';
+
+let registration = Promise.resolve();
+let unregisteringSession = '';
+const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessaging');
+
+function reportError(error: unknown): void {
+  console.error('Firebase-Benachrichtigungen:', error);
+  Notify.create({ type: 'negative', message: 'Firebase-Benachrichtigungen konnten nicht eingerichtet werden.' });
+}
+
+async function updateServer(operation: 'register' | 'remove', deviceToken: string, sessionToken: string): Promise<void> {
+  const response = await fetch(`${dataService.baseurl}Service/DeviceToken/${operation}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', token: sessionToken },
+    body: JSON.stringify({ token: deviceToken }),
+  });
+  if (!response.ok) throw new Error(`Device token ${operation} failed: HTTP ${response.status}`);
+}
+
+function queueRegistration(sessionToken: string, deviceToken?: string): void {
+  registration = registration.then(async () => {
+    if (store.getters.user.token !== sessionToken || unregisteringSession === sessionToken) return;
+    const permission = await FirebaseMessaging.checkPermissions();
+    const result = permission.receive === 'prompt' || permission.receive === 'prompt-with-rationale'
+      ? await FirebaseMessaging.requestPermissions()
+      : permission;
+    if (result.receive !== 'granted') {
+      Notify.create({ type: 'warning', message: 'Benachrichtigungen sind nicht erlaubt.' });
+      return;
+    }
+    const token = deviceToken ?? (await FirebaseMessaging.getToken()).token;
+    if (store.getters.user.token === sessionToken && unregisteringSession !== sessionToken) {
+      await updateServer('register', token, sessionToken);
+    }
+  }).catch(reportError);
+}
+
+export async function unregisterFirebaseDevice(sessionToken: string): Promise<void> {
+  if (Capacitor.getPlatform() !== 'android') return;
+  unregisteringSession = sessionToken;
+  await registration;
+  try {
+    const { token } = await FirebaseMessaging.getToken();
+    await updateServer('remove', token, sessionToken);
+  } finally {
+    await FirebaseMessaging.deleteToken();
+  }
+}
+
+export function resumeFirebaseRegistration(sessionToken: string): void {
+  if (Capacitor.getPlatform() !== 'android') return;
+  unregisteringSession = '';
+  queueRegistration(sessionToken);
+}
+
+export async function startFirebaseNotifications(): Promise<void> {
+  if (Capacitor.getPlatform() !== 'android') return;
+  await FirebaseMessaging.addListener('tokenReceived', ({ token }) => {
+    const sessionToken = store.getters.user.token;
+    if (sessionToken) queueRegistration(sessionToken, token);
+  });
+  await FirebaseMessaging.addListener('notificationReceived', ({ notification }) => {
+    Notify.create({ type: 'positive', message: notification.body ?? notification.title ?? 'Neue Benachrichtigung' });
+  });
+  store.watch(
+    (state) => state.user.token,
+    (token) => { if (token) queueRegistration(token); },
+    { immediate: true },
+  );
+}

@@ -99,10 +99,9 @@ export default defineConfig((ctx) => {
           },
         },
         '/stefshub': {
-          target: 'https://m.stefhorst.de/core/',
-          // target: 'http://localhost:44371',
-          changeOrigin: false,
-          secure: false,
+          target: 'http://localhost:44371',
+          ws: true,
+          changeOrigin: true,
         },
       },
       host: 'localhost',

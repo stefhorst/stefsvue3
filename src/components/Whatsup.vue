@@ -111,7 +111,6 @@ import {
   globalWhatsUpService,
   globalUserService,
   globalInfoService,
-  globalTopNewsReceiveService,
   globalKurseUpService,
   globalAppointmentService,
   globalKursePredictionService,
@@ -179,28 +178,6 @@ export default defineComponent({
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
   created() {
-
-    globalTopNewsReceiveService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((w) => {
-      try {
-        let topnews = store.getters.topnews;
-        if (!topnews) {
-          topnews = new Array<IWhatsup>();
-        }
-        var index = topnews.findIndex((g: { Id: number }) => g.Id == w.Id);
-        if (index > -1) {
-          w.crud = 'update';
-          topnews[index] = w;
-        } else {
-          topnews.unshift(w);
-        }
-        store.dispatch('topnews', topnews);
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Es gibt einen Aktualisierungsfehler TopNews ',
-          error: e,
-        });
-      }
-    });
 
     globalUserService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((user) => {
 

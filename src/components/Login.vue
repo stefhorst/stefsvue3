@@ -70,7 +70,7 @@ import { dataService } from 'src/Services/DataServices';
 import { InfoType } from 'src/Services/enums';
 import { globalInfoService } from 'src/Services/GlobalService';
 import { IInfo } from 'src/Services/Interfaces';
-import { defineComponent, inject, reactive, ref } from 'vue';
+import { defineComponent, inject, ref, shallowReactive } from 'vue';
 import LoginViewModel from '../Services/LoginViewModel';
 import Intro from './Intro.vue';
 import Titel from 'src/components/Titel.vue';
@@ -85,7 +85,9 @@ export default defineComponent({
   components: { Intro, Titel },
   props: {},
   setup() {
-    const viewmodel = ref(new LoginViewModel());
+    const loginViewModel = inject<LoginViewModel>('loginViewModel');
+    if (!loginViewModel) throw new Error('inject Error loginViewModel');
+    const viewmodel = shallowReactive(loginViewModel);
 
     return {
       viewmodel,

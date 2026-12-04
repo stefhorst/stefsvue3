@@ -7,7 +7,8 @@
     <div class="q-pa-qs" style="overflow: hidden;">
       <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
         :style="fullscreen ? '' : 'overflow: auto; height: 90vH; '" :navigation="!fullscreen"  swipeable animated
-        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2">
+        @click="picClicked = true"
+        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2 && !picClicked">
         <q-carousel-slide  :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
           transition-show="fade">
           <q-img :src="getPicture(item)" loading="lazy" class="" :style="picStyle" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
@@ -50,6 +51,7 @@ export default defineComponent({
   components: { Titel },
   name: 'Gallery',
   setup: () => {
+    const picClicked = ref(false);
     var pictures = ref(new Array<IPicture>());
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
@@ -57,7 +59,8 @@ export default defineComponent({
       thiscarousel: ref(null),
       currentPicture: ref<undefined | string>(undefined),
       fullscreen: ref(false),
-      loginViewModel
+      loginViewModel,
+      picClicked
     };
   },
   computed: {
