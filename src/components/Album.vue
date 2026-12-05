@@ -54,7 +54,6 @@
             <q-carousel-slide :name="alb" v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
               :key="item.id + albindex" :ratio="getRatio"  >
                <q-img spinner-color="blue"    loading="lazy" :src="alb.link" class="img-responsive" style="height: 100%"
-
                 :fetchpriority=" Number(albindex) < 2 ? 'high': 'low'"
                 :fit="getFit(index)"></q-img>
             </q-carousel-slide>

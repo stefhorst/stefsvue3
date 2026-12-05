@@ -16,9 +16,18 @@
             <q-input label="Kennung" v-model="kennung" style="width: 100%" autocomplete="off"
               v-on:keyup.enter="onSavePassword()" id="ForgotKennung" />
           </div>
-          <div class="row" v-if="kennnummerStep">
-            <q-input label="Neues Passwort" v-model="newpsw" style="width: 100%" autocomplete="new-password"
-              v-on:keyup.enter="onSavePassword()" id="ForgotNewPassword" type="password" />
+          <div class="row items-center q-gutter-sm" v-if="kennnummerStep">
+            <q-input label="Neues Passwort" v-model="newpsw" style="width: 100%"
+            autocomplete="new-password"
+              v-on:keyup.enter="onSavePassword()" id="ForgotNewPassword"
+              :type="showNewPassword ? 'text' : 'password'" >
+          <template v-slot:append>
+                <q-btn class="bg-white-1 q-mr-xs" dense rounded @click="showNewPassword = !showNewPassword" size="0.75rem"
+                  v-model="showNewPassword">
+                  <q-icon :name="showNewPassword ? 'visibility_off' : 'visibility'"></q-icon>
+                </q-btn>
+              </template>
+            </q-input>
           </div>
         </form>
         <div v-if="!kennnummerStep" class="q-mt-md text-blue-8">Du bekommst eine Kennnummer an deine Mailadresse, mit der du dich neu anmelden musst.</div>
@@ -59,6 +68,7 @@ export default defineComponent({
       recoveryEmail: '',
       kennung: '',
       newpsw: '',
+      showNewPassword: false,
       kennnummerStep: false,
       loading: false,
     };

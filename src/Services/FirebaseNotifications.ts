@@ -76,10 +76,22 @@ export function consumePendingNotificationAction(): INotificationAction | null {
 }
 
 export async function startFirebaseNotifications(): Promise<void> {
+    globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.debug,
+      msg: 'startFirebaseNotifications called'
+    });
   if (Capacitor.getPlatform() !== 'android') return;
+    globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.debug,
+      msg: 'startFirebaseNotifications called on android'
+    });
   await FirebaseMessaging.addListener('tokenReceived', ({ token }) => {
     const sessionToken = store.getters.user.token;
     if (sessionToken) queueRegistration(sessionToken, token);
+      globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.debug,
+      msg: 'startFirebaseNotifications started with token: ' + token
+    });
   });
   await FirebaseMessaging.addListener('notificationReceived', ({ notification }) => {
     globalInfoService.sendMessage(<IInfo>{

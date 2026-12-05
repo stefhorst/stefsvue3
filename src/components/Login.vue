@@ -23,8 +23,7 @@
           </div>
 
         </form>
-        <hr />
-        <div class="row items-center justify-between">
+        <div class="row items-center justify-between q-mt-md">
           <div class="col-auto">
             <q-btn rounded class="bg-green-4 q-ma-xs" v-bind:disable="!viewmodel.email"
               v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
