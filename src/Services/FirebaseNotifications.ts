@@ -45,7 +45,18 @@ function queueRegistration(sessionToken: string, deviceToken?: string): void {
     }
     const token = deviceToken ?? (await FirebaseMessaging.getToken()).token;
     if (store.getters.user.token === sessionToken && unregisteringSession !== sessionToken) {
-      await updateServer('register', token, sessionToken);
+      try {
+        await FirebaseMessaging.subscribeToTopic({ topic: 'birthdays' });
+      } catch (error) {
+        globalInfoService.sendMessage(<IInfo>{
+          type: InfoType.debug,
+          msg: 'Geburtstagsbenachrichtigungen konnten nicht abonniert werden.',
+          error,
+        });
+      }
+      if (store.getters.user.token === sessionToken && unregisteringSession !== sessionToken) {
+        await updateServer('register', token, sessionToken);
+      }
     }
   }).catch(reportError);
 }
@@ -58,7 +69,11 @@ export async function unregisterFirebaseDevice(sessionToken: string): Promise<vo
     const { token } = await FirebaseMessaging.getToken();
     await updateServer('remove', token, sessionToken);
   } finally {
-    await FirebaseMessaging.deleteToken();
+    try {
+      await FirebaseMessaging.unsubscribeFromTopic({ topic: 'birthdays' });
+    } finally {
+      await FirebaseMessaging.deleteToken();
+    }
   }
 }
 
