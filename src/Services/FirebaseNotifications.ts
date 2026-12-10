@@ -14,7 +14,7 @@ const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessa
 function reportError(error: unknown): void {
   console.error('Firebase-Benachrichtigungen:', error);
   globalInfoService.sendMessage(<IInfo>{
-    type: InfoType.error,
+    type: InfoType.debug,
     msg: 'Firebase-Benachrichtigungen konnten nicht eingerichtet werden.',
     error,
   });

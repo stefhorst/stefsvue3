@@ -13,6 +13,16 @@ import {
 import { inject } from 'vue';
 import { InfoType } from './enums';
 import { HttpCodes } from './httpCodes';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+const androidFileDownload = registerPlugin<{
+  download(options: {
+    url: string;
+    filename: string;
+    name: string;
+    token?: string;
+  }): Promise<void>;
+}>('AndroidFileDownload');
 
 export interface IDataServices {
   InitUser(): Promise<any>;
@@ -248,49 +258,48 @@ export default class DataServices extends BaseService implements IDataServices {
       });
   }
 
-  download(url: string, filename: string, name: string) {
-    const header = this.headers;
-    var url = this.baseurl + url;
-    var obj = {} as any;
-    obj['filename'] = filename;
-    return fetch(url, {
+  async download(url: string, filename: string, name: string): Promise<void> {
+    if (!name) {
+      throw new Error('Dateiname fehlt');
+    }
+    if (Capacitor.getPlatform() === 'android') {
+      await androidFileDownload.download({
+        url: this.baseurl + url,
+        filename,
+        name,
+        token: this.headers.get('token') ?? undefined,
+      });
+      return;
+    }
+
+    const response = await fetch(this.baseurl + url, {
       method: 'POST',
-      body: JSON.stringify(obj),
+      body: JSON.stringify({ filename }),
       mode: 'cors',
-      headers: header,
-    }).then((response) => {
-      if (!response.ok) {
-        var httperror = HttpCodes.codes.find(
-          (f) => f.code.toLowerCase() == response.status.toLocaleString(),
-        );
-        if (httperror) {
-          return response.json().then((f) => Promise.reject(f));
-        }
-        return Promise.reject(response.bodyUsed ? response.json() : response);
-      }
-      response
-        .blob()
-        .then((b) => {
-          if (b.type.toString() == 'application/json') {
-            return Promise.reject(new Error('Error File download'));
-          } else {
-            var url = window.URL.createObjectURL(b);
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = name;
-            document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
-            a.click();
-            a.remove(); //afterwards we remove the element again
-            return 'ok';
-          }
-        })
-        .catch((e) => {
-          return Promise.reject(<IBaseResult>{
-            message: e.message ?? 'Fehler Serveraufruf',
-            error: e.error ?? e,
-          });
-        });
+      headers: this.headers,
     });
+    if (!response.ok) {
+      throw new Error(`Download fehlgeschlagen: HTTP ${response.status}`);
+    }
+    if (response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+      throw new Error('Der Server hat keine Datei zurückgegeben');
+    }
+
+    const blob = await response.blob();
+    if (blob.size === 0) {
+      throw new Error('Die heruntergeladene Datei ist leer');
+    }
+    const objectUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = name;
+    document.body.appendChild(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 60000);
+    }
   }
 
   // https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#Preflighted_requests

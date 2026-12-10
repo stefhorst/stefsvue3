@@ -354,6 +354,18 @@ export default defineComponent({
         error: null,
         type: InfoType.debug,
       });
+      const baseId = Number(action.data?.baseId);
+      const typname = action.data?.typname;
+      if (Number.isSafeInteger(baseId) && baseId > 0 && typeof typname === 'string' && typname.trim()) {
+        router.push(`/dyn/${baseId}/update/${encodeURIComponent(typname.trim())}`).catch((error) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Benachrichtigungsziel konnte nicht geöffnet werden.',
+            type: InfoType.error,
+            error,
+          });
+        });
+        return;
+      }
       globalInfoService.sendMessage(<IInfo>{
         type: InfoType.info,
         msg: action.body ?? action.title ?? 'Benachrichtigung',

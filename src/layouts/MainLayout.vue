@@ -52,7 +52,7 @@
           <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
             label="Teilen.." label-position="left" />
 
-          <q-fab-action v-if="newandroidversion != null" external-label class="bg-amber-3 text-green-10" fade-in
+          <q-fab-action v-if="newandroidversion != null" :disable="downloadingVersion" external-label class="bg-amber-3 text-green-10" fade-in
             @click="newversion" icon="alarm" :label="newandroidversion.message" label-position="left" />
 
 
@@ -194,6 +194,7 @@ export default defineComponent({
       typen,
       isLoading: false,
       newandroidversion: ref<IBaseObjectResult | null>(null),
+      downloadingVersion: ref(false),
       startcalendar,
 
       searchInput: ref(''),
@@ -238,7 +239,7 @@ export default defineComponent({
 
 
 
-   
+
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Router,
@@ -396,37 +397,54 @@ export default defineComponent({
   },
 
   methods: {
-    newversion() {
+    async newversion() {
+      if (this.downloadingVersion || !this.newandroidversion) return;
       try {
-        if (this.loginViewModel.isAndroid != true) {
+        if (!this.loginViewModel.isAndroid && !process.env.DEV) {
 
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät installiert werden ..(',
+            msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät verwendet werden ..(',
             error: null,
             type: InfoType.info,
             styleColor: 'green'
           });
-          this.newandroidversion = null;
-          return;
+
+
         }
-        window.open(this.newandroidversion?.result, '_new', 'noreferrer');
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Neue Version wird runtergeladen... und muss manuell installiert werden',
-          error: null,
-          type: InfoType.finished
-        });
+        this.downloadingVersion = true;
+        dataService.InitbyToken(store.getters.user.token);
+        const filename = this.newandroidversion.result;
+        const name = filename.split(/[\\/]/).pop() || '';
+        await dataService.download('Service/download', filename, name).then(() => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Download abgeschlossen.',
+            error: null,
+            type: InfoType.finished
+          });
+          this.newandroidversion = null;
         globalUpdateDetailService.sendMessage(<IStrDetailValue>{
-          crud: CrudType.updatefieldvalue,
-          base_id: this.user.base_id_einstellungen,
+          crud: CrudType.updatestrvalue,
+          base_id: store.getters.user.base_id_einstellungen,
           fieldname: 'androidversion',
           strvalue: new Date().toLocaleDateString()
         })
         this.newandroidversion = null;
+
+        }).catch((e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Download fehlgeschlagen.',
+            error: e,
+            type: InfoType.error
+          });
+        });
+
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Download neue Version ...',
           error: e,
         });
+      } finally {
+        this.downloadingVersion = false;
       }
     },
     fulltoggle() {

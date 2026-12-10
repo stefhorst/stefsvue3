@@ -30,7 +30,7 @@ export default new Vuex.Store({
   // initial state
 
   state: {
-    version: '1.0.0', // a simple property.
+    version: '1.1.0', // a simple property.
     emails: new Array<IEmail>(),
     felder: {},
     einstellungen: <Einstellungen>{},

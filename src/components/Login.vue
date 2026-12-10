@@ -2,42 +2,48 @@
   <div class="q-pa-md q-gutter-md absolute-center" style="width: 96%">
     <Intro></Intro>
     <div v-if="loading" class="text-center">
-      <q-spinner :thickness="2" size="3em" variant="blue" type="grow" label="Loading..."></q-spinner>
+      <q-spinner :thickness="2" size="3em" color="blue" type="grow" label="Loading..."></q-spinner>
     </div>
     <q-card :title="viewmodel.title" class="q-pa-sm shadow-4">
       <Titel title="Login"></Titel>
       <q-card-section>
-        <form>
+        <form @submit.prevent="viewmodel.onLogin($event, to)">
           <div class="row">
             <q-input label="Email" v-model="viewmodel.email" style="width: 100%" id="Email" type="email"
-              v-on:keyup.enter="viewmodel.onLogin($event, to)" />
+              autocomplete="email" />
           </div>
           <div class="row">
             <q-input aria-label="Passwort" v-model="viewmodel.psw" style="width: 100%" :autocomplete="autocompletepsw"
-              v-on:keyup.enter="viewmodel.onLogin($event, to)" class="" id="PasswordBox" type="password" />
+              class="" id="PasswordBox" :type="showNewPassword ? 'text' : 'password'">
+              <template v-slot:append>
+                <q-btn type="button" flat round dense text-color="grey-8"
+                  :icon="showNewPassword ? 'visibility_off' : 'visibility'"
+                  :aria-label="showNewPassword ? 'Passwort verbergen' : 'Passwort anzeigen'"
+                  @click.stop="showNewPassword = !showNewPassword" />
+              </template>
+            </q-input>
           </div>
           <div class="row" v-if="viewmodel.kennnummerEnabled">
             <q-input label="Kennnummer" v-model="viewmodel.kennnummer" style="width: 100%" autocomplete="off"
-              v-on:keyup.enter="viewmodel.onLogin($event, to)" id="KennnummerBox" type="password"
+              id="KennnummerBox" type="password"
               hint="Mit der zugeschickten Kennnummer anmelden" />
           </div>
-
+          <div class="row items-center justify-between q-mt-md">
+            <div class="col-auto">
+              <q-btn type="submit" rounded class="bg-green-4 q-ma-xs"
+                :disable="!viewmodel.email || loading">Anmelden</q-btn>
+            </div>
+            <div class="col-auto">
+              <q-btn type="button" rounded class="bg-amber-2 q-ma-xs" @click="viewmodel.onClose()">Abmelden</q-btn>
+            </div>
+            <div class="col-auto">
+              <q-btn type="button" aria-label="passwort_vergessen" dense class="text-blue-5 q-ma-xs q-pa-xs" rounded
+                :disable="!viewmodel.email" @click="viewmodel.onForgotPassword($event)">
+                Passwort vergessen ?
+              </q-btn>
+            </div>
+          </div>
         </form>
-        <div class="row items-center justify-between q-mt-md">
-          <div class="col-auto">
-            <q-btn rounded class="bg-green-4 q-ma-xs" v-bind:disable="!viewmodel.email"
-              v-on:click="viewmodel.onLogin($event, to)">Anmelden</q-btn>
-          </div>
-          <div class="col-auto">
-            <q-btn rounded class="bg-amber-2 q-ma-xs" v-on:click="viewmodel.onClose()">Abmelden</q-btn>
-          </div>
-          <div class="col-auto">
-            <q-btn aria-label="passwort_vergessen" dense class="text-blue-5 q-ma-xs q-pa-xs" rounded
-              :disable="!viewmodel.email" @click="viewmodel.onForgotPassword($event)">
-              Passwort vergessen ?
-            </q-btn>
-          </div>
-        </div>
 
         <!-- <q-btn icon="arrow_left" rounded class="bg-blue-2 q-ma-xs" v-on:click="viewmodel.goback()">Zurück</q-btn> -->
       </q-card-section>
@@ -104,14 +110,15 @@ export default defineComponent({
     return {
       title: 'Login',
       loading: false,
+      showNewPassword: false,
       to: '/',
       token: '',
     };
   },
   watch: {
     '$route.query.clearpsw': {
-      handler(clearpsw: unknown): void {
-        if (clearpsw === 'true') {
+      handler(clearpsw: boolean): void {
+        if (clearpsw === true) {
           this.viewmodel.psw = '';
           this.autocompletepsw = 'new-password';
         }
@@ -133,14 +140,12 @@ export default defineComponent({
     if (this.$route.query && this.$route.query.token) {
       this.token = this.$route.query.token.toString();
       if (this.token) {
-        this.viewmodel.TryLoginwithToken(this.token).then(user => {
-          router.push("/");
-        })
-
-
+        this.viewmodel.TryLoginwithToken(this.token).then(() => {
+          router.push(this.to);
+        });
       }
     }
-    if (!store.getters.user.base_id || !store.getters.user.base_id) return;
+    if (!store.getters.user.base_id) return;
     this.loading = true;
     dataService
       .GetEncryptCode(store.getters.user.base_id)

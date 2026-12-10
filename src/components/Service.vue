@@ -1,6 +1,6 @@
 <template>
   <Intro v-if="canIntro()"></Intro>
-  <q-card class="bg-green-1 text-dark q-ma-xl" transition-show="fade" transition-hide="jump-up">
+  <q-card class="bg-green-1 text-dark q-pa-md q-gutter-md" transition-show="fade" transition-hide="jump-up">
     <Titel title="Service"></Titel>
     <q-card-section>
       <div class="row">
@@ -14,6 +14,20 @@
             :to="{ path: '/changepassword', query: currentEmail ? { email: currentEmail } : {} }">
             Passwort ändern
           </q-btn>
+        </div>
+      </div>
+
+      <div v-if="validToken" class="row q-mt-md">
+        <div class="col-md-2 col-xs-12 q-mt-xs">Outlook</div>
+        <div class="col-10">
+          <q-btn rounded class="bg-blue-2" :loading="graphStarting" :disable="graphPending"
+            @click="startGraphSignIn">Outlook verbinden</q-btn>
+            <div v-if="graphCode" class="q-mt-sm">
+            Öffnen Sie
+            <a :href="graphVerificationUrl" target="_blank" rel="noopener noreferrer">Microsoft-Anmeldung</a>
+            und geben Sie diesen Code ein: <strong>{{ graphCode }}</strong>
+          </div>
+          <div v-if="graphMessage" class="q-mt-sm" role="status">{{ graphMessage }}</div>
         </div>
       </div>
 
@@ -92,7 +106,7 @@ import { InfoType } from 'src/Services/enums';
 import { globalInfoService } from 'src/Services/GlobalService';
 import { IInfo, IUser } from 'src/Services/Interfaces';
 import store from 'src/store/store';
-import { computed, defineComponent, inject, ref, watch } from 'vue';
+import { computed, defineComponent, inject, onUnmounted, ref, watch } from 'vue';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
 import ConfirmActionButton from 'src/components/Controls/ConfirmActionButton.vue';
@@ -107,12 +121,118 @@ export default defineComponent({
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     const validToken = ref(false);
     const tokenService = new DataServices();
+    const graphStarting = ref(false);
+    const graphPending = ref(false);
+    const graphCode = ref('');
+    const graphVerificationUrl = ref('');
+    const graphMessage = ref('');
+    let graphRequest: AbortController | undefined;
+    let graphTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function stopGraphSignIn() {
+      graphRequest?.abort();
+      graphRequest = undefined;
+      if (graphTimer) clearTimeout(graphTimer);
+      graphTimer = undefined;
+      graphStarting.value = false;
+      graphPending.value = false;
+      graphCode.value = '';
+      graphVerificationUrl.value = '';
+    }
+
+    function graphError(status: number): string {
+      if (status === 401) return 'Bitte erneut auf der Website anmelden.';
+      if (status === 403) return 'Nur der konfigurierte Besitzer kann Outlook verbinden.';
+      if (status === 404) return 'Outlook Graph ist auf dem Server nicht aktiviert.';
+      if (status === 409) return 'Eine Outlook-Anmeldung läuft bereits.';
+      if (status === 503) return 'Outlook Graph ist auf dem Server nicht richtig konfiguriert.';
+      return `Outlook-Anmeldung fehlgeschlagen (HTTP ${status}).`;
+    }
+
+    async function graphFetch(path: string, method: 'GET' | 'POST', token: string, signal: AbortSignal) {
+      const base = new URL(tokenService.baseurl || '', window.location.href);
+      if (base.protocol !== 'https:') throw new Error('Die Outlook-Anmeldung erfordert eine HTTPS-Verbindung.');
+      const response = await fetch(new URL(`api/graph-mail/authorization/${path}`, base), {
+        method,
+        headers: { token },
+        signal,
+        cache: 'no-store',
+        redirect: 'error',
+      });
+      if (!response.ok) throw new Error(graphError(response.status));
+      return response.json();
+    }
+
+    async function pollGraphStatus(token: string, expiresAt: number, controller: AbortController) {
+      if (Date.now() >= expiresAt) {
+        stopGraphSignIn();
+        graphMessage.value = 'Der Code ist abgelaufen. Bitte erneut versuchen.';
+        return;
+      }
+      try {
+        const status = await graphFetch('status', 'GET', token, controller.signal);
+        if (controller.signal.aborted) return;
+        if (status.State === 'authorized') {
+          stopGraphSignIn();
+          graphMessage.value = 'Outlook wurde erfolgreich verbunden.';
+        } else if (status.State === 'failed') {
+          stopGraphSignIn();
+          graphMessage.value = `Outlook konnte nicht verbunden werden (${status.Error || 'authorization_failed'}).`;
+        } else if (status.State === 'pending' || status.State === 'starting') {
+          graphTimer = setTimeout(() => { void pollGraphStatus(token, expiresAt, controller); }, 3000);
+        } else {
+          throw new Error('Der Server hat einen unbekannten Anmeldestatus zurückgegeben.');
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        stopGraphSignIn();
+        graphMessage.value = error instanceof Error ? error.message : 'Outlook-Anmeldung fehlgeschlagen.';
+      }
+    }
+
+    async function startGraphSignIn() {
+      const token = store.state.user.token;
+      if (!token) {
+        graphMessage.value = 'Bitte zuerst auf der Website anmelden.';
+        return;
+      }
+      stopGraphSignIn();
+      graphMessage.value = '';
+      graphStarting.value = true;
+      const controller = new AbortController();
+      graphRequest = controller;
+      try {
+        const result = await graphFetch('device-code', 'POST', token, controller.signal);
+        if (controller.signal.aborted) return;
+        const uri = new URL(result.VerificationUri);
+        const expiresAt = Date.parse(result.ExpiresOn);
+        if (uri.protocol !== 'https:' ||
+            (uri.hostname !== 'microsoft.com' && !uri.hostname.endsWith('.microsoft.com')) ||
+            uri.username || uri.password || !result.UserCode || !Number.isFinite(expiresAt)) {
+          throw new Error('Der Server hat ungültige Anmeldedaten zurückgegeben.');
+        }
+        graphVerificationUrl.value = uri.href;
+        graphCode.value = result.UserCode;
+        graphStarting.value = false;
+        graphPending.value = true;
+        graphMessage.value = 'Warten auf die Microsoft-Anmeldung …';
+        void pollGraphStatus(token, expiresAt, controller);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        stopGraphSignIn();
+        graphMessage.value = error instanceof Error ? error.message : 'Outlook-Anmeldung fehlgeschlagen.';
+      }
+    }
+
+    onUnmounted(stopGraphSignIn);
 
     watch(
       () => store.state.user.token,
       (token, _previousToken, onCleanup) => {
         let current = true;
         onCleanup(() => { current = false; });
+        stopGraphSignIn();
+        graphMessage.value = '';
         validToken.value = false;
         if (!token) return;
 
@@ -137,6 +257,12 @@ export default defineComponent({
     return {
       viewmodel: loginViewModel,
       validToken,
+      graphStarting,
+      graphPending,
+      graphCode,
+      graphVerificationUrl,
+      graphMessage,
+      startGraphSignIn,
       currentEmail: computed(() => store.state.user.email),
       tab: ref('user'),
       expanded: ref(true)

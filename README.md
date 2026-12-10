@@ -9,20 +9,28 @@ when the signed-in user is listed as a participant or made the change. Deletions
 are not notified. Only create/update operations that publish the backend's
 `BaseIdOperation` event trigger notifications; changes that bypass that event
 (for example standalone memo updates) do not.
-Grant notification permission after signing in. The message does not include
-appointment details.
+The Android application ID `org.capacitor.stefsquasar.app` must be registered
+in the Firebase project used by the backend. Use the `google-services.json`
+downloaded for that Firebase app in `src-capacitor/android/app/`.
+Open the app and grant notification permission after signing in. On Android 8
+and later, the app creates a "Benachrichtigungen" channel on launch. If
+permission was denied, enable it in the Android app notification settings.
+The message does not include appointment details.
 
 The WebCore backend must be deployed with Firebase Admin Application Default
 Credentials for the same Firebase project as the Android app. Set
 `GOOGLE_APPLICATION_CREDENTIALS` on the server to a service-account JSON file
 stored outside the repository. Do not copy credentials into the app.
 
-WebCore stores device registrations in `Hubs/device-tokens.json` under its content
-root. The server process needs write access to this directory; keep the file
-private, persistent across deployments, and out of published artifacts and source
-control. This file-based store supports one server process. Registration requires
-HTTPS. Notifications are sent on a best-effort basis after a short delay; they
-require the backend and Firebase to be available.
+WebCore stores each user's device registrations encrypted in the `devicetoken`
+memo field of their Einstellungen record. The field must have memo enabled,
+duplicates disabled, and administrator-only access. Set the server environment
+variable `DEVICE_TOKEN_ENCRYPTION_KEY` to a securely generated, Base64-encoded
+32-byte key. Keep it secret and persistent across deployments; if it is lost,
+existing registrations cannot be decrypted. Registration requires HTTPS.
+Existing file-based registrations are not migrated; devices register again when
+the app is opened. Notifications are sent on a best-effort basis after a short
+delay; they require the backend and Firebase to be available.
 
 ## Install the dependencies
 
