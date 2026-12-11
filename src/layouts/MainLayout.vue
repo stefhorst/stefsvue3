@@ -423,7 +423,7 @@ export default defineComponent({
           });
           this.newandroidversion = null;
         globalUpdateDetailService.sendMessage(<IStrDetailValue>{
-          crud: CrudType.updatestrvalue,
+          crud: CrudType.updatefieldvalue,
           base_id: store.getters.user.base_id_einstellungen,
           fieldname: 'androidversion',
           strvalue: new Date().toLocaleDateString()
