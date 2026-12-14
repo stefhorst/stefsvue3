@@ -117,8 +117,9 @@ import {
   globalKursePredictionService,
   globalDeleteService,
   globalNotificationActionService,
+  globalfirebaseNotificationService,
 } from '../Services/GlobalService';
-import { consumePendingNotificationAction } from '../Services/FirebaseNotifications';
+import { consumePendingFirebaseNotification, consumePendingNotificationAction } from '../Services/FirebaseNotifications';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/enums';
@@ -170,6 +171,8 @@ export default defineComponent({
       toggledwhatsup: ref(new Array<IWhatsup>()),
       loading: ref(false),
       reloadPending: ref(false),
+      notifiedBirthdayIds: ref<number[]>([]),
+      notifiedAppointmentIds: ref<number[]>([]),
     };
   },
   unmounted() {
@@ -180,6 +183,7 @@ export default defineComponent({
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
   created() {
+
 
     globalUserService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((user) => {
 
@@ -248,7 +252,7 @@ export default defineComponent({
             k.unshift(r);
           }
         });
-        store.dispatch('kurse', kurse);
+        store.dispatch('kurse', k);
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Es gibt einen Aktualisierungsfehler ->  Kurse',
@@ -284,13 +288,18 @@ export default defineComponent({
 
     });
 
+      globalfirebaseNotificationService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((notification) => {
+      this.onFirebaseNotification(notification);
+    });
     globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((newtermine: Iappointment[]) => {
       this.addTermine(newtermine);
+
+
     });
 
     globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       this.addWhatsup(ws);
-    });
+           });
 
     globalNotificationActionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((action) => {
       this.onNotificationAction(action);
@@ -311,6 +320,9 @@ export default defineComponent({
       <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
+
+    const firebaseNotification = consumePendingFirebaseNotification();
+    if (firebaseNotification) this.onFirebaseNotification(firebaseNotification);
 
     // App was started/resumed by tapping a notification before this component existed.
     const pending = consumePendingNotificationAction();
@@ -348,7 +360,111 @@ export default defineComponent({
   },
 
   methods: {
-    onNotificationAction(action: INotificationAction) {
+    async onFirebaseNotification(notification: INotificationAction): Promise<void> {
+      try {
+        switch (notification.data?.typname) {
+          case 'birthday':
+          case 'birthdays': {
+            const items: unknown = typeof notification.data.items === 'string'
+              ? JSON.parse(notification.data.items)
+              : notification.data.items;
+            if (!Array.isArray(items)) {
+              globalInfoService.sendMessage(<IInfo>{
+                type: InfoType.debug,
+                msg: 'Invalid birthday notification items.',
+              });
+              return;
+            }
+            const birthdays: IWhatsup[] = [];
+            for (const item of items) {
+              if (!item || typeof item !== 'object' || !('baseId' in item)
+                || typeof item.baseId !== 'number' || !Number.isSafeInteger(item.baseId) || item.baseId <= 0) {
+                globalInfoService.sendMessage(<IInfo>{
+                  type: InfoType.debug,
+                  msg: 'Invalid birthday notification item.',
+                });
+                return;
+              }
+              const title = typeof item.title === 'string' ? item.title : '';
+              const value = typeof item.value === 'string' ? item.value : '';
+              const expires = new Date();
+              expires.setDate(expires.getDate() + 2);
+              birthdays.push({
+                Id: item.baseId,
+                Titel: title || value || notification.title || 'Geburtstag',
+                Text: value,
+                Gif: typeof item.gif === 'string' ? item.gif : '',
+                Typ: 'Adresse',
+                crud: 'create',
+                Date: new Date(),
+                Verdate: new Date(),
+                Expired: expires,
+                To: '',
+                From: '',
+                FromName: '',
+                Bild: '',
+                Url: '',
+              });
+            }
+            this.notifiedBirthdayIds = [...new Set([...this.notifiedBirthdayIds, ...birthdays.map((item) => item.Id)])];
+            const whatsups = [...store.getters.whatsups as IWhatsup[]];
+            for (const birthday of birthdays) {
+              if (!whatsups.some((item) => item.Id === birthday.Id)) whatsups.push(birthday);
+            }
+            store.dispatch('whatsups', this.markNotifiedBirthdays(whatsups));
+            break;
+          }
+          case 'termine': {
+            const baseId = Number(notification.data.baseId);
+            if (!Number.isSafeInteger(baseId) || baseId <= 0) {
+              globalInfoService.sendMessage(<IInfo>{
+                type: InfoType.debug,
+                msg: 'Invalid appointment notification baseId.',
+              });
+              return;
+            }
+            this.notifiedAppointmentIds = [...new Set([...this.notifiedAppointmentIds, baseId])];
+            const appointments = [...store.getters.termine as Iappointment[]];
+            if (!appointments.some((item) => item.base_id === baseId)) {
+              appointments.push({
+                base_id: baseId,
+                titel: notification.title || 'Termin',
+                strdate: '',
+                crud: 'create',
+                verhalten: 'fordernd',
+                gif: '',
+                picture: '',
+                zeit: '',
+                ort: '',
+                to: [],
+                ergebnis: '',
+              });
+            }
+            store.dispatch('termine', this.markNotifiedAppointments(appointments));
+            break;
+          }
+        }
+      } catch (error) {
+        globalInfoService.sendMessage(<IInfo>{
+          type: InfoType.debug,
+          msg: 'Firebase-Benachrichtigung konnte nicht verarbeitet werden.',
+          error,
+        });
+      }
+    },
+    markNotifiedBirthdays(items: IWhatsup[]): IWhatsup[] {
+      return items.map((item) => this.notifiedBirthdayIds.includes(item.Id)
+        ? { ...item, crud: 'create' }
+        : item);
+    },
+    markNotifiedAppointments(items: Iappointment[]): Iappointment[] {
+      return items.map((item) => this.notifiedAppointmentIds.includes(item.base_id)
+        ? { ...item, verhalten: 'fordernd' }
+        : item);
+    },
+
+    async onNotificationAction(action: INotificationAction) {
+      await this.onFirebaseNotification(action);
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Benachrichtigung angetippt: ' + (action.title ?? ''),
         error: null,
@@ -450,7 +566,7 @@ export default defineComponent({
             : Infinity;
           return expires >= Date.now() && date >= today.getTime();
         });
-        store.dispatch('termine', oldtermine);
+        store.dispatch('termine', this.markNotifiedAppointments(oldtermine));
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Termin updaten ging nicht',
@@ -488,7 +604,7 @@ export default defineComponent({
         viewmodel = viewmodel.filter((element: IWhatsup) =>
           !element.Expired || new Date(element.Expired).getTime() >= Date.now()
         );
-        store.dispatch('whatsups', viewmodel);
+        store.dispatch('whatsups', this.markNotifiedBirthdays(viewmodel));
 
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
@@ -548,7 +664,7 @@ export default defineComponent({
       const active = (items ?? []).filter((item) =>
         !item.Expired || new Date(item.Expired).getTime() >= Date.now()
       );
-      store.dispatch('whatsups', active);
+      store.dispatch('whatsups', this.markNotifiedBirthdays(active));
     },
 
     replaceTermine(items: Iappointment[]): void {
@@ -563,7 +679,7 @@ export default defineComponent({
           : Infinity;
         return expires >= Date.now() && date >= today.getTime();
       });
-      store.dispatch('termine', active);
+      store.dispatch('termine', this.markNotifiedAppointments(active));
     },
 
     load(forceReload = false) {

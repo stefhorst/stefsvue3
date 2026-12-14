@@ -32,6 +32,12 @@ Existing file-based registrations are not migrated; devices register again when
 the app is opened. Notifications are sent on a best-effort basis after a short
 delay; they require the backend and Firebase to be available.
 
+Firebase messages received or opened in the app mark matching birthday entries
+as updated and appointments as `verhalten: fordernd`. Missing entries are added
+directly from the notification payload. Appointment dates remain unknown until
+the full appointment data is loaded. Invalid payloads produce a debug message
+rather than an exception.
+
 ## Install the dependencies
 
 ```bash

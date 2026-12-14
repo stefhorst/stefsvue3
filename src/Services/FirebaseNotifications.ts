@@ -3,12 +3,13 @@ import type { FirebaseMessagingPlugin } from '@capacitor-firebase/messaging';
 import store from 'src/store/store';
 import { dataService } from './DataServices';
 import { InfoType } from './enums';
-import { globalInfoService, globalNotificationActionService } from './GlobalService';
+import { globalfirebaseNotificationService, globalInfoService, globalNotificationActionService } from './GlobalService';
 import type { IInfo, INotificationAction } from './Interfaces';
 
 let registration = Promise.resolve();
 let unregisteringSession = '';
 let pendingNotificationAction: INotificationAction | null = null;
+let pendingFirebaseNotification: INotificationAction | null = null;
 const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessaging');
 
 function reportError(error: unknown): void {
@@ -63,6 +64,7 @@ function queueRegistration(sessionToken: string, deviceToken?: string): void {
 
 export async function unregisterFirebaseDevice(sessionToken: string): Promise<void> {
   if (Capacitor.getPlatform() !== 'android') return;
+  pendingFirebaseNotification = null;
   unregisteringSession = sessionToken;
   await registration;
   try {
@@ -90,6 +92,12 @@ export function consumePendingNotificationAction(): INotificationAction | null {
   return action;
 }
 
+export function consumePendingFirebaseNotification(): INotificationAction | null {
+  const notification = pendingFirebaseNotification;
+  pendingFirebaseNotification = null;
+  return notification;
+}
+
 export async function startFirebaseNotifications(): Promise<void> {
     globalInfoService.sendMessage(<IInfo>{
       type: InfoType.debug,
@@ -109,8 +117,15 @@ export async function startFirebaseNotifications(): Promise<void> {
     });
   });
   await FirebaseMessaging.addListener('notificationReceived', ({ notification }) => {
+    const message: INotificationAction = {
+      title: notification.title,
+      body: notification.body,
+      data: notification.data as Record<string, unknown> | undefined,
+    };
+    pendingFirebaseNotification = message;
+    globalfirebaseNotificationService.sendMessage(message);
     globalInfoService.sendMessage(<IInfo>{
-      type: InfoType.success,
+      type: InfoType.debug,
       msg: notification.body ?? notification.title ?? 'Neue Benachrichtigung',
     });
   });

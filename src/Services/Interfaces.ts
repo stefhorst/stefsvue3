@@ -192,10 +192,10 @@ export interface Ibirthday {
 }
 
 export interface Iappointment {
-  expires: Date;
+  expires?: Date;
   crud: string;
   strdate: string;
-  date: Date;
+  date?: Date;
   titel: string;
   base_id: number;
   gif: string;
