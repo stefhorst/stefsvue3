@@ -23,11 +23,12 @@ export default boot(async ({ app }) => {
     });
   };
 
-  app.provide('loginViewModel', new LoginViewModel());
+  const loginViewModel = new LoginViewModel();
+  app.provide('loginViewModel', loginViewModel);
   app.provide('BaseSubComponentService', new BaseSubComponentService());
   app.provide('MediaService', new MediaService());
   app.provide('cryptojs', cryptojs);
-  startFirebaseNotifications().catch((error) => {
+  startFirebaseNotifications(loginViewModel).catch((error) => {
     console.error('Firebase-Benachrichtigungen konnten nicht gestartet werden:', error);
   });
 });

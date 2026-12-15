@@ -476,14 +476,14 @@ export default defineComponent({
         router.push(`/dyn/${baseId}/update/${encodeURIComponent(typname.trim())}`).catch((error) => {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Benachrichtigungsziel konnte nicht geöffnet werden.',
-            type: InfoType.error,
+            type: InfoType.debug,
             error,
           });
         });
         return;
       }
       globalInfoService.sendMessage(<IInfo>{
-        type: InfoType.info,
+        type: InfoType.success,
         msg: action.body ?? action.title ?? 'Benachrichtigung',
       });
       // Fetch the latest messages the notification announced.

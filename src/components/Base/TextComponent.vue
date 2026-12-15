@@ -29,6 +29,8 @@ import { CrudType } from 'src/Services/enums';
 import { globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IRef, IStrDetailValue } from 'src/Services/Interfaces';
 import { defineComponent, inject, ref, reactive, watch } from 'vue';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import ActionComponent from './ActionComponent.vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import MemoComponent from './MemoComponent.vue';
@@ -53,10 +55,15 @@ export default defineComponent({
     watch(() => props.model, (newVal) => {
       thismodel.value = newVal;
     })
+    const updates$ = new Subject<IStrDetailValue>();
+    updates$.pipe(debounceTime(600)).subscribe((update) => {
+      globalUpdateDetailService.sendMessage(update);
+    });
 
     return {
       thismodel,
       baseCompService,
+      updates$,
       isopen: ref(false),
     };
   },
@@ -65,6 +72,9 @@ export default defineComponent({
       ref: this.$refs['ref' + this.model.id.toString()],
       id: this.model.id,
     });
+  },
+  unmounted() {
+    this.updates$.complete();
   },
   watch: {
 
@@ -87,7 +97,7 @@ export default defineComponent({
       this.$emit('onModelChanged', model);
       if (this.baseCompService.canUpdate(model)) {
         this.thismodel.crud = CrudType.updatestrvalue;
-        globalUpdateDetailService.sendMessage(this.thismodel);
+        this.updates$.next({ ...this.thismodel });
       }
     },
   },

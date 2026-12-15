@@ -28,6 +28,8 @@ import { IRef, IStrDetailValue } from '../../Services/Interfaces';
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { defineComponent, inject, reactive, ref } from 'vue';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -51,9 +53,14 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
+    const updates$ = new Subject<IStrDetailValue>();
+    updates$.pipe(debounceTime(600)).subscribe((update) => {
+      globalUpdateDetailService.sendMessage(update);
+    });
     return {
       thismodel,
       baseCompService,
+      updates$,
       labelcols: 2,
       textarearows: ref(4),
       fontsize: ref(14),
@@ -64,6 +71,9 @@ export default defineComponent({
       ref: this.$refs['ref' + this.model.id.toString()],
       id: this.model.id,
     });
+  },
+  unmounted() {
+    this.updates$.complete();
   },
   methods: {
     change(e: string) {
@@ -86,7 +96,7 @@ export default defineComponent({
       if (this.baseCompService.canUpdate(model)) {
         {
           this.thismodel.crud = CrudType.updatememovalue;
-          globalUpdateDetailService.sendMessage(this.thismodel);
+          this.updates$.next({ ...this.thismodel });
         }
       }
     },

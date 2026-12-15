@@ -1,16 +1,70 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { FirebaseMessagingPlugin } from '@capacitor-firebase/messaging';
 import store from 'src/store/store';
+import router from 'src/router';
 import { dataService } from './DataServices';
 import { InfoType } from './enums';
 import { globalfirebaseNotificationService, globalInfoService, globalNotificationActionService } from './GlobalService';
 import type { IInfo, INotificationAction } from './Interfaces';
+import type LoginViewModel from './LoginViewModel';
 
 let registration = Promise.resolve();
 let unregisteringSession = '';
 let pendingNotificationAction: INotificationAction | null = null;
 let pendingFirebaseNotification: INotificationAction | null = null;
 const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessaging');
+
+async function waitForSignalConnection(loginViewModel: LoginViewModel): Promise<void> {
+  if (loginViewModel.isSignalConnected()) return;
+
+  let timedOut = false;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      (async () => {
+        const token = store.getters.user.token || (await loginViewModel.GetUser()).token;
+        if (!timedOut) await loginViewModel.initSignal(token);
+      })(),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => {
+          timedOut = true;
+          reject(new Error('Zeitüberschreitung beim Verbinden mit SignalR.'));
+        }, 5000);
+      }),
+    ]);
+  } catch (error) {
+    globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.debug,
+      msg: 'SignalR ist nicht verbunden. Der Termin wird trotzdem geöffnet.',
+      error,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function openAppointment(notification: INotificationAction, loginViewModel: LoginViewModel): void {
+  if (notification.data?.typname !== 'termine') return;
+  const rawId = notification.data.baseId;
+  const baseId = typeof rawId === 'string' || typeof rawId === 'number' ? Number(rawId) : NaN;
+  if (!Number.isSafeInteger(baseId) || baseId <= 0) {
+    globalInfoService.sendMessage(<IInfo>{
+      type: InfoType.warning,
+      msg: 'Terminbenachrichtigung enthält keine gültige Termin-ID.',
+    });
+    return;
+  }
+  router.isReady()
+    .then(() => waitForSignalConnection(loginViewModel))
+    .then(() => router.push(`/dyn/${baseId}/update/termine`))
+    .catch((error) => {
+      globalInfoService.sendMessage(<IInfo>{
+        type: InfoType.error,
+        msg: 'Benachrichtigungsziel konnte nicht geöffnet werden.',
+        error,
+      });
+    });
+}
 
 function reportError(error: unknown): void {
   console.error('Firebase-Benachrichtigungen:', error);
@@ -98,7 +152,7 @@ export function consumePendingFirebaseNotification(): INotificationAction | null
   return notification;
 }
 
-export async function startFirebaseNotifications(): Promise<void> {
+export async function startFirebaseNotifications(loginViewModel: LoginViewModel): Promise<void> {
     globalInfoService.sendMessage(<IInfo>{
       type: InfoType.debug,
       msg: 'startFirebaseNotifications called'
@@ -124,6 +178,7 @@ export async function startFirebaseNotifications(): Promise<void> {
     };
     pendingFirebaseNotification = message;
     globalfirebaseNotificationService.sendMessage(message);
+    openAppointment(message, loginViewModel);
     globalInfoService.sendMessage(<IInfo>{
       type: InfoType.debug,
       msg: notification.body ?? notification.title ?? 'Neue Benachrichtigung',
@@ -135,8 +190,9 @@ export async function startFirebaseNotifications(): Promise<void> {
       body: notification.body,
       data: notification.data as Record<string, unknown> | undefined,
     };
-    pendingNotificationAction = action;
+    if (action.data?.typname !== 'termine') pendingNotificationAction = action;
     globalNotificationActionService.sendMessage(action);
+    openAppointment(action, loginViewModel);
   });
   store.watch(
     (state) => state.user.token,

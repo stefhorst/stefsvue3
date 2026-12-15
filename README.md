@@ -2,6 +2,13 @@
 
 Stefan Horst, Application
 
+### Multi-select fields
+
+Set a field's `inputtype` to `multiselect` and supply semicolon-separated
+options in `listvalues` (for example, `Red;Green;Blue`). Selected values are
+stored as a semicolon-separated string in `strvalue`; option values cannot
+contain semicolons.
+
 ### Android appointment notifications
 
 Android devices can receive Firebase notifications for new or changed appointments

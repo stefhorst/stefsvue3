@@ -116,6 +116,7 @@ import { dataService } from 'src/Services/DataServices';
 import { CrudType, InfoType, SearchType } from 'src/Services/enums';
 import {
   globalappcontrolService,
+  globalInfoActionService,
   globalInfoService,
   globalInnerLinkService,
   globalLastSrchService,
@@ -123,13 +124,16 @@ import {
 } from 'src/Services/GlobalService';
 import {
   IAppControl,
+  IBaseResult,
   IBaseObjectResult,
+  ICryptData,
   IFullText,
   IFullTextBase,
   IInfo,
   INav,
   IRelation,
   IStrDetailValue,
+  IUpdateValueModel,
   IUser,
 } from 'src/Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
@@ -139,6 +143,8 @@ import { defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
 import { useRoute } from 'vue-router';
 import { indedbService } from 'src/api/indexdbService';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 
 export default defineComponent({
@@ -146,6 +152,7 @@ export default defineComponent({
   name: 'MainLayout',
   emits: ['onModelChanged'],
   setup() {
+    const destroy$ = new Subject<boolean>();
     const user = ref(<IUser>{});
     const routerList = ref(new Array<IFullText>());
     const srchlist = ref(new Array<IFullText>());
@@ -159,6 +166,7 @@ export default defineComponent({
     const logo = new URL('../assets/logo.png', import.meta.url).href;
     const stefsIcon = ref(new URL('../assets/logo.png', import.meta.url).href);
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    const cryptojs = inject('cryptojs') as any;
     const model = ref<IFullText | string>();
     const naventries = ref(new Array<INav>());
     var d = new Date();
@@ -183,6 +191,8 @@ export default defineComponent({
       srchlist,
       logo,
       user,
+      destroy$,
+      cryptojs,
       options,
       loginViewModel,
       showSearchMenue,
@@ -237,7 +247,213 @@ export default defineComponent({
 
   created() {
 
+    globalUpdateDetailService
+      .getMessage()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((update) => {
+        const crud = update.crud.toLowerCase();
+        const staticTableOwnsUpdate =
+          this.route.path.startsWith('/static/') &&
+          [
+            CrudType.deletebase,
+            CrudType.deletevalue,
+            CrudType.updatememovalue,
+            CrudType.updatestrvalue,
+          ].includes(crud as CrudType);
+        if (staticTableOwnsUpdate) return;
 
+        if (crud == CrudType.updatefieldvalue) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/UpdateFieldValuebyBaseId/' +
+                update.base_id +
+                '/' +
+                update.fieldname +
+                '/' +
+                update.strvalue,
+            )
+            .then((d) => {
+              if (d.error) {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg:
+                    update.base_identifier +
+                    ' konnte nicht aktualisiert werden',
+                  error: d.error,
+                  type: InfoType.warning,
+                });
+              } else {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: update.base_identifier + ' aktualisiert',
+                  error: null,
+                  type: InfoType.debug,
+                });
+              }
+            });
+        } else if (crud == CrudType.deletechildbaseid) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/DeleteBaseValue/' + update.child_base_id,
+            )
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Relation komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.updatechildbaseid) {
+          if (update.id < 1 || update.child_base_id == undefined) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/UpdateChildRelation/' +
+                update.id +
+                '/' +
+                +update.child_base_id +
+                '/' +
+                update.strvalue,
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.deletebase) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.deletevalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteValue/' + update.id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoActionService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Löschen..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Nicht gelöscht ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.updatememovalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .post<any, IUpdateValueModel>(
+              'Service/UpdateMemoValue',
+              <IUpdateValueModel>{
+                value_id: update.id,
+                txtvalue: update.memovalue,
+              },
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Could not update memo,... ',
+                error: e,
+              });
+            });
+        } else if (
+          update.valuetyp.toLowerCase() == 'secure' &&
+          crud == CrudType.updatestrvalue
+        ) {
+          if (!update.strvalue) return;
+          if (<any>update.strvalue instanceof Date) {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Update des Wertes geht leider nicht ...',
+              error: new Error('Es kann kein Datum gespeichert werden'),
+            });
+          }
+          const currentUser = store.getters.user;
+          dataService
+            .GetEncryptCode(currentUser.base_id)
+            .then((code) => {
+              dataService.InitbyToken(store.getters.user.token);
+              const crypt = dataService.Encrypt(
+                this.cryptojs,
+                code.key,
+                update.strvalue,
+              );
+              const encryptedData = <ICryptData>{
+                id: update.id,
+                encryptedtext: crypt,
+              };
+              dataService
+                .post<ICryptData, any>(
+                  'Service/UpdateSecureValue',
+                  encryptedData,
+                )
+                .catch((e) => {
+                  globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Update des Wertes geht leider nicht ...',
+                    error: e,
+                  });
+                });
+            })
+            .catch((ex) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Unmöglich sichere Daten zu speichern',
+                error: ex,
+              });
+            });
+        } else if (crud == CrudType.updatestrvalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<any>(
+              'Service/UpdateStrValue?valueid=' +
+                update.id +
+                '&strvalue=' +
+                encodeURIComponent(update.strvalue),
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Update des Wertes geht leider nicht ...',
+                error: e,
+              });
+            });
+        } else {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Unbekannte Aktion ' + update.crud,
+            type: InfoType.warning,
+          });
+        }
+      });
 
 
     this.routerList = this.getRouterLinks();
@@ -394,6 +610,11 @@ export default defineComponent({
   mounted() {
     this.leftDrawerOpen = false;
 
+  },
+
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
   },
 
   methods: {
