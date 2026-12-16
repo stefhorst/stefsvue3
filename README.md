@@ -24,6 +24,11 @@ and later, the app creates a "Benachrichtigungen" channel on launch. If
 permission was denied, enable it in the Android app notification settings.
 The message does not include appointment details.
 
+For birthday notifications, the Firebase sender must set the Android notification
+icon to `ic_birthday` (`message.android.notification.icon` in the HTTP v1
+payload). Android uses this icon for system-displayed background notifications;
+the app must be rebuilt and installed after adding or changing the resource.
+
 The WebCore backend must be deployed with Firebase Admin Application Default
 Credentials for the same Firebase project as the Android app. Set
 `GOOGLE_APPLICATION_CREDENTIALS` on the server to a service-account JSON file

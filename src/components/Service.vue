@@ -3,23 +3,23 @@
   <q-card class="bg-green-1 text-dark q-pa-md q-gutter-md" transition-show="fade" transition-hide="jump-up">
     <Titel title="Service"></Titel>
     <q-card-section>
-      <div class="row">
-        <div class="col-2 q-mt-xs">Einstellungen</div>
-        <div class="col-md-3 col-xs-6">
-          <q-btn rounded :disabled="!viewmodel.canEinstellungen()" class="bg-blue-2"
-            v-on:click="viewmodel.onEinstellungen()">Bearbeiten</q-btn>
-        </div>
-        <div v-if="validToken" class="col-md-3 col-xs-6">
-          <q-btn rounded class="bg-blue-2 "
-            :to="{ path: '/changepassword', query: currentEmail ? { email: currentEmail } : {} }">
-            Passwort ändern
-          </q-btn>
+      <div class="row q-col-gutter-sm">
+        <div class="col-12 col-md-2">Einstellungen</div>
+        <div class="col-12 col-md">
+          <div class="row wrap q-gutter-sm">
+            <q-btn rounded :disabled="!viewmodel.canEinstellungen()" class="bg-blue-2"
+              v-on:click="viewmodel.onEinstellungen()">Bearbeiten</q-btn>
+            <q-btn v-if="validToken" rounded class="bg-blue-2"
+              :to="{ path: '/changepassword', query: currentEmail ? { email: currentEmail } : {} }">
+              Passwort ändern
+            </q-btn>
+          </div>
         </div>
       </div>
 
-      <div v-if="validToken" class="row q-mt-md">
-        <div class="col-md-2 col-xs-12 q-mt-xs">Outlook</div>
-        <div class="col-10">
+      <div v-if="validToken" class="row q-col-gutter-sm q-mt-md">
+        <div class="col-12 col-md-2">Outlook</div>
+        <div class="col-12 col-md">
           <q-btn rounded class="bg-blue-2" :loading="graphStarting" :disable="graphPending"
             @click="startGraphSignIn">Outlook verbinden</q-btn>
             <div v-if="graphCode" class="q-mt-sm">
@@ -31,42 +31,43 @@
         </div>
       </div>
 
-      <div class="row  q-mt-md gutter ">
-        <div class="col-md-2 col-xs-6   q-mt-xs">Daten</div>
-        <div class="col-md-3 col-xs-6">
-          <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
-            v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
-        </div>
-        <div class="col-md-3 col-xs-6" v-if="viewmodel.canDataSave()">
-          <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
-            v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
-        </div>
-        <div v-if="viewmodel.canDataSave()" class="col-md-3 col-xs-6">
-          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
-        </div>
-      </div>
-
-      <div class="row q-mt-md" v-if="viewmodel.canNeuStart()">
-        <div class="col-2 q-mt-xs ">Neustart</div>
-        <div class="col">
-          <ConfirmActionButton @doAction="viewmodel.onNeuStart" :actionLabel="'Serverneustart'" :model="undefined">
-          </ConfirmActionButton>
+      <div class="row q-col-gutter-sm q-mt-md">
+        <div class="col-12 col-md-2">Daten</div>
+        <div class="col-12 col-md">
+          <div class="row wrap q-gutter-sm">
+            <q-btn title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
+              v-on:click="viewmodel.onWhatsupClean()">Whatsups bereinigen</q-btn>
+            <q-btn v-if="viewmodel.canDataSave()" title="alte Whatsups auf gelesen setzen" rounded class="bg-blue-2"
+              v-on:click="viewmodel.onDataClean()">Daten bereinigen</q-btn>
+            <q-btn v-if="viewmodel.canDataSave()" rounded class="bg-amber-3"
+              v-on:click="viewmodel.onDataSave()">Sichern</q-btn>
+          </div>
         </div>
       </div>
 
-
-      <div class="row wrap q-mt-md" v-if="viewmodel.CanShowLog()">
-        <div class="col-2  q-mt-xs">Log</div>
-        <div class="col-3">
-          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetLog()">Log</q-btn>
-        </div>
-        <div class="col-3">
-          <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetServerinfos()">Serverinfos</q-btn>
+      <div class="row q-col-gutter-sm q-mt-md" v-if="viewmodel.canNeuStart()">
+        <div class="col-12 col-md-2">Neustart</div>
+        <div class="col-12 col-md">
+          <div class="row wrap q-gutter-sm">
+            <ConfirmActionButton @doAction="viewmodel.onNeuStart" :actionLabel="'Serverneustart'" :model="undefined">
+            </ConfirmActionButton>
+          </div>
         </div>
       </div>
-      <div class="row q-mt-md" v-if="viewmodel.CanShowLog()">
-        <div class="col-2  q-mt-xs">Debug</div>
-        <div class="col">
+
+
+      <div class="row q-col-gutter-sm q-mt-md" v-if="viewmodel.CanShowLog()">
+        <div class="col-12 col-md-2">Log</div>
+        <div class="col-12 col-md">
+          <div class="row wrap q-gutter-sm">
+            <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetLog()">Log</q-btn>
+            <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetServerinfos()">Serverinfos</q-btn>
+          </div>
+        </div>
+      </div>
+      <div class="row q-col-gutter-sm q-mt-md" v-if="viewmodel.CanShowLog()">
+        <div class="col-12 col-md-2">Debug</div>
+        <div class="col-12 col-md">
           <q-btn rounded class="bg-amber-3" v-on:click="viewmodel.ongetConsole()">Console</q-btn>
         </div>
       </div>
@@ -75,23 +76,16 @@
     <q-expansion-item append label="Felder, Rechte" v-model="expanded">
       <q-card-section>
 
-        <div class="row wrap">
-
-          <div class="col-4   col-md-3 q-mt-xs">
-            <q-btn rounded
-              :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"
-              class="bg-blue-2" v-on:click="viewmodel.onTypen()">Typen</q-btn>
-          </div>
-          <div class="col-4   col-md-3 q-mt-xs">
-            <q-btn rounded
-              :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
-              class="bg-blue-2" v-on:click="viewmodel.onFelder()">Felder</q-btn>
-          </div>
-          <div class="col-4 col-md-3 q-mt-xs">
-            <q-btn rounded
-              v-if="viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
-              class="bg-blue-2" v-on:click="viewmodel.onRechte()">Rechte</q-btn>
-          </div>
+        <div class="row wrap q-gutter-sm">
+          <q-btn rounded
+            :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowTypen', 'Typen bearbeiten')"
+            class="bg-blue-2" v-on:click="viewmodel.onTypen()">Typen</q-btn>
+          <q-btn rounded
+            :disabled="!viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanShowFelder', 'Felder bearbeiten')"
+            class="bg-blue-2" v-on:click="viewmodel.onFelder()">Felder</q-btn>
+          <q-btn rounded
+            v-if="viewmodel.hasPermission('Webserver-Admin', 'Service', 'CanEditRechte', 'Rechte bearbeiten')"
+            class="bg-blue-2" v-on:click="viewmodel.onRechte()">Rechte</q-btn>
         </div>
 
       </q-card-section>
