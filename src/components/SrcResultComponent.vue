@@ -1,45 +1,26 @@
 <template>
   <div class="q-pa-md">
     <Titel :title="getTitle">
-          <q-input  borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%"
-           @keydown.enter="freetextsearch" v-model="srchtext" >
-          </q-input>
-            <q-btn rounded dense
-            v-if="canBetterSearch"
-            @click="bettersearch()"
-            class="q-ml-xs bg-blue-1 "
-            type="button"
-            title="Besser suchen"
-          >
-            <q-tooltip>Besser suchen</q-tooltip>
-            <q-icon style="height: 15px;" class="text-green-7 bg-grey-1"  name="star"></q-icon>
-          </q-btn>
+      <q-input borderless dense class=" q-ml-md  bg-grey-1 float-right" style="width: 30%"
+        @keydown.enter="freetextsearch" v-model="srchtext">
+      </q-input>
+      <q-btn rounded dense v-if="canBetterSearch" @click="bettersearch()" class="q-ml-xs bg-blue-1 " type="button"
+        title="Besser suchen">
+        <q-tooltip>Besser suchen</q-tooltip>
+        <q-icon style="height: 15px;" class="text-green-7 bg-grey-1" name="star"></q-icon>
+      </q-btn>
 
     </Titel>
     <q-bar class="bg-green-1">
-      <q-select
-        v-model="selectedtypen"
-        style="min-width: 10%;"
-        :options="typen"
-        clearable
-        deletable-chips
-        @popup-hide="changeTypen"
-        @clear="closetypen"
-        label="Typen"
-        multiple
-      >
+      <q-select v-model="selectedtypen" style="min-width: 10%;" :options="typen" clearable deletable-chips
+        @popup-hide="changeTypen" @clear="closetypen" label="Typen" multiple>
         <template v-slot:no-option>
           <q-item>
             <q-item-section class="text-grey-3"> Nix </q-item-section>
           </q-item>
         </template>
         <template v-slot:after-options>
-          <q-item
-            class="text-secondary"
-            clickable
-            v-close-popup
-
-          >
+          <q-item class="text-secondary" clickable v-close-popup>
             <q-item-section>Schließen</q-item-section>
           </q-item>
           <q-separator />
@@ -48,60 +29,26 @@
 
 
 
-      <q-btn
-        :disabled="!canNeu()"
-        class="bg-white text-green-7 float-right"
-        outline
-        rounded
-        @click="newItem()"
-        >Neu
+      <q-btn :disabled="!canNeu()" class="bg-white text-green-7 float-right" outline rounded @click="newItem()">Neu
         <q-tooltip>Neu {{ selectedtypen[0] }}</q-tooltip>
       </q-btn>
 
       <q-space />
-      <q-btn
-        v-if="AllowReport()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        rounded
-        type="button"
-        @click="report()"
-        title="Datenliste"
-      >
+      <q-btn v-if="AllowReport()" :disabled="!selectedtypen || selectedtypen.length > 1" rounded type="button"
+        @click="report()" title="Datenliste">
         <q-icon name="folder_open"></q-icon> Liste
       </q-btn>
-      <q-btn
-        v-if="canExcel()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        rounded
-        type="button"
-        variant="success"
-        @click="excel()"
-        title="Als Excel ausgeben..."
-      >
+      <q-btn v-if="canExcel()" :disabled="!selectedtypen || selectedtypen.length > 1" rounded type="button"
+        variant="success" @click="excel()" title="Als Excel ausgeben...">
         <q-icon name="book"></q-icon>Excel
       </q-btn>
-      <q-btn
-        v-if="AllowPrint()"
-        :disabled="!selectedtypen || selectedtypen.length > 1"
-        variant="success"
-        rounded
-        type="button"
-        @click="print()"
-        title="Als PDF ausgeben..."
-      >
+      <q-btn v-if="AllowPrint()" :disabled="!selectedtypen || selectedtypen.length > 1" variant="success" rounded
+        type="button" @click="print()" title="Als PDF ausgeben...">
         <q-icon name="print"></q-icon> Pdf
       </q-btn>
     </q-bar>
-    <q-table
-      :rows="viewmodels"
-      :columns="fields"
-      :loading="loading"
-      row-key="id"
-      auto-width
-      v-model:pagination="pagination"
-      wrap-cells
-      @row-click="onRowSelected"
-    ></q-table>
+    <q-table :rows="viewmodels" :columns="fields" :loading="loading" row-key="id" auto-width
+      v-model:pagination="pagination" wrap-cells @row-click="onRowSelected"></q-table>
   </div>
 </template>
 
@@ -128,7 +75,8 @@ import {
   IReportOutput,
   IOutput,
   IFullText,
-IBaseResult,
+  IBaseResult,
+  StepModel,
 } from '../Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { textSpanIntersectsWithTextSpan } from 'typescript';
@@ -207,13 +155,12 @@ export default defineComponent({
     },
     getTitle(): string {
       return this.viewmodel == undefined || this.viewmodel.length == 0
-        ? this.srchtext ?  ' ' : ' '
-        : ' ' ;
+        ? this.srchtext ? ' ' : ' '
+        : ' ';
     },
   },
   methods: {
-    closetypen()
-    {
+    closetypen() {
       this.selectedtypen = [];
       this.search(this.selectedtypen, 0);
     },
@@ -234,21 +181,19 @@ export default defineComponent({
       var max = Math.max(...this.viewmodel.map((d) => d.base_id));
       this.search(this.selectedtypen, max);
     },
-    freetextsearch()
-    {
+    freetextsearch() {
       this.searchtype = SearchType.FreeText;
 
       this.search(this.selectedtypen, 0);
     },
     bettersearch(): void {
-      if (this.srchtext.indexOf('[') > -1)
-      {
+      if (this.srchtext.indexOf('[') > -1) {
         this.memo = true;
-      } else if (this.srchtext.startsWith('*') &&  this.srchtext.endsWith('*')) {
+      } else if (this.srchtext.startsWith('*') && this.srchtext.endsWith('*')) {
         this.srchtext = this.srchtext.replace('*', '').replace('*', '');
         this.srchtext = this.srchtext + '%';
         this.srchtext = this.srchtext.replace('%%', '%');
-         } else if (this.srchtext.indexOf('%') > -1 && this.srchtext.startsWith('%')  == false) {
+      } else if (this.srchtext.indexOf('%') > -1 && this.srchtext.startsWith('%') == false) {
         this.srchtext = this.srchtext.replace('%', '').replace('%', '');
         this.srchtext = '%' + this.srchtext + '%';
         this.srchtext = this.srchtext.replace('**', '*');
@@ -256,12 +201,11 @@ export default defineComponent({
         this.srchtext = this.srchtext.replace('%', '').replace('%', '');
         this.srchtext = '*' + this.srchtext + '*';
         this.srchtext = this.srchtext.replace('**', '*');
-      } else  if (  this.srchtext.endsWith('*')) {
-        this.srchtext = '*' + this.srchtext.trim() ;
-      } else if (  !this.srchtext.endsWith('*')) {
-        this.srchtext =  this.srchtext.trim() + '*';
-      } else
-      {
+      } else if (this.srchtext.endsWith('*')) {
+        this.srchtext = '*' + this.srchtext.trim();
+      } else if (!this.srchtext.endsWith('*')) {
+        this.srchtext = this.srchtext.trim() + '*';
+      } else {
         this.memo = true;
         this.selectedtypen = [];
       }
@@ -393,12 +337,28 @@ export default defineComponent({
 
     onRowSelected(evt: any, record: any, index: number) {
       let routdas = '/srch/' + this.srchtext + '/' + this.selectedtypen.join('_') + '/' + this.searchtype;
-    //  history.pushState(null,"", routdas);
+      //  history.pushState(null,"", routdas);
 
+      const step = this.viewmodel.findIndex((item) => item.base_id === record.base_id);
+      if (step > -1) {
+        store.dispatch('stepmodels', <StepModel>{
+          step,
+          data: this.viewmodel,
+        });
+      }
       router.push('/dyn/' + record.base_id + '/update/record')
     },
 
     edit(baseid: number): void {
+
+      const step = this.viewmodel.findIndex((item) => item.base_id === baseid);
+      if (step > -1) {
+        store.dispatch('stepmodels', <StepModel>{
+          step,
+          data: this.viewmodel,
+        });
+      }
+
       router.push('/dyn/' + baseid + '/update/record');
     },
 
@@ -429,7 +389,7 @@ export default defineComponent({
 
       var p = <ISrchValue>{
         smallerthanbaseid: smallerthanbaseid,
-        searchtype:  this.searchtype,
+        searchtype: this.searchtype,
         strvalue: this.srchtext,
         typenames: selectedtypen,
         memo: this.memo,
@@ -439,7 +399,7 @@ export default defineComponent({
             this.srchtext == '*' ||
             this.srchtext == '%'
             ? 100 * 10
-            : ( selectedtypen.length == 0 ? 100 : 1000),
+            : (selectedtypen.length == 1 ? 1000 : 5),
       };
       dataService.InitbyToken(store.getters.user.token);
       dataService
@@ -471,6 +431,7 @@ export default defineComponent({
           });
 
           this.viewmodel = d;
+
           if (d && d.length > 0) {
             store.dispatch('favoritetypen', this.selectedtypen);
           }
@@ -512,23 +473,21 @@ export default defineComponent({
           ? Number(routparams.searchtype)
           : SearchType.FullText;
 
-      if (this.searchtype == SearchType.LastSearch)
-      {
-        this.searchtype = SearchType.FullText;
-      }
+        if (this.searchtype == SearchType.LastSearch) {
+          this.searchtype = SearchType.FullText;
+        }
 
 
         this.srchtext =
-        store.getters.srchtext
+          store.getters.srchtext
             ? store.getters.srchtext
             : routparams.srchtext.toString();
 
         if (routparams.srchtext && routparams.srchtext.toString() == 'all') {
-          this.selectedtypen = ['Adresse','Whatsup','Termine','Links'];
+          this.selectedtypen = ['Adresse', 'Whatsup', 'Termine', 'Links'];
           this.srchtext = '%';
-        } else if (this.searchtype != SearchType.Defined && !this.srchtext)
-         {
-          this.srchtext =  routparams.srchtext;
+        } else if (this.searchtype != SearchType.Defined && !this.srchtext) {
+          this.srchtext = routparams.srchtext;
         }
         this.typenasString = routparams.typ;
         this.msg = '';
@@ -539,19 +498,19 @@ export default defineComponent({
           this.search(this.selectedtypen, 0);
         }
 
-          this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
-            this.typen = t;
+        this.loginViewModel.getTypen(store.getters.user.token).then((t) => {
+          this.typen = t;
 
-            this.selectedtypen =
-              this.typenasString != undefined && this.typenasString != 'all'
-                ? this.typenasString.split('_')
-                : store.getters.favoritetypen &&
-                  store.getters.favoritetypen.length > 0
-                  ? store.getters.favoritetypen
-                  : <string[]>[];
-            this.search(this.selectedtypen, 0);
+          this.selectedtypen =
+            this.typenasString != undefined && this.typenasString != 'all'
+              ? this.typenasString.split('_')
+              : store.getters.favoritetypen &&
+                store.getters.favoritetypen.length > 0
+                ? store.getters.favoritetypen
+                : <string[]>[];
+          this.search(this.selectedtypen, 0);
 
-          });
+        });
 
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{

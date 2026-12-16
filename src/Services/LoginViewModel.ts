@@ -41,15 +41,17 @@ import {
 } from './GlobalService';
 
 import { ClassnameDefault, InfoType } from './enums';
-import { HubConnection } from '@microsoft/signalr';
+import { HubConnection, HubConnectionState } from '@microsoft/signalr';
 import store from 'src/store/store';
 import router from 'src/router';
 import { resolve } from 'dns';
 import { SignalConstants } from 'os';
+import { Platform } from 'quasar';
+import { resumeFirebaseRegistration, unregisterFirebaseDevice } from './FirebaseNotifications';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
-  timestamp: number;
+  timestamp: number = 0;
   trysetrights = new Array<PermissionModel>();
   iOs: boolean = false;
   isAndroid: boolean = false;
@@ -122,7 +124,16 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.GetUser().then(
-      (user) => {
+      async (user) => {
+        try {
+          await unregisterFirebaseDevice(user.token);
+        } catch (error) {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Benachrichtigungen konnten nicht abgemeldet werden.',
+            type: InfoType.error,
+            error,
+          });
+        }
         this.data.InitbyToken(user.token);
         this.data.get<any>('Service/logout').then(
           (token) => {
@@ -139,6 +150,7 @@ export default class LoginViewModel extends BaseService {
             });
           },
           (e) => {
+            resumeFirebaseRegistration(user.token);
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Error Logging out',
               type: InfoType.error,
@@ -164,6 +176,10 @@ export default class LoginViewModel extends BaseService {
 
   psw: string;
 
+  kennnummer: string = '';
+
+  kennnummerEnabled: boolean = false;
+
   title: string = '';
 
   encryptcode: string;
@@ -175,6 +191,10 @@ export default class LoginViewModel extends BaseService {
   typen: Array<string>;
 
   connection: HubConnection;
+
+  private signalStart: Promise<HubConnection> | null = null;
+
+  private resumeHooked = false;
 
   constructor() {
     super();
@@ -191,6 +211,20 @@ export default class LoginViewModel extends BaseService {
     this.typen = new Array<string>();
     this.emails = new Array<IEmail>();
 
+    const redirectToLogin = () => {
+      if (router.currentRoute.value.path !== '/forgotpassword') {
+        router.push('/login');
+      }
+    };
+
+    if (Platform.is.ios) {
+      this.iOs = true;
+    } else if (Platform.is.android) {
+      this.isAndroid = true;
+    } else if (Platform.is.desktop) {
+      this.isDesktop = true;
+    }
+
     router
       .isReady()
       .then((r) => {
@@ -205,7 +239,7 @@ export default class LoginViewModel extends BaseService {
                 });
               })
               .catch((e) => {
-                router.push('/login');
+                redirectToLogin();
                 globalInfoService.sendMessage(<IInfo>{
                   msg: 'Noch nicht angemeldet....',
                   error: e,
@@ -214,7 +248,7 @@ export default class LoginViewModel extends BaseService {
               });
           })
           .catch((e) => {
-            router.push('/login');
+            redirectToLogin();
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Noch nicht angemeldet....',
               error: e,
@@ -223,7 +257,7 @@ export default class LoginViewModel extends BaseService {
           });
       })
       .catch((e) => {
-        router.push('/login');
+        redirectToLogin();
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Noch nicht angemeldet....',
           error: e,
@@ -233,11 +267,40 @@ export default class LoginViewModel extends BaseService {
 
     router.beforeEach(async (to) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
-        try {
-          const us = await this.TryLoginwithToken(to.query.token);
-          if (to.query && to.query.token) {
-            const user = store.getters.user;
-            user.token = to.query.token.toString();
+        this.TryLoginwithToken(to.query.token)
+          .then((us) => {
+            if (to.query && to.query.token) {
+              const user = store.getters.user;
+              user.token = to.query.token.toString();
+              store.dispatch('user', user);
+            }
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Hi ' + us.name,
+              error: '',
+              type: InfoType.success,
+            });
+            next({
+              path: '/whatsup',
+              query: {},
+            });
+          })
+          .catch((g) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Anmeldung ist abgelaufen....',
+              error: g,
+            });
+            next({
+              path: '/login',
+              query: { to: to.fullPath },
+            });
+          });
+      } else if (
+        !this.loggedin() &&
+        to.path !== '/login' &&
+        to.path !== '/forgotpassword'
+      ) {
+        this.TryLogin()
+          .then((user) => {
             store.dispatch('user', user);
           }
           globalInfoService.sendMessage(<IInfo>{
@@ -663,7 +726,7 @@ export default class LoginViewModel extends BaseService {
   refreshonServer(user: IUser): Promise<IBaseResult> {
     this.data.InitbyToken(user.token);
     if (this.hasSignalConnection == SignalConnectionState.Initialise) {
-      Promise.resolve(<IBaseResult>{ message: 'still Working ' });
+      return Promise.resolve(<IBaseResult>{ message: 'still Working ' });
     }
     return this.data
       .get<IBaseResult>(
@@ -672,6 +735,9 @@ export default class LoginViewModel extends BaseService {
       )
       .then(
         (result) => {
+          if (this.connection?.state === 'Connected') {
+            this.hasSignalConnection = SignalConnectionState.Connected;
+          }
           globalInfoService.sendMessage(<IInfo>{
             msg: `${result?.error} ${result?.message}`,
             type: InfoType.debug,
@@ -697,8 +763,8 @@ export default class LoginViewModel extends BaseService {
     this.connection.on('updateKursinfos', (details: ITopNew[]) => {
       details.forEach((w) => {
         w.Typ = 'kursinfo';
-        globalTopNewsReceiveService.sendMessage(<ITopNew>w);
       });
+      this.receiveTopNews(details);
     });
 
     this.connection.on('updateInnerLinks', (details: IRelation[]) => {
@@ -715,9 +781,7 @@ export default class LoginViewModel extends BaseService {
     });
 
     this.connection.on('updateTopNews', (details: ITopNew[]) => {
-      details.forEach((w) => {
-        globalTopNewsReceiveService.sendMessage(<ITopNew>w);
-      });
+      this.receiveTopNews(details);
     });
 
     this.connection.on('updateKurse', (details: IKurs[]) => {
@@ -737,6 +801,21 @@ export default class LoginViewModel extends BaseService {
     this.connection.on('updateTermine', (details: Iappointment[]) => {
       globalAppointmentService.sendMessage(<Iappointment[]>details);
     });
+  }
+
+  private receiveTopNews(details: ITopNew[]): void {
+    const topnews = [...store.state.topnews];
+    details.forEach((news) => {
+      const index = topnews.findIndex((item) => item.Id === news.Id);
+      if (index >= 0) {
+        news.crud = 'update';
+        topnews[index] = news;
+      } else {
+        topnews.unshift(news);
+      }
+      globalTopNewsReceiveService.sendMessage(news);
+    });
+    store.dispatch('topnews', topnews);
   }
 
   initRechte(email: string) {
@@ -762,35 +841,101 @@ export default class LoginViewModel extends BaseService {
     this.data.InitbyToken(user.token);
   }
 
-  initSignal(token: string): Promise<HubConnection> {
-    this.connection = <HubConnection>{};
-    this.connection = dataService.CreateConnection(token);
-    return this.connection
-      .start()
-      .then((g: any) => {
-        globalInfoService.sendMessage(<IInfo>{
-          type: InfoType.debug,
-          msg: 'signalr connected ' + this.connection.state.toString(),
-        });
-        console.debug(`hub started ${this.connection.state.toString()}`);
-        this.hasSignalConnection = SignalConnectionState.Connected;
-        this.hookEvents();
-        return this.connection;
-      })
-      .catch((g) => {
-        this.hasSignalConnection = SignalConnectionState.Notconnected;
-        globalInfoService.sendMessage(<IInfo>{
-          msg:
-            'Start hub fails , status: ' + this.connection?.state?.toString(),
-          error: `hub fails ${JSON.stringify(g)}`,
-          type: InfoType.debug,
-        });
-        return this.connection;
+  isSignalConnected(): boolean {
+    return this.connection?.state === HubConnectionState.Connected;
+  }
+
+  /** Reconnects SignalR after the app comes back to foreground or online. */
+  resumeSignal(): void {
+    if (this.isSignalConnected()) return;
+    const user = store.getters.user as IUser;
+    if (!user?.token) return;
+    globalInfoService.sendMessage(<IInfo>{
+      msg: 'Resume -> signalr state ' + (this.connection?.state ?? 'none'),
+      type: InfoType.debug,
+    });
+    this.initSignal(user.token).then((c) => {
+      if (c.state === HubConnectionState.Connected) {
+        this.refreshonServer(user);
+      }
+    }).catch((error) => {
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Connection signalhub fails',
+        type: InfoType.debug,
+        error,
       });
+    });
+  }
+
+  private hookResume(): void {
+    if (this.resumeHooked) return;
+    this.resumeHooked = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.resumeSignal();
+    });
+    window.addEventListener('online', () => this.resumeSignal());
+  }
+
+  initSignal(token: string): Promise<HubConnection> {
+    this.hookResume();
+    if (this.isSignalConnected()) return Promise.resolve(this.connection);
+    // Share a running start so parallel callers don't open duplicate connections.
+    if (this.signalStart) return this.signalStart;
+
+    const old = this.connection;
+    const stopOld =
+      old && typeof old.stop === 'function'
+        ? old.stop().catch(() => undefined)
+        : Promise.resolve();
+
+    this.signalStart = stopOld
+      .then(() => {
+        const conn = dataService.CreateConnection(token);
+        this.connection = conn;
+        this.hookEvents();
+        return conn.start().then(() => {
+          globalInfoService.sendMessage(<IInfo>{
+            type: InfoType.debug,
+            msg: 'signalr connected ' + conn.state.toString(),
+          });
+          this.hasSignalConnection = SignalConnectionState.Connected;
+          conn.onreconnecting(() => {
+            if (conn === this.connection)
+              this.hasSignalConnection = SignalConnectionState.Notconnected;
+          });
+          conn.onreconnected(() => {
+            if (conn !== this.connection) return;
+            this.hasSignalConnection = SignalConnectionState.Connected;
+            this.refreshonServer({ ...store.getters.user, token });
+          });
+          conn.onclose(() => {
+            if (conn === this.connection)
+              this.hasSignalConnection = SignalConnectionState.Notconnected;
+          });
+          return conn;
+        });
+      })
+      .catch((error) => {
+        this.hasSignalConnection = SignalConnectionState.Notconnected;
+        throw error;
+      })
+      .finally(() => {
+        this.signalStart = null;
+      });
+    return this.signalStart;
+  }
+
+  /** Zur Passwort-vergessen-Seite wechseln */
+  onForgotPassword(event: any): void {
+    router.push({
+      path: '/forgotpassword',
+      query: this.email ? { email: this.email } : {},
+    });
   }
 
   onLogin(event: any, to: string): void {
     try {
+      to = to || '/';
       console.info(`onlogin to  ${to}`);
       store.commit('clear');
       globalInfoService.sendMessage(<IInfo>{
@@ -801,7 +946,10 @@ export default class LoginViewModel extends BaseService {
       const dbservice = indedbService;
 
       this.title = 'Log in';
-      this.data.Init(this.email, this.psw);
+      // mit zugeschickter Kennnummer statt Passwort anmelden
+      const psw =
+        this.kennnummerEnabled && this.kennnummer ? this.kennnummer : this.psw;
+      this.data.Init(this.email, psw);
 
       this.data
         .get<IToken>('Service/InitbyEmail')
@@ -815,8 +963,12 @@ export default class LoginViewModel extends BaseService {
               store.dispatch('user', user);
               globalUserService.sendMessage(store.getters.user);
               this.getTypen(user.token);
-              this.initSignal(user.token).then((c) => {
-                this.connection = c;
+              this.initSignal(user.token).catch((error) => {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: 'Connection signalhub fails',
+                  type: InfoType.warning,
+                  error,
+                });
               });
               this.initRechte(user.email);
 
@@ -836,8 +988,8 @@ export default class LoginViewModel extends BaseService {
                           console.info(` goto > ${to}`);
                           router.push(to);
                         } else {
-                          console.info(` goto  /`);
-                          router.push('/');
+                          console.info(` goto  /whatsup`);
+                          router.push('/whatsup');
                         }
                       })
                       .catch((r) => {
@@ -846,7 +998,7 @@ export default class LoginViewModel extends BaseService {
                           error: r,
                           type: InfoType.LoginError,
                         });
-                        router.push('/');
+                        router.push('/whatsup');
                       });
                   })
                   .catch((e) => {
@@ -920,7 +1072,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  canNeuStart() {
+  canNeuStart(): boolean {
     return this.hasPermission(
       'Webserver-Admin',
       'Service',
@@ -929,7 +1081,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  canSendEmail(model: IWhatsup): boolean {
+  canSendEmail(model: any): boolean {
     return this.hasPermission(
       'Emails',
       'Emails',
@@ -937,7 +1089,7 @@ export default class LoginViewModel extends BaseService {
       'Emails versenden ',
     );
   }
-  AllowReport() {
+  AllowReport(): boolean {
     return this.hasPermission(
       'Reports',
       'Service',
@@ -946,7 +1098,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  AllowKurse() {
+  AllowKurse(): boolean {
     return (
       store &&
       store.getters.kurse &&
@@ -960,7 +1112,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  AllowPrint() {
+  AllowPrint(): boolean {
     return this.hasPermission(
       'Reports',
       'Service',
@@ -968,7 +1120,7 @@ export default class LoginViewModel extends BaseService {
       'Bericht drucken/ senden',
     );
   }
-  AllowSaveEnccryptCode() {
+  AllowSaveEnccryptCode(): boolean {
     return this.hasPermission(
       'SichererText',
       'Service',
@@ -977,15 +1129,16 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  goback() {
+  goback(): void {
+    store.dispatch('stepmodels', null);
     window.history.back();
   }
 
-  onClose() {
+  onClose(): void {
     this.logOut();
   }
 
-  onNeuStart() {
+  onNeuStart(): void {
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,
@@ -1028,7 +1181,7 @@ export default class LoginViewModel extends BaseService {
     );
   }
 
-  onWhatsupClean() {
+  onWhatsupClean(): void {
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,
@@ -1051,7 +1204,7 @@ export default class LoginViewModel extends BaseService {
       });
   }
 
-  onDataSave() {
+  onDataSave(): void {
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,
@@ -1073,7 +1226,7 @@ export default class LoginViewModel extends BaseService {
       });
   }
 
-  onDataClean() {
+  onDataClean(): void {
     globalInfoService.sendMessage(<IInfo>{
       msg: '',
       type: InfoType.loading,

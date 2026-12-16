@@ -2,86 +2,54 @@
 <!-- eslint-disable quotes -->
 <template>
   <div class="q-pa-md">
-    <Titel :title="'Gesprächsrunden ' "></Titel>
+    <Titel :title="'Gesprächsrunden '"></Titel>
 
     <div class="row">
       <div class="col">
-        <q-btn
-          v-bind:class="
-            messageType == 1
-              ? 'bg-white text-amber-10 float-right'
-              : 'bg-white text-green-5 float-right'
-          "
-          outline
-          rounded
-          @click="newWhatsup()"
-          >{{ messageType == 2 ? 'Neu' : 'Antworten' }}</q-btn
-        >
+        <q-btn v-bind:class="messageType == 1
+          ? 'bg-white text-amber-10 float-right'
+          : 'bg-white text-green-5 float-right'
+          " outline rounded @click="newWhatsup()">{{ messageType == 2 ? 'Neu' : 'Antworten' }}</q-btn>
       </div>
     </div>
 
     <div>
       <div class="row">
-      <div class="col-6 text-left q-pa-xs">
-        <span class="" >  {{ oldmodel?.FromName }}</span>
+        <div class="col-6 text-left q-pa-xs">
+          <span class=""> {{ oldmodel?.FromName }}</span>
+        </div>
+        <div class="col">&ensp;</div>
       </div>
-      <div class="col-6">&ensp;</div>
-    </div>
 
-      <Message
-        :simple="true"
-        id="newmessage1"
-        :showMessage="true"
-        :newmodel="thisnewmodel"
-        :oldmodel="oldmodel"
-        :messageType="messageType"
-        @onSent="onSent"
-        :label="'Nachricht'"
-      ></Message>
+      <Message :simple="true" id="newmessage1" :showMessage="true" :newmodel="thisnewmodel" :oldmodel="oldmodel"
+        :messageType="messageType" @onSent="onSent" :label="'Nachricht'"></Message>
     </div>
 
     <q-list>
-      <q-card
-        v-for="item in details"
-        :key="item.Id"
-        rounded
-        clickable
-        v-bind:class="chattClass(item)"
-        @click="clickChatGroupItem(item)"
-      >
-        <q-card-section>
+      <q-card v-for="item in details" :key="item.Id" rounded clickable
+v-bind:class="chattClass(item)"
+      @click="clickChatGroupItem(item)">
+        <q-card-section class="q-pa-xs">
           <div class="row">
-            <div class="col-10 rounded-borders" v-html="item.Titel"></div>
-            <div class="col-2">
-              <q-btn
-                v-if="canExpand(item)"
-                class=" q-ml-xs  "
-                size="12px"
-                dense
-                round
-                icon="expand"
-                @click="setExpand($event, item)"
-              />
-              <q-btn
-                  class="  q-ml-xs "
-                size="12px"
-                round
-                dense
-                icon="edit"
-                @click="edit( item)"
-              />
-
-              <q-checkbox
-                class="  q-mt-xs float-right"
-                dense
-                :model-value="isRead(item)"
-                readonly
-              ></q-checkbox>
-
+            <div class="col rounded-borders" v-html="item.Titel"></div>
+          </div>
+          <div class="row">
+            <div class="col-3">
+              <q-btn v-if="canExpand(item)" class="q-ml-xs" size="12px" dense round icon="expand"
+                @click="setExpand($event, item)" />
+            </div>
+            <div class="col"></div>
+            <div class="col-3">
+              <q-btn class="q-ml-xs" size="12px" round dense icon="edit" @click="edit(item)" />
+            </div>
+            <div class="col-3">
+              <q-checkbox class="q-mt-xs float-right" dense :model-value="isRead(item)" @click.stop
+                @update:model-value="onCheckboxChange(item, $event)"></q-checkbox>
             </div>
           </div>
-          <div class="row" v-if="expand && expand == item.Id && item.Text">
-            <span class="col" v-html="item.Text"></span>
+        </q-card-section>
+        <q-card-section class="q-pa-none" v-if="expand[item.Id] && item.Text">
+          <div class="scrollable" v-html="item.Text">
           </div>
         </q-card-section>
       </q-card>
@@ -90,7 +58,7 @@
 </template>
 
 <script lang="ts">
-import { IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
+import { IBaseResult, IInfo, IChatGroup, IWhatsup } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
 import {
@@ -100,6 +68,8 @@ import {
 } from '../Services/GlobalService';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { InfoType } from '../Services/enums';
 
 import store from 'src/store/store';
@@ -119,14 +89,14 @@ export default defineComponent({
     this.toemail = this.$route.query.email
       ? this.$route.query.email.toString()
       : '';
-      this.messageType = (this.oldbaseid > 0 ? MessageSendType.Answer : this.$route.query.messageType ?  Number(this.$route.query.messageType) :   MessageSendType.New);
+    this.messageType = (this.oldbaseid > 0 ? MessageSendType.Answer : this.$route.query.messageType ? Number(this.$route.query.messageType) : MessageSendType.New);
 
-      this.newmodel = <IWhatsup>{
+    this.newmodel = <IWhatsup>{
       From: user.email,
       To: this.toemail,
       Text: '',
       Titel: '',
-      
+
     };
 
 
@@ -135,8 +105,7 @@ export default defineComponent({
 
   computed: {
 
-    thisnewmodel() : any
-    {
+    thisnewmodel(): any {
       return this.newmodel;
     }
 
@@ -159,8 +128,8 @@ export default defineComponent({
     });
 
     return {
+      destroy$: new Subject<boolean>(),
       today,
-
       loginViewModel,
       details: ref(new Array<IWhatsup>()),
       oldbaseid: ref(0),
@@ -169,14 +138,18 @@ export default defineComponent({
       selectedTab: ref(null),
       splitter: ref(20),
       newmodel: ref(<IWhatsup>{}),
-      expand: ref(-1),
+      expand: ref<Record<number, boolean>>({}),
       toemail: ref(''),
       messageType: ref(MessageSendType.New)
     };
   },
 
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
   created() {
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       try {
         if (ws == undefined) return;
         let viewmodel = this.details;
@@ -210,9 +183,33 @@ export default defineComponent({
       }
     });
   },
+
   methods: {
-    isRead(item: IWhatsup): boolean {
-      return item.crud == 'delete';
+
+
+
+    isRead(item: IWhatsup | undefined): boolean {
+      return item?.crud == 'delete';
+    },
+
+    onCheckboxChange(item: IWhatsup, value: boolean): void {
+      const isNowRead = Boolean(value);
+      dataService.InitbyToken(store.getters.user.token);
+      dataService
+        .get<IBaseResult>(
+          `Service/UpdateFieldValuebyBaseId/${item.Id}/Read/${isNowRead ? '-1' : '0'}`,
+        )
+        .then((result) => {
+          if (result.error) throw new Error(result.error);
+          item.crud = isNowRead ? 'delete' : item.crud == 'delete' ? '' : item.crud;
+        })
+        .catch((error) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: item.Titel + ' Lesestatus konnte nicht aktualisiert werden',
+            error,
+            type: InfoType.warning,
+          });
+        });
     },
 
     thisanswer() {
@@ -232,11 +229,7 @@ export default defineComponent({
     setExpand(e: any, item: IWhatsup): void {
       e.preventDefault();
       e.stopPropagation();
-      if (this.expand < 1) {
-        this.expand = item.Id;
-      } else {
-        this.expand = -1;
-      }
+      this.expand[item.Id] = !this.expand[item.Id];
     },
 
     getImage(item: IWhatsup): string {
@@ -305,9 +298,8 @@ export default defineComponent({
         )
         .then((d) => {
           this.details = d;
-          if (this.messageType == MessageSendType.Answer)
-          {
-            this.oldmodel = this.oldbaseid ?  this.details.filter((f) => ( this.oldbaseid  && f.Id == this.oldbaseid  ))[0] : this.details[0];
+          if (this.messageType == MessageSendType.Answer) {
+            this.oldmodel = this.oldbaseid ? this.details.filter((f) => (this.oldbaseid && f.Id == this.oldbaseid))[0] : this.details[0];
           }
         })
         .catch((ex) => {
@@ -323,19 +315,15 @@ export default defineComponent({
         });
     },
     clickChatGroupItem(item: IWhatsup): void {
-      if ( store.getters.user.email == item.To)
-      {
-      this.oldmodel = this.details.filter((f) => ( this.oldbaseid  && f.Id == this.oldbaseid  ) ||  f.Id == item.Id)[0];
-      } else
-      {
+      if (store.getters.user.email == item.To) {
+        this.oldmodel = this.details.filter((f) => (this.oldbaseid && f.Id == this.oldbaseid) || f.Id == item.Id)[0];
+      } else {
         this.oldmodel = undefined;
       }
-
     },
- edit(item: IWhatsup)
- {
- router.push('/dyn/' + item.Id + '/update/record');
- },
+    edit(item: IWhatsup) {
+      router.push('/dyn/' + item.Id + '/update/record');
+    },
     textwrapStyle(): string {
       return 'word-break: break-word;';
     },
@@ -367,5 +355,12 @@ export default defineComponent({
 .right {
   float: right;
   width: 60%;
+}
+
+.scrollable {
+  max-height: 20vH;
+  overflow-x: auto;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 </style>

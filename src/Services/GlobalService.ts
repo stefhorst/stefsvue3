@@ -2,7 +2,7 @@ import { Subject, Observable } from 'rxjs';
 import {
   IInfo, IWhatsup, IUser, IStrDetailValue, IGrid, IAppControl, Iappointment, IKurs, IFullText,
   IMedia, IMediaConvert, ITopNew, IKursPrediction, IRelation,
-  IBaseValue
+  IBaseValue, INotificationAction
 } from './Interfaces';
 
 
@@ -46,3 +46,5 @@ export const globalDeleteService = new GlobalService<IBaseValue>();
 export const globalLastSrchService = new GlobalService<IFullText>();
 export const globalUpdateMediaService = new GlobalService<IMediaConvert>();
 export const globalInnerLinkService = new GlobalService<IRelation[]>();
+export const globalNotificationActionService = new GlobalService<INotificationAction>();
+export const globalfirebaseNotificationService = new GlobalService<INotificationAction>();

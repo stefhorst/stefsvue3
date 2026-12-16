@@ -31,11 +31,51 @@
               <q-separator />
             </template>
 
-          </q-select>
-        </q-menu>
-      </q-btn>
-    </template>
-  </q-input>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
+      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
+      class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
+      v-model="thismodel.strvalue" :id="thismodel.id">
+      <template v-slot:append>
+        <q-btn class="cursor-pointer bg-grey-2 text-blue-10 q-mr-xs" v-if="CanEmailSelect(thismodel)" dense>
+          <q-icon name="email"></q-icon>
+          <q-menu transition-show="fade" transition-hide="scale" :key="model.id">
+            <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
+              clearable :options="options" options-dense attach chips deletable-chips option-label="name"
+              @update:model-value="changeEmail" label="Email" single map-options>
+              <template v-slot:selected>
+                {{ selectedemail?.name }}
+              </template>
+              <template v-slot:after-options>
+                <q-item class="text-secondary" clickable v-close-popup>
+                  <q-item-section>Schließen</q-item-section>
+                </q-item>
+                <q-separator />
+              </template>
+
+            </q-select>
+          </q-menu>
+        </q-btn>
+      </template>
+    </q-input>
+  </div>
 </template>
 
 <script lang="ts">
@@ -57,6 +97,11 @@ export default defineComponent({
     model: { default: <IStrDetailValue>{ strvalue: '' } },
     showAction: { default: false },
     modus: { default: 'noedit' },
+  },
+  watch: {
+    model(changedModel, old) {
+      this.thismodel = changedModel;
+    }
   },
   emits: ['childRefs', 'onChange'],
   setup(props) {
@@ -161,13 +206,20 @@ export default defineComponent({
       return false;
     },
 
-    onUpdate(model: IStrDetailValue): void {
-      this.suggest(model);
-      this.emit(model);
+    getHint(e: IEmail): string {
+      if (!this.emails) return '';
+      var email = e.email == undefined ? <any>e : e.email;
+      var filtertxte = this.emails.filter((t: any) => t.email == email);
+      if (filtertxte.length > 0) return filtertxte[0].name;
+      return e.email == undefined ? <any>e : e.name;
     },
 
-    emit(model: IStrDetailValue): void {
-      if (this.baseCompService.canUpdate(model)) {
+    changed(e: IEmail): void {
+      this.thismodel.strvalue = e.email == undefined ? <any>e : e.email;
+      this.onUpdate(this.thismodel);
+    },
+
+    onUpdate(model: IStrDetailValue): void {      if (this.baseCompService.canUpdate(model)) {
         model.crud = CrudType.updatestrvalue;
         globalUpdateDetailService.sendMessage(model);
       }
@@ -177,10 +229,12 @@ export default defineComponent({
 
   async mounted() {
     try {
-      const user = await this.loginViewModel.GetUser();
-      const emails = await this.loginViewModel.getEmails(user.token, false);
-      this.emails = emails;
-      this.options = [...emails];
+      this.loginViewModel.GetUser().then((user) => {
+        this.loginViewModel.getEmails(user.token, true).then((e) => {
+          this.emails = e;
+          this.options = [...this.emails];
+        });
+      });
       this.$emit('childRefs', <IRef>{
         ref: this.$refs['ref' + this.model.id.toString()],
         id: this.model.id,

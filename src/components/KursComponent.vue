@@ -17,7 +17,7 @@
       </q-card-section>
 
       <q-card-section v-if="guv">
-        <div class="text-center flex flex-center full-width"   v-html="guv.HtmlText"></div>
+        <div class="text-center flex flex-center full-width" v-html="guv.HtmlText"></div>
       </q-card-section>
       </hr>
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
@@ -101,7 +101,6 @@ export default defineComponent({
         this.progress = 0;
         var i = 1;
         kurse.forEach(k => {
-          this.createChart(k);
           this.progress += i / store.getters.kurse.length;
           i++;
         })
@@ -131,7 +130,7 @@ export default defineComponent({
 
 
     canCreateChart(k: IKurs): boolean {
-      return (k != undefined && k.Name != undefined  && k.Liste != undefined && k.Liste.length > 0);
+      return (k != undefined && k.Name != undefined && k.Liste != undefined && k.Liste.length > 0);
     },
     createChart(k: IKurs) {
 
@@ -168,10 +167,9 @@ export default defineComponent({
 
       if (k.Entwicklung && k.Entwicklung.length > 0) {
 
-        var ki = k.Entwicklung.find(f=> f.EntwicklungsTyp == KursEntwicklungsType.Ki );
-        var kurs =  k.Entwicklung.find(f=> f.EntwicklungsTyp == KursEntwicklungsType.Kurs );
-        if (ki )
-        {
+        var ki = k.Entwicklung.find(f => f.EntwicklungsTyp == KursEntwicklungsType.Ki);
+        var kurs = k.Entwicklung.find(f => f.EntwicklungsTyp == KursEntwicklungsType.Kurs);
+        if (ki) {
           var first = k.Liste[0];
           var newliste = [kurs?.Kurs ?? first, ki?.Kurs];
           var predictliste = newliste;
@@ -184,8 +182,8 @@ export default defineComponent({
             data: predictliste,
             borderWidth: 2,
             tension: 0.2
-        })
-      }
+          })
+        }
       }
 
 

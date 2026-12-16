@@ -10,11 +10,12 @@
     <span class="">{{ baseCompService.getLabelText(thismodel) }}</span>
     <div class="q-pa-xs row ">
       <div class="col">
-        <q-option-group :disable="modus == 'noedit'" v-model="thismodel.strvalue" class=""
+        <q-option-group :disable="modus == 'noedit'" :model-value="optionValue" class=""
+          :type="isMultiCheck(thismodel) ? 'checkbox' : 'radio'"
           @update:model-value="onOptionChange" :options="getList(thismodel)" color="green" inline> </q-option-group>
       </div>
-      <div class="col-2" v-if="canMemo(thismodel, modus)" >
-        <q-btn dense  class="bg-blue-1 float-right " rounded @click="expandMemo = !expandMemo"
+      <div class="col-2" v-if="canMemo(thismodel, modus)">
+        <q-btn dense class="bg-blue-1 float-right q-mr-xs" rounded @click="expandMemo = !expandMemo"
           v-model="expandMemo">
           <q-icon :name="!expandMemo ? 'menu' : 'close'"></q-icon>
         </q-btn>
@@ -84,6 +85,14 @@ export default defineComponent({
     },
   },
 
+  computed: {
+    optionValue(): string | string[] {
+      return this.isMultiCheck(this.thismodel)
+        ? (this.thismodel.strvalue || '').split(';').filter(Boolean)
+        : this.thismodel.strvalue;
+    },
+  },
+
   methods: {
     canMemo(field: IStrDetailValue, modus: string) {
       if (modus != ModusEnum.update) return;
@@ -94,10 +103,13 @@ export default defineComponent({
       var thisfld = felder.find((f: fieldnamedefintion) => f.fieldname == field.fieldname);
       return thisfld && thisfld.enablememo == true;
     },
-    getList(field: IStrDetailValue): any[] {
-      if (field.valuetyp.toLowerCase() == 'checkbox') {
+    isMultiCheck(field: IStrDetailValue): boolean {
+      if (field.valuetyp.toLowerCase().startsWith('multi')) {
+        return true;
       }
-
+      return false;
+    },
+    getList(field: IStrDetailValue): any[] {
       return field.listvalues.split(';').map((f) => {
         return { label: f, value: f };
       });
@@ -107,8 +119,10 @@ export default defineComponent({
       this.onUpdate(this.thismodel, newValue ? '-1' : '0');
     },
 
-    onOptionChange(newValue: any) {
-      this.onUpdate(this.thismodel, newValue);
+    onOptionChange(newValue: string | string[]) {
+      const value = Array.isArray(newValue) ? newValue.join(';') : newValue;
+      this.thismodel.strvalue = value;
+      this.onUpdate(this.thismodel, value);
     },
 
     onUpdate(model: IStrDetailValue, option: string) {

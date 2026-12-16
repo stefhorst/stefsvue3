@@ -79,7 +79,6 @@ import LoginViewModel from 'src/Services/LoginViewModel';
 import DeleteButton from './Controls/DeleteButton.vue';
 import BaseSubComponentService from './Base/BaseSubComponentService';
 import router from 'src/router';
-import { debounceTime } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'StaticTableComponent',
@@ -112,6 +111,9 @@ export default defineComponent({
     ),
     SelectComponent: defineAsyncComponent(
       () => import('src/components/Base/SelectComponent.vue'),
+    ),
+    MultiSelectComponent: defineAsyncComponent(
+      () => import('src/components/Base/MultiSelectComponent.vue'),
     ),
     MemoComponent: defineAsyncComponent(
       () => import('src/components/Base/MemoComponent.vue'),
@@ -232,17 +234,7 @@ export default defineComponent({
       var res = this.canAction[fld.id] == true ? false : true;
       this.canAction[fld.id] = res;
     },
-    /**Impport dynamisches Laden */
-    importBaseComponent(name: string) {
-      try {
-        return () => import('./Base/' + name + '.vue');
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Fehler Laden Komponente',
-          error: e,
-        });
-      }
-    },
+   
 
 
 
@@ -492,6 +484,8 @@ export default defineComponent({
             data.inputtype.toLowerCase() == 'autocomplete'
           ) {
             return 'AutoCompleteComponent';
+          } else if (data.inputtype && data.inputtype.toLowerCase() === 'multiselect') {
+            return 'MultiSelectComponent';
           } else if (
             (data.valuetyp && data.valuetyp.toLowerCase() === 'checkbox') ||
             ((data.inputtype == undefined ||
@@ -575,7 +569,7 @@ export default defineComponent({
 
     globalUpdateDetailService
       .getMessage()
-      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .pipe(takeUntil(this.destroy$))
       .subscribe((update) => {
         this.onModelChanged(update);
 

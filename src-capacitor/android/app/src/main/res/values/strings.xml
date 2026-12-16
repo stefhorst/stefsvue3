@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">stefs-app</string>
     <string name="title_activity_main">stefs-app</string>
-    <string name="package_name">org.capacitor.quasar.app</string>
-    <string name="custom_url_scheme">org.capacitor.quasar.app</string>
+    <string name="package_name">org.capacitor.stefsquasar.app</string>
+    <string name="custom_url_scheme">org.capacitor.stefsquasar.app</string>
+    <string name="default_notification_channel_id" translatable="false">general_notifications</string>
+    <string name="default_notification_channel_name">Benachrichtigungen</string>
 </resources>

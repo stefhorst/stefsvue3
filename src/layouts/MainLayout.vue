@@ -2,12 +2,12 @@
   <q-layout view="lHh Lpr lFf">
     <q-header class="bg-green-1 text-black" elevated>
       <q-toolbar>
-        <q-btn flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
+        <q-btn class="q-mr-xs" flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
         </q-btn>
         <q-space />
         <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">
           <img :src="stefsIcon" />
-          <q-tooltip>{{ getAppInfo() }}</q-tooltip>
+          <q-tooltip>{{ appInfo }}</q-tooltip>
         </q-icon>
         <q-space />
         <q-select style="max-height: 60vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input
@@ -48,12 +48,11 @@
         </q-select>
 
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
-          :label="getMenueLabel()" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left"
-          direction="down">
-          <q-fab-action v-if="canShare()" external-label class="bg-white text-black" @click="share" icon="share"
+          :label="menuLabel" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
+          <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
             label="Teilen.." label-position="left" />
 
-          <q-fab-action v-if="newandroidversion != null" external-label class="bg-amber-3 text-green-10" fade-in
+          <q-fab-action v-if="newandroidversion != null" :disable="downloadingVersion" external-label class="bg-amber-3 text-green-10" fade-in
             @click="newversion" icon="alarm" :label="newandroidversion.message" label-position="left" />
 
 
@@ -80,7 +79,7 @@
         <q-route-tab to="/chatting" class="text-green-10 bg-white" icon="message">
           <q-tooltip>Nachrichten </q-tooltip>
         </q-route-tab>
-        <q-route-tab v-if="AllowKurse()" to="/kurse" icon="money" class="text-amber-10 bg-white">
+        <q-route-tab v-if="allowKurse" to="/kurse" icon="money" class="text-amber-10 bg-white">
           <q-tooltip>Kurse</q-tooltip>
         </q-route-tab>
       </q-tabs>
@@ -117,6 +116,7 @@ import { dataService } from 'src/Services/DataServices';
 import { CrudType, InfoType, SearchType } from 'src/Services/enums';
 import {
   globalappcontrolService,
+  globalInfoActionService,
   globalInfoService,
   globalInnerLinkService,
   globalLastSrchService,
@@ -124,22 +124,27 @@ import {
 } from 'src/Services/GlobalService';
 import {
   IAppControl,
+  IBaseResult,
   IBaseObjectResult,
+  ICryptData,
   IFullText,
   IFullTextBase,
   IInfo,
   INav,
   IRelation,
   IStrDetailValue,
+  IUpdateValueModel,
   IUser,
 } from 'src/Services/Interfaces';
 import LoginViewModel from 'src/Services/LoginViewModel';
 import Intro from 'src/components/Intro.vue';
 import Titel from 'src/components/Titel.vue';
-import { computed, defineComponent, inject, ref } from 'vue';
+import { defineComponent, inject, ref } from 'vue';
 import store from 'src/store/store';
 import { useRoute } from 'vue-router';
 import { indedbService } from 'src/api/indexdbService';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 
 export default defineComponent({
@@ -147,6 +152,7 @@ export default defineComponent({
   name: 'MainLayout',
   emits: ['onModelChanged'],
   setup() {
+    const destroy$ = new Subject<boolean>();
     const user = ref(<IUser>{});
     const routerList = ref(new Array<IFullText>());
     const srchlist = ref(new Array<IFullText>());
@@ -160,6 +166,7 @@ export default defineComponent({
     const logo = new URL('../assets/logo.png', import.meta.url).href;
     const stefsIcon = ref(new URL('../assets/logo.png', import.meta.url).href);
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
+    const cryptojs = inject('cryptojs') as any;
     const model = ref<IFullText | string>();
     const naventries = ref(new Array<INav>());
     var d = new Date();
@@ -184,6 +191,8 @@ export default defineComponent({
       srchlist,
       logo,
       user,
+      destroy$,
+      cryptojs,
       options,
       loginViewModel,
       showSearchMenue,
@@ -195,6 +204,7 @@ export default defineComponent({
       typen,
       isLoading: false,
       newandroidversion: ref<IBaseObjectResult | null>(null),
+      downloadingVersion: ref(false),
       startcalendar,
 
       searchInput: ref(''),
@@ -208,29 +218,244 @@ export default defineComponent({
   },
 
   computed: {
-
-
     currentRoute() {
       return this.route.path;
     },
     loggedin() {
       return this.loginViewModel.loggedin();
-    }
+    },
+    canShare() {
+      return typeof navigator.canShare === 'function';
+    },
+    bandwidth() {
+      const connection = (<any>navigator)['connection'] as any;
+      if (connection && connection.downlink) {
+        return connection.effectiveType + ', ' + connection.downlink + ' mbit/sec';
+      }
+      return '';
+    },
+    menuLabel() {
+      return this.bandwidth ? 'Netz ' + this.bandwidth : '';
+    },
+    allowKurse() {
+      return this.loginViewModel.AllowKurse();
+    },
+    appInfo() {
+      return store.getters.user?.name;
+    },
   },
 
   created() {
 
+    globalUpdateDetailService
+      .getMessage()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((update) => {
+        const crud = update.crud.toLowerCase();
+        const staticTableOwnsUpdate =
+          this.route.path.startsWith('/static/') &&
+          [
+            CrudType.deletebase,
+            CrudType.deletevalue,
+            CrudType.updatememovalue,
+            CrudType.updatestrvalue,
+          ].includes(crud as CrudType);
+        if (staticTableOwnsUpdate) return;
+
+        if (crud == CrudType.updatefieldvalue) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/UpdateFieldValuebyBaseId/' +
+                update.base_id +
+                '/' +
+                update.fieldname +
+                '/' +
+                update.strvalue,
+            )
+            .then((d) => {
+              if (d.error) {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg:
+                    update.base_identifier +
+                    ' konnte nicht aktualisiert werden',
+                  error: d.error,
+                  type: InfoType.warning,
+                });
+              } else {
+                globalInfoService.sendMessage(<IInfo>{
+                  msg: update.base_identifier + ' aktualisiert',
+                  error: null,
+                  type: InfoType.debug,
+                });
+              }
+            });
+        } else if (crud == CrudType.deletechildbaseid) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/DeleteBaseValue/' + update.child_base_id,
+            )
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Relation komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.updatechildbaseid) {
+          if (update.id < 1 || update.child_base_id == undefined) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>(
+              'Service/UpdateChildRelation/' +
+                update.id +
+                '/' +
+                +update.child_base_id +
+                '/' +
+                update.strvalue,
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Verknüpfung konnte nicht gesetzt werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.deletebase) {
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteBaseValue/' + update.base_id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Komplett gelöscht..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Datensatz konnte nicht gelöscht werden ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.deletevalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<IBaseResult>('Service/DeleteValue/' + update.id)
+            .then((r) => {
+              update.error = r.error;
+              globalInfoActionService.sendMessage(<IInfo>{
+                id: update.id,
+                msg: 'Löschen..',
+                type: InfoType.warning,
+                error: r.message,
+                loading: false,
+              });
+            })
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Nicht gelöscht ... ',
+                error: e,
+              });
+            });
+        } else if (crud == CrudType.updatememovalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .post<any, IUpdateValueModel>(
+              'Service/UpdateMemoValue',
+              <IUpdateValueModel>{
+                value_id: update.id,
+                txtvalue: update.memovalue,
+              },
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Could not update memo,... ',
+                error: e,
+              });
+            });
+        } else if (
+          update.valuetyp.toLowerCase() == 'secure' &&
+          crud == CrudType.updatestrvalue
+        ) {
+          if (!update.strvalue) return;
+          if (<any>update.strvalue instanceof Date) {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Update des Wertes geht leider nicht ...',
+              error: new Error('Es kann kein Datum gespeichert werden'),
+            });
+          }
+          const currentUser = store.getters.user;
+          dataService
+            .GetEncryptCode(currentUser.base_id)
+            .then((code) => {
+              dataService.InitbyToken(store.getters.user.token);
+              const crypt = dataService.Encrypt(
+                this.cryptojs,
+                code.key,
+                update.strvalue,
+              );
+              const encryptedData = <ICryptData>{
+                id: update.id,
+                encryptedtext: crypt,
+              };
+              dataService
+                .post<ICryptData, any>(
+                  'Service/UpdateSecureValue',
+                  encryptedData,
+                )
+                .catch((e) => {
+                  globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Update des Wertes geht leider nicht ...',
+                    error: e,
+                  });
+                });
+            })
+            .catch((ex) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Unmöglich sichere Daten zu speichern',
+                error: ex,
+              });
+            });
+        } else if (crud == CrudType.updatestrvalue) {
+          if (update.id < 1) return;
+          dataService.InitbyToken(store.getters.user.token);
+          dataService
+            .get<any>(
+              'Service/UpdateStrValue?valueid=' +
+                update.id +
+                '&strvalue=' +
+                encodeURIComponent(update.strvalue),
+            )
+            .catch((e) => {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Update des Wertes geht leider nicht ...',
+                error: e,
+              });
+            });
+        } else {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Unbekannte Aktion ' + update.crud,
+            type: InfoType.warning,
+          });
+        }
+      });
 
 
-    const $q = useQuasar();
-
-    if ($q.platform.is.ios) {
-      this.loginViewModel.iOs = true;
-    } else if ($q.platform.is.android) {
-      this.loginViewModel.isAndroid = true;
-    } else if ($q.platform.is.desktop) {
-      this.loginViewModel.isDesktop = true;
-    }
     this.routerList = this.getRouterLinks();
     this.srchlist = this.srchlist.filter(
       (t) => t.searchtype != SearchType.Router,
@@ -387,74 +612,71 @@ export default defineComponent({
 
   },
 
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
+
   methods: {
-    newversion() {
+    async newversion() {
+      if (this.downloadingVersion || !this.newandroidversion) return;
       try {
-        if (this.loginViewModel.isAndroid != true) {
+        if (!this.loginViewModel.isAndroid && !process.env.DEV) {
 
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät installiert werden ..(',
+            msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät verwendet werden ..(',
             error: null,
             type: InfoType.info,
             styleColor: 'green'
           });
-          this.newandroidversion = null;
-          return;
+
+
         }
-        window.open(this.newandroidversion?.result, '_new', 'noreferrer');
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Neue Version wird runtergeladen... und muss manuell installiert werden',
-          error: null,
-          type: InfoType.finished
-        });
+        this.downloadingVersion = true;
+        dataService.InitbyToken(store.getters.user.token);
+        const filename = this.newandroidversion.result;
+        const name = filename.split(/[\\/]/).pop() || '';
+        await dataService.download('Service/download', filename, name).then(() => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Download abgeschlossen.',
+            error: null,
+            type: InfoType.finished
+          });
+          this.newandroidversion = null;
         globalUpdateDetailService.sendMessage(<IStrDetailValue>{
           crud: CrudType.updatefieldvalue,
-          base_id: this.user.base_id_einstellungen,
+          base_id: store.getters.user.base_id_einstellungen,
           fieldname: 'androidversion',
           strvalue: new Date().toLocaleDateString()
         })
         this.newandroidversion = null;
+
+        }).catch((e) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Download fehlgeschlagen.',
+            error: e,
+            type: InfoType.error
+          });
+        });
+
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Download neue Version ...',
           error: e,
         });
+      } finally {
+        this.downloadingVersion = false;
       }
     },
     fulltoggle() {
       this.fullisActive = !this.fullisActive;
       AppFullscreen.toggle();
     },
-    canShare() {
-      return navigator.canShare;
-    },
     updateListItem(e: any): void {
       console.debug("FFFF");
     },
-    /**Netzinformationen*/
-    getBandBreite(): string {
-      if (navigator == undefined) return '';
-      var connection = (<any>navigator)['connection'] as any;
-      if (connection && connection.downlink) {
-        return (
-          connection.effectiveType + ', ' + connection.downlink + ' mbit/sec'
-        );
-      }
-      return '';
-    },
-    getMenueLabel(): string {
-      if (this.getBandBreite()) return 'Netz ' + this.getBandBreite();
-      return '';
-    },
-    //sind welche da ??
-    AllowKurse(): boolean {
-      return this.loginViewModel.AllowKurse();
-    },
     canselectTypen(): boolean {
       return this.typen && this.typen.length > 0;
-    },
-    getAppInfo(): string {
-      return store.getters.user?.name;
     },
     filterFn(val: any, update: any, abort: any) {
       if (val == '') {
@@ -539,7 +761,7 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (searchItem.typnames && searchItem.typnames.length > 0
               ? searchItem.typnames.join('_')
@@ -577,7 +799,7 @@ export default defineComponent({
           store.dispatch('favoritetypen', []);
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (searchItem.typnames && searchItem.typnames.length > 0
               ? searchItem.typnames.join('_')
@@ -603,7 +825,7 @@ export default defineComponent({
         ) {
           routdas =
             '/srch/' +
-            searchItem.keyword +
+            encodeURIComponent(searchItem.keyword) +
             '/' +
             (inSRchRout &&
               store.getters.favoritetypen != undefined &&
@@ -619,7 +841,7 @@ export default defineComponent({
               store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
-          routdas = '/srch/' + srch + '/' + typ + '/6';
+          routdas = '/srch/' + encodeURIComponent(srch) + '/' + typ + '/6';
         } else if (this.searchInput) {
           var srch = this.searchInput;
           var typ =
@@ -627,7 +849,7 @@ export default defineComponent({
               store.getters.favoritetypen.length > 0
               ? store.getters.favoritetypen.join('_')
               : 'all';
-          routdas = '/srch/' + srch + '/' + typ + '/' + searchItem.searchtype;
+          routdas = '/srch/' + encodeURIComponent(srch) + '/' + typ + '/' + searchItem.searchtype;
         } else {
           this.isLoading = false;
           globalInfoService.sendMessage(<IInfo>{

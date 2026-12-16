@@ -8,12 +8,9 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { defineConfig } from '#q-app/wrappers';
 
-const appDir = dirname(fileURLToPath(import.meta.url));
-
-export default (ctx) => {
+export default defineConfig((ctx) => {
   return {
     eslint: {
       // fix: true,
@@ -93,7 +90,7 @@ export default (ctx) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#devServer
     devServer: {
       // https: true
-      open: true, // opens browser window automatically
+      open: false,
       port: 9004,
       proxy: {
         '/api': {
@@ -108,10 +105,9 @@ export default (ctx) => {
           },
         },
         '/stefshub': {
-          target: 'https://m.stefhorst.de/core/',
-          // target: 'http://localhost:44371',
-          changeOrigin: false,
-          secure: false,
+          target: 'http://localhost:44371',
+          ws: true,
+          changeOrigin: true,
         },
       },
       host: 'localhost',
@@ -133,7 +129,7 @@ export default (ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ['Notify'],
+      plugins: [],
     },
 
     // animations: 'all', // --- includes all animations

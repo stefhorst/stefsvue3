@@ -37,7 +37,7 @@
           </q-item-section>
         </q-item>
       </q-slide-item>
-      <q-slide-item v-for="item in termine" :key="item.Id" @action="transitionnextDay($event, item)">
+      <q-slide-item v-for="item in termine" :key="'termin' + item.base_id" @action="transitionnextDay($event, item)">
 
         <template v-slot:left>
           <q-icon name="arrow_right" />
@@ -104,6 +104,7 @@ import {
   SignalConnectionState,
   WebhookSubscription,
   IBaseValue,
+  INotificationAction,
 } from '../Services/Interfaces';
 import { dataService } from '../Services/DataServices';
 
@@ -111,12 +112,14 @@ import {
   globalWhatsUpService,
   globalUserService,
   globalInfoService,
-  globalTopNewsReceiveService,
   globalKurseUpService,
   globalAppointmentService,
   globalKursePredictionService,
   globalDeleteService,
+  globalNotificationActionService,
+  globalfirebaseNotificationService,
 } from '../Services/GlobalService';
+import { consumePendingFirebaseNotification, consumePendingNotificationAction } from '../Services/FirebaseNotifications';
 
 import { defineComponent, inject, reactive, ref } from 'vue';
 import { Subject } from 'rxjs';
@@ -125,11 +128,12 @@ import { CrudType, IMenu, InfoType, KursType, KursTypObject } from '../Services/
 
 import store from 'src/store/store';
 import router from 'src/router';
-import { useQuasar, Notify } from 'quasar';
 
 
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'Whatsup',
@@ -150,6 +154,7 @@ export default defineComponent({
     const destroy$ = new Subject<boolean>();
 
     return {
+      destroy$,
       today,
       iconWidth,
       imageWidth,
@@ -166,32 +171,22 @@ export default defineComponent({
       typ: ref('WhatsUp'),
       kurstypen: ref(store.getters.kurstypen),
       kursetoggled: ref(new Array<KursTypObject>()),
-      toggledwhatsup: ref(new Array<IWhatsup>())
+      toggledwhatsup: ref(new Array<IWhatsup>()),
+      loading: ref(false),
+      reloadPending: ref(false),
+      notifiedBirthdayIds: ref<number[]>([]),
+      notifiedAppointmentIds: ref<number[]>([]),
     };
+  },
+  unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+    window.removeEventListener('offline', this.onOffline);
+    window.removeEventListener('online', this.onOnline);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
   created() {
 
-    globalTopNewsReceiveService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((w) => {
-      try {
-        let topnews = store.getters.topnews;
-        if (!topnews) {
-          topnews = new Array<IWhatsup>();
-        }
-        var index = topnews.findIndex((g: { Id: number }) => g.Id == w.Id);
-        if (index > -1) {
-          w.crud = 'update';
-          topnews[index] = w;
-        } else {
-          topnews.unshift(w);
-        }
-        store.dispatch('topnews', topnews);
-      } catch (e) {
-        globalInfoService.sendMessage(<IInfo>{
-          msg: 'Es gibt einen Aktualisierungsfehler TopNews ',
-          error: e,
-        });
-      }
-    });
 
     globalUserService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((user) => {
 
@@ -211,7 +206,7 @@ export default defineComponent({
               error: null,
               type: InfoType.finished,
             });
-            this.addWhatsup(d);
+            this.replaceWhatsups(d);
           })
           .catch((ex) => {
             globalInfoService.sendMessage(<IInfo>{
@@ -260,7 +255,7 @@ export default defineComponent({
             k.unshift(r);
           }
         });
-        store.dispatch('kurse', kurse);
+        store.dispatch('kurse', k);
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Es gibt einen Aktualisierungsfehler ->  Kurse',
@@ -271,24 +266,20 @@ export default defineComponent({
 
     globalDeleteService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((baseop: IBaseValue) => {
       try {
-        var termine = store.getters.termine as Iappointment[];
-        let idx = termine.findIndex((f) => f.base_id == baseop.base_id);
+        var termine = store.getters.termine;
+        let idx = termine.findIndex((f: Iappointment) => f.base_id == baseop.base_id);
         if (idx > -1) {
-          termine[idx].crud = 'delete';
-          if (termine[idx].expires == undefined) {
-            termine[idx].expires = new Date(Date.now() + 5 * 60 * 1000);
-          }
-          store.dispatch("termine", termine);
+          termine.splice(idx, 1);
+          store.dispatch('termine', termine);
         }
 
-        var ws = store.getters.whatsups as IWhatsup[];
-        let id = ws.findIndex((f) => f.Id == baseop.base_id);
+        var ws = store.getters.whatsups;
+        let id = ws.findIndex((f: IWhatsup & { base_id?: number }) =>
+          f.Id == baseop.base_id || f.base_id == baseop.base_id
+        );
         if (id > -1) {
-          ws[id].crud = 'delete';
-          if (ws[id].Expired == null) {
-            ws[id].Expired = new Date(Date.now() + 5 * 60 * 1000);
-          }
-          store.dispatch("whatsups", ws);
+          ws.splice(id, 1);
+          store.dispatch('whatsups', ws);
         }
 
       } catch (e) {
@@ -300,25 +291,26 @@ export default defineComponent({
 
     });
 
+      globalfirebaseNotificationService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((notification) => {
+      this.onFirebaseNotification(notification);
+    });
     globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((newtermine: Iappointment[]) => {
       this.addTermine(newtermine);
+
+
     });
 
     globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       this.addWhatsup(ws);
+           });
+
+    globalNotificationActionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((action) => {
+      this.onNotificationAction(action);
     });
 
     window.addEventListener('offline', this.onOffline);
     window.addEventListener('online', this.onOnline);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
-  },
-
-  unmounted() {
-    this.destroy$.next(true);
-    this.destroy$.complete();
-    window.removeEventListener('offline', this.onOffline);
-    window.removeEventListener('online', this.onOnline);
-    document.removeEventListener('visibilitychange', this.onVisibilityChange);
   },
 
 
@@ -331,6 +323,13 @@ export default defineComponent({
       <IMenu>{ label: 'Termin', typ: 'Termine', to: '/dyn/0/create/Termine' }
     ];
     this.load();
+
+    const firebaseNotification = consumePendingFirebaseNotification();
+    if (firebaseNotification) this.onFirebaseNotification(firebaseNotification);
+
+    // App was started/resumed by tapping a notification before this component existed.
+    const pending = consumePendingNotificationAction();
+    if (pending) this.onNotificationAction(pending);
 
   },
   computed: {
@@ -364,6 +363,135 @@ export default defineComponent({
   },
 
   methods: {
+    async onFirebaseNotification(notification: INotificationAction): Promise<void> {
+      try {
+        switch (notification.data?.typname) {
+          case 'birthday':
+          case 'birthdays': {
+            const items: unknown = typeof notification.data.items === 'string'
+              ? JSON.parse(notification.data.items)
+              : notification.data.items;
+            if (!Array.isArray(items)) {
+              globalInfoService.sendMessage(<IInfo>{
+                type: InfoType.debug,
+                msg: 'Invalid birthday notification items.',
+              });
+              return;
+            }
+            const birthdays: IWhatsup[] = [];
+            for (const item of items) {
+              if (!item || typeof item !== 'object' || !('baseId' in item)
+                || typeof item.baseId !== 'number' || !Number.isSafeInteger(item.baseId) || item.baseId <= 0) {
+                globalInfoService.sendMessage(<IInfo>{
+                  type: InfoType.debug,
+                  msg: 'Invalid birthday notification item.',
+                });
+                return;
+              }
+              const title = typeof item.title === 'string' ? item.title : '';
+              const value = typeof item.value === 'string' ? item.value : '';
+              const expires = new Date();
+              expires.setDate(expires.getDate() + 2);
+              birthdays.push({
+                Id: item.baseId,
+                Titel: title || value || notification.title || 'Geburtstag',
+                Text: value,
+                Gif: typeof item.gif === 'string' ? item.gif : '',
+                Typ: 'Adresse',
+                crud: 'create',
+                Date: new Date(),
+                Verdate: new Date(),
+                Expired: expires,
+                To: '',
+                From: '',
+                FromName: '',
+                Bild: '',
+                Url: '',
+              });
+            }
+            this.notifiedBirthdayIds = [...new Set([...this.notifiedBirthdayIds, ...birthdays.map((item) => item.Id)])];
+            const whatsups = [...store.getters.whatsups as IWhatsup[]];
+            for (const birthday of birthdays) {
+              if (!whatsups.some((item) => item.Id === birthday.Id)) whatsups.push(birthday);
+            }
+            store.dispatch('whatsups', this.markNotifiedBirthdays(whatsups));
+            break;
+          }
+          case 'termine': {
+            const baseId = Number(notification.data.baseId);
+            if (!Number.isSafeInteger(baseId) || baseId <= 0) {
+              globalInfoService.sendMessage(<IInfo>{
+                type: InfoType.debug,
+                msg: 'Invalid appointment notification baseId.',
+              });
+              return;
+            }
+            this.notifiedAppointmentIds = [...new Set([...this.notifiedAppointmentIds, baseId])];
+            const appointments = [...store.getters.termine as Iappointment[]];
+            if (!appointments.some((item) => item.base_id === baseId)) {
+              appointments.push({
+                base_id: baseId,
+                titel: notification.title || 'Termin',
+                strdate: '',
+                crud: 'create',
+                verhalten: 'fordernd',
+                gif: '',
+                picture: '',
+                zeit: '',
+                ort: '',
+                to: [],
+                ergebnis: '',
+              });
+            }
+            store.dispatch('termine', this.markNotifiedAppointments(appointments));
+            break;
+          }
+        }
+      } catch (error) {
+        globalInfoService.sendMessage(<IInfo>{
+          type: InfoType.debug,
+          msg: 'Firebase-Benachrichtigung konnte nicht verarbeitet werden.',
+          error,
+        });
+      }
+    },
+    markNotifiedBirthdays(items: IWhatsup[]): IWhatsup[] {
+      return items.map((item) => this.notifiedBirthdayIds.includes(item.Id)
+        ? { ...item, crud: 'create' }
+        : item);
+    },
+    markNotifiedAppointments(items: Iappointment[]): Iappointment[] {
+      return items.map((item) => this.notifiedAppointmentIds.includes(item.base_id)
+        ? { ...item, verhalten: 'fordernd' }
+        : item);
+    },
+
+    async onNotificationAction(action: INotificationAction) {
+      await this.onFirebaseNotification(action);
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Benachrichtigung angetippt: ' + (action.title ?? ''),
+        error: null,
+        type: InfoType.debug,
+      });
+      const baseId = Number(action.data?.baseId);
+      const typname = action.data?.typname;
+      if (Number.isSafeInteger(baseId) && baseId > 0 && typeof typname === 'string' && typname.trim()) {
+        router.push(`/dyn/${baseId}/update/${encodeURIComponent(typname.trim())}`).catch((error) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Benachrichtigungsziel konnte nicht geöffnet werden.',
+            type: InfoType.debug,
+            error,
+          });
+        });
+        return;
+      }
+      globalInfoService.sendMessage(<IInfo>{
+        type: InfoType.success,
+        msg: action.body ?? action.title ?? 'Benachrichtigung',
+      });
+      // Fetch the latest messages the notification announced.
+      this.load(true);
+    },
     onOffline() {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'offline ',
@@ -371,19 +499,18 @@ export default defineComponent({
         type: InfoType.info,
       });
     },
-
     onOnline() {
       globalInfoService.sendMessage(<IInfo>{
         msg: 'online ',
         error: null,
         type: InfoType.finished,
       });
-      this.load();
+      // After offline the socket may still report Connected, so fetch via HTTP.
+      this.load(true);
     },
-
     onVisibilityChange() {
       if (document.visibilityState !== 'visible') return;
-      if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) return;
+      if (this.loginViewModel.isSignalConnected()) return;
       globalInfoService.sendMessage(<IInfo>{
         msg: 'Visiblity change -> load again from Server ' + new Date().toString(),
         error: null,
@@ -391,27 +518,30 @@ export default defineComponent({
       });
       this.load();
     },
-
     addTermine(newtermine: Iappointment[]) {
       try {
-        const now = Date.now();
-        var oldtermine = (store.getters.termine != null ? store.getters.termine as Iappointment[] : []);
-        oldtermine.forEach((t) => {
-          if (t.date && new Date(t.date).getTime() < now) {
-            var index = oldtermine.findIndex(
-              (g: { base_id: any }) => g.base_id === t.base_id
-            );
-            if (index > -1) {
-              t.expires = t.expires ?? new Date(now + 5 * 60 * 1000);
-            }
-          }
-        });
-        oldtermine =   oldtermine.filter((t) => !t.expires || new Date(t.expires).getTime() > now);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var oldtermine = store.getters.termine != null
+          ? (store.getters.termine as Iappointment[]).filter((element) => {
+            const expires = element.expires
+              ? new Date(element.expires).getTime()
+              : Infinity;
+            const date = element.date
+              ? new Date(element.date).setHours(0, 0, 0, 0)
+              : Infinity;
+            return expires >= Date.now() && date >= today.getTime();
+          })
+          : [];
 
         newtermine.forEach((w) => {
           var index = oldtermine.findIndex(
             (g: { base_id: any }) => g.base_id === w.base_id
           );
+          if (w.crud == 'delete') {
+            if (index > -1) oldtermine.splice(index, 1);
+            return;
+          }
           if (index > -1) {
             if (w.verhalten == 'zurückhaltend') {
               oldtermine.splice(index, 1);
@@ -435,7 +565,16 @@ export default defineComponent({
             }
           }
         });
-        store.dispatch('termine', oldtermine);
+        oldtermine = oldtermine.filter((element) => {
+          const expires = element.expires
+            ? new Date(element.expires).getTime()
+            : Infinity;
+          const date = element.date
+            ? new Date(element.date).setHours(0, 0, 0, 0)
+            : Infinity;
+          return expires >= Date.now() && date >= today.getTime();
+        });
+        store.dispatch('termine', this.markNotifiedAppointments(oldtermine));
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
           msg: 'Termin updaten ging nicht',
@@ -446,27 +585,21 @@ export default defineComponent({
     addWhatsup(ws: IWhatsup[]) {
       try {
         if (ws == undefined) return;
-        const now = Date.now();
-        let viewmodel = ((store.getters.whatsups ?? []) as IWhatsup[])
-          .filter((e) => !e.Expired || new Date(e.Expired).getTime() > now);
+        let viewmodel = (store.getters.whatsups ?? []).filter((element: IWhatsup) =>
+          !element.Expired || new Date(element.Expired).getTime() >= Date.now()
+        );
 
         ws.forEach((w) => {
           var index = viewmodel.findIndex((g: any) => g.Id == w.Id);
 
+          if (w.crud === 'delete' || w.crud === 'truncate') {
+            if (index > -1) viewmodel.splice(index, 1);
+            return;
+          }
+
           if (index > -1) {
-            if (w.crud === 'delete') {
-              if (!w.Expired || new Date(w.Expired).getTime() > now) {
-                w.Expired = w.Expired ?? new Date(now + 5 * 60 * 1000);
-                viewmodel[index] = w;
-              } else {
-                viewmodel.splice(index, 1);
-              }
-            } else if (w.crud === 'truncate') {
-              viewmodel.splice(index, 1);
-            } else {
-              viewmodel[index] = w;
-            }
-          } else if (store.getters.whatsups.findIndex((g: any) => g.Id == w.Id) == -1) {
+            viewmodel[index] = w;
+          } else {
             if (ws.length == 1) {
               viewmodel.unshift(w);
               this.canNew = false;
@@ -476,7 +609,10 @@ export default defineComponent({
           }
         });
 
-        store.dispatch('whatsups', viewmodel);
+        viewmodel = viewmodel.filter((element: IWhatsup) =>
+          !element.Expired || new Date(element.Expired).getTime() >= Date.now()
+        );
+        store.dispatch('whatsups', this.markNotifiedBirthdays(viewmodel));
 
       } catch (e) {
         globalInfoService.sendMessage(<IInfo>{
@@ -485,8 +621,8 @@ export default defineComponent({
         });
       }
     },
-    reload(user: IUser): void {
-      if (user == undefined || user.token == undefined) return;
+    reload(user: IUser): Promise<void> {
+      if (user == undefined || user.token == undefined) return Promise.resolve();
       dataService.InitbyToken(user.token);
       globalInfoService.sendMessage(<IInfo>{
         msg: '',
@@ -494,7 +630,7 @@ export default defineComponent({
         type: InfoType.loading,
       });
 
-      dataService
+      const whatsupsRequest = dataService
         .get<IWhatsup[]>('Service/GetWhatsupsObjects')
         .then((d) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -502,7 +638,7 @@ export default defineComponent({
             error: null,
             type: InfoType.finished,
           });
-          this.addWhatsup(d);
+          this.replaceWhatsups(d);
         })
         .catch((e) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -511,10 +647,10 @@ export default defineComponent({
           });
         });
 
-      dataService
+      const termineRequest = dataService
         .get<Iappointment[]>('Service/GetTermine')
         .then((d) => {
-          this.addTermine(d);
+          this.replaceTermine(d);
 
           globalInfoService.sendMessage(<IInfo>{
             msg: '',
@@ -528,34 +664,56 @@ export default defineComponent({
             error: e,
           });
         });
+
+      return Promise.all([whatsupsRequest, termineRequest]).then(() => undefined);
     },
 
-    load() {
+    replaceWhatsups(items: IWhatsup[]): void {
+      const active = (items ?? []).filter((item) =>
+        !item.Expired || new Date(item.Expired).getTime() >= Date.now()
+      );
+      store.dispatch('whatsups', this.markNotifiedBirthdays(active));
+    },
+
+    replaceTermine(items: Iappointment[]): void {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const active = (items ?? []).filter((item) => {
+        const expires = item.expires
+          ? new Date(item.expires).getTime()
+          : Infinity;
+        const date = item.date
+          ? new Date(item.date).setHours(0, 0, 0, 0)
+          : Infinity;
+        return expires >= Date.now() && date >= today.getTime();
+      });
+      store.dispatch('termine', this.markNotifiedAppointments(active));
+    },
+
+    load(forceReload = false) {
+      if (this.loading) {
+        if (forceReload) this.reloadPending = true;
+        return;
+      }
+      this.loading = true;
+
       this.loginViewModel
         .GetUser()
-        .then((user) => {
-          if (this.loginViewModel.hasSignalConnection == SignalConnectionState.Connected) {
+        .then(async (user) => {
+          if (this.loginViewModel.isSignalConnected()) {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
 
-            this.loginViewModel
-              .refreshonServer(user)
-              .then((g) => {
-                if (g.error && g.error.length > 0) {
-                  var v = this.reload(user);
-                }
-              })
-              .catch((e) => {
-                // try again
-                this.loginViewModel.initSignal(user.token).then((c) => {
-                  this.connection = c;
-                  this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
-                });
-              });
+            const result = await this.loginViewModel.refreshonServer(user);
+            if (forceReload || (result.error && result.error.length > 0)) {
+              await this.reload(user);
+            }
+            if (this.loginViewModel.connection?.state === 'Connected') {
+              this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
+            }
           } else {
             this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
             this.loginViewModel.initSignal(user.token).then((c) => {
               this.connection = c;
-              this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
               console.debug(this.loginViewModel.connection.state);
             }).catch(e => {
               globalInfoService.sendMessage(<IInfo>{
@@ -565,7 +723,7 @@ export default defineComponent({
               });
             })
 
-            this.reload(user);
+            await this.reload(user);
           }
         })
         .catch((e) => {
@@ -576,6 +734,13 @@ export default defineComponent({
               type: InfoType.warning,
             });
           });
+        })
+        .finally(() => {
+          this.loading = false;
+          if (this.reloadPending) {
+            this.reloadPending = false;
+            this.load(true);
+          }
         });
     },
     onNewClick(menu: IMenu) {
@@ -885,7 +1050,13 @@ export default defineComponent({
 
 
     edit(baseid: number): void {
-      router.push('/dyn/' + baseid + '/update/record');
+      router.push('/dyn/' + baseid + '/update/record').catch((e) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Navigation fehlgeschlagen',
+          error: e,
+          type: InfoType.warning,
+        });
+      });
 
       //var url = dataService.v_baseurl + 'dyn/' + baseid + '/update/record';
 

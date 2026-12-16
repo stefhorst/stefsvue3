@@ -1,0 +1,5 @@
+**
+!DockerFile
+!dist/
+!dist/spa/
+!dist/spa/**

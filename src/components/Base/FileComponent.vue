@@ -5,7 +5,7 @@
         <div class="col-10">
           {{ item.name }}
         </div>
-        <div class="col"><q-btn icon="download" @click="download(item)"></q-btn></div>
+        <div class="col"><q-btn class="q-mr-xs" icon="download" @click="download(item)"></q-btn></div>
       </div>
     </div>
     <div class="text-blue-3" v-if="getMedias().length == 0">
@@ -21,7 +21,7 @@ import {
   IRef,
 } from '../../Services/Interfaces';
 import {
-globalInfoService,
+  globalInfoService,
   globalUpdateDetailService,
 } from '../../Services/GlobalService';
 import { defineComponent, inject, ref } from 'vue';
@@ -93,11 +93,11 @@ export default defineComponent({
     download(item: IMedia): void {
 
       var url =
-        'Service/download' ;
+        'Service/download';
       dataService.download(url, item.filename, item.name).then(e => {
         // window.location.url = ""
-      }).catch(e=>{
-        globalInfoService.sendMessage(<IInfo>{  msg: 'Fehler download' + item.name, type: InfoType.error, error: e })
+      }).catch(e => {
+        globalInfoService.sendMessage(<IInfo>{ msg: 'Fehler download' + item.name, type: InfoType.error, error: e })
       })
     },
 

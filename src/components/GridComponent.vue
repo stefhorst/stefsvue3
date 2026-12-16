@@ -104,7 +104,7 @@ export default defineComponent({
         dataService
           .get<IStrDetailValue[]>(`Service/GetLog/${100}`)
           .then((result) => {
-            this.viewmodel = result;
+            this.viewmodel = result.filter(f=> f.strvalue &&  f.base_identifier != f.strvalue);
             this.fields = [
               { field: 'base_identifier', align: 'left', label: 'Identifier' },
               {

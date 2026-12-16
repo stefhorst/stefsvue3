@@ -3,28 +3,40 @@
 <template>
   <div class="q-pa-md">
     <!--  <Titel :title="title" style="text-align: center"></Titel> -->
-
-
     <div class="row q-pa-xs">
-      <div class="col-4">
-        <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1^">
+      <div class="col-6">
+        <q-btn aria-label="Datum auswählen" color="green-1" text-color="green-10"
+          class="cursor-pointer q-mr-md q-pa-xs q-px-xs q-py-xs">
           <q-avatar size="30px">
-            <img :src="getZurueckImage()         " />
+            <q-icon name="event" />
+          </q-avatar>
+          <q-popup-proxy v-model="showDatePicker" cover transition-show="scale" transition-hide="scale">
+            <q-date v-model="dayinit"
+              :default-view="ansichttoggle == 2 ? 'Months' : ansichttoggle == 3 ? 'Years' : 'Calendar'"
+              :emit-immediately="ansichttoggle == 2 || ansichttoggle == 3" :locale="germanDateLocale" mask="YYYY-MM-DD"
+              @update:model-value="onDateSelected" />
+          </q-popup-proxy>
+        </q-btn>
+
+        <q-btn @click="go(-1)" class="cursor-pointer q-px-xs q-py-xs bg-green-1">
+          <q-avatar size="30px">
+            <img :src="getZurueckImage()" />
           </q-avatar>
         </q-btn>
 
-        <q-btn @click="go(1)" class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1^">
+        <q-btn @click="go(1)" class="cursor-pointer q-pa-xs q-px-xs q-py-xs bg-green-1">
           <q-avatar size="30px">
             <img :src="getVorImage()" />
           </q-avatar>
         </q-btn>
+
       </div>
       <div class="col">
 
       </div>
-       <div class="col-3">
-         <q-btn  rounded class=" text-yellow-8" outline
-            @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
+      <div class="col">
+        <q-btn rounded class="float-right text-yellow-10" outline
+          @click="album(dayinit, ansichttoggle, direction)">Album</q-btn>
       </div>
       <div class="col-2">
         <q-btn class=" bg-white text-green-7 float-right " outline rounded @click="newTermin()">Neu</q-btn>
@@ -33,12 +45,14 @@
     <div class="row q-qa-xs">
       <div class="col-12">
         <q-btn-group v-model="ansichttoggle" class="float-left" color="text-green-1" inline>
-          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0" @click="goto(dayinit, 0, 0)">Tag</q-btn>
+          <q-btn :color="ansichttoggle == 0 ? 'secondary' : 'primary'" value="0"
+            @click="goto(dayinit, 0, 0)">Tag</q-btn>
           <q-btn :color="ansichttoggle == 1 ? 'secondary' : 'primary'" value="1"
             @click="goto(dayinit, 1, 0)">Woche</q-btn>
           <q-btn :color="ansichttoggle == 2 ? 'secondary' : 'primary'" value="2"
             @click="goto(dayinit, 2, 0)">Monat</q-btn>
-          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3" @click="goto(dayinit, 3, 0)">Jahr</q-btn>
+          <q-btn :color="ansichttoggle == 3 ? 'secondary' : 'primary'" value="3"
+            @click="goto(dayinit, 3, 0)">Jahr</q-btn>
         </q-btn-group>
 
         <q-checkbox :label="'Quer'" :id="'check'" class="float-left" v-model="horizontal"></q-checkbox>
@@ -47,9 +61,12 @@
 
     </div>
     <div class="q-qa-xs">
-      <q-virtual-scroll :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days" separator
-        v-slot="{ item, index }">
-        <Day :key="index" :day="item" :index="index"></Day>
+      <div v-if="calendarLoading" class="row justify-center q-pa-lg" role="status" aria-label="Kalender wird geladen">
+        <q-spinner color="blue-8" size="40px" />
+      </div>
+      <q-virtual-scroll v-else :virtual-scroll-horizontal="horizontal" :style="stylevirtuell" :key="'id'" :items="Days"
+        separator v-slot="{ item, index }">
+        <Day :key="item.id ?? item.date ?? index" :day="item" :index="index"></Day>
       </q-virtual-scroll>
     </div>
   </div>
@@ -63,8 +80,11 @@ import {
 } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
 import router from '../router';
+import germanLanguage from 'quasar/lang/de';
 
 import { defineComponent, ref, reactive } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import store from 'src/store/store';
 import { InfoType } from 'src/Services/enums';
 import {
@@ -88,7 +108,7 @@ export default defineComponent({
     var d = new Date();
 
     const startcalendar =
-      d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
     const title = ref('Kalender');
     const dayinit = ref(startcalendar);
@@ -98,8 +118,9 @@ export default defineComponent({
     const direction = ref(0);
     const modelintern = ref(<IStrDetailValue>{});
     const Days = ref(new Array<IDay>());
-  const Album = ref(new Array<IAlbum>());
-   return {
+    const Album = ref(new Array<IAlbum>());
+    return {
+      destroy$: new Subject<boolean>(),
       title,
       dayinit,
       ansicht,
@@ -109,6 +130,9 @@ export default defineComponent({
       modelintern,
       Days,
       Album,
+      germanDateLocale: germanLanguage.date,
+      showDatePicker: ref(false),
+      calendarLoading: ref(false),
       horizontal: ref(store.getters?.einstellungen?.horizontal)
     };
   },
@@ -134,7 +158,7 @@ export default defineComponent({
   },
 
   methods: {
-     getImage(item: Iappointment): string | null {
+    getImage(item: Iappointment): string | null {
       if (item && item.gif == null) return null;
       return new URL(item.gif, import.meta.url).href;
     },
@@ -163,8 +187,7 @@ export default defineComponent({
       router.push('/dyn/0/create/Termine');
     },
 
-    album(day, ansicht, direction)
-    {
+    album(day, ansicht, direction) {
       router.push('/album/' + day + '/' + ansicht + '/' + direction + "/" + this.horizontal.toString());
     },
     goto(day: string, ansicht: number, direction: number): void {
@@ -173,6 +196,24 @@ export default defineComponent({
     go(step: number): void {
       this.direction = this.direction + step;
       this.goto(this.dayinit, this.ansichttoggle, this.direction);
+    },
+
+    onDateSelected(date: string, reason: string): void {
+      if (reason === 'year' && this.ansichttoggle === 2) return;
+
+      if (reason === 'year' && this.ansichttoggle === 3) {
+        this.dayinit = `${date.slice(0, 4)}-01-01`;
+      } else if (reason === 'month' && this.ansichttoggle === 2) {
+        this.dayinit = `${date.slice(0, 7)}-01`;
+      } else if (reason === 'add-day') {
+        this.dayinit = date;
+      } else {
+        return;
+      }
+
+      this.direction = 0;
+      this.showDatePicker = false;
+      this.go(0);
     },
 
     edit(e: number): void {
@@ -208,11 +249,11 @@ export default defineComponent({
 
     load(day: string, ansicht: number, direction: number) {
 
-      if (Number(ansicht) > 1) {
-        globalInfoService.sendMessage(<IInfo>{
-          type: InfoType.loading,
-        });
-      }
+      globalInfoService.sendMessage(<IInfo>{
+        type: InfoType.loading,
+
+      });
+
 
       dataService.InitbyToken(store.getters.user.token);
       var url = 'Service/GetKalender/' + day + '/' + ansicht + '/' + direction;
@@ -233,7 +274,8 @@ export default defineComponent({
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Getting details for days',
+            type: InfoType.error,
+            msg: 'Kalender konnte nicht geladen werden',
             error: e,
           });
         }
@@ -259,7 +301,15 @@ export default defineComponent({
   },
 
   created(): void {
-    globalWhatsUpService.getMessage().subscribe((ws) => {
+    globalInfoService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((info) => {
+      if (info.type === InfoType.loading) {
+        this.calendarLoading = true;
+      } else if (info.type === InfoType.finished || info.type === InfoType.error) {
+        this.calendarLoading = false;
+      }
+    });
+
+    globalWhatsUpService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((ws) => {
       try {
         if (!(this.Days instanceof Array)) return;
         if (ws == undefined) return;
@@ -298,10 +348,10 @@ export default defineComponent({
       }
     });
 
-    globalAppointmentService.getMessage().subscribe((termine) => {
+    globalAppointmentService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((termine) => {
       try {
-        if  (  !this.Days  || !( this.Days instanceof Array)) return;
-        if (!( termine instanceof Array)) return;
+        if (!this.Days || !(this.Days instanceof Array)) return;
+        if (!(termine instanceof Array)) return;
 
         termine.forEach((w) => {
           var day = this.Days.filter((t) => t.date == w.date)[0] as IDay;
@@ -342,6 +392,8 @@ export default defineComponent({
 
   },
   unmounted() {
+    this.destroy$.next(true);
+    this.destroy$.complete();
     var ein = store.getters.einstellungen ?? <Einstellungen>{};
     ein.horizontal = this.horizontal;
     store.dispatch("einstellungen", ein)

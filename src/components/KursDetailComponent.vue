@@ -4,13 +4,13 @@
 <template>
   <div>
 
-        <canvas :id="'line-chart' + kurs.base_id"></canvas>
-        <q-card-section label v-if="kurs.HtmlText">
-          <span class="full-width text-center flex flex-center" >{{kurs.Name}}</span>
-          <q-btn class="full-width" rounded ripple @click="gotoInnerLink(kurs.base_id)" >
-            <div v-html="kurs.HtmlText"></div>
-          </q-btn>
-        </q-card-section>
+    <canvas :id="'line-chart' + kurs.base_id"></canvas>
+    <q-card-section label v-if="kurs.HtmlText">
+      <span class="full-width text-center flex flex-center">{{ kurs.Name }}</span>
+      <q-btn class="full-width" rounded ripple @click="gotoInnerLink(kurs.base_id)">
+        <div v-html="kurs.HtmlText"></div>
+      </q-btn>
+    </q-card-section>
   </div>
 </template>
 
@@ -28,7 +28,7 @@ export default defineComponent({
   components: { Chart },
   props: {
     kursdata: { default: <IKurs>{} },
-    stefcharts: { type: Object  }
+    stefcharts: { type: Object }
   },
   setup(props) {
     const stefCharts = ref({ ...props.stefcharts });
@@ -44,7 +44,7 @@ export default defineComponent({
 
   methods: {
     gotoInnerLink(baseid: number): void {
-      router.push(        '/dyn/' +          baseid +          '/update/Kurs'      );
+      router.push('/dyn/' + baseid + '/update/Kurs');
     },
 
 
@@ -55,23 +55,25 @@ export default defineComponent({
     createChart(k: IKurs) {
 
       if (k == undefined) return;
-      if (this.stefCharts != undefined &&  this.stefCharts[k.base_id] != undefined) {
+      const ctx = document.getElementById('line-chart' + k.base_id);
+      const existingChart = ctx ? Chart.getChart(ctx as HTMLCanvasElement) : undefined;
+      existingChart?.destroy();
+      if (this.stefCharts != undefined && this.stefCharts[k.base_id] != undefined && this.stefCharts[k.base_id] !== existingChart) {
         this.stefCharts[k.base_id].destroy();
       }
-      const ctx = document.getElementById('line-chart' + k.base_id);
 
       var datasets = new Array<IChartData>();
       if (k.Liste == undefined || k.Liste.length == 0) return;
       var labels = k.Liste.map(f => f.toString()); //TODO:
 
-      var bordercolor =  'rgba(179,181,198,1)';
+      var bordercolor = 'rgba(179,181,198,1)';
       var name = k.Name;
       var liste = k.Liste;
 
 
 
       datasets.push(<IChartData>{
-        type:'line',
+        type: 'line',
         label: name,
         fill: false,
         // backgroundColor: 'rgba(179,181,198,0.2)',
@@ -90,11 +92,11 @@ export default defineComponent({
 
         k.Entwicklung.forEach(e => {
           var first = k.Liste[0];
-          var newliste = k.Liste.map(f=> first);
-          newliste[newliste.length-1] = e.Kurs;
+          var newliste = k.Liste.map(f => first);
+          newliste[newliste.length - 1] = e.Kurs;
           var predictliste = newliste;
           datasets.push(<IChartData>{
-            type:'line',
+            type: 'line',
             label: k.Name + " -> " + KursEntwicklungsType[e.EntwicklungsTyp],
             fill: false,
             borderColor: e.GradientColor,
@@ -112,21 +114,20 @@ export default defineComponent({
 
         var liste = k.Liste;
         var iskbvandkcv = false;
-        if (k.KBV && k.KCV &&  (k.KBV.length == k.KCV.length) &&  k.KCV.length == k.Liste.length )
-        {
+        if (k.KBV && k.KCV && (k.KBV.length == k.KCV.length) && k.KCV.length == k.Liste.length) {
           for (let index = 0; index < k.KBV.length; index++) {
-            liste[index] = k.KBV[index] * k.KCV[index] /2;
+            liste[index] = k.KBV[index] * k.KCV[index] / 2;
             iskbvandkcv = true;
           }
         }
         k.Entwicklung.forEach(e => {
           var first = liste[0];
-          var newliste = liste.map(f=> first);
-          newliste[newliste.length-1] =  Number(k.KursPrediction);
+          var newliste = liste.map(f => first);
+          newliste[newliste.length - 1] = Number(k.KursPrediction);
           var predictliste = newliste;
           datasets.push(<IChartData>{
-            type:'line',
-            label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste':' Kurse' ) +  " -> Predict " ,
+            type: 'line',
+            label: k.Name + (iskbvandkcv ? ' KBV/KCV-Liste' : ' Kurse') + " -> Predict ",
             fill: false,
             borderColor: e.GradientColor,
             pointBackgroundColor: 'rgba(179,181,198,1)',
@@ -159,9 +160,12 @@ export default defineComponent({
 
   mounted() {
 
-      this.createChart(this.kurs);
+    this.createChart(this.kurs);
 
 
+  },
+  beforeUnmount() {
+    Chart.getChart('line-chart' + this.kurs.base_id)?.destroy();
   },
 });
 </script>

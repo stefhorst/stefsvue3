@@ -18,6 +18,7 @@ import {
   IUser,
   IWhatsup,
   PermissionModel,
+  StepModel,
 } from 'src/Services/Interfaces';
 
 import Vuex from 'vuex';
@@ -28,7 +29,7 @@ export default new Vuex.Store({
   // initial state
 
   state: {
-    version: '1.0.0', // a simple property.
+    version: '1.1.0', // a simple property.
     emails: new Array<IEmail>(),
     felder: {},
     einstellungen: <Einstellungen>{},
@@ -52,6 +53,7 @@ export default new Vuex.Store({
     errors: new Array<IInfo>(),
     permissions: new Array<PermissionModel>(),
     defaultvalues: null,
+    stepmodels: <StepModel | null>null,
   },
   getters: {
     defaultvalues: (state) => state.defaultvalues,
@@ -79,6 +81,7 @@ export default new Vuex.Store({
     chatgroups: (state) => state.chatgroups,
     errors: (state) => state.errors,
     permissions: (state) => state.permissions,
+    stepmodels: (state) => state.stepmodels,
   },
 
   actions: {
@@ -190,6 +193,9 @@ export default new Vuex.Store({
     srchtext(context, s) {
       context.commit('srchtext', s);
     },
+    stepmodels(context, model: StepModel | null) {
+      context.commit('stepmodels', model);
+    },
   },
   mutations: {
     clear(state) {
@@ -293,6 +299,10 @@ export default new Vuex.Store({
 
     srchtext(state, s) {
       state.srchtext = s;
+    },
+
+    stepmodels(state, model: StepModel | null) {
+      state.stepmodels = model;
     },
 
     user(state, user: IUser) {

@@ -6,11 +6,12 @@
     <Titel title="Gallery"></Titel>
     <div class="q-pa-qs" style="overflow: hidden;">
       <q-carousel v-if="thismedias != undefined && thismedias.length > 0" v-model="currentPicture"
-        :style="fullscreen ? '' : 'overflow: auto; height: 90vH'" :navigation="!fullscreen"  swipeable animated
-        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2">
+        :style="fullscreen ? '' : 'overflow: auto; height: 90vH; '" :navigation="!fullscreen"  swipeable animated
+        @click="picClicked = true"
+        v-model:fullscreen="fullscreen" :autoplay="thismedias &&  thismedias.length > 2 && !picClicked">
         <q-carousel-slide  :name="item" v-for="item in thismedias" :key="item" reverse-transition="jump-out"
           transition-show="fade">
-          <q-img :src="getPicture(item)" loading="lazy" class="" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
+          <q-img :src="getPicture(item)" loading="lazy" class="" :style="picStyle" :fit="fullscreen ? 'cover': 'fill'" ></q-img>
         </q-carousel-slide>
         <template v-slot:navigation-icon="{   onClick, index }">
           <q-btn @click="onClick">
@@ -42,20 +43,24 @@ import {
 } from '../Services/GlobalService';
 import { dataService } from '../Services/DataServices';
 import store from 'src/store/store';
-import { defineComponent, reactive, ref } from 'vue';
+import { defineComponent, inject,  reactive, ref } from 'vue';
 import Titel from 'src/components/Titel.vue';
+import LoginViewModel from 'src/Services/LoginViewModel';
 
 export default defineComponent({
   components: { Titel },
   name: 'Gallery',
   setup: () => {
+    const picClicked = ref(false);
     var pictures = ref(new Array<IPicture>());
-
+    const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
       pictures,
       thiscarousel: ref(null),
       currentPicture: ref<undefined | string>(undefined),
-      fullscreen: ref(false)
+      fullscreen: ref(false),
+      loginViewModel,
+      picClicked
     };
   },
   computed: {
@@ -66,6 +71,9 @@ export default defineComponent({
       })
       return arr;
     },
+    picStyle(): string {
+      return this.loginViewModel.isDesktop == true ? 'height: 100%; width: auto; display: block; margin: auto; ' : '';
+    }
   },
   methods: {
     getPicture(bild: string): any {

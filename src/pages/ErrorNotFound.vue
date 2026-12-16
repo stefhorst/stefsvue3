@@ -4,14 +4,11 @@
       <div class="text-h2" style="opacity:.4">
         Huch ! Nichts gefunden hier .....
       </div>
-      <q-intersection
-        key="trans"
-        transition="jump-up"
-      >
+      <q-intersection key="trans" transition="jump-up">
 
-      <q-btn  icon="arrow_left" class="q-mt-xl" color="grey-1" text-color="blue-8" unelevated to="/"
-        label="Zurück" no-caps />
-        </q-intersection>
+        <q-btn icon="arrow_left" class="q-mt-xl q-mr-xs" color="grey-1" text-color="blue-8" unelevated to="/"
+          label="Zurück" no-caps />
+      </q-intersection>
     </div>
   </div>
 </template>

@@ -11,26 +11,27 @@
       <div class="bg-lime-3   q-pa-xs row" outlined id="row">
 
 
-        <q-btn class="bg-blue-1  q-pa-xs q-mr-md" @click="showthisAction = false">
+        <q-btn class="bg-blue-1 q-mr-md" @click="showthisAction = false">
           <q-icon name="close"></q-icon>
         </q-btn>
-        <span v-if="readonlyText" class=" col text-green-9" > {{ readonlyText }} </span>
+        <span v-if="readonlyText" class=" col text-green-9"> {{ readonlyText }} </span>
         <div class=" row col-6 bg-amber-1 text-blue-8" v-if="loginViewModel.AllowSaveEnccryptCode() &&
-         IsSecureText() && encryptcode.key != undefined"         >
-            <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
-              <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
-                :type="showpswText ? 'text' : 'password'" label="Kennung" >
-                <template v-slot:append>
-                  <q-btn class="bg-white-1" rounded @click="showpswText = !showpswText"  size="0.75rem"
-                    v-model="showpswText">
-                    <q-icon :name="'help_outline'"></q-icon>
-                  </q-btn>
-                </template>
-              </q-input>
-            </div>
-            <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto q-pt-md q-pl-md  ">
-              <q-btn class="text-amber-10 " @click="decrypt()" size="0.75rem" rounded>Entschlüsseln</q-btn>
-            </div>
+          IsSecureText() && encryptcode.key != undefined">
+          <div class="col-4-lg-lg col-md-6  col-sm-8 col-xs-auto ">
+            <q-input class="" v-model="valuedecryptcode" :id="'secure' + thismodel.id.toString()"
+              autocomplete="new-password"
+              :type="showpswText ? 'text' : 'password'" label="Kennung">
+              <template v-slot:append>
+                <q-btn class="bg-white-1 q-mr-xs" rounded @click="showpswText = !showpswText" size="0.75rem"
+                  v-model="showpswText">
+                  <q-icon :name="'help_outline'"></q-icon>
+                </q-btn>
+              </template>
+            </q-input>
+          </div>
+          <div class="col-4-lg col-md-6  col-sm-8 col-xs-auto q-pt-md q-pl-md  ">
+            <q-btn class="text-amber-10 " @click="decrypt()" size="0.75rem" rounded>Entschlüsseln</q-btn>
+          </div>
 
         </div>
 
@@ -57,8 +58,18 @@
         <q-btn v-if="canAntowrt()" @click="sendAntwort()" class="col-2-lg col-md-4  col-sm-6 text-green-7 bg-white"
           outline rounded>Antworten</q-btn>
 
-        <q-btn v-if="canSendNachricht()" @click="sendNachricht()" class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white"
-          outline rounded>Nachricht..</q-btn>
+        <q-btn v-if="canSendNachricht()" @click="sendNachricht()"
+          class="col-2-lg col-md-4  col-sm-6 text-blue-7 bg-white" outline rounded>Nachricht..</q-btn>
+
+        <q-btn v-if="canFullscreen()" @click="openFullscreen()"
+          class="bg-white text-blue-7 col-1-lg col-md-1 col-sm-1 q-mr-xs" outline rounded icon="open_in_full">
+          <q-tooltip>nur Feld anzeigen</q-tooltip>
+        </q-btn>
+
+        <q-btn v-if="canCopyMemoValue()" @click="copyMemoValue()"
+          class="bg-white text-green-7 col-1-lg col-md-1 col-sm-1 q-mr-xs" outline rounded icon="content_copy">
+          <q-tooltip>Text kopieren</q-tooltip>
+        </q-btn>
 
         <!--       <q-btn
           class="q-ml-md"
@@ -73,8 +84,7 @@
           :model="model"></DeleteButton>
 
         <q-uploader class="col-2-lg col-md-4  q-pa-xs" v-if="isFile()" left @uploaded="uploaded" :url="uploadaction()"
-          @failed="onFailed"
-          @rejected="onRejected" :accept="acceptable()" :headers="[
+          @failed="onFailed" @rejected="onRejected" :accept="acceptable()" :headers="[
             { name: 'base_id', value: model.base_id.toString() },
             { name: 'id', value: model.id.toString() },
             {
@@ -92,7 +102,8 @@
 
 
         <div v-if="canExpand" class="col ">
-          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand" class="bg-blue-1 float-right q-qr-xs " />
+          <q-btn flat round icon="more_vert" v-model="expand" @click="expand = !expand"
+            class="bg-blue-1 float-right q-mr-xs" />
         </div>
 
       </div>
@@ -119,7 +130,7 @@
             (t: any) => t.typ && t.typ.toLowerCase() == 'audio')">
 
             <div class="col-4 col-4-lg col-md-6  col-sm-8 col-xs-auto ">
-              <audio controls >
+              <audio controls>
                 <source :src="getAudio(file)" type="audio/mpeg" />
                 Your browser does not support the audio element.
               </audio>
@@ -214,6 +225,8 @@ import DeleteButton from '../Controls/DeleteButton.vue';
 import { dataService } from '../../Services/DataServices';
 import ConfirmActionButton from '../Controls/ConfirmActionButton.vue';
 import { defineComponent, inject, ref, reactive } from 'vue';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { isFile } from '@babel/types';
 import { info } from 'console';
 import BaseSubComponentService from './BaseSubComponentService';
@@ -249,6 +262,7 @@ export default defineComponent({
     const loeschen = ref('');
     const loginViewModel = inject('loginViewModel') as LoginViewModel;
     return {
+      destroy$: new Subject<boolean>(),
       loginViewModel,
       expandMedias: ref(true),
       mediaservice,
@@ -532,6 +546,67 @@ export default defineComponent({
         this.thismodel.inputtype != undefined &&
         this.thismodel.inputtype.toLocaleLowerCase() == 'textarea'
       );
+    },
+
+    canFullscreen(): boolean {
+      const valueType = this.thismodel?.valuetyp?.toLowerCase();
+      const inputType = this.thismodel?.inputtype?.toLowerCase();
+      return valueType === 'relation' ||
+        (valueType === 'string' && (inputType === 'chips' || inputType === 'textarea'));
+    },
+
+    canCopyMemoValue(): boolean {
+      const valueType = this.thismodel?.valuetyp?.toLowerCase();
+      const inputType = this.thismodel?.inputtype?.toLowerCase();
+      return (valueType === 'feed' || inputType === 'chips' || inputType === 'textarea') &&
+        typeof this.thismodel?.memovalue === 'string' &&
+        this.thismodel.memovalue.length > 0;
+    },
+
+    copyMemoValue(): void {
+      if (!this.canCopyMemoValue()) return;
+
+      const text = this.thismodel.memovalue;
+      const copied = () => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Text in Zwischenablage kopiert',
+          type: InfoType.finished,
+          error: null,
+        });
+      };
+      const failed = (e: any) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Text konnte nicht kopiert werden',
+          type: InfoType.error,
+          error: e,
+        });
+      };
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(copied).catch(failed);
+        return;
+      }
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const isCopied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        isCopied ? copied() : failed('Copy command failed');
+      } catch (e) {
+        failed(e);
+      }
+    },
+
+    openFullscreen(): void {
+      router.push({
+        path: '/fullscreen/' + this.thismodel.base_id + '/' + this.thismodel.id + '/' + this.thismodel.inputtype,
+      });
     },
 
     groesser(): void {
@@ -834,14 +909,19 @@ export default defineComponent({
     },
   },
 
+  unmounted(): void {
+    this.destroy$.next(true);
+    this.destroy$.complete();
+  },
+
   created(): void {
-    globalInfoActionService.getMessage().subscribe((g) => {
+    globalInfoActionService.getMessage().pipe(takeUntil(this.destroy$)).subscribe((g) => {
       if (g.id == this.thismodel.id) {
         this.info = g;
       }
     });
 
-    globalUpdateDetailService.getMessage().subscribe(data => {
+    globalUpdateDetailService.getMessage().pipe(takeUntil(this.destroy$)).subscribe(data => {
       if (data && data.id && this.thismodel.id == data.id) {
         this.thismodel = data;
       }
