@@ -5,12 +5,12 @@
         <q-btn class="q-mr-xs" flat round icon="menu" aria-label="Menu" @click="toggleLeftDrawer">
         </q-btn>
         <q-space />
-        <q-icon style="cursor: pointer" round color="teal-10" size="2rem" @click="gotoIch()">
+        <q-icon style="cursor: pointer" round color="teal-8" size="2rem" @click="gotoIch()">
           <img :src="stefsIcon" />
           <q-tooltip>{{ appInfo }}</q-tooltip>
         </q-icon>
         <q-space />
-        <q-select style="max-height: 60vH" class="bg-blue-1" label="Sprungbrett" filled v-model="model" use-input
+        <q-select style="max-height: 70vH" class="bg-blue-1" input-class="text-weight-semibold text-black" label="Sprungbrett" filled v-model="model" use-input
           clearable input-debounce="400" :options="options" @clear="clearSearch($event)"
           @keydown.enter="searchEnter($event)" emit-value option-disable="inaktiv ... " @filter="filterFn">
 
@@ -43,7 +43,7 @@
             </q-item>
           </template>
           <template v-slot:selected>
-            {{ model && model.search ? model?.search : model }}
+            <span class="text-weight-bold">{{ model && model.search ? model?.search : model }}</span>
           </template>
         </q-select>
 
