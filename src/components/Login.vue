@@ -30,14 +30,15 @@
           </div>
           <div class="row items-center justify-between q-mt-md">
             <div class="col-auto">
-              <q-btn type="submit" rounded class="bg-green-4 q-ma-xs"
+              <q-btn type="submit" rounded class="bg-green-4 q-ma-md"
                 :disable="!viewmodel.email || loading">Anmelden</q-btn>
             </div>
             <div class="col-auto">
-              <q-btn type="button" rounded class="bg-amber-2 q-ma-xs" @click="viewmodel.onClose()">Abmelden</q-btn>
+              <q-btn type="button" rounded class="bg-amber-2 q-ma-md" @click="viewmodel.onClose()">Abmelden</q-btn>
             </div>
             <div class="col-auto">
-              <q-btn type="button" aria-label="passwort_vergessen" dense class="text-blue-5 q-ma-xs q-pa-xs" rounded
+              <q-btn type="button" aria-label="passwort_vergessen" dense
+              class="text-blue-9 q-ma-md q-pa-xs" rounded
                 :disable="!viewmodel.email" @click="viewmodel.onForgotPassword($event)">
                 Passwort vergessen ?
               </q-btn>

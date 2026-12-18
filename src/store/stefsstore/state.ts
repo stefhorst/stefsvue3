@@ -44,8 +44,8 @@ function state(): ExampleStateInterface {
     version: '1.1.0', // a simple property.
     emails: new Array<IEmail>(),
     user: <IUser>{},
-    typen: <string[]>{},
-    favoritetypen: <string[]>{},
+    typen: <string[]>[],
+    favoritetypen: <string[]>[],
     srchtext: '',
     picture: <IBaseObjectResult>{},
     whatsups: new Array<IWhatsup>(),

@@ -15,8 +15,8 @@
         </q-input>
       </div>
     </div>
-    <q-table title="" :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
-      wrap-cells @row-click="onRowSelected">
+    <q-table :rows="viewmodel" :columns="fields" row-key="id" auto-width v-model:pagination="pagination"
+      dense wrap-cells @row-click="onRowSelected">
     </q-table>
   </div>
 </template>

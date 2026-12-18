@@ -5,14 +5,8 @@ import { ActionTree } from 'vuex';
 import { ExampleStateInterface, StateInterface } from './state';
 
 const actions: ActionTree<ExampleStateInterface, StateInterface> = {
-  clear(context)
-  {
-    context.commit('user', <IUser>{});
-    context.commit('days', new Array<IDay>());
-    context.commit('emails', new Array<IEmail>());
-    context.commit('whatsups', []);
-    context.commit('termine', []);
-
+  clear(context) {
+    context.commit('clear');
   },
   // SET_NAME : async (context, name) => {
 

@@ -25,10 +25,8 @@ import Vuex from 'vuex';
 
 // https://codeburst.io/vuex-and-typescript-3427ba78cfa8
 
-export default new Vuex.Store({
-  // initial state
-
-  state: {
+function createInitialState() {
+  return {
     version: '1.1.0', // a simple property.
     emails: new Array<IEmail>(),
     felder: {},
@@ -54,7 +52,11 @@ export default new Vuex.Store({
     permissions: new Array<PermissionModel>(),
     defaultvalues: null,
     stepmodels: <StepModel | null>null,
-  },
+  };
+}
+
+export default new Vuex.Store({
+  state: createInitialState(),
   getters: {
     defaultvalues: (state) => state.defaultvalues,
     einstellungen: (state) => state.einstellungen,
@@ -199,22 +201,7 @@ export default new Vuex.Store({
   },
   mutations: {
     clear(state) {
-      state.user = <IUser>{};
-      state.kurse = [];
-      state.kursprediction = [];
-      state.kurstypen = [];
-      state.felder = {};
-      state.days = new Array<IDay>();
-      state.emails = new Array<IEmail>();
-      state.whatsups = [];
-      state.termine = [];
-      state.errors = [];
-      state.permissions = [];
-      state.typen = [];
-      state.medias = {};
-      state.chatgroups = {};
-      state.srchtext = null;
-      state.defaultvalues = {};
+      Object.assign(state, createInitialState());
     },
 
     deletewhatsup(state, w: IWhatsup) {

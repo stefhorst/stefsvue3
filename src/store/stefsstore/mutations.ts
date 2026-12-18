@@ -1,8 +1,11 @@
 import { IWhatsup, IUser } from 'src/Services/Interfaces';
 import { MutationTree } from 'vuex';
-import { ExampleStateInterface } from './state';
+import createInitialState, { ExampleStateInterface } from './state';
 
 const mutation: MutationTree<ExampleStateInterface> = {
+  clear(state) {
+    Object.assign(state, createInitialState());
+  },
   deletewhatsup(state, w: IWhatsup) {
     const index = state.whatsups.findIndex((g) => g.Id === Number(w.Id));
     if (index > -1) {
