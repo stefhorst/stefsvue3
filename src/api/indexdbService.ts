@@ -1,19 +1,22 @@
 import { openDB, deleteDB, wrap, unwrap } from 'idb';
 
 class indexdbService {
-  version = 1;
+  version = 2;
 
   name = 'stefsdb';
 
-  public async clear() {
+  public async clear(): Promise<void> {
+    const d = await this.db();
     try {
-      const d = await openDB(this.name, this.version);
-      await d.clear('Login');
-      await d.clear('Cache');
-      await d.clear('Kennung');
+      const tx = d.transaction(['Login', 'Cache', 'Kennung'], 'readwrite');
+      await Promise.all([
+        tx.objectStore('Login').clear(),
+        tx.objectStore('Cache').clear(),
+        tx.objectStore('Kennung').clear(),
+        tx.done,
+      ]);
+    } finally {
       d.close();
-    } catch (e) {
-      console.error(e);
     }
   }
 
@@ -28,20 +31,14 @@ class indexdbService {
 
     const db0 = openDB(this.name, this.version, {
       upgrade(o, n, t) {
-        const store0 = o.createObjectStore('Login', {
-          keyPath: 'base_id',
-          autoIncrement: false,
-        });
-
-        const store2 = o.createObjectStore('Cache', {
-          keyPath: 'base_id',
-          autoIncrement: false,
-        });
-
-        const store3 = o.createObjectStore('Kennung', {
-          keyPath: 'base_id',
-          autoIncrement: false,
-        });
+        for (const name of ['Login', 'Cache', 'Kennung']) {
+          if (!o.objectStoreNames.contains(name)) {
+            o.createObjectStore(name, {
+              keyPath: 'base_id',
+              autoIncrement: false,
+            });
+          }
+        }
       },
     });
 

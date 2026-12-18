@@ -8,6 +8,7 @@
     </div>
     <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)"
       :readonly="baseCompService.isReadonly(thismodel)"
+      :debounce="400"
       type="number"
       :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
       :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">

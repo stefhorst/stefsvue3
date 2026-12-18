@@ -47,6 +47,7 @@ import { defineComponent, ref } from 'vue';
 
 import type { IInfo } from '../Services/Interfaces';
 import store from 'src/store/store';
+import { throttle } from 'quasar';
 export default defineComponent({
   name: 'Intro',
   created() {

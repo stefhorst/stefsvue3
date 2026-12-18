@@ -2,7 +2,9 @@
   <div>
     <q-input :id="'url' + thismodel.id" :label="baseCompService.getLabelText(thismodel)" type="text"
       :readonly="!baseCompService.canEdit(thismodel, modus)" :ref="'ref' + thismodel.id.toString()"
-      @update:model-value="change($event)" :model-value="thismodel.strvalue == undefined || thismodel.strvalue.length == 0
+      @update:model-value="change($event)"
+      :debounce="300"
+      :model-value="thismodel.strvalue == undefined || thismodel.strvalue.length == 0
         ? thismodel.memovalue
         : thismodel.strvalue
         " style="width: 100%" :input-style="{ 'color': 'darkblue' }">

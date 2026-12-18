@@ -132,8 +132,6 @@ import router from 'src/router';
 
 import LoginViewModel from 'src/Services/LoginViewModel';
 import { HubConnection } from '@microsoft/signalr';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 export default defineComponent({
   name: 'Whatsup',
@@ -711,7 +709,7 @@ export default defineComponent({
               this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
             }
           } else {
-            this.loginViewModel.hasSignalConnection = SignalConnectionState.Initialise;
+            this.loginViewModel.clearSignal();
             this.loginViewModel.initSignal(user.token).then((c) => {
               this.connection = c;
               console.debug(this.loginViewModel.connection.state);

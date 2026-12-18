@@ -1,0 +1,10 @@
+{
+  "appId": "org.capacitor.stefsquasar.app",
+  "appName": "stefswebapp",
+  "npmClient": "npm",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "zoomEnabled": true
+  }
+}

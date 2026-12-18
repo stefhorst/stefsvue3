@@ -1,6 +1,6 @@
 <template>
-
-  <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)" debounce="300"
+  <div>
+    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)" debounce="300"
     :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
     class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
     v-model="thismodel.strvalue" :id="thismodel.id">
@@ -30,46 +30,6 @@
               </q-item>
               <q-separator />
             </template>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <q-input style="width: 100%" type="email" @update:modelValue="onUpdate(thismodel)"
-      :label="baseCompService.getLabelText(thismodel) + (selectedemail && selectedemail.name ? ' -> ' + selectedemail?.name : '')"
-      class="inputfield" :readonly="!CanEmailEdit(thismodel)" :ref="'ref' + thismodel?.id.toString()"
-      v-model="thismodel.strvalue" :id="thismodel.id">
-      <template v-slot:append>
-        <q-btn class="cursor-pointer bg-grey-2 text-blue-10 q-mr-xs" v-if="CanEmailSelect(thismodel)" dense>
-          <q-icon name="email"></q-icon>
-          <q-menu transition-show="fade" transition-hide="scale" :key="model.id">
-            <q-select use-input @filter="filterFn" hide-bottom-space closable append-to-body v-model="selectedemail"
-              clearable :options="options" options-dense attach chips deletable-chips option-label="name"
-              @update:model-value="changeEmail" label="Email" single map-options>
-              <template v-slot:selected>
-                {{ selectedemail?.name }}
-              </template>
-              <template v-slot:after-options>
-                <q-item class="text-secondary" clickable v-close-popup>
-                  <q-item-section>Schließen</q-item-section>
-                </q-item>
-                <q-separator />
-              </template>
-
             </q-select>
           </q-menu>
         </q-btn>
@@ -160,7 +120,7 @@ export default defineComponent({
       this.thismodel.strvalue = e.email;
       this.suggestions = [];
       this.showSuggest = false;
-      this.emit(this.thismodel);
+      this.onUpdate(this.thismodel);
     },
 
     suggest(model: IStrDetailValue): void {

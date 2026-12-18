@@ -49,11 +49,7 @@
 
         <q-fab glossy external-label vertical-actions-align="left" :color="loggedin ? 'info' : 'warning'"
           :label="menuLabel" class="“q-btn–fab-mini”" icon="keyboard_arrow_down" label-position="left" direction="down">
-          <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
-            label="Teilen.." label-position="left" />
 
-          <q-fab-action v-if="newandroidversion != null" :disable="downloadingVersion" external-label class="bg-amber-3 text-green-10" fade-in
-            @click="newversion" icon="alarm" :label="newandroidversion.message" label-position="left" />
 
 
           <q-fab-action external-label :color="loggedin ? 'info' : 'warning'" @click="link('/login')"
@@ -62,10 +58,24 @@
 
           <q-fab-action v-if="loggedin" external-label color="secondary" @click="link('/service')" icon="settings"
             label="Service" label-position="left" />
+
+
           <q-fab-action v-if="loggedin" external-label color="warning" @click="logout" icon="logout" label="Log out... "
             label-position="left" />
-          <q-fab-action external-label color="secondary" @click="fulltoggle()" icon="open_in_full"
+
+
+          <q-separator class="full-width" color="grey-4" size="0.1rem" spaced />
+
+            <q-fab-action v-if="canShare" external-label class="bg-white text-black" @click="share" icon="share"
+            label="Teilen.." label-position="left" />
+
+            <q-fab-action external-label color="secondary" @click="fulltoggle()" icon="open_in_full"
             :label="fullisActive == true ? 'Normal' : 'Vollbild'" label-position="left" />
+
+
+            <q-fab-action v-if="newandroidversion != null" :disable="downloadingVersion" external-label class="bg-amber-3 text-green-10" fade-in
+            @click="newversion" icon="alarm" :label="newandroidversion.message" label-position="left" />
+
         </q-fab>
       </q-toolbar>
       <Intro></Intro>

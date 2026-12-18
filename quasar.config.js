@@ -9,6 +9,9 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
 import { defineConfig } from '#q-app/wrappers';
+import { resolve } from 'node:path';
+
+const appDir = process.cwd();
 
 export default defineConfig((ctx) => {
   return {
@@ -228,4 +231,4 @@ export default defineConfig((ctx) => {
       // extendBexManifestJson (json) {}
     },
   };
-};
+});

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'org.capacitor.quasar.app',
-  appName: 'stefs-app',
+  appId: 'org.capacitor.stefsquasar.app',
+  appName: 'stefswebapp',
   npmClient: 'npm',
   webDir: 'www',
   android: {

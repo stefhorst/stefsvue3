@@ -47,7 +47,10 @@ import router from 'src/router';
 import { resolve } from 'dns';
 import { SignalConstants } from 'os';
 import { Platform } from 'quasar';
-import { resumeFirebaseRegistration, unregisterFirebaseDevice } from './FirebaseNotifications';
+import {
+  resumeFirebaseRegistration,
+  unregisterFirebaseDevice,
+} from './FirebaseNotifications';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
@@ -190,7 +193,7 @@ export default class LoginViewModel extends BaseService {
 
   typen: Array<string>;
 
-  connection: HubConnection;
+  connection: HubConnection | null;
 
   private signalStart: Promise<HubConnection> | null = null;
 
@@ -267,7 +270,7 @@ export default class LoginViewModel extends BaseService {
 
     router.beforeEach(async (to) => {
       if (to.query.token != undefined && to.query.token.length > 0) {
-        this.TryLoginwithToken(to.query.token)
+        return this.TryLoginwithToken(to.query.token)
           .then((us) => {
             if (to.query && to.query.token) {
               const user = store.getters.user;
@@ -279,49 +282,49 @@ export default class LoginViewModel extends BaseService {
               error: '',
               type: InfoType.success,
             });
-            next({
+            return {
               path: '/whatsup',
               query: {},
-            });
+            };
           })
           .catch((g) => {
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Anmeldung ist abgelaufen....',
               error: g,
             });
-            next({
+            return {
               path: '/login',
               query: { to: to.fullPath },
-            });
+            };
           });
       } else if (
         !this.loggedin() &&
         to.path !== '/login' &&
         to.path !== '/forgotpassword'
       ) {
-        this.TryLogin()
+        return this.TryLogin()
           .then((user) => {
             store.dispatch('user', user);
-          }
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Hi ' + us.name,
-            error: '',
-            type: InfoType.success,
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Hi ' + user.name,
+              error: '',
+              type: InfoType.success,
+            });
+            return {
+              path: '/whatsup',
+              query: {},
+            };
+          })
+          .catch((g) => {
+            globalInfoService.sendMessage(<IInfo>{
+              msg: 'Anmeldung ist abgelaufen....',
+              error: g,
+            });
+            return {
+              path: '/login',
+              query: { to: to.fullPath },
+            };
           });
-          return {
-            path: '/whatsup',
-            query: {},
-          };
-        } catch (g) {
-          globalInfoService.sendMessage(<IInfo>{
-            msg: 'Anmeldung ist abgelaufen....',
-            error: g,
-          });
-          return {
-            path: '/login',
-            query: { to: to.fullPath },
-          };
-        }
       } else if (!this.loggedin() && to.path !== '/login') {
         try {
           const user = await this.TryLogin();
@@ -854,17 +857,19 @@ export default class LoginViewModel extends BaseService {
       msg: 'Resume -> signalr state ' + (this.connection?.state ?? 'none'),
       type: InfoType.debug,
     });
-    this.initSignal(user.token).then((c) => {
-      if (c.state === HubConnectionState.Connected) {
-        this.refreshonServer(user);
-      }
-    }).catch((error) => {
-      globalInfoService.sendMessage(<IInfo>{
-        msg: 'Connection signalhub fails',
-        type: InfoType.debug,
-        error,
+    this.initSignal(user.token)
+      .then((c) => {
+        if (c.state === HubConnectionState.Connected) {
+          this.refreshonServer(user);
+        }
+      })
+      .catch((error) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'Connection signalhub fails',
+          type: InfoType.debug,
+          error,
+        });
       });
-    });
   }
 
   private hookResume(): void {
@@ -876,7 +881,7 @@ export default class LoginViewModel extends BaseService {
     window.addEventListener('online', () => this.resumeSignal());
   }
 
-  initSignal(token: string): Promise<HubConnection> {
+  initSignal(token: string): Promise<HubConnection | null> {
     this.hookResume();
     if (this.isSignalConnected()) return Promise.resolve(this.connection);
     // Share a running start so parallel callers don't open duplicate connections.
@@ -938,10 +943,6 @@ export default class LoginViewModel extends BaseService {
       to = to || '/';
       console.info(`onlogin to  ${to}`);
       store.commit('clear');
-      globalInfoService.sendMessage(<IInfo>{
-        msg: 'Try login ',
-        type: InfoType.Login,
-      });
 
       const dbservice = indedbService;
 
@@ -951,80 +952,117 @@ export default class LoginViewModel extends BaseService {
         this.kennnummerEnabled && this.kennnummer ? this.kennnummer : this.psw;
       this.data.Init(this.email, psw);
 
-      this.data
-        .get<IToken>('Service/InitbyEmail')
-        .then((token) => {
-          this.data.InitbyToken(token.token);
-          this.data
-            .get<IUser>('Service/GetUserInfos')
-            .then((result) => {
-              const user = result as IUser;
-              user.token = token.token;
-              store.dispatch('user', user);
-              globalUserService.sendMessage(store.getters.user);
-              this.getTypen(user.token);
-              this.initSignal(user.token).catch((error) => {
-                globalInfoService.sendMessage(<IInfo>{
-                  msg: 'Connection signalhub fails',
-                  type: InfoType.warning,
-                  error,
-                });
-              });
-              this.initRechte(user.email);
+      globalInfoService.sendMessage(<IInfo>{
+        msg: 'Clear ',
+        type: InfoType.Login,
+      });
 
-              if (result) {
-                const value = dbservice
-                  .db()
-                  .then((db) => {
-                    db.put('Login', result)
-                      .then((q) => {
-                        db.close();
-                        if (
-                          to !== undefined &&
-                          to.length > 0 &&
-                          to.startsWith('/') &&
-                          to.indexOf('login') == -1
-                        ) {
-                          console.info(` goto > ${to}`);
-                          router.push(to);
-                        } else {
-                          console.info(` goto  /whatsup`);
-                          router.push('/whatsup');
-                        }
+      const deldbservice = indedbService.clear();
+      deldbservice
+        .then((f) => {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Try login ',
+            type: InfoType.Login,
+          });
+          this.data
+            .get<IToken>('Service/InitbyEmail')
+            .then((token) => {
+              this.data.InitbyToken(token.token);
+              this.data
+                .get<IUser>('Service/GetUserInfos')
+                .then((result) => {
+                  const user = result as IUser;
+                  user.token = token.token;
+                  store.dispatch('user', user);
+                  globalUserService.sendMessage(store.getters.user);
+                  this.getTypen(user.token);
+
+                  this.initRechte(user.email);
+
+                  if (result) {
+                    const value = dbservice
+                      .db()
+                      .then((db) => {
+                        db.put('Login', result)
+                          .then((q) => {
+                            db.close();
+                            let route = null;
+                            if (
+                              to !== undefined &&
+                              to.length > 0 &&
+                              to.startsWith('/') &&
+                              to.indexOf('login') == -1
+                            ) {
+                              console.info(` goto > ${to}`);
+                              route = router.push(to);
+                            } else {
+                              console.info(` goto  /whatsup`);
+                              route = router.push('/whatsup');
+                            }
+                            if (route)
+                            {
+                            route
+                              .then(() => {
+
+                                this.clearSignal();
+                                this.initSignal(user.token).catch((error) => {
+                                  globalInfoService.sendMessage(<IInfo>{
+                                    msg: 'Connection signalhub fails',
+                                    type: InfoType.warning,
+                                    error,
+                                  });
+                                });
+                              })
+                              .catch((e) => {
+                                globalInfoService.sendMessage(<IInfo>{
+                                  msg: 'Routing failed',
+                                  error: e,
+                                  type: InfoType.LoginError,
+                                });
+                              });
+                            }
+                          })
+                          .catch((r) => {
+                            globalInfoService.sendMessage(<IInfo>{
+                              msg: 'Storing user fails',
+                              error: r,
+                              type: InfoType.LoginError,
+                            });
+                            router.push('/whatsup');
+                          });
                       })
-                      .catch((r) => {
+                      .catch((e) => {
                         globalInfoService.sendMessage(<IInfo>{
-                          msg: 'Storing user fails',
-                          error: r,
+                          msg: 'Init db fails',
+                          error: e,
                           type: InfoType.LoginError,
                         });
-                        router.push('/whatsup');
                       });
-                  })
-                  .catch((e) => {
-                    globalInfoService.sendMessage(<IInfo>{
-                      msg: 'Init db fails',
-                      error: e,
-                      type: InfoType.LoginError,
-                    });
+                  }
+                })
+                .catch((e) => {
+                  globalInfoService.sendMessage(<IInfo>{
+                    msg: 'Getting Userdata fails',
+                    error: e,
+                    type: InfoType.LoginError,
                   });
-              }
+                });
             })
             .catch((e) => {
               globalInfoService.sendMessage(<IInfo>{
-                msg: 'Getting Userdata fails',
+                msg: 'Login failed',
                 error: e,
                 type: InfoType.LoginError,
               });
+              const request = indedbService.deleteDB();
             });
         })
-        .catch((e) => {
+        .catch((error) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Login failed',
-            error: e,
+            msg: 'Clearing local database failed',
+            error,
             type: InfoType.LoginError,
           });
-          const request = indedbService.deleteDB();
         });
     } catch (ex) {
       globalInfoService.sendMessage(<IInfo>{
@@ -1034,6 +1072,11 @@ export default class LoginViewModel extends BaseService {
       });
       const request = indedbService.deleteDB();
     }
+  }
+  clearSignal() {
+    this.connection = null;
+    this.hasSignalConnection = SignalConnectionState.Initialise;
+    this.signalStart = null;
   }
 
   ongetServerinfos(): void {

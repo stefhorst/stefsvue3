@@ -2,7 +2,9 @@
   <div>
     <q-input :ref="'ref' + thismodel.id.toString()" :id="'date' + thismodel.id.toString()" type="text"
       style="width: 100%" :readonly="!baseCompService.canEdit(thismodel, modus)" v-model="thismodel.strvalue"
-      :label="baseCompService.getLabelText(thismodel)" @blur="onblurUpdate(thismodel)">
+      @update:model-value="onTextDatePropertyChanged"
+      :debounce="600"
+      :label="baseCompService.getLabelText(thismodel)">
       <template v-slot:append>
         <q-btn dense class="bg-blue-1 float-right q-mr-xs" rounded @click="vis = !vis" v-model="vis">
           <q-icon :name="!vis ? 'menu' : 'close'"></q-icon>
@@ -99,6 +101,36 @@ export default defineComponent({
 
   /** */
   methods: {
+    onTextDatePropertyChanged(value: string | number | null) {
+      if (typeof value !== 'string') return;
+
+      this.thismodel.strvalue = value;
+      if (value === '') {
+        this.isodate = '';
+        this.onUpdate(this.thismodel);
+        return;
+      }
+
+      const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
+      if (!match) return;
+
+      const [, dayText, monthText, yearText] = match;
+      const day = Number(dayText);
+      const month = Number(monthText);
+      const year = Number(yearText);
+      const date = new Date(0);
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCFullYear(year, month - 1, day);
+      if (
+        year === 0 ||
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day
+      ) return;
+
+      this.isodate = `${yearText}/${monthText.padStart(2, '0')}/${dayText.padStart(2, '0')}`;
+      this.onUpdate(this.thismodel);
+    },
     onPropertyChanged(value: any, reason: any, details: any) {
       if (value != undefined) {
         this.thismodel.strvalue = this.formatDate(new Date(value));
