@@ -721,14 +721,19 @@ export default defineComponent({
 
     searchEnter(e: any): void {
 
-      if (e.target.value == undefined) return;
-      var model = <IFullText>{
+      var model = null;
+      if (e?.target?.value) {
+      model = <IFullText>{
         search: e.target.value,
         keyword: e.target.value,
         searchtype: SearchType.FullText,
 
       };
-
+    } else
+    {
+      model = this.model as IFullText;
+    }
+    if (model == undefined) return;
 
 
       this.search(model);

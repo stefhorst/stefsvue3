@@ -19,7 +19,6 @@
       <q-card-section v-if="guv">
         <div class="text-center flex flex-center full-width" v-html="guv.HtmlText"></div>
       </q-card-section>
-      </hr>
       <q-card-section v-for="kurs in chartKurse" v-bind:key="kurs.base_id">
         <Suspense>
           <KursDetailComponent :kursdata="kurs" :stefcharts="stefCharts"></KursDetailComponent>

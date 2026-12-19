@@ -179,6 +179,9 @@ export default defineConfig((ctx) => {
       swFilename: 'sw.js',
       manifestFilename: 'manifest.json',
       useCredentialsForManifestTag: false,
+      extendPWACustomSWConf(cfg) {
+        cfg.target = 'esnext';
+      },
       // useFilenameHashes: true,
       // extendGenerateSWOptions (cfg) {}
       // extendInjectManifestOptions (cfg) {},

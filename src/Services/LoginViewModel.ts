@@ -137,6 +137,7 @@ export default class LoginViewModel extends BaseService {
             error,
           });
         }
+        await this.clearSignal();
         this.data.InitbyToken(user.token);
         this.data.get<any>('Service/logout').then(
           (token) => {
@@ -278,7 +279,7 @@ export default class LoginViewModel extends BaseService {
               store.dispatch('user', user);
             }
             globalInfoService.sendMessage(<IInfo>{
-              msg: 'Hi ' + us.name,
+              msg: 'Hi ' + us.name + ", welcome again",
               error: '',
               type: InfoType.success,
             });
@@ -430,7 +431,7 @@ export default class LoginViewModel extends BaseService {
     this.trysetrights.forEach((m) => {
       setTimeout(() => {
         // CreatePermission
-        var p = <PermissionModel>{};
+        const p = <PermissionModel>{};
         p.Psw = '';
         p.User_id = user;
         p.Functionname = m.Functionname;
@@ -439,7 +440,7 @@ export default class LoginViewModel extends BaseService {
         p.Permissionname = m.Permissionname;
         p.Appname = 'Adressen';
         p.Group_Permission_id = 0; // ermitteln
-        var url = 'Rechte/SetPermissionofUser';
+        const url = 'Rechte/SetPermissionofUser';
         dataService.InitbyToken(store.getters.user.token);
         dataService.post<PermissionModel, PermissionModel>(url, p).then(
           (g) => {
@@ -468,16 +469,16 @@ export default class LoginViewModel extends BaseService {
     methodname: string,
     descript: string,
   ): boolean {
-    var result = false;
+    let result = false;
     if (store.getters.user == undefined) return false;
     if (store.getters.user.email == undefined) return false;
     if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com') {
       result = true;
     }
 
-    var berechtigungen = store.getters.permissions as PermissionModel[];
+    const berechtigungen = store.getters.permissions as PermissionModel[];
     if (berechtigungen && berechtigungen instanceof Array) {
-      var fd =
+      const fd =
         berechtigungen.find(
           (p) =>
             p.Functionname.toLowerCase() == methodname.toLowerCase() &&
@@ -561,14 +562,14 @@ export default class LoginViewModel extends BaseService {
 
   getFelder(typname: string, token: string) {
     typname = typname.toLowerCase();
-    var obj = store.getters.felder;
+    const obj = store.getters.felder;
     if (obj[typname] != undefined) return;
     dataService.InitbyToken(token);
-    var urlfieldnames = 'Service/GetFields/' + typname;
+    const urlfieldnames = 'Service/GetFields/' + typname;
     dataService
       .get<fieldnamedefintion[]>(urlfieldnames)
       .then((g) => {
-        var obj = store.getters.felder;
+        const obj = store.getters.felder;
         obj[typname] = g;
         store.dispatch('felder', obj);
       })
@@ -822,7 +823,7 @@ export default class LoginViewModel extends BaseService {
   }
 
   initRechte(email: string) {
-    var url = 'Rechte/GetPermissionofUser/' + email + '/all';
+    const url = 'Rechte/GetPermissionofUser/' + email + '/all';
     dataService.InitbyToken(store.getters.user.token);
     dataService.get<PermissionModel[]>(url).then(
       (g) => {
@@ -1002,9 +1003,8 @@ export default class LoginViewModel extends BaseService {
                             if (route)
                             {
                             route
-                              .then(() => {
-
-                                this.clearSignal();
+                              .then(async () => {
+                                await this.clearSignal();
                                 this.initSignal(user.token).catch((error) => {
                                   globalInfoService.sendMessage(<IInfo>{
                                     msg: 'Connection signalhub fails',
@@ -1073,10 +1073,27 @@ export default class LoginViewModel extends BaseService {
       const request = indedbService.deleteDB();
     }
   }
-  clearSignal() {
+  async clearSignal(): Promise<void> {
+    const connection = this.connection;
+    const signalStart = this.signalStart;
+
     this.connection = null;
     this.hasSignalConnection = SignalConnectionState.Initialise;
     this.signalStart = null;
+
+    if (signalStart) {
+      await signalStart.catch(() => undefined);
+    }
+
+    if (connection && typeof connection.stop === 'function') {
+      await connection.stop().catch((error) => {
+        globalInfoService.sendMessage(<IInfo>{
+          msg: 'SignalR-Verbindung konnte nicht sauber beendet werden',
+          type: InfoType.debug,
+          error,
+        });
+      });
+    }
   }
 
   ongetServerinfos(): void {

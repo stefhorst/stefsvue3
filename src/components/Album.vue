@@ -51,15 +51,15 @@
             :arrows="cntpictures(item) > 1" :style="getStyle(index)"
             :navigation="!fullscreens[index]">
 
-            <q-carousel-slide :name="alb" v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
-              :key="item.id + albindex" :ratio="getRatio"  >
+            <q-carousel-slide v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
+              :key="albindex" :name="alb" :ratio="getRatio">
                <q-img spinner-color="blue"    loading="lazy" :src="alb.link" class="img-responsive" style="height: 100%"
                 :fetchpriority=" Number(albindex) < 2 ? 'high': 'low'"
                 :fit="getFit(index)"></q-img>
             </q-carousel-slide>
 
             <q-carousel-slide :name="alb + 'video'" v-for="alb in item.medias.filter( (f: IMedia) => f && f.typ == 'movie')"
-              :key="item.id + index + 'video'">
+              :key="alb.link">
               <q-video class="absolute-full" :src="alb.link" />
             </q-carousel-slide>
 
@@ -201,9 +201,6 @@ props: {},
 
   methods: {
 
-    gotoLink(item: any) {
-      this.picClicked = true;
-    },
     cntpictures(item: IAlbum): number {
       var alb = this.albums.find(f => item && f.base_id == item.base_id);
       if (!alb ) return 0;

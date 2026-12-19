@@ -597,7 +597,11 @@ export default defineComponent({
         textarea.select();
         const isCopied = document.execCommand('copy');
         document.body.removeChild(textarea);
-        isCopied ? copied() : failed('Copy command failed');
+        if (isCopied) {
+          copied();
+        } else {
+          failed('Copy command failed');
+        }
       } catch (e) {
         failed(e);
       }

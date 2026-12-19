@@ -139,7 +139,7 @@ export default defineComponent({
 
     const today = new Date();
     const blankWhatsup = ref(<IWhatsup>{});
-    const connection = ref(<HubConnection>{});
+    const connection = ref(<HubConnection | null>{});
     const actionTopnews = ref({});
 
     const iconWidth = 25;
@@ -152,7 +152,6 @@ export default defineComponent({
     const destroy$ = new Subject<boolean>();
 
     return {
-      destroy$,
       today,
       iconWidth,
       imageWidth,
@@ -709,7 +708,7 @@ export default defineComponent({
               this.loginViewModel.hasSignalConnection = SignalConnectionState.Connected;
             }
           } else {
-            this.loginViewModel.clearSignal();
+            await this.loginViewModel.clearSignal();
             this.loginViewModel.initSignal(user.token).then((c) => {
               this.connection = c;
               console.debug(this.loginViewModel.connection.state);
@@ -1073,7 +1072,7 @@ export default defineComponent({
         var todaytimenach15min = new Date();
         todaytimenach15min.setMinutes(todaytimenach15min.getMinutes() + 15);
 
-        var datatoday = new Date(item.date.substring(0, 10));
+        var datatoday = new Date(item.date?.toString().substring(0, 10));
 
         datatoday.setHours(0, 0, 0, 0);
         if (

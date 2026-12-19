@@ -62,5 +62,8 @@
     "node": " ^21 || ^20 || ^18 || ^22 || ^24",
     "npm": ">= 10.1.0",
     "yarn": ">= 1.21.1"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-win32-x64-msvc": "^5.0.4"
   }
 }

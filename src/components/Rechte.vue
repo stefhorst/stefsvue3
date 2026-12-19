@@ -54,7 +54,7 @@
           <q-select v-model="selectmethod" single option-label="Functionname" style="min-width: 10%;" filled use-input
             :options="thismethods()" clearable label="Methoden">
             <template v-slot:option="scope">
-              <q-item v-bind="scope.itemProps" @click="selectmethod(scope.opt)">
+              <q-item v-bind="scope.itemProps">
                 <!--   <q-item-section>
               <q-item-label>{{ scope.opt.Group_Permission_id }}</q-item-label>
               </q-item-section> -->
@@ -95,7 +95,7 @@
 
           <div class="q-gutter-sm">
 
-            <q-radio v-for="group in permissiongroups" v-model="selectedgrouppermission"
+            <q-radio v-for="group in permissiongroups" :key="group.Group_permission_id" v-model="selectedgrouppermission"
               :val="group.Group_permission_id" @update:model-value="updategroupPermission"
               :label="group.Permissionname" />
 
@@ -261,9 +261,6 @@ export default defineComponent({
     ,
     onRowSelected(evt: any, row: any, index: number) {
 
-    },
-    selectmethod(e) {
-      this.selectmethod = e.Functionname;
     },
     changeEmail(e: any): void {
       this.selectedemail = this.options.find(f => f.email == e.email);
