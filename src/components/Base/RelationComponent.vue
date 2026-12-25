@@ -22,8 +22,8 @@
       <template v-slot:header>
         <div class="row col-12 q-qa-xs">
           <div class="col">
-            <q-input @update:modelValue="onUpdate(thismodel)" class="w-full" dense color="blue" rounded
-              v-model="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
+            <q-input @update:modelValue="change" class="w-full" dense color="blue" rounded
+              :model-value="thismodel.strvalue" :label="thismodel.fieldlabel ?? thismodel.fieldname" :id="thismodel.id">
             </q-input>
           </div>
           <div class="col-1"> {{ relations.length }}</div>
@@ -66,7 +66,7 @@ import router from 'src/router';
 import { CrudType } from 'src/Services/enums';
 import { globalInfoService, globalUpdateDetailService } from 'src/Services/GlobalService';
 import { IInfo, IRef, IRelation, IRelationBaseValue, IStrDetailValue } from 'src/Services/Interfaces';
-import { defineComponent, inject, ref } from 'vue';
+import { defineComponent, inject, ref, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 import DeleteButton from '../Controls/DeleteButton.vue';
 import ActionComponent from '../Base/ActionComponent.vue';
@@ -92,6 +92,9 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
+    watch(() => props.model, (newVal) => {
+      thismodel.value = newVal;
+    });
     const relations = ref(new Array<IRelationBaseValue>())
     return {
       thismodel,
@@ -103,6 +106,10 @@ export default defineComponent({
   },
 
   methods: {
+    change(e: string) {
+      this.thismodel.strvalue = e;
+      this.onUpdate(this.thismodel);
+    },
     isRelation() {
       return this.thismodel?.valuetyp.toLowerCase() == 'relation'
     },

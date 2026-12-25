@@ -33,7 +33,7 @@ import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { CrudType } from '../../Services/enums';
 
 import MemoComponent from './MemoComponent.vue';
-import { defineComponent, inject, ref, reactive } from 'vue';
+import { defineComponent, inject, ref, reactive, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -53,6 +53,9 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
+    watch(() => props.model, (newVal) => {
+      Object.assign(thismodel, newVal);
+    });
     return {
       thismodel,
       baseCompService,

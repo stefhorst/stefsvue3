@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, inject, reactive, ref } from 'vue';
+import { computed, defineComponent, inject, reactive, ref, watch } from 'vue';
 import { IStrDetailValue } from '../../Services/Interfaces';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { CrudType } from '../../Services/enums';
@@ -24,6 +24,10 @@ export default defineComponent({
     const thismodel = reactive({ ...props.model });
     const entries = computed(() => (thismodel.listvalues || '').split(';').filter(Boolean));
     const selectedValues = ref((thismodel.strvalue || '').split(';').filter(Boolean));
+    watch(() => props.model, (newVal) => {
+      Object.assign(thismodel, newVal);
+      selectedValues.value = (newVal.strvalue || '').split(';').filter(Boolean);
+    });
 
     return { baseCompService, thismodel, entries, selectedValues };
   },

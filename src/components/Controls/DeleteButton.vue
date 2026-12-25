@@ -9,6 +9,7 @@
     >
   </div>
   <q-btn
+    v-bind="$attrs"
     class="text-warning bg-white"
     rounded
     @click="deleteitem()"

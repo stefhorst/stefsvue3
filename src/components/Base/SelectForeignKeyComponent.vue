@@ -1,21 +1,20 @@
 <template>
   <div>
     <q-select closable append-to-body v-model="val" :options="lookups" attach style="height: 65%" option-label="name"
-      @update:modelValue="onUpdate(val)" option-value="name" :label="thismodel.fieldname"
+      @update:model-value="onUpdate" :label="thismodel.fieldname"
       :readonly="!baseCompService.canEdit(thismodel, modus)" single></q-select>
   </div>
 </template>
 
 <script lang="ts">
-import { IStrDetailValue, IFullText, IInfo, fieldnamedefintion, IdName } from '../../Services/Interfaces';
+import { IStrDetailValue, IInfo, IdName } from '../../Services/Interfaces';
 import {
   globalUpdateDetailService,
   globalInfoService,
 } from '../../Services/GlobalService';
 import { InfoType, CrudType } from '../../Services/enums';
 import { dataService } from '../../Services/DataServices';
-import store from 'src/store/store';
-import { reactive, ref, defineComponent, inject } from 'vue';
+import { reactive, ref, defineComponent, inject, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -31,17 +30,22 @@ export default defineComponent({
       'BaseSubComponentService'
     ) as BaseSubComponentService;
     if (baseCompService == undefined) {
-      new Error('Bassubcomponent not registered');
+      throw new Error('Bassubcomponent not registered');
     }
     const thismodel = reactive({ ...props.model });
-    const val = ref<IdName>();
+    const val = ref<IdName | null>(null);
+    const lookups = ref<IdName[]>([]);
+    watch(() => props.model, (newVal) => {
+      Object.assign(thismodel, newVal);
+      val.value = lookups.value.find((item) => item.id == Number(newVal.strvalue)) ?? null;
+    });
 
 
     const isLoading = ref(false);
 
     return {
       thismodel,
-      lookups: ref<IdName[]>([]),
+      lookups,
       baseCompService,
       isopen: ref(false),
       val,
@@ -51,12 +55,12 @@ export default defineComponent({
   },
 
   methods: {
-    onUpdate(model: IdName) {
-      this.$emit('onModelChanged', model);
+    onUpdate(model: IdName | null) {
+      this.$emit('onModelChanged', this.thismodel);
       if (this.baseCompService.canUpdate(this.thismodel)) {
 
         this.thismodel.crud = CrudType.updatestrvalue;
-        this.thismodel.strvalue = model.id?.toString();
+        this.thismodel.strvalue = model?.id?.toString() ?? '';
         globalUpdateDetailService.sendMessage(this.thismodel);
       }
     },
@@ -64,11 +68,8 @@ export default defineComponent({
     onPropertyChanged(value: any) {
       if (this.isactivated == false) return;
 
-      // Items have already been loaded
       if (this.items != undefined && this.items.length > 0) return;
 
-      // Items have alread been requested
-      //  if (this.isLoading) return;
 
       this.isLoading = true;
 
@@ -79,7 +80,12 @@ export default defineComponent({
     },
     load() {
       this.isactivated = true;
-      let url = "ServiceTable/GetLookup?fieldname=" + this.thismodel.fieldname + "&typname=" + this.thismodel.typname;
+      const params = new URLSearchParams({
+        fieldname: this.thismodel.fieldname,
+        typname: this.thismodel.typname,
+      });
+      const url = `ServiceTable/GetLookup?${params.toString()}`;
+      this.isLoading = true;
       dataService
         .get<IdName[]>(url)
         .then((res) => {

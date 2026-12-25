@@ -26,7 +26,7 @@
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
 import { IStrDetailValue } from '../../Services/Interfaces';
-import { computed, defineComponent, inject, reactive, ref } from 'vue';
+import { computed, defineComponent, inject, reactive, ref, watch } from 'vue';
 import BaseSubComponentService from './BaseSubComponentService';
 
 export default defineComponent({
@@ -46,6 +46,12 @@ export default defineComponent({
         ? [...new Set(props.model.memovalue.split('\n').map((chip) => chip.trim()).filter(Boolean))]
         : []
     );
+    watch(() => props.model, (newVal) => {
+      Object.assign(thismodel, newVal);
+      chips.value = typeof newVal.memovalue === 'string' && newVal.memovalue.length > 0
+        ? [...new Set(newVal.memovalue.split('\n').map((chip) => chip.trim()).filter(Boolean))]
+        : [];
+    });
     const hideSelected = ref(false);
 
     const chipWordCount = computed(() =>

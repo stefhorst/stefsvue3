@@ -48,9 +48,9 @@ export default class DataServices extends BaseService implements IDataServices {
         type: InfoType.debug,
       });
     }
-    console.debug('env node_env ' + process.env.NODE_ENV);
+    console.debug('env node_env ' + import.meta.env.MODE);
     const url =
-      process.env.NODE_ENV === 'production'
+      import.meta.env.QUASAR_DEV
         ? 'https://m.stefhorst.de/core/stefshub'
         : 'http://localhost:9004/stefshub';
 
@@ -61,7 +61,7 @@ export default class DataServices extends BaseService implements IDataServices {
         skipNegotiation: true,
       })
       .configureLogging(
-        process.env.NODE_ENV === 'production' ? LogLevel.Error : LogLevel.Debug,
+        import.meta.env.QUASAR_PROD ? LogLevel.Error : LogLevel.Debug,
       )
       .withAutomaticReconnect()
 
@@ -104,10 +104,10 @@ export default class DataServices extends BaseService implements IDataServices {
   constructor() {
     super();
     this.v_baseurl = 'https://m.stefhorst.de/#/';
-    this.baseurl = process.env.DEV
+    this.baseurl = import.meta.env.QUASAR_PROD
       ? 'http://localhost:44371/'
       : 'https://m.stefhorst.de/core/';
-    console.debug('Vue Baseurl ' + process.env.BASE_URL);
+    console.debug('Vue Baseurl ' + import.meta.env.BASE_URL);
     console.debug('Baseurl ' + this.baseurl);
   }
 

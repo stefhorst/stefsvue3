@@ -6,9 +6,9 @@
   <div v-if="viewmodel.AllowSaveEnccryptCode()" >
     <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
-    <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)" autogrow
+    <q-input v-else style="width: 100%" @update:modelValue="change" autogrow
       :readonly="baseCompService.isReadonly(thismodel)"
-      :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
+      :label="baseCompService.getLabelText(thismodel)" class="inputfield" :model-value="thismodel.strvalue"
       :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
     </q-input>
 

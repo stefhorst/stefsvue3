@@ -9,6 +9,18 @@ options in `listvalues` (for example, `Red;Green;Blue`). Selected values are
 stored as a semicolon-separated string in `strvalue`; option values cannot
 contain semicolons.
 
+### Image caching
+
+The Android app caches previously requested network images and refreshes them in
+the background. Updated images appear on a subsequent load; offline use is
+limited to images already requested. The cache is cleared at logout and before a
+new manual login. Device storage limits apply. Server `no-store` responses are
+not cached when their headers are visible. Cross-origin responses without CORS
+are opaque, so their cache headers and HTTP status cannot be checked.
+The PWA separately caches up to 100 images for 30 days using a cache-first policy,
+including opaque cross-origin images. Its image cache is also cleared on logout
+and before a new manual login.
+
 ### Android appointment notifications
 
 Android devices can receive Firebase notifications for new or changed appointments
@@ -61,8 +73,12 @@ npm install
 ### Start the app in development mode (hot-code reloading, error reporting, etc.)
 
 ```bash
-quasar dev
+npm run dev
 ```
+
+This starts the PWA development server, including its image cache. Restart an
+already running development server after changing modes. To start the SPA
+without a service worker, use `quasar dev -m spa`.
 
 ### Lint the files
 

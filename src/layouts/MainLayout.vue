@@ -631,7 +631,7 @@ export default defineComponent({
     async newversion() {
       if (this.downloadingVersion || !this.newandroidversion) return;
       try {
-        if (!this.loginViewModel.isAndroid && !process.env.DEV) {
+        if (!this.loginViewModel.isAndroid && !import.meta.env.QUASAR_DEV) {
 
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Eine neue Version ist vorhanden, kann aber nur vom Android Gerät verwendet werden ..(',

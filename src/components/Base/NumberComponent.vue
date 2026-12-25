@@ -6,11 +6,11 @@
   <div>
     <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
-    <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)"
+    <q-input v-else style="width: 100%" @update:modelValue="change"
       :readonly="baseCompService.isReadonly(thismodel)"
       :debounce="400"
       type="number"
-      :label="baseCompService.getLabelText(thismodel)" class="inputfield" v-model="thismodel.strvalue"
+      :label="baseCompService.getLabelText(thismodel)" class="inputfield" :model-value="thismodel.strvalue"
       :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
     </q-input>
   </div>

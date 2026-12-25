@@ -51,9 +51,16 @@ import {
   resumeFirebaseRegistration,
   unregisterFirebaseDevice,
 } from './FirebaseNotifications';
+import {
+  clearAndroidImageCache,
+  clearPwaImageCache,
+  enablePwaImageCache,
+  startAndroidImageCache,
+} from './ImageCache';
 
 // https://johnpapa.net/vue-typescript/
 export default class LoginViewModel extends BaseService {
+
   timestamp: number = 0;
   trysetrights = new Array<PermissionModel>();
   iOs: boolean = false;
@@ -129,6 +136,17 @@ export default class LoginViewModel extends BaseService {
     this.GetUser().then(
       async (user) => {
         try {
+          await clearAndroidImageCache();
+          await clearPwaImageCache();
+        } catch (error) {
+          globalInfoService.sendMessage(<IInfo>{
+            msg: 'Bildcache konnte beim Abmelden nicht gelöscht werden.',
+            type: InfoType.error,
+            error,
+          });
+          return;
+        }
+        try {
           await unregisterFirebaseDevice(user.token);
         } catch (error) {
           globalInfoService.sendMessage(<IInfo>{
@@ -153,7 +171,17 @@ export default class LoginViewModel extends BaseService {
               type: InfoType.loading,
             });
           },
-          (e) => {
+          async (e) => {
+            try {
+              await startAndroidImageCache();
+              await enablePwaImageCache();
+            } catch (error) {
+              globalInfoService.sendMessage(<IInfo>{
+                msg: 'Bildcache konnte nicht wieder aktiviert werden.',
+                type: InfoType.error,
+                error,
+              });
+            }
             resumeFirebaseRegistration(user.token);
             globalInfoService.sendMessage(<IInfo>{
               msg: 'Error Logging out',
@@ -472,11 +500,10 @@ export default class LoginViewModel extends BaseService {
     let result = false;
     if (store.getters.user == undefined) return false;
     if (store.getters.user.email == undefined) return false;
-    if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com') {
-      result = true;
-    }
+
 
     const berechtigungen = store.getters.permissions as PermissionModel[];
+    // console.log(JSON.stringify(berechtigungen));
     if (berechtigungen && berechtigungen instanceof Array) {
       const fd =
         berechtigungen.find(
@@ -502,6 +529,10 @@ export default class LoginViewModel extends BaseService {
         });
       }
       if (fd) return fd;
+    }
+    if (store.getters.user.email.toLowerCase() == 'stefhorst@hotmail.com') {
+    //  result = true;
+    // this.trysetPermissions("stefhorst@hotmail.com");
     }
     return result;
   }
@@ -860,7 +891,7 @@ export default class LoginViewModel extends BaseService {
     });
     this.initSignal(user.token)
       .then((c) => {
-        if (c.state === HubConnectionState.Connected) {
+        if (c?.state === HubConnectionState.Connected) {
           this.refreshonServer(user);
         }
       })
@@ -958,7 +989,11 @@ export default class LoginViewModel extends BaseService {
         type: InfoType.Login,
       });
 
-      const deldbservice = indedbService.clear();
+      const deldbservice = clearAndroidImageCache()
+        .then(() => clearPwaImageCache())
+        .then(() => startAndroidImageCache())
+        .then(() => enablePwaImageCache())
+        .then(() => indedbService.clear());
       deldbservice
         .then((f) => {
           globalInfoService.sendMessage(<IInfo>{
@@ -1059,7 +1094,7 @@ export default class LoginViewModel extends BaseService {
         })
         .catch((error) => {
           globalInfoService.sendMessage(<IInfo>{
-            msg: 'Clearing local database failed',
+            msg: 'Clearing local data failed',
             error,
             type: InfoType.LoginError,
           });
@@ -1120,6 +1155,16 @@ export default class LoginViewModel extends BaseService {
       'Service',
       'CanShowLog',
       'Log darf angezeigt werden',
+    );
+  }
+
+  canOutlook() : boolean {
+
+    return this.hasPermission(
+      'Webserver-Admin',
+      'Service',
+      'CanConnectOutlook',
+      'Outlook verbinden',
     );
   }
 

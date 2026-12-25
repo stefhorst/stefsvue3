@@ -40,7 +40,10 @@
 
     </div>
 
-    <q-virtual-scroll :virtual-scroll-horizontal="false" :style="stylevirtuell" :key="'id'" :items="albums" separator
+    <div v-if="albumLoading" class="row justify-center q-pa-lg" role="status" aria-label="Album wird geladen">
+      <q-spinner color="blue-8" size="40px" />
+    </div>
+    <q-virtual-scroll v-else :virtual-scroll-horizontal="false" :style="stylevirtuell" :key="'id'" :items="albums" separator
       v-slot="{ item, index }">
 
       <div v-bind:class="quer == true ? 'row q-pa-qs wrap' : 'q-pa-qs'">
@@ -52,14 +55,18 @@
             :navigation="!fullscreens[index]">
 
             <q-carousel-slide v-for="(alb, albindex) in item.medias.filter(f => f.typ == 'picture')"
-              :key="albindex" :name="alb" :ratio="getRatio">
-               <q-img spinner-color="blue"    loading="lazy" :src="alb.link" class="img-responsive" style="height: 100%"
-                :fetchpriority=" Number(albindex) < 2 ? 'high': 'low'"
-                :fit="getFit(index)"></q-img>
+              :key="'picture-' + albindex" :name="'picture-' + albindex" :ratio="getRatio">
+               <q-img spinner-color="blue" spinner-size="40px" loading="lazy" decoding="async"
+                no-transition
+                :src="alb.link" class="img-responsive" style="height: 100%" :fit="getFit(index)">
+                 <template v-slot:error>
+                   <div class="absolute-full flex flex-center bg-grey-3 text-negative">Bild konnte nicht geladen werden</div>
+                 </template>
+               </q-img>
             </q-carousel-slide>
 
-            <q-carousel-slide :name="alb + 'video'" v-for="alb in item.medias.filter( (f: IMedia) => f && f.typ == 'movie')"
-              :key="alb.link">
+            <q-carousel-slide v-for="(alb, albindex) in item.medias.filter( (f: IMedia) => f && f.typ == 'movie')"
+              :key="'movie-' + albindex" :name="'movie-' + albindex">
               <q-video class="absolute-full" :src="alb.link" />
             </q-carousel-slide>
 
@@ -107,7 +114,6 @@ import router from '../router';
 import { useQuasar } from 'quasar'
 import { defineComponent, ref } from 'vue';
 import store from 'src/store/store';
-import { InfoType } from 'src/Services/enums';
 import {
   IInfo,
   IAlbum,
@@ -139,7 +145,9 @@ props: {},
       ismobile,
       quer: ref(true),
       fullscreens: ref<Record<number, boolean>>({}),
-      currentPictures: ref<any>({}),
+      currentPictures: ref<Record<number, string>>({}),
+      albumLoading: ref(false),
+      albumRequestId: ref(0),
       dayinit,
       horizontal: ref(false),
       alle: ref(false),
@@ -271,45 +279,47 @@ props: {},
       router.push('/gallery/' + baseid);
     },
 
-    load(day: string, ansicht: number, direction: number) {
-
-      if (Number(ansicht) > 0) {
-        globalInfoService.sendMessage(<IInfo>{
-          type: InfoType.loading,
-        });
-      }
+    async load(day: string, ansicht: number, direction: number) {
+      const requestId = ++this.albumRequestId;
+      this.albumLoading = true;
 
       this.dayinit = day;
       this.ansicht = ansicht;
       this.direction = direction;
-      dataService.InitbyToken(store.getters.user.token);
       var url = 'Service/GetAlbumAnsicht/' + day + '/' + ansicht + '/' + direction + "/" + this.alle+ '?id=' + new Date().getMilliseconds();
-      dataService.InitbyToken(store.getters.user.token);
 
-      dataService.get<IAlbum[]>(url).then(
-        (g) => {
-          globalInfoService.sendMessage(<IInfo>{
-            type: InfoType.finished,
-          });
-          this.Album = g;
-
-          for (let index = 0; index < this.Album.length; index++) {
-            this.currentPictures[index] = this.Album[index];
-            this.fullscreens[index] = false;
+      try {
+        dataService.InitbyToken(store.getters.user.token);
+        const albums = await dataService.get<IAlbum[]>(url);
+        if (requestId !== this.albumRequestId) return;
+        this.Album = albums;
+        this.currentPictures = {};
+        this.fullscreens = {};
+        this.albums.forEach((album, index) => {
+          if (album.medias.some(media => media.typ === 'picture')) {
+            this.currentPictures[index] = 'picture-0';
+          } else if (album.medias.some(media => media.typ === 'movie')) {
+            this.currentPictures[index] = 'movie-0';
           }
-
-        },
-        (e) => {
+        });
+      } catch (e) {
+        if (requestId === this.albumRequestId) {
           globalInfoService.sendMessage(<IInfo>{
             msg: 'Getting details for Album',
             error: e,
           });
         }
-      );
+      } finally {
+        if (requestId === this.albumRequestId) this.albumLoading = false;
+      }
     }
   },
 
 
+
+  beforeUnmount() {
+    this.albumRequestId++;
+  },
 
   mounted() {
     this.dayinit = this.$route.params.day.toString();

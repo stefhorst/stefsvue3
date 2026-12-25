@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div v-if="validToken" class="row q-col-gutter-sm q-mt-md">
+      <div v-if="viewmodel.canOutlook()" class="row q-col-gutter-sm q-mt-md">
         <div class="col-12 col-md-2">Outlook</div>
         <div class="col-12 col-md">
           <q-btn rounded class="bg-blue-2" :loading="graphStarting" :disable="graphPending"

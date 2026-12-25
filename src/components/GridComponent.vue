@@ -189,7 +189,7 @@ export default defineComponent({
                 label: 'Permission',
                 style: 'word-braak: break-all;  width: 50%',
               },
-              { field: 'typname', align: 'left', label: 'Typ', visible: false },
+              { field: 'typname', align: 'left', label: 'Typ', visible: true },
 
             ];
             globalInfoService.sendMessage(<IInfo>{

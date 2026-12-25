@@ -6,10 +6,10 @@
   <div v-if="!baseCompService.canEditMemo(thismodel, modus)" class="full-width">
     <span v-html="thismodel.memovalue"></span>
   </div>
-  <q-input v-else @update:modelValue="onUpdate(thismodel)" :dense="dense"
+  <q-input v-else @update:modelValue="change" :dense="dense"
     :label="showLabel ? baseCompService.getLabelText(thismodel) : ''" class="inputfieldtextarea" type="textarea"
     :placeholder="thismodel.fieldlabel" :ref="'ref' + thismodel.id.toString()" autogrow
-    :style="'width: 100%; font-size: ' + fontsize + 'px;'" :rows="textarearows" v-model="thismodel.memovalue"
+    :style="'width: 100%; font-size: ' + fontsize + 'px;'" :rows="textarearows" :model-value="thismodel.memovalue"
     :key="thismodel.id">
     <template v-slot:append v-if="canGrow">
       <q-btn dense class="bg-blue-1 q-mr-xs" @click="setfontsize(1)">
@@ -27,7 +27,7 @@
 import { IRef, IStrDetailValue } from '../../Services/Interfaces';
 import { CrudType } from '../../Services/enums';
 import { globalUpdateDetailService } from '../../Services/GlobalService';
-import { defineComponent, inject, reactive, ref } from 'vue';
+import { defineComponent, inject, ref, watch } from 'vue';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import BaseSubComponentService from './BaseSubComponentService';
@@ -53,6 +53,9 @@ export default defineComponent({
       new Error('Bassubcomponent not registered');
     }
     const thismodel = ref({ ...props.model });
+    watch(() => props.model, (newVal) => {
+      thismodel.value = newVal;
+    });
     const updates$ = new Subject<IStrDetailValue>();
     updates$.pipe(debounceTime(600)).subscribe((update) => {
       globalUpdateDetailService.sendMessage(update);

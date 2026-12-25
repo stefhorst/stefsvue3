@@ -1,5 +1,5 @@
 echo call npm installquasar
-call npx npm-check-updates
+call npx npm-check-updates -u
 call npm install
 call npm install -g npm@
 call npm install --legacy-peer-deps

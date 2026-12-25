@@ -6,9 +6,9 @@
   <div>
     <div class="q-pt-md" v-if="!baseCompService.canEdit(thismodel, modus)" v-html="thismodel.strvalue">
     </div>
-    <q-input v-else style="width: 100%" @update:modelValue="onUpdate(thismodel)"
+    <q-input v-else style="width: 100%" @update:modelValue="change"
       :readonly="baseCompService.isReadonly(thismodel)" :label="baseCompService.getLabelText(thismodel)"
-      class="inputfield" v-model="thismodel.strvalue" :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
+      class="inputfield" :model-value="thismodel.strvalue" :ref="'ref' + thismodel.id.toString()" :id="thismodel.id">
       <template v-slot:append>
         <q-btn v-if="baseCompService.canShowMemo(thismodel)" class="bg-blue-1 q-mr-xs" rounded @click="isopen = !isopen"
           dense v-model="isopen">

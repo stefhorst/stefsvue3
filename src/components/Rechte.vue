@@ -31,7 +31,9 @@
           <q-tooltip>
             Berichtigung
           </q-tooltip>
-          <q-select v-model="selectedpermission" single option-label="Permissionname" style="min-width: 10%;" filled
+          <q-select v-model="selectedpermission" single option-label="Permissionname"
+        
+          style="min-width: 10%;" filled
             use-input :options="permissions" clearable label="Rechte">
             <template v-slot:option="scope">
               <q-item v-bind="scope.itemProps" @click="select(scope.opt)">
@@ -113,7 +115,7 @@
 
       </div>
 
-      <q-table title="" :rows="permissionmodels" :columns="fields" row-key="id" auto-width
+      <q-table title="" :rows="permissionmodelscomp" :columns="fields" row-key="id" auto-width
         v-model:pagination="pagination" wrap-cells @row-click="onRowSelected">
         <template v-slot:body-cell-actions="props">
           <q-td :props="props">
@@ -165,7 +167,7 @@ export default defineComponent({
       }),
       loginViewModel,
       permissions,
-      selectedpermission: ref(null),
+      selectedpermission: ref<PermissionModel | null>(null),
       emails: ref(new Array<IEmail>()),
       options: ref(new Array<IEmail>()),
       selectedemail: ref(<IEmail>{}),
@@ -183,7 +185,12 @@ export default defineComponent({
     };
   },
   computed: {
-
+    permissionmodelscomp() {
+      if (this.selectedpermission) {
+        return [...this.permissionmodels.filter(f => f.Permissionname == this.selectedpermission.Permissionname)];
+      }
+      return [...this.permissionmodels];
+    }
   },
   methods: {
 
@@ -262,6 +269,10 @@ export default defineComponent({
     onRowSelected(evt: any, row: any, index: number) {
 
     },
+
+    changePermission(e: any): void {
+    },
+
     changeEmail(e: any): void {
       this.selectedemail = this.options.find(f => f.email == e.email);
       var url = 'Rechte/GetPermissionofUser/' + e.email + "/" + this.selectedclassname;
@@ -269,6 +280,9 @@ export default defineComponent({
       dataService.get<PermissionModel[]>(url).then(
         (g) => {
           this.permissionmodels = g;
+          if (this.selectedpermission) {
+             this.permissionmodels = this.permissionmodels.filter(f => f.Permissionname == this.selectedpermission?.Permissionname);
+          }
         },
         (e) => {
           globalInfoService.sendMessage(<IInfo>{

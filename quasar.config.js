@@ -8,7 +8,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-import { defineConfig } from '#q-app/wrappers';
+import { defineConfig } from '@quasar/app-vite';
 import { resolve } from 'node:path';
 
 const appDir = process.cwd();
@@ -69,7 +69,7 @@ export default defineConfig((ctx) => {
       devtool: ctx.dev ? 'source-map' : false,
       // vueRouterBase,
       // vueDevtools,
-      // vueOptionsAPI: false,
+      vueOptionsAPI: true,
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
@@ -98,7 +98,6 @@ export default defineConfig((ctx) => {
       proxy: {
         '/api': {
           target: 'https://m.stefhorst.de/core',
-          // target: 'http://localhost:44371',
           secure: false,
           ws: false,
           changeOrigin: false,
@@ -108,7 +107,8 @@ export default defineConfig((ctx) => {
           },
         },
         '/stefshub': {
-          target: 'http://localhost:44371',
+          // target: 'http://localhost:44371',
+                    target: 'https://m.stefhorst.de/core',
           ws: true,
           changeOrigin: true,
         },

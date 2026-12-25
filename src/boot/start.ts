@@ -9,6 +9,7 @@ import { InfoType } from 'src/Services/enums';
 import { globalInfoService } from 'src/Services/GlobalService';
 import { IInfo } from 'src/Services/Interfaces';
 import { startFirebaseNotifications } from 'src/Services/FirebaseNotifications';
+import { startAndroidImageCache } from 'src/Services/ImageCache';
 
 // "async" is optional;
 // more info on params: https://v2.quasar.dev/quasar-cli/boot-files
@@ -22,6 +23,12 @@ export default boot(async ({ app }) => {
       error: args,
     });
   };
+
+  try {
+    await startAndroidImageCache();
+  } catch (error) {
+    console.error('Android-Bildcache konnte nicht gestartet werden:', error);
+  }
 
   const loginViewModel = new LoginViewModel();
   app.provide('loginViewModel', loginViewModel);

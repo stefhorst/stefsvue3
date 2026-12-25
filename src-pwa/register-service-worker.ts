@@ -4,7 +4,7 @@ import { register } from 'register-service-worker';
 // events passes a ServiceWorkerRegistration instance in their arguments.
 // ServiceWorkerRegistration: https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration
 
-register(process.env.SERVICE_WORKER_FILE, {
+register(import.meta.env.QUASAR_SERVICE_WORKER_FILE, {
   // The registrationOptions object will be passed as the second argument
   // to ServiceWorkerContainer.register()
   // https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register#Parameter
@@ -16,7 +16,9 @@ register(process.env.SERVICE_WORKER_FILE, {
   },
 
   registered(registration) {
-    registration?.update();
+    registration?.update().catch((error) => {
+      console.error('Service worker update failed:', error);
+    });
   },
 
   cached(/* registration */) {
@@ -35,7 +37,7 @@ register(process.env.SERVICE_WORKER_FILE, {
     // console.log('No internet connection found. App is running in offline mode.')
   },
 
-  error(/* err */) {
-    // console.error('Error during service worker registration:', err)
+  error(err) {
+    console.error('Service worker registration failed:', err);
   },
 });

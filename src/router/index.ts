@@ -6,7 +6,7 @@ import {
 import routes from './routes';
 
 const createHistory =
-  process.env.VUE_ROUTER_MODE === 'history'
+  import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history'
     ? createWebHistory
     : createWebHashHistory;
 
@@ -17,7 +17,7 @@ const router = createRouter({
   }),
   routes,
 
-  history: createHistory(process.env.VUE_ROUTER_BASE),
+  history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
 });
 
 router.onError((error) => {
